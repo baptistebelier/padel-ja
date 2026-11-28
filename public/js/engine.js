@@ -743,7 +743,7 @@
     now = now || Date.now();
     const started = (T.matches || []).some(m => m.status !== 'pending' || m.points.length);
     const floor = started ? now : 0;
-    const times = {}, pairFree = {};
+    const times = {}, pairFree = {}, pairEnd = {};
     const queues = T.courts.map(c => ({ c, q: T.matches.filter(m => m.court === c.id && !R[m.id].staticBye).sort((a, b) => a.order - b.order), i: 0, free: baseTime(T, c) }));
     const scheduled = new Set(T.matches.filter(m => m.court).map(m => m.id));
     const deps = m => depsOf(T, m).filter(id => scheduled.has(id) && !R[id].staticBye);
@@ -752,16 +752,20 @@
       const d = deps(m);
       if (!force && d.some(id => !times[id])) return false;
       const r = R[m.id];
-      let ready = 0;
-      d.forEach(id => { if (times[id]) ready = Math.max(ready, times[id].end + (R[id].state === 'done' ? 0 : restOf(R[id].fk))); });
-      [r.A, r.B].forEach(p => { if (p && pairFree[p]) ready = Math.max(ready, pairFree[p]); });
+      let ready = 0, pret = 0;   // ready : avec les repos obligatoires ; pret : seulement les matchs finis et les joueurs libres
+      d.forEach(id => { if (times[id]) { ready = Math.max(ready, times[id].end + (R[id].state === 'done' ? 0 : restOf(R[id].fk))); pret = Math.max(pret, times[id].end); } });
+      [r.A, r.B].forEach(p => { if (p && pairFree[p]) ready = Math.max(ready, pairFree[p]); if (p && pairEnd[p]) pret = Math.max(pret, pairEnd[p]); });
       let start, end;
       if (r.state === 'done' && m.startedAt) { start = m.startedAt; end = m.endedAt || m.startedAt + durOf(T, r.fk); }
       else if (r.state === 'done') { start = Q.free; end = m.endedAt || start; }
       else if (m.status === 'live' && m.startedAt) { start = m.startedAt; end = Math.max(now + 5 * MIN, start + durOf(T, r.fk)); }
-      else { start = Math.max(Q.free, ready, floor, +m.notBefore || 0); end = start + durOf(T, r.fk); }   // notBefore : heure posée sur l'agenda de la programmation
+      // notBefore : heure posée à la souris sur l'agenda de la programmation. Le match y est placé tel quel dès que la place
+      // est libre (terrain libre, joueurs sur aucun autre match, matchs dont il dépend finis) ; le repos obligatoire n'y fait
+      // plus obstacle : il reste signalé dans les alertes (Baptiste, 29/11/2026). Sans heure posée : la file du terrain.
+      else if (+m.notBefore) { start = Math.max(Q.free, pret, floor, +m.notBefore); end = start + durOf(T, r.fk); }
+      else { start = Math.max(Q.free, ready, floor); end = start + durOf(T, r.fk); }
       times[m.id] = { start, end, court: Q.c.id };
-      [r.A, r.B].forEach(p => { if (p && p !== 'BYE') pairFree[p] = end + restOf(r.fk); });
+      [r.A, r.B].forEach(p => { if (p && p !== 'BYE') { pairFree[p] = end + restOf(r.fk); pairEnd[p] = end; } });
       Q.free = end; Q.i++;
       return true;
     };

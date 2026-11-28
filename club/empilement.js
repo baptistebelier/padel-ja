@@ -521,6 +521,14 @@
       });
     });
   }
+  /* un intercalaire touché : l'appli ne fait pas glisser la page (voir app/1-affichage.js) */
+  document.addEventListener(
+    'click',
+    e => {
+      if (e.target.closest && e.target.closest('[data-onglets] > [data-onglet]')) window.__ramOngletClic = Date.now();
+    },
+    true
+  );
   /* glisser le doigt d'un intercalaire à l'autre : celui qui passe sous le doigt s'ouvre */
   let glisse = null;
   document.addEventListener(

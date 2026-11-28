@@ -2036,6 +2036,17 @@ const server = http.createServer(async (req, res) => {
       }
       return json(res, 405, { error: 'Méthode non permise' });
     }
+    // /Pista : ses tournois et animations dans un agenda Google à part (pas celui de /Dojo)
+    if (p === '/api/pista/google-agenda') {
+      const u = await currentUser(req); if (!u || u.guest) return json(res, 401, { error: 'Connexion requise' });
+      if (req.method === 'GET') return json(res, 200, await googleAgenda.pista.etat(u.id));
+      if (req.method === 'DELETE') return json(res, 200, await googleAgenda.pista.delier(u.id));
+      if (req.method === 'POST') {
+        try { return json(res, 200, await googleAgenda.pista.relier(u.id, (await readBody(req)).cal)); }
+        catch (e) { return json(res, 400, { error: e.message }); }
+      }
+      return json(res, 405, { error: 'Méthode non permise' });
+    }
     if (p === '/api/coach/google-agenda') {
       const u = await currentUser(req); if (!u || u.guest) return json(res, 401, { error: 'Connexion requise' });
       if (req.method === 'GET') return json(res, 200, await googleAgenda.etat(u.id));

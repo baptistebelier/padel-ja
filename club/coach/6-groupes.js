@@ -436,7 +436,7 @@ function coOffHtml(g) {
             )
             .join('')
         )
-      : `<div class="card"><p class="muted small">Vacances scolaires, fermeture du club : pendant ces périodes, le créneau du groupe ne donne pas de séance.</p></div>`
+      : `<div class="etat-vide">${ic('ban')}<b>Aucune période sans cours</b><span>Ajoute les vacances ou fermetures pendant lesquelles le groupe ne joue pas.</span><button class="btn ghost" data-a="coOffAdd" data-id="${g.id}">${ic('plus')}Ajouter une période</button></div>`
   }<div class="card"><div class="cokv"><span class="muted">Pendant les vacances du club</span><span class="cocyc"><span class="muted small">${g.vacClub ? 'Le cycle s’arrête' : 'Le cycle continue'}</span><button class="tg" role="switch" aria-checked="${!!g.vacClub}" data-a="coVacFollow" data-id="${g.id}" aria-label="${esc(g.name)} : suivre les vacances du club"></button></span></div>${hits.length ? `<p class="small">${plural(hits.length, 'séance tombe', 'séances tombent')} pendant des vacances : ${hits.map(x => fmtD(x.d)).join(', ')}.</p><button class="btn sm ghost full" data-a="coVacClear" data-id="${g.id}">${ic('trash')}Retirer ces séances</button>` : ''}</div>`;
 }
 
@@ -470,7 +470,9 @@ const hMinTxt = n => Math.floor(n / 60) + ' h' + (n % 60 ? ' ' + String(n % 60).
 const coOccupe = d =>
   coSessions(d, d, 'me', 1)
     .filter(x => !isCx(x.g, x.d))
-    .map(x => [hMin(hAt(x.g, x.d)), hMin(hAt(x.g, x.d)) + durMin(durAt(x.g, x.d))]);
+    .map(x => [hMin(hAt(x.g, x.d)), hMin(hAt(x.g, x.d)) + durMin(durAt(x.g, x.d))])
+    // créneaux (administratif, réunion…) : pas libres non plus
+    .concat(typeof crDu === 'function' ? crDu(d).map(c => [c.du, c.au]) : []);
 /* ce qui reste libre un jour donné (au moins une heure) ; rien pour un jour passé */
 const coLibre = d => (d < TODAY ? [] : REGLES.plagesLibres(OFFRES.dispos, d, coOccupe(d), OFFRES.conges, 60));
 const coDiCren = (du, au) =>

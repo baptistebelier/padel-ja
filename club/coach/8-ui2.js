@@ -502,6 +502,12 @@ if (UI2) {
           'racket',
           'Partie dirigée',
           'Avec recherche de joueurs par niveau, ou déjà complète et placée dans ton agenda.'
+        ],
+        [
+          'crNew',
+          'clock',
+          'Créneau',
+          'Administratif, réunion pédagogique ou autre tâche : dans ton planning, à sa couleur, jamais réservable.'
         ]
       ]
         .map(

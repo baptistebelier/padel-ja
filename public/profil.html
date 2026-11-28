@@ -57,6 +57,12 @@
         <div class="rows" id="myClubs"><p class="muted small">Chargement…</p></div>
         <p class="muted small">Le club de votre compte, vos adhésions /Buvette et les clubs indiqués par les juges-arbitres dans leurs tournois, saison par saison.</p>
       </section>
+      <section class="card" id="gaCard">
+        <span class="eyebrow">Agenda</span><h2>Mes tournois dans Google Agenda</h2>
+        <p class="muted small">Chaque tournoi et chaque animation que vous préparez arrive tout seul dans un agenda Google à part (pas celui de /Dojo), aux dates et heures de début et de fin réglées dans le tournoi. Ils apparaissent aussi dans les plannings de /Buvette et de /Dojo.</p>
+        <div id="gaBody"><p class="muted small">Chargement…</p></div>
+        <p class="msg" id="gaMsg"></p>
+      </section>
       <section class="card">
         <span class="eyebrow">Sécurité</span><h2>Mot de passe</h2>
         <div class="pw-now"><span class="pw-dots">••••••••••</span><span class="chip ok" id="pwState">Mot de passe défini</span></div>
@@ -114,6 +120,7 @@
   </div>
 </main>
 <div class="pmodal" id="pmodal" hidden><div class="pmodal-box" id="pbox"></div></div>
+<script src="/js/agenda-pista.js" defer></script>
 <script>
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

@@ -111,7 +111,7 @@
   // une seule action citron par en-tête : sur Inscriptions, « Ajouter » est déjà dans la Saisie rapide et Écran TV garde le citron
   const PS_ACT = { tournoi: 'Enregistrer', programmation: 'Programmation automatique', direct: 'Saisir un score', diffusion: 'Ouvrir l’écran TV' };
   function psTitles(t) {
-    $('#hTag').textContent = [t.name || 'Tournoi', [t.category, t.gender].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+    $('#hTag').innerHTML = '<a href="/app">Mes tournois</a> <span aria-hidden="true">›</span> ' + esc(t.name || 'Tournoi');
     $('#hName').textContent = secName(tab);
     $('#abTitle').textContent = secName(tab);
     $('#abSub').textContent = t.name || 'Tournoi';
@@ -279,6 +279,8 @@
     $('#sState').className = 'side-st' + (t.closed ? ' fin' : S.draw && nM && nD < nM ? ' live' : '');
     $('#hSub').textContent = [E.FORMULAS[t.formula || 'tf'], t.club, t.dateStart && new Date(t.dateStart).toLocaleDateString('fr-FR')].filter(Boolean).join(' · ');
     psTitles(t);
+    const etapes = { inscriptions: !!S.draw, tirage: !!(S.draw && S.draw.built), tableaux: !!(S.draw && S.draw.built && S.matches.length), programmation: S.matches.some(m => m.court) };
+    Object.keys(etapes).forEach(k => { const b = $('#nav [data-tab="' + k + '"]'); if (!b) return; const coche = $('.ps-etape-faite', b); if (etapes[k] && !coche) b.insertAdjacentHTML('beforeend', '<svg class="ps-etape-faite" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-label="Étape faite"><path d="M5 12l4 4L19 6"/></svg>'); else if (!etapes[k] && coche) coche.remove(); });
     // pastille du nombre de paires sur Inscriptions ; point citron sur Direct quand un match se joue
     const nIns = $('#nav [data-tab="inscriptions"]'), nDir = $('#nav [data-tab="direct"]');
     if (nIns) { let pc = $('.r-pastille', nIns); if (!pc) { pc = document.createElement('span'); pc.className = 'r-pastille'; nIns.appendChild(pc); } pc.textContent = S.pairs.filter(p => !p.withdrawn).length; }
@@ -683,17 +685,11 @@
   const plCell = (pl, k) => `<span class="pl-link" data-pl="${k}" title="Fiche joueur"><b>${esc((pl.last || '').toUpperCase())}</b> ${esc(pl.first || '')}</span> <span class="rk">${pl.rank ? esc(pl.rank) : 'NC'}</span>${pl.playerId ? ' <span class="known-dot" title="Joueur connu de la base"><svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="4"/></svg></span>' : ''}`;
 
   function pairRows(list, kind) {
-    if (!list.length) return `<tr><td class="muted empty">Aucune paire</td></tr>`;
-    return `<thead><tr><th>#</th><th>Joueur 1</th><th>Joueur 2</th><th>Poids</th><th>Inscription</th><th></th></tr></thead><tbody>` +
-      list.map((p, i) => {
-        const ts = A.seedOf(p.id);
-        return `<tr data-id="${p.id}">
-          <td class="num">${kind === 'main' && ts ? `<span class="ts">TS${ts}</span>` : i + 1}</td>
-          <td>${plCell(p.p1, 'p1')}</td><td>${plCell(p.p2, 'p2')}</td>
-          <td class="num"><b>${E.weightOf(p) >= 99999 ? 'NC' : E.weightOf(p)}</b></td>
-          <td>${fmtDate(p.registeredAt)} ${p.wc ? '<span class="tag">WC</span>' : ''}${E.isFictif(p) ? '<span class="tag pink fic-tag" title="Paire fictive : simulation, aucune trace réelle">Fictif</span>' : ''}${p.src ? '<span class="tag lime" title="Inscrite par les joueurs depuis l’appli /Buvette">/Buvette</span>' : ''}</td>
-          <td class="acts"><button class="ps-more" data-a="more" data-kind="${kind}" aria-haspopup="menu" aria-label="Actions de la paire ${esc(p.p1.last || '')} / ${esc(p.p2.last || '')}">${PSI.more}</button></td></tr>`;
-      }).join('') + '</tbody>';
+    if (!list.length) return '<tbody><tr><td>' + psVide('Aucune paire', 'Les paires inscrites apparaîtront ici.', 'Ajouter une paire', 'inscriptions') + '</td></tr></tbody>';
+    return '<tbody>' + list.map((p, i) => {
+      const ts = A.seedOf(p.id), nom = [p.p1, p.p2].map(pl => esc([pl.last, pl.first].filter(Boolean).join(' '))).join(' / ');
+      return `<tr data-id="${p.id}" tabindex="0" role="button" aria-label="Modifier la paire ${nom}"><td><div class="ps-pair-name">${nom}</div><div class="ps-pair-tags"><span class="tag">${kind === 'main' && ts ? 'TS' + ts : 'N° ' + (i + 1)}</span><span class="tag">Poids ${E.weightOf(p) >= 99999 ? 'NC' : E.weightOf(p)}</span><span class="tag">${fmtDate(p.registeredAt)}</span>${p.wc ? '<span class="tag">WC</span>' : ''}${E.isFictif(p) ? '<span class="tag pink fic-tag">Fictif</span>' : ''}${p.src ? '<span class="tag">/Buvette</span>' : ''}</div></td><td class="acts"><button class="ps-more" data-a="more" data-kind="${kind}" aria-haspopup="menu" aria-label="Actions de la paire ${nom}">${PSI.more}</button></td></tr>`;
+    }).join('') + '</tbody>';
   }
 
   function renderInscriptions() {
@@ -707,15 +703,18 @@
     $('#tblWd').innerHTML = pairRows(sel.withdrawn, 'wd');
     $$('#tab-inscriptions tr[data-id]').forEach(tr => {
       const id = tr.dataset.id;
-      $$('[data-pl]', tr).forEach(el => el.onclick = () => openPlayer(A.pairs[id][el.dataset.pl]));
+      tr.onclick = e => { if (!e.target.closest('button')) openPairModal(id); };
+      tr.onkeydown = e => { if (e.target === tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openPairModal(id); } };
       // un seul « … » par ligne (maquette, point 6) : Modifier la paire, Déclarer forfait (ou Réintégrer), Retirer
       $$('[data-a="more"]', tr).forEach(b => b.onclick = () => psMenu(b, [
-        ['Modifier la paire', PSI.edit, () => openPairModal(id)],
+        ['Fiche du premier joueur', PSI.edit, () => openPlayer(A.pairs[id].p1)],
+        ['Fiche du second joueur', PSI.edit, () => openPlayer(A.pairs[id].p2)],
         b.dataset.kind === 'wd' ? ['Réintégrer', PSI.undo, () => send('pair/withdraw', { id, value: false })]
           : ['Déclarer forfait', PSI.flag, () => { if (S.draw && S.draw.entrants.includes(id)) openReplaceModal(id); else send('pair/withdraw', { id, value: true }); }],
         ['Retirer', PSI.del, () => { if (confirm('Supprimer définitivement cette paire ?')) send('pair/remove', { id }); }, true]
       ]));
     });
+    $$('#tab-inscriptions .etat-vide [data-aller]').forEach(b => b.onclick = () => { const champ = $('#tab-inscriptions .pairform input'); if (champ) { champ.scrollIntoView({ block: 'center' }); champ.focus(); } });
     psInsTabs(sel);
     renderFictifs();
   }
@@ -1385,7 +1384,7 @@
     const quand = r.state === 'live' ? 'En cours' : r.state === 'done' ? E.scoreText(r) : A.hhmm(t.start);
     const menu = r.state !== 'done' && m.status !== 'live';
     return `<div class="scard agd-b st-${r.state}${taille}" style="top:${top}px;height:${h}px" draggable="${r.state === 'done' || m.status === 'live' ? 'false' : 'true'}" data-id="${m.id}" title="M${m.num} · ${esc(A.sideName(m, 'A'))} contre ${esc(A.sideName(m, 'B'))}">
-      <div class="agd-bh"><b>M${m.num}</b><span>${esc(quand)}</span>${m.notBefore && r.state !== 'done' && m.status !== 'live' ? `<i class="agd-pin" title="Heure posée : pas avant ${A.hhmm(m.notBefore)}">${A.hhmm(m.notBefore)}</i>` : ''}<span class="agd-fk">${r.state === 'done' ? 'Joué' : 'Fin ~' + A.hhmm(t.end)} · ${r.fk} · ${esc(E.matchLabel(m))}</span></div>
+      <div class="agd-bh"><b>M${m.num}</b><span>${esc(quand)}</span>${m.notBefore && r.state !== 'done' && m.status !== 'live' ? `<i class="agd-pin" title="Heure posée à la souris : ${A.hhmm(m.notBefore)} (dès que le terrain et les joueurs sont libres)">${A.hhmm(m.notBefore)}</i>` : ''}<span class="agd-fk">${r.state === 'done' ? 'Joué' : 'Fin ~' + A.hhmm(t.end)} · ${r.fk} · ${esc(E.matchLabel(m))}</span></div>
       <div class="agd-tm">${esc(A.sideName(m, 'A'))}</div><div class="agd-tm">${esc(A.sideName(m, 'B'))}</div>
       <span class="sc-acts">${r.state === 'ready' ? `<button class="accent ps-ib" data-start aria-label="Lancer le match M${m.num}">${PSI.play}</button>` : ''}<button class="ps-ib" data-open aria-label="Score du match M${m.num}">${PSI.edit}</button>${menu ? `<button class="ps-more" data-more aria-label="Plus d'actions pour M${m.num}" aria-haspopup="menu">${PSI.more}</button>` : ''}</span>
     </div>`;

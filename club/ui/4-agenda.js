@@ -218,7 +218,16 @@ function planMore(iso, out, me, mine) {
         all: !!p.d2 || !p.ja.time,
         sport: p.sport || 'Padel',
         t: hhmm(p.ja.time),
-        dur: p.ja.ani ? 180 : 480,
+        // de l'heure de début à l'heure de fin réglées dans le tournoi (pas la programmation des matchs) ; à défaut 3 h ou 8 h
+        dur: (() => {
+          const m = s => {
+            const x = String(s || '').match(/^(\d{1,2}):(\d{2})/);
+            return x ? +x[1] * 60 + +x[2] : null;
+          };
+          const a = m(p.ja.time),
+            b = m(p.ja.fin);
+          return a != null && b != null && b > a ? b - a : p.ja.ani ? 180 : 480;
+        })(),
         kind: p.ja.ani ? 'Animation' : 'Tournoi',
         pic: p.ja.ani ? 'users' : '',
         lines: [(p.ja.ani ? p.ja.fmt : p.ja.cat) && ['flag', p.ja.ani ? p.ja.fmt : p.ja.cat]],

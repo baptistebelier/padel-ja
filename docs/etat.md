@@ -2,7 +2,7 @@
 
 À lire au début de chaque session (Claude ou Codex), puis à tenir à jour à la fin : ce qui est fait, ce qui reste,
 les décisions prises. Court et factuel ; le détail est dans le code et l'historique git.
-Dernière mise à jour : 28/11/2026.
+Dernière mise à jour : 29/11/2026.
 
 ## Comment on travaille
 - Applis : /Pista (juges-arbitres, `public/`), /Buvette (club, `club/index.html`), /Dojo (enseignants, `club/coach.html`).
@@ -19,6 +19,23 @@ Dernière mise à jour : 28/11/2026.
 - Économie de jetons (décision du 27/11) : sessions courtes (une par sujet) ; Codex fait le travail mécanique
   (chercher, modifier, tester) sur une consigne précise de Claude, Claude relit, vérifie et met en ligne ;
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
+
+## Fait le 29/11 (mis en ligne)
+- Échelle d'espacement commune appliquée aux 3 applis (blocs en fin de club.css, dojo.css, pista.css).
+- Lot 3 par Codex : états vides, rangées cliquables à pastilles (Groupes /Dojo, Mes tournois et Inscriptions /Pista),
+  menus « … » (/Pista), fil d'Ariane cliquable et coches d'étapes (/Pista), étoiles des Messages /Dojo rentrées.
+  Retiré car contraire à des écrans validés : réglages déplacés hors de l'identité de la fiche groupe, nouvelle ligne
+  d'élève (cassait l'aperçu à droite). « Réglages du groupe regroupés » reste donc à trancher avec Baptiste.
+- Plus de glissement depuis un intercalaire (`window.__ramOngletClic`, app/1-affichage.js) ; filtre ouvert gardé dans
+  sa boîte (coMergeHd, coach/7-refonte.js).
+- /Dojo : créneaux hors cours (`coach/9-creneaux.js`, types et couleurs, chaque semaine, jamais réservables ;
+  `REGLES.creneauxDu` ; rangés dans OFFRES via lib/formules.js ; outil `coach_creneaux` du connecteur) ; liste des
+  cours annulés (`coach/10-annules.js` : sélection, rétablir, supprimer).
+- /Pista : un match posé à la souris dans la programmation part exactement à l'heure posée si terrain et joueurs sont
+  libres (engine.js, le repos devient une alerte).
+- Tournois et animations /Pista : dans le planning /Dojo (bordeaux, lecture seule), durée réelle dans l'agenda
+  /Buvette, et agenda Google à part réglé dans le Profil /Pista (`googleAgenda.pista`, `/api/pista/google-agenda`).
+- À vérifier : un test d'écran /Pista (texte sous 12 px ou débordement à 360 px) échouait juste avant l'envoi.
 
 ## En cours : revue design des 3 applis
 Revue (page privée) : https://claude.ai/artifact/LsVW48RwUKLzoEbUwsa1bt — règles figées : `docs/regles-design.md`.

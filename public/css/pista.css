@@ -1640,3 +1640,31 @@ body.editor-page main > .top { margin-left: calc(-1 * var(--s6)); margin-right: 
 @media (max-width: 720px) { body.editor-page main > .top { margin-left: calc(-1 * var(--s3)); margin-right: calc(-1 * var(--s3)); padding-left: var(--s3); padding-right: var(--s3); } }
 /* chiffres clés : pictogramme en contour, le rose reste pour l'action (Nouveau tournoi) et le direct */
 .kpi .ico { background: transparent !important; color: var(--c-kick, var(--c-lime)) !important; }
+
+/* Revue design : rangées ouvrables et actions secondaires. */
+.ps-trow .ps-tname a::after { content: ''; position: absolute; inset: 0; }
+.ps-tact { position: relative; z-index: 2; }
+.ps-actions { position: relative; }
+.ps-actions summary { display: grid; place-items: center; cursor: pointer; list-style: none; }
+.ps-actions summary::-webkit-details-marker { display: none; }
+.ps-actions-menu { position: absolute; z-index: 10; right: 0; top: 100%; min-width: 180px; padding: 6px; border: var(--bw) solid var(--c-ink); background: var(--c-surface); }
+.ps-actions-menu :is(a, button) { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px; color: inherit; font-size: 13px; text-decoration: none; }
+.ps-tname .tag { font-size: 13px; }
+.ps-inslist .tbl tr[data-id] { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'contenu actions'; cursor: pointer; }
+.ps-inslist .tbl tr[data-id] td:first-child { grid-area: contenu; min-width: 0; }
+.ps-inslist .tbl tr[data-id] td.acts { grid-area: actions; }
+.ps-pair-name { font-weight: 700; overflow-wrap: anywhere; }
+.ps-pair-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.ps-pair-tags .tag { font-size: 13px; }
+.ps-etape-faite { width: 16px; height: 16px; flex: none; }
+#hTag a { color: inherit; }
+@media (max-width: 720px) { .ps-trow { grid-template-columns: 52px minmax(0, 1fr) auto; } .ps-tact { display: flex; } .ps-chev { display: none; } }
+
+/* Échelle d'espacement commune aux 3 applis (revue design, 29/11/2026) : 4 · 8 · 12 · 16 · 24 · 32 px ;
+   carte principale 20 px (16 au téléphone), sous-boîte 12 px, 16 px entre les cartes */
+.card, .tcard, .profile-box, .ucard { padding: 20px; }
+.card { margin-bottom: 16px; }
+.card .card { padding: 12px; }
+@media (max-width: 759px) {
+  .card, .tcard, .profile-box, .ucard { padding: 16px; }
+}

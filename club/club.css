@@ -2151,3 +2151,13 @@ select option { background: var(--c-surface); color: var(--c-text); }
    malgré la règle qui vide le premier bloc des pages à sous-menu */
 /* contour dessiné à l'intérieur (ombre intérieure) : il ne prend pas de place et ne rétrécit pas le calendrier */
 :root #main > .card.bvbox.bvagb { background: var(--c-surface) !important; box-shadow: var(--sh), inset 0 0 0 var(--bw, 2px) var(--c-ink) !important; }
+
+/* Échelle d'espacement commune aux 3 applis (revue design, 29/11/2026) : 4 · 8 · 12 · 16 · 24 · 32 px ;
+   carte principale 20 px (16 au téléphone), sous-boîte 12 px, 16 px entre les cartes */
+.card, .post, .rec, .bvtile { padding: 20px; }
+:is(.card, .post, .rec) :is(.card, .post, .rec) { padding: 12px; }
+.pad, .feed { gap: 16px; }
+@media (max-width: 759px) {
+  .card, .post, .rec, .bvtile { padding: 16px; }
+  :is(.card, .post, .rec) :is(.card, .post, .rec) { padding: 12px; }
+}

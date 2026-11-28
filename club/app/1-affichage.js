@@ -301,7 +301,11 @@ function render(keep) {
   // glissement seulement d'une grande rubrique à une autre (Accueil → Agenda → Jouer…) : jamais pour un sous-onglet, un filtre
   // ni une page ouverte dans une rubrique (choix de Baptiste, 24/11/2026)
   const racine = !S.stack.length;
-  if (S.dir && !wide && key !== lastKey && racine && lastRacine) slide('pg-' + (S.dir > 0 ? 'r' : 'l'));
+  // jamais de glissement depuis un intercalaire (Aujourd'hui / Statistiques de /Dojo sont deux rubriques présentées en
+  // intercalaires) : le moteur commun note l'heure du dernier toucher d'intercalaire (Baptiste, 28/11/2026)
+  const depuisOnglet = Date.now() - (window.__ramOngletClic || 0) < 800;
+  if (S.dir && !wide && key !== lastKey && racine && lastRacine && !depuisOnglet)
+    slide('pg-' + (S.dir > 0 ? 'r' : 'l'));
   S.dir = 0;
   lastRacine = racine;
   if (key !== lastKey) repeint();

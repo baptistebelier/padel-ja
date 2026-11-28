@@ -584,6 +584,22 @@
       });
     return out.filter(p => p.au - p.du >= (mini || 0)).sort((a, b) => a.du - b.du);
   }
+  /* créneaux posés à la main par l'enseignant (administratif, réunion pédagogique…) qui tombent un jour donné :
+     { id, type, titre, d: date, du: 'HH:MM', au: 'HH:MM', rep: 'semaine' (chaque semaine, le même jour), jusqua, sauf: [dates] } ;
+     renvoie [{ c, du, au }] en minutes depuis minuit, dans l'ordre de la journée */
+  function creneauxDu(liste, iso) {
+    return (liste || [])
+      .filter(
+        c =>
+          c &&
+          (c.d === iso ||
+            (c.rep === 'semaine' && iso > c.d && (!c.jusqua || iso <= c.jusqua) && dowOf(iso) === dowOf(c.d))) &&
+          !(c.sauf || []).includes(iso)
+      )
+      .map(c => ({ c, du: hhmmMin(c.du), au: hhmmMin(c.au) }))
+      .filter(x => x.au > x.du)
+      .sort((a, b) => a.du - b.du);
+  }
 
   /* cycles d'un groupe : g.cycles = [{ id, nom, offre, n, pay: [numéros de séance], dates: [AAAA-MM-JJ] }]. Une séance
      appartient à un cycle par sa date : le compte ne dépend plus du créneau ni de la date de fin du groupe.
@@ -815,6 +831,7 @@
     cycleAjouts,
     RANKS,
     plagesLibres,
+    creneauxDu,
     hhmmMin,
     chanRegle,
     chanOuvert,

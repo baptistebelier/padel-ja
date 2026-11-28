@@ -207,7 +207,7 @@ function coGrpCard(g) {
           : '<span class="tag ok">En cours</span>'
       : '',
     cyc = E ? ` · ${esc(c.nom || 'Cycle')} ${E.faites}/${E.prevues}` : '';
-  return `<div class="card cogcard"><div class="row" style="gap:12px"><span class="tile">${ic('users')}</span><span class="grow"><span class="h3">${esc(g.name)}</span><br><span class="muted small">${esc(coSlot(g))} · ${esc(g.dur || '')}${cyc}</span></span>${tag}<button class="ib" data-a="open" data-v="cgroupe" data-id="${g.id}" aria-label="Ouvrir ${esc(g.name)}">${ic('back')}</button></div><div class="cogfill"><span class="tag">${n} élève${n > 1 ? 's' : ''}</span>${E ? `<b>${E.faites}/${E.prevues} séances</b><span class="gbt" role="img" aria-label="${E.faites} séances sur ${E.prevues}"><i style="width:${E.prevues ? Math.min(100, Math.round((100 * E.faites) / E.prevues)) : 0}%"></i></span>` : ''}</div></div>`;
+  return `<button class="card cogcard co-groupe-ligne" data-a="open" data-v="cgroupe" data-id="${g.id}"><span class="tile">${ic('users')}</span><span class="grow"><span class="nm">${esc(g.name)}</span><span class="co-list-tags"><span class="tag">${esc(coSlot(g))} · ${esc(g.dur || '')}</span><span class="tag">${plural(n, 'élève')}</span>${E ? `<span class="tag">${esc(c.nom || 'Cycle')} ${E.faites}/${E.prevues}</span>` : ''}${tag}</span></span></button>`;
 }
 function coHistoCard(id) {
   const l = coSessions(isoIn(-45), isoIn(-1), '', 1)
@@ -280,7 +280,8 @@ A.coSuiviSec = d => {
   const t = [...document.querySelectorAll('#main .cohd span')].find(x =>
     (d.v === 'pay' ? /Paiements à régulariser/ : /Bilans à écrire/).test(x.textContent)
   );
-  if (t) t.closest('.cohd').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // un intercalaire ne fait rien glisser : on arrive directement sur la section (Baptiste, 28/11/2026)
+  if (t) t.closest('.cohd').scrollIntoView({ behavior: 'auto', block: 'start' });
 };
 
 /* ---------- Tableau de bord : la carte du jour (séance, thème, élèves et leur présence, appel) ---------- */
@@ -328,12 +329,19 @@ function coMergeHd() {
   const main = $('main');
   if (!main) return;
   main.querySelectorAll('h2.cohd').forEach(h => {
-    const n = h.nextElementSibling;
+    // un filtre ouvert (rangée de pastilles) entre le titre et sa carte entre aussi dans la carte : la boîte reste
+    // entière quand on ouvre le filtre (Baptiste, 28/11/2026 : Paiements à régulariser)
+    const filtres = [];
+    let n = h.nextElementSibling;
+    while (n && n.matches('.chips, .cofilt')) {
+      filtres.push(n);
+      n = n.nextElementSibling;
+    }
     // pas dans un bloc dépliable : son résumé doit rester son premier enfant
     if (!n || !n.classList.contains('card') || n.classList.contains('cohdin') || n.tagName === 'DETAILS') return;
     h.classList.add('cohdi');
     n.classList.add('cohdin');
-    n.prepend(h);
+    n.prepend(h, ...filtres);
   });
 }
 /* Accueil : pastille d'état à droite de chaque élève, et carte « Demain » */
