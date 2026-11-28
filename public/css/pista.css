@@ -364,8 +364,8 @@ body.acct { position: relative; }
 .card h2.h2s .pic { width: 1em; height: 1em; vertical-align: -.12em; margin-right: .45em; }
 
 /* bandeaux du haut : démo, clôturé, accès */
-.guest { position: relative; z-index: 3; padding: 8px 12px; text-align: center; background: var(--c-pink); color: var(--c-dark); border-bottom: var(--bw) solid var(--c-ink); font-weight: 600; font-size: 14px; }
-.guest a { color: var(--c-dark); text-decoration: underline; }
+.guest { position: relative; z-index: 3; padding: 8px 12px; text-align: center; background: var(--c-surface); color: var(--c-text); border-bottom: var(--bw) solid var(--c-ink); font-weight: 400; font-size: 14px; }
+.guest a { color: var(--c-kick); text-decoration: underline; }
 .closed-bar { position: relative; z-index: 3; padding: 7px 12px; text-align: center; background: var(--c-hero); color: var(--c-on-hero); border-bottom: var(--bw) solid var(--c-ink); font-weight: 600; font-size: 14px; }
 .closed-bar button { margin-left: 10px; min-height: 34px; padding: 3px 10px; font-size: 14px; }
 .acc-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 0 18px; padding: 10px 14px; font-size: 14px; border: var(--bw) solid var(--c-ink); border-radius: var(--rad-sm); background: var(--c-surface); box-shadow: var(--sh-sm); }
@@ -1542,6 +1542,8 @@ button.row.ps-recrow { width: 100%; border: 0; background: none; box-shadow: non
 .ps-txt { display: flex; width: 100%; margin-bottom: 6px; }
 .ps-txt button, #seg button { flex: 1; justify-content: center; }
 #seg { display: flex; width: 100%; }
+.acct :is(#seg, #segStyle, #segCoins, #segFond, .ps-txt) button { background: var(--c-surface-2); color: var(--c-text); }
+.acct :is(#seg, #segStyle, #segCoins, #segFond, .ps-txt) button.on { background: var(--c-accent); color: var(--c-on-accent); }
 .card > .ps-lbl { margin-top: var(--s4); }
 #segFond, #segCoins { display: flex; flex-wrap: wrap; width: 100%; box-shadow: none; }
 #segFond button, #segCoins button { flex: 1 0 auto; justify-content: center; padding: 0 12px; border-bottom: var(--bw) solid var(--c-ink); }

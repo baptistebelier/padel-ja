@@ -1889,7 +1889,7 @@ select option { background: var(--c-surface); color: var(--c-text); }
 .coprev { display: flex; flex-direction: column; gap: 14px; padding: 18px; }
 .coprev .ecacts { display: flex; gap: 10px; flex-wrap: wrap; padding: 0; }
 .cowl.today { background: color-mix(in srgb, var(--c-lime) 7%, transparent); }
-.cogcard { padding: 16px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+.cogcard { padding: 16px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
 .cogfill { display: flex; align-items: center; gap: 12px; }
 .cogfill b { font-family: var(--f-sub); font-weight: 700; flex: none; }
 .cogfill .gbt { flex: 1; display: block; height: 14px; border: var(--bw, 2px) solid #000000; background: var(--c-bg); }

@@ -4,6 +4,12 @@ Ne pas les modifier en appliquant la revue design ni ailleurs, sauf nouvelle dem
 La plupart sont écrites une seule fois dans le moteur commun `club/empilement.js` (chargé par les 3 applis).
 
 ## Boîtes et couleurs
+- Rien n'est posé directement sur l'arrière-plan de l'appli (Baptiste, 27/11/2026) : aucun texte, titre, bouton ou
+  lien en contact avec le fond (le motif et ses illustrations le rendraient illisible). Chaque élément est dans au moins
+  une boîte à fond uni et contour noir. Le moteur commun le garantit : un texte ou un bouton qui n'est dans aucune boîte
+  reçoit automatiquement la sienne (`data-niv-socle`, fond de carte, contour noir, sans ombre).
+- Un seul trait entre deux boîtes : une sous-boîte collée au contour de sa boîte ou à sa voisine perd le trait du côté
+  collé (`data-niv-colle`), jamais deux traits superposés.
 - Une seule ombre portée : les boîtes principales posées sur le fond de l'appli, et les boutons. Rien d'autre.
 - Sous-boîte (boîte dans une boîte) : pas d'ombre, contour noir, fond d'une autre valeur de la même teinte.
   Mode nuit : `color-mix(in srgb, var(--c-surface) 62%, #000)` — gris foncé, plus foncé que la carte, pas noir.

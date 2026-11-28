@@ -779,7 +779,7 @@ if (UI2) {
       ? `<div class="u2sw"><button class="u2swd" type="button" ${o.del} aria-label="Supprimer cette séance">${ic('trash')}</button>${u2HistCarte(o)}</div>`
       : u2HistCarte(o);
   /* une séance d'un groupe (à venir ou faite), en petite carte */
-  const u2Ses = (g, d) => {
+  const u2Ses = (g, d, prochaine = false) => {
     const s = sesFind(g, d),
       cx = isCx(g, d),
       past = d <= TODAY,
@@ -812,7 +812,7 @@ if (UI2) {
       title: esc(g.name),
       sub,
       cx,
-      tone: cx ? 'ab' : past ? 'ok' : '',
+      tone: cx ? 'ab' : prochaine ? 'next' : past ? 'ok' : '',
       tags: tag ? `<span class="tag cost ${tag[1]}">${tag[0]}</span>` : '',
       go: `data-a="open" data-v="seance" data-id="${sesKey(g, d)}"`,
       del: `data-a="u2SesDel" data-g="${g.id}" data-d="${d}"`
@@ -962,7 +962,7 @@ if (UI2) {
       up.length
         ? `<div class="u2hl">${up
             .slice(0, 6)
-            .map(d => u2Ses(g, d))
+            .map(d => u2Ses(g, d, d === up.find(date => !isCx(g, date))))
             .join(
               ''
             )}</div>${up.length > 6 ? `<p class="muted small">Et ${plural(up.length - 6, 'autre séance', 'autres séances')}.</p>` : ''}`

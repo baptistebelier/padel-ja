@@ -74,6 +74,8 @@
 :root[data-ui="2"] .u2hs.ok .u2hd { background: var(--c-lime); color: var(--c-dark); }
 :root[data-ui="2"] .u2hs.ex .u2hd { background: var(--c-orange); color: var(--c-dark); }
 :root[data-ui="2"] .u2hs.ab .u2hd { background: var(--c-pink); color: var(--c-dark); }
+:root[data-ui="2"] .u2gb-seances .u2hs.ok .u2hd { background: var(--c-surface-2); color: var(--c-text); }
+:root[data-ui="2"] .u2gb-seances .u2hs.next .u2hd { background: var(--c-lime); color: var(--c-dark); }
 :root[data-ui="2"] .u2hb { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 8px 0; }
 :root[data-ui="2"] .u2ht { flex: none; display: flex; align-items: center; padding-right: 10px; }
 

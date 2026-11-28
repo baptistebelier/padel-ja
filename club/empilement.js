@@ -29,6 +29,15 @@
     '[data-niv="t"]{background-color:transparent!important}' +
     '[data-niv-boite]{box-shadow:none!important;border:var(--bw,2px) solid var(--c-ink)!important}' +
     '[data-niv-plat]{box-shadow:none!important}' +
+    // rien posé directement sur l'arrière-plan de l'appli : un texte ou un bouton hors de toute boîte reçoit la sienne
+    '[data-niv-socle]{background-color:var(--c-surface)!important;border:var(--bw,2px) solid var(--c-ink)!important;box-shadow:none!important;box-sizing:border-box;max-width:100%}' +
+    '[data-niv-socle=""]:not(button,a,input,select,textarea,label,summary,[role="button"],.btn){padding:4px 10px!important;width:fit-content}' +
+    '[data-niv-socle=""]:is(span,b,strong,em,small,time,i,a){display:inline-block}' +
+    // sous-boîte collée au contour de sa boîte ou à une sous-boîte voisine : le côté collé n'a pas de trait (un seul trait, jamais deux)
+    '[data-niv-boite][data-niv-colle~="h"]{border-top-width:0!important}' +
+    '[data-niv-boite][data-niv-colle~="b"]{border-bottom-width:0!important}' +
+    '[data-niv-boite][data-niv-colle~="g"]{border-left-width:0!important}' +
+    '[data-niv-boite][data-niv-colle~="d"]{border-right-width:0!important}' +
     // éléments de données (jauges, barres, cases) : toujours un contour noir
     '[data-niv-donnee]{border:var(--bw,2px) solid var(--c-ink)!important;box-sizing:border-box}' +
     // navigation active ou survolée (menus, sous-menus, barre du bas, élément choisi dans une liste) : fond coloré seul,
@@ -68,6 +77,10 @@
   const proche = (a, b) =>
     !!a && !!b && Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2])) < 12; // écart sous lequel deux fonds se confondent (la sous-boîte de nuit est à environ 14)
 
+  // même couleur à l'arrondi près (le fond des cartes de nuit n'est qu'à une dizaine de points du fond de l'appli)
+  const egal = (a, b) =>
+    !!a && !!b && Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2])) < 3;
+
   let A = null,
     B = null;
   function tons() {
@@ -104,17 +117,69 @@
   const fait = new WeakMap(); // élément -> { gen, sous, boite }
 
   /* parcours de haut en bas : « dessous » = couleur sur laquelle l'élément est posé, « prof » = nombre de boîtes au-dessus */
-  function visite(el, dessous, prof, parentR) {
+  /* côtés d'une sous-boîte qui touchent le contour de la boîte qui la contient, ou la sous-boîte voisine (au-dessus, à gauche) */
+  function colles(x, r, cadre) {
+    const c = [];
+    if (cadre) {
+      const R = cadre.getBoundingClientRect(),
+        k = getComputedStyle(cadre),
+        bt = parseFloat(k.borderTopWidth) || 0,
+        bb = parseFloat(k.borderBottomWidth) || 0,
+        bl = parseFloat(k.borderLeftWidth) || 0,
+        br = parseFloat(k.borderRightWidth) || 0;
+      if (bt && Math.abs(r.top - (R.top + bt)) < 1) c.push('h');
+      if (bb && Math.abs(R.bottom - bb - r.bottom) < 1) c.push('b');
+      if (bl && Math.abs(r.left - (R.left + bl)) < 1) c.push('g');
+      if (br && Math.abs(R.right - br - r.right) < 1) c.push('d');
+    }
+    let p = x.previousElementSibling;
+    while (p && !p.getClientRects().length) p = p.previousElementSibling;
+    // voisine du dessus (ou de gauche) : sous-boîte, ou trait de séparation déjà dessiné de son côté
+    if (p) {
+      const q = p.getBoundingClientRect(),
+        k = getComputedStyle(p),
+        sb = p.hasAttribute('data-niv-boite');
+      const memeColonne = q.left < r.right - 1 && q.right > r.left + 1,
+        memeLigne = q.top < r.bottom - 1 && q.bottom > r.top + 1;
+      if (
+        memeColonne &&
+        Math.abs(r.top - q.bottom) < 1 &&
+        (sb || parseFloat(k.borderBottomWidth) > 0) &&
+        !c.includes('h')
+      )
+        c.push('h');
+      if (memeLigne && Math.abs(r.left - q.right) < 1 && (sb || parseFloat(k.borderRightWidth) > 0) && !c.includes('g'))
+        c.push('g');
+    }
+    // voisine du dessous : si elle a déjà son trait du haut (séparation de liste), on ne double pas
+    let n = x.nextElementSibling;
+    while (n && !n.getClientRects().length) n = n.nextElementSibling;
+    if (n && !n.matches(cfg.ignore)) {
+      const q = n.getBoundingClientRect();
+      if (
+        q.left < r.right - 1 &&
+        q.right > r.left + 1 &&
+        Math.abs(q.top - r.bottom) < 1 &&
+        parseFloat(getComputedStyle(n).borderTopWidth) > 0 &&
+        !c.includes('b')
+      )
+        c.push('b');
+    }
+    return c.length ? c.join(' ') : null;
+  }
+
+  function visite(el, dessous, prof, parentR, cadre, couvert) {
     for (const x of el.children) {
       if (x.matches(cfg.ignore)) continue;
       const deja = fait.get(x);
       if (deja && deja.gen === gen) {
-        visite(x, deja.sous, prof + (deja.boite ? 1 : 0), deja.r);
+        visite(x, deja.sous, prof + (deja.boite ? 1 : 0), deja.r, deja.boite ? x : cadre, couvert || deja.couvre);
         continue;
       }
       if (!x.getClientRects().length) continue; // caché : décidé quand il apparaîtra
       const cs = getComputedStyle(x);
       if (x.hasAttribute('data-niv')) x.removeAttribute('data-niv'); // nouvelle décision (jour / nuit) : on relit le fond d'origine
+      if (x.hasAttribute('data-niv-socle')) x.removeAttribute('data-niv-socle');
       const o = { fond: x.hasAttribute('data-niv') ? null : getComputedStyle(x).backgroundColor, ombre: cs.boxShadow };
       if (x.hasAttribute('data-niv-boite') || x.hasAttribute('data-niv-plat') || x.hasAttribute('data-niv-donnee')) {
         x.removeAttribute('data-niv-boite');
@@ -132,7 +197,10 @@
       const grand = L >= 120 && H >= 40;
       const trait = parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderLeftWidth) > 0;
       const neutre = !!fond && (!!ton(fond) || proche(fond, dessous));
-      const etat = x.matches('[aria-current]:not([aria-current="false"]), [aria-selected="true"]'); // navigation choisie : pas une boîte
+      // navigation choisie (elle-même, ou la ligne qui contient le bouton choisi) : pas une boîte
+      const etat = x.matches(
+        ':is([aria-current]:not([aria-current="false"]), [aria-selected="true"]), :has(> :is([aria-current]:not([aria-current="false"]), [aria-selected="true"]))'
+      );
       // bandeau collé en haut d'une sous-boîte, sur toute sa largeur (en-tête) : il en fait partie
       const bandeau =
         prof > 0 &&
@@ -179,14 +247,57 @@
       marque(x, 'data-niv', niv);
       // ombres, règle fixe : seules les boîtes principales et les boutons en ont une
       marque(x, 'data-niv-boite', boite && !principale ? '' : null);
+      if (x.hasAttribute('data-niv-colle')) x.removeAttribute('data-niv-colle');
+      // mesuré une fois le trait posé : la sous-boîte et sa voisine ont leur taille définitive
+      if (boite && !principale) marque(x, 'data-niv-colle', colles(x, x.getBoundingClientRect(), cadre));
       marque(x, 'data-niv-plat', ombre && !boite && !(inter && !carte) ? '' : null);
       marque(x, 'data-niv-donnee', donnee ? '' : null);
-      fait.set(x, { gen, sous, boite, r });
-      visite(x, sous, prof + (boite ? 1 : 0), r);
+      // rien posé sur l'arrière-plan : un texte ou un bouton hors de toute boîte (aucun fond uni au-dessus) est noté,
+      // puis mis dans une boîte après le parcours (voir socles) ; ce qui a un fond (carte, bouton plein, image) couvre
+      // ce qu'il contient. Un fond identique à l'arrière-plan (conteneur pendant le glissement d'une page) ne couvre rien.
+      const image = cs.backgroundImage && cs.backgroundImage !== 'none';
+      const vu = niv === 't' ? null : niv ? couleur(niv) : fond;
+      // le bandeau d'en-tête a un fond uni qui masque le motif, même s'il a la couleur de l'arrière-plan
+      const couvre = (!!vu && (!egal(vu, fondAppli) || x.matches('header, .top, #top, .page-h'))) || image;
+      const texte = [...x.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+      if (!couvert && !couvre && (texte || inter) && L >= 4 && H >= 4) orphelins.push(x);
+      fait.set(x, { gen, sous, boite, r, couvre, plein: couvre && grand });
+      visite(x, sous, prof + (boite ? 1 : 0), r, boite ? x : cadre, couvert || couvre);
     }
   }
 
-  let prevu = 0;
+  let prevu = 0,
+    fondAppli = null,
+    orphelins = [];
+  /* boîtes « naturelles » : un bloc prévu pour être une carte (même s'il est transparent ici), une ligne, une section */
+  const BLOC =
+    ':is(.card, .post, .rec, .lis, .li, .item, [class*="card"], [class*="tile"], section, aside, article, li)';
+  /* un orphelin va dans le bloc naturel le plus proche qui ne contient pas déjà de carte ; à défaut, dans sa propre boîte */
+  function socles() {
+    const plein = new Map();
+    const aDesCartes = el => {
+      if (!plein.has(el))
+        plein.set(
+          el,
+          [...el.querySelectorAll('*')].some(d => (fait.get(d) || {}).plein)
+        );
+      return plein.get(el);
+    };
+    for (const o of orphelins) {
+      if (!o.isConnected || o.closest('[data-niv-socle]')) continue;
+      let cible = o;
+      for (let p = o.parentElement; p && !p.matches(cfg.racines); p = p.parentElement) {
+        const f = fait.get(p);
+        if (f && f.couvre) break;
+        if (p.matches(BLOC) && !aDesCartes(p)) {
+          cible = p;
+          break;
+        }
+      }
+      marque(cible, 'data-niv-socle', cible === o ? '' : 'bloc');
+    }
+    orphelins = [];
+  }
   function passe() {
     prevu = 0;
     if (!A) tons();
@@ -195,8 +306,18 @@
       const cs = getComputedStyle(rac);
       let d = rgb(cs.backgroundColor);
       for (let p = rac.parentElement; !d && p; p = p.parentElement) d = rgb(getComputedStyle(p).backgroundColor);
-      visite(rac, d || [255, 255, 255], 0, rac.getBoundingClientRect());
+      // une fenêtre (feuille, boîte de dialogue) est déjà une boîte ; la page (#main, main) est l'arrière-plan de l'appli
+      fondAppli = d || [255, 255, 255];
+      visite(
+        rac,
+        d || [255, 255, 255],
+        0,
+        rac.getBoundingClientRect(),
+        undefined,
+        rac.matches('.sheet, .modal-box, dialog')
+      );
     });
+    socles();
   }
   const plus_tard = () => {
     if (!prevu) prevu = requestAnimationFrame(passe);

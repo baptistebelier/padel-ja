@@ -2,7 +2,7 @@
 
 À lire au début de chaque session (Claude ou Codex), puis à tenir à jour à la fin : ce qui est fait, ce qui reste,
 les décisions prises. Court et factuel ; le détail est dans le code et l'historique git.
-Dernière mise à jour : 27/11/2026.
+Dernière mise à jour : 28/11/2026.
 
 ## Comment on travaille
 - Applis : /Pista (juges-arbitres, `public/`), /Buvette (club, `club/index.html`), /Dojo (enseignants, `club/coach.html`).
@@ -29,9 +29,17 @@ Revue (page privée) : https://claude.ai/artifact/LsVW48RwUKLzoEbUwsa1bt — rè
   du club » `.page-h`), heures du planning en 13 px, nom non répété dans les fiches élève et groupe (Dojo),
   pictogrammes décoratifs en contour (Dojo `.tile`, Buvette `.bvtile`, Pista `.kpi .ico`), pastilles de niveau
   neutres, bandeau « adhérents » neutre et Agenda moins rose (Buvette).
-  Reste : bandeau d'en-tête uniforme vérifié sur toutes les pages des 3 applis ; échelle d'espacement commune
-  (4·8·12·16·24·32 ; carte 20 px, 16 au téléphone ; 16 entre cartes ; 24 entre sections) ; « Un seul bouton plein
-  par zone » écran par écran.
+  Reste (mis de côté par Baptiste le 27/11) : échelle d'espacement commune (4·8·12·16·24·32 ; carte 20 px, 16 au
+  téléphone ; 16 entre cartes ; 24 entre sections). Relevé actuel : cartes /Buvette 14 px, /Dojo 10 à 18, /Pista 22 ;
+  écarts entre cartes surtout 12. Un essai /Buvette seule a été retiré pour ne pas l'envoyer à moitié.
+  Fait le 28/11 : bandeau d'en-tête vérifié sur les 3 applis (même hauteur, même fond, jusqu'au bord ; Programmation
+  /Pista passe à deux lignes à 1024 px seulement) ; un seul bouton plein par zone vérifié ; par Codex : nombre
+  d'élèves en pastille à 8 px de l'horaire (Groupes /Dojo), prochaine séance en citron et séances faites neutres
+  (fiche groupe /Dojo), bandeau « Mode démo » neutre et fin (/Pista), choix d'apparence segmentés neutres (Profil /Pista).
+  Nouvelle règle de Baptiste (28/11) : rien posé directement sur l'arrière-plan (voir regles-design.md) — moteur
+  commun : `data-niv-socle` (bloc naturel encadré, sinon l'élément seul) ; un seul trait entre boîtes collées
+  (`data-niv-colle`) ; ligne choisie d'une liste à plat. Agenda /Buvette : la grande boîte `.bvbox.bvagb` a retrouvé
+  son fond (contour en ombre intérieure pour garder les largeurs testées).
   Fait le 27/11 (après-midi) : Bar /Buvette (bureau) — Carte / Gestion en intercalaires collés à une boîte
   `.bar-corps` (`.bar-tabs` ajouté au moteur des intercalaires) ; Groupes /Buvette — le « … » de chaque ligne laisse
   place à l'appui long (ou clic droit) sur la ligne (`data-lp-tout` dans `app/6-gestes.js`), « … » visible seulement
