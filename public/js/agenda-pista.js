@@ -9,6 +9,7 @@
     .then(r => r.json().then(j => { if (!r.ok) throw new Error(j.error || 'Erreur'); return j; }));
   function peindre(e) {
     const b = $('#gaBody'); if (!b) return;
+    if (e.invite) { const c = $('#gaCard'); if (c) c.hidden = true; return; }
     if (!e.dispo) { b.innerHTML = '<p class="muted small">L’envoi vers Google Agenda n’est pas encore activé sur /RAM.</p>'; return; }
     if (e.cal) {
       b.innerHTML = `<dl class="dl"><dt>Agenda relié</dt><dd>${esc(e.cal)}</dd><dt>Événements à venir</dt><dd>${e.evenements}</dd>${e.at ? `<dt>Dernière mise à jour</dt><dd>${esc(new Date(e.at).toLocaleString('fr-FR'))}</dd>` : ''}</dl>${e.erreur ? `<p class="msg err">${esc(e.erreur)} : nouvel essai automatique.</p>` : ''}<button class="btn ghost sm" type="button" id="gaOff">Délier cet agenda</button>`;

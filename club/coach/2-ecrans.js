@@ -525,6 +525,40 @@ setInterval(() => {
     el.style.top = ((m - lo * 60) / 60) * +el.dataset.h + 'px';
   });
 }, 30000);
+/* placement des événements d'une journée (séances, créneaux, tournois /Pista), recalculé à chaque affichage :
+   seuls ceux qui se chevauchent se partagent la largeur (groupe), chacun s'étire sur les colonnes libres à sa droite
+   (Baptiste, 29/11/2026 : une boîte prend toute la largeur disponible à son créneau). Pose lane, span et nb. */
+function coPlace(items) {
+  const l = items.slice().sort((a, b) => a.du - b.du || b.au - a.au);
+  let groupe = [],
+    fin = -1;
+  const ferme = () => {
+    const lanes = [];
+    groupe.forEach(it => {
+      let k = lanes.findIndex(f => f <= it.du);
+      if (k < 0) k = lanes.length;
+      lanes[k] = it.au;
+      it.lane = k;
+    });
+    const nb = Math.max(1, lanes.length);
+    groupe.forEach(it => {
+      it.nb = nb;
+      it.span = 1;
+      for (let k = it.lane + 1; k < nb; k++) {
+        if (groupe.some(o => o !== it && o.lane === k && o.du < it.au && o.au > it.du)) break;
+        it.span++;
+      }
+    });
+    groupe = [];
+  };
+  l.forEach(it => {
+    if (groupe.length && it.du >= fin) ferme();
+    groupe.push(it);
+    fin = Math.max(groupe.length > 1 ? fin : -1, it.au);
+  });
+  if (groupe.length) ferme();
+  return items;
+}
 function coPlanJour() {
   const d = S.pl.j || TODAY,
     l = coSessions(d, d, '', 1),
@@ -536,29 +570,28 @@ function coPlanJour() {
       .concat(crs.flatMap(c => [c.du, c.au])),
     lo = Math.floor(Math.min(8 * 60, ...bornes) / 60),
     hi = Math.ceil(Math.max(20 * 60, ...bornes) / 60),
-    y = m => ((m - lo * 60) / 60) * CO_H,
-    lanes = [];
-  // deux cours en même temps : côte à côte
+    y = m => ((m - lo * 60) / 60) * CO_H;
+  // séances, créneaux et tournois placés ensemble : côte à côte seulement s'ils se chevauchent
   const blocs = l.map(x => {
-    const du = hMin(hAt(x.g, x.d)),
-      au = du + durMin(durAt(x.g, x.d));
-    let n = lanes.findIndex(fin => fin <= du);
-    if (n < 0) n = lanes.length;
-    lanes[n] = au;
-    return { x, du, au, n };
-  });
-  // créneaux (administratif, réunion…) : à côté des cours s'ils tombent en même temps
-  const crb = crs.map(c => {
-    let n = lanes.findIndex(fin => fin <= c.du);
-    if (n < 0) n = lanes.length;
-    lanes[n] = c.au;
-    return { c, n };
-  });
-  const nb = Math.max(1, lanes.length);
+      const du = hMin(hAt(x.g, x.d));
+      return { x, du, au: du + durMin(durAt(x.g, x.d)) };
+    }),
+    crb = crs.map(c => ({ c, du: c.du, au: c.au })),
+    place = b =>
+      `left:calc(44px + (100% - 48px) * ${b.lane} / ${b.nb});width:calc((100% - 48px) * ${b.span} / ${b.nb} - 2px)`;
+  coPlace(blocs.concat(crb));
   let lignes = '';
   for (let h = lo; h < hi; h++)
     lignes += `<div class="cogh" style="top:${(h - lo) * CO_H}px"><span>${h} h</span></div>`;
-  return `<div class="pad covuej">${coPlanTools()}<div class="card coweek" style="display:flex"><button class="ib" data-a="coJour" data-n="-1" aria-label="Jour précédent">${ic('back')}</button><span class="grow" style="text-align:center"><b>${DAYS[coDow(d)]} ${+d.slice(8)} ${MO[+d.slice(5, 7) - 1]}</b><br><span class="muted small">${d === TODAY ? "Aujourd'hui · " : ''}${plural(l.filter(x => !isCx(x.g, x.d)).length, 'séance')}</span></span><button class="ib flip" data-a="coJour" data-n="1" aria-label="Jour suivant">${ic('back')}</button></div>${coCollHtml(d)}<div class="card cogrid" style="height:${(hi - lo) * CO_H}px">${lignes}${d === TODAY ? coNow(lo, hi, CO_H, 'left:44px;right:4px') : ''}${libres.map(p => `<div class="cogfree" style="top:${y(p.du)}px;height:${y(p.au) - y(p.du)}px"><span>Libre${p.lieu ? ' · ' + esc(p.lieu) : ''}</span></div>`).join('')}${blocs.map(({ x, du, au, n }) => `<button class="cogb${isCx(x.g, x.d) ? ' cx' : ''}" data-a="open" data-v="seance" data-id="${sesKey(x.g, x.d)}" style="top:${y(du)}px;height:${y(au) - y(du)}px;left:calc(44px + (100% - 48px) * ${n} / ${nb});width:calc((100% - 48px) / ${nb} - 2px)"><b>${esc(hAt(x.g, x.d))}${isCx(x.g, x.d) ? ' · annulé' : ''}</b> ${esc(x.g.name)}</button>`).join('')}${crb.map(({ c, n }) => crBloc(c, d, `top:${y(c.du)}px;height:${y(c.au) - y(c.du)}px;left:calc(44px + (100% - 48px) * ${n} / ${nb});width:calc((100% - 48px) / ${nb} - 2px)`)).join('')}</div></div>`;
+  return `<div class="pad covuej">${coPlanTools()}<div class="card coweek" style="display:flex"><button class="ib" data-a="coJour" data-n="-1" aria-label="Jour précédent">${ic('back')}</button><span class="grow" style="text-align:center"><b>${DAYS[coDow(d)]} ${+d.slice(8)} ${MO[+d.slice(5, 7) - 1]}</b><br><span class="muted small">${d === TODAY ? "Aujourd'hui · " : ''}${plural(l.filter(x => !isCx(x.g, x.d)).length, 'séance')}</span></span><button class="ib flip" data-a="coJour" data-n="1" aria-label="Jour suivant">${ic('back')}</button></div>${coCollHtml(d)}<div class="card cogrid" style="height:${(hi - lo) * CO_H}px">${lignes}${d === TODAY ? coNow(lo, hi, CO_H, 'left:44px;right:4px') : ''}${libres.map(p => `<div class="cogfree" style="top:${y(p.du)}px;height:${y(p.au) - y(p.du)}px"><span>Libre${p.lieu ? ' · ' + esc(p.lieu) : ''}</span></div>`).join('')}${blocs
+    .map(b => [b, b.x, b.du, b.au])
+    .map(
+      ([b, x, du, au]) =>
+        `<button class="cogb${isCx(x.g, x.d) ? ' cx' : ''}" data-a="open" data-v="seance" data-id="${sesKey(x.g, x.d)}" style="top:${y(du)}px;height:${y(au) - y(du)}px;${place(b)}"><b>${esc(hAt(x.g, x.d))}${isCx(x.g, x.d) ? ' · annulé' : ''}</b> ${esc(x.g.name)}</button>`
+    )
+    .join(
+      ''
+    )}${crb.map(b => crBloc(b.c, d, `top:${y(b.du)}px;height:${y(b.au) - y(b.du)}px;${place(b)}`)).join('')}</div></div>`;
 }
 /* ---------- vue mois : chaque jour, ses cours ; toucher un jour l'ouvre ---------- */
 function coPlanMois() {
@@ -618,8 +651,8 @@ function coPlanning() {
     lo = Math.floor(Math.min(8 * 60, ...bornes) / 60),
     hi = Math.ceil(Math.max(20 * 60, ...bornes) / 60),
     y = m => ((m - lo * 60) / 60) * CO_HW,
-    pos = (i, a = 0, b = 1) =>
-      `left:calc(var(--cowg) + (100% - var(--cowg)) * ${(i + a / b) / 7});width:calc((100% - var(--cowg)) / ${7 * b} - 2px)`;
+    pos = (i, a = 0, b = 1, s = 1) =>
+      `left:calc(var(--cowg) + (100% - var(--cowg)) * ${(i + a / b) / 7});width:calc((100% - var(--cowg)) * ${s} / ${7 * b} - 2px)`;
   let lignes = '';
   for (let h = lo; h < hi; h++)
     lignes += `<div class="cogh" style="top:${(h - lo) * CO_HW}px"><span>${h} h</span></div>`;
@@ -639,25 +672,14 @@ function coPlanning() {
       .join(''),
     corps = jours
       .map((d, i) => {
-        const lanes = [],
-          blocs = l
+        const blocs = l
             .filter(x => x.d === d)
-            .sort((p, q) => hMin(hAt(p.g, p.d)) - hMin(hAt(q.g, q.d)))
             .map(x => {
-              const du = hMin(hAt(x.g, x.d)),
-                au = du + durMin(durAt(x.g, x.d));
-              let v = lanes.findIndex(fin => fin <= du);
-              if (v < 0) v = lanes.length;
-              lanes[v] = au;
-              return { x, du, au, v };
+              const du = hMin(hAt(x.g, x.d));
+              return { x, du, au: du + durMin(durAt(x.g, x.d)) };
             }),
-          crb = crsJ[i].map(c => {
-            let v = lanes.findIndex(fin => fin <= c.du);
-            if (v < 0) v = lanes.length;
-            lanes[v] = c.au;
-            return { c, v };
-          }),
-          nb = Math.max(1, lanes.length);
+          crb = crsJ[i].map(c => ({ c, du: c.du, au: c.au }));
+        coPlace(blocs.concat(crb));
         return (
           libres[i]
             .map(
@@ -667,12 +689,14 @@ function coPlanning() {
             .join('') +
           blocs
             .map(
-              ({ x, du, au, v }) =>
-                `<button class="cogb cowb${isCx(x.g, x.d) ? ' cx' : ''}" data-a="open" data-v="seance" data-id="${sesKey(x.g, x.d)}" aria-label="${esc(x.g.name)}, ${DAYS[coDow(d)]} ${+d.slice(8)} à ${esc(hAt(x.g, x.d))}${isCx(x.g, x.d) ? ', annulé' : ''}" style="top:${y(du)}px;height:${y(au) - y(du) - 1}px;${pos(i, v, nb)}"><b>${esc(hAt(x.g, x.d))}</b> ${esc(x.g.name)}</button>`
+              ({ x, du, au, lane, nb, span }) =>
+                `<button class="cogb cowb${isCx(x.g, x.d) ? ' cx' : ''}" data-a="open" data-v="seance" data-id="${sesKey(x.g, x.d)}" aria-label="${esc(x.g.name)}, ${DAYS[coDow(d)]} ${+d.slice(8)} à ${esc(hAt(x.g, x.d))}${isCx(x.g, x.d) ? ', annulé' : ''}" style="top:${y(du)}px;height:${y(au) - y(du) - 1}px;${pos(i, lane, nb, span)}"><b>${esc(hAt(x.g, x.d))}</b> ${esc(x.g.name)}</button>`
             )
             .join('') +
           crb
-            .map(({ c, v }) => crBloc(c, d, `top:${y(c.du)}px;height:${y(c.au) - y(c.du) - 1}px;${pos(i, v, nb)}`, 1))
+            .map(b =>
+              crBloc(b.c, d, `top:${y(b.du)}px;height:${y(b.au) - y(b.du) - 1}px;${pos(i, b.lane, b.nb, b.span)}`, 1)
+            )
             .join('')
         );
       })

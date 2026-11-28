@@ -2038,7 +2038,10 @@ const server = http.createServer(async (req, res) => {
     }
     // /Pista : ses tournois et animations dans un agenda Google à part (pas celui de /Dojo)
     if (p === '/api/pista/google-agenda') {
-      const u = await currentUser(req); if (!u || u.guest) return json(res, 401, { error: 'Connexion requise' });
+      const u = await currentUser(req);
+      // un visiteur (démo) : la carte du Profil se masque, sans erreur dans la console
+      if ((!u || u.guest) && req.method === 'GET') return json(res, 200, { dispo: false, invite: true });
+      if (!u || u.guest) return json(res, 401, { error: 'Connexion requise' });
       if (req.method === 'GET') return json(res, 200, await googleAgenda.pista.etat(u.id));
       if (req.method === 'DELETE') return json(res, 200, await googleAgenda.pista.delier(u.id));
       if (req.method === 'POST') {
