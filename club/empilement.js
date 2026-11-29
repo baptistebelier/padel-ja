@@ -369,7 +369,7 @@
    - l'intercalaire actif a le fond de la boîte à laquelle il est collé ; les autres sont un peu plus foncés ;
    - contour noir toujours, actif ou non ; petit liseré de la couleur de l'appli en haut de l'actif ;
    - chacun a un pictogramme et un titre ; à partir de 4 intercalaires, seul le pictogramme des inactifs reste,
-     le titre ne s'affiche que sur l'actif ;
+     le titre ne s'affiche que sur l'actif (de même dès qu'une barre plus courte déborde) ;
    - on touche un pictogramme pour l'ouvrir, ou on glisse le doigt d'un intercalaire à l'autre.
    ========================================================================= */
 (function () {
@@ -448,7 +448,8 @@
     [/sponsor|partenaires?/, 'heart'],
     [/r[ée]sultats?|palmar|classement/, 'trophy'],
     [/liste|tous|toutes/, 'list'],
-    [/parties?/, 'ball'],
+    [/parties?|matchs?/, 'ball'],
+    [/points?/, 'trend'],
     [/tournois?/, 'medal'],
     [/inscriptions?/, 'pen'],
     [/tirage/, 'shuffle'],
@@ -501,7 +502,17 @@
       const onglets = [...b.children].filter(x => x.matches('button, a, [role="tab"]'));
       if (onglets.length < 2) return;
       if (!b.hasAttribute('data-onglets')) b.setAttribute('data-onglets', '');
-      const compact = onglets.length >= 4;
+      // compact dès 4 intercalaires, ou plus tôt quand la barre ne tient pas dans sa largeur (téléphone) :
+      // la largeur qu'il lui faudrait est gardée pour revenir aux titres quand l'écran s'élargit
+      let compact = onglets.length >= 4;
+      if (!compact) {
+        const large = +b.dataset.ongLarge || 0;
+        if (b.hasAttribute('data-compact')) compact = !(large && b.clientWidth >= large);
+        else if (b.scrollWidth > b.clientWidth + 1) {
+          b.dataset.ongLarge = b.scrollWidth;
+          compact = true;
+        }
+      }
       if (compact !== b.hasAttribute('data-compact')) b.toggleAttribute('data-compact', compact);
       const f = fondDessous(b);
       if (f && b.style.getPropertyValue('--ong-fond') !== f) b.style.setProperty('--ong-fond', f);
@@ -592,6 +603,7 @@
       attributeFilter: ['style', 'class', 'data-theme', 'data-style']
     });
     addEventListener('click', () => queueMicrotask(lance));
+    addEventListener('resize', () => requestAnimationFrame(lance));
     lance();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarre);
