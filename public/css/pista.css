@@ -1010,6 +1010,8 @@ button.urow { background: var(--c-surface-2); }
 .r-itabs > button { box-shadow: none; transform: none; }
 .r-itabs > button:active:not(:disabled) { transform: none; }
 .r-itabs + .card, .r-itabs + section.card { position: relative; z-index: 0; }
+/* dans une colonne espacée (Administration…), l'intercalaire reste collé à sa boîte : on annule l'écart de la colonne sous la barre */
+:is(.ps-bmain, .ps-bside) > .r-itabs { margin-bottom: calc(-1 * var(--s5) - var(--bw)); }
 /* pastille de compte (r-pastille) dans le sous-menu ; point citron sur Direct quand un match se joue */
 nav#nav .r-sub__it .r-pastille { margin-left: auto; }
 nav#nav .r-sub__it .ps-dot { margin-left: auto; width: 12px; height: 12px; flex: none; border: var(--bw) solid var(--c-ink); border-radius: var(--rad-pill); background: var(--c-lime); }
