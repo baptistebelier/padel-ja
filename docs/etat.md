@@ -35,7 +35,9 @@ Dernière mise à jour : 29/11/2026.
   libres (engine.js, le repos devient une alerte).
 - Tournois et animations /Pista : dans le planning /Dojo (bordeaux, lecture seule), durée réelle dans l'agenda
   /Buvette, et agenda Google à part réglé dans le Profil /Pista (`googleAgenda.pista`, `/api/pista/google-agenda`).
-- À vérifier : un test d'écran /Pista (texte sous 12 px ou débordement à 360 px) échouait juste avant l'envoi.
+- Vérifié le 29/11 au soir : les 121 tests d'écran et les 418 tests passent sur main. Le test /Pista (12 px, 360 px)
+  passe ; le test « Intercalaires collés » a échoué une fois au hasard (« S is not defined », page rechargée en cours
+  de route) puis passe : son message d'erreur nomme désormais l'appli, l'onglet et la largeur.
 
 ## En cours : revue design des 3 applis
 Revue (page privée) : https://claude.ai/artifact/LsVW48RwUKLzoEbUwsa1bt — règles figées : `docs/regles-design.md`.

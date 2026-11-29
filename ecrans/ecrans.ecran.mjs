@@ -4042,7 +4042,7 @@ test('Intercalaires : collés au contenu (écart nul) à 390 et 1280 px, aucune 
       await page.waitForTimeout(1200);
       await page.evaluate(() => document.querySelector('.ram-splash')?.remove());
       for (const t of tabs) {
-        await page.evaluate(t => { S.tab = t; S.stack = []; render(true); }, t);
+        await page.evaluate(t => { S.tab = t; S.stack = []; render(true); }, t).catch(x => { throw new Error(`${url} onglet ${t} à ${largeur} px (${page.url()}) : ${x.message}`); });
         await page.waitForTimeout(350);
         const l = await page.evaluate(() => [...document.querySelectorAll('#main > .seg')].filter(s => s.getBoundingClientRect().height).map(s => {
           const b = s.querySelector('button[aria-selected="true"]') || s.querySelector('button'), r = b.getBoundingClientRect(), cs = getComputedStyle(s);
