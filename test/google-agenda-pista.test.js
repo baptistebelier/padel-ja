@@ -49,8 +49,10 @@ test('Pista : pas le même agenda que /Dojo, et un tournoi enregistré relance l
   await m.gag.pista.relier('u1', CAL_PISTA);
   m.taches.file.length = 0;
   await m.store.saveTournament({ id: 't1', owner: 'u1' });
-  await new Promise(r => setTimeout(r, 80));
-  assert.ok(m.taches.file.some(x => x.k === 'gagenda-pista' && x.p.uid === 'u1'), 'mise à jour prévue');
+  // la tâche est prévue juste après l'enregistrement : on l'attend (jusqu'à 3 s sur une machine lente)
+  const prevue = () => m.taches.file.some(x => x.k === 'gagenda-pista' && x.p.uid === 'u1');
+  for (let i = 0; i < 300 && !prevue(); i++) await new Promise(r => setTimeout(r, 10));
+  assert.ok(prevue(), 'mise à jour prévue');
   assert.equal((await m.gag.pista.etat('u1')).cal, CAL_PISTA);
   await m.gag.pista.delier('u1');
   assert.equal((await m.gag.pista.etat('u1')).cal, '');
