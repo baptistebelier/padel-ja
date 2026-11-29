@@ -21,6 +21,7 @@ Dernière mise à jour : 29/11/2026.
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
 ## Fait le 29/11 (mis en ligne)
+- /Pista tableau de bord, tournoi en cours : « Ouvrir le tournoi » en grand, « Saisir un score » et « Écran TV » en pictogrammes sur la même ligne (.ps-curact).
 - /Pista Administration : les intercalaires restent collés à leur boîte (écart de la colonne .ps-bmain annulé sous la barre).
 - Règle commune des intercalaires (club/empilement.js, 3 applis) : une barre de moins de 4 intercalaires passe aussi en compact quand elle déborde de sa largeur (Statistiques /Pista au téléphone) ; pictos « matchs » (balle) et « points » (courbe).
 - /Pista au téléphone : toutes les fenêtres (Nouveau tournoi, fiche du compte, fenêtres du tournoi interne, match…) remontent du bas comme /Buvette, 88 % de l'écran au plus (fin de pista.css).

@@ -1683,3 +1683,9 @@ body.editor-page main > .top { margin-left: calc(-1 * var(--s6)); margin-right: 
   body .in-modal { place-items: end stretch; padding: 0; }
   body .in-modal > div { width: 100%; max-height: calc(88dvh - env(safe-area-inset-top, 0px)); overflow: auto; border-radius: 0; padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); animation: sheetUp .28s cubic-bezier(.2, .9, .3, 1); }
 }
+
+/* Tableau de bord, tournoi en cours : « Ouvrir le tournoi » en grand, score et écran TV en simples pictogrammes sur la même ligne */
+.ps-curact { display: flex; gap: var(--s2); margin-top: 16px; align-items: stretch; }
+.ps-curact .btn.primary { flex: 1 1 auto; min-width: 0; justify-content: center; white-space: nowrap; padding-left: 12px; padding-right: 12px; gap: 8px; }
+.ps-curact .btn.sq { flex: none; width: 48px; padding: 0; justify-content: center; }
+.ps-curact .btn.sq svg { margin: 0; }

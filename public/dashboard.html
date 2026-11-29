@@ -128,7 +128,7 @@
         <div class="hero-stats"><div><b>${cur.kind === 'animation' || cur.type === 'interne' ? cur.players || 0 : cur.pairs || 0}</b><span>${cur.kind === 'animation' || cur.type === 'interne' ? 'joueurs inscrits' : 'paires inscrites' + (cur.maxPairs ? ' · ' + cur.maxPairs + ' places' : '')}</span></div><div><b>${cur.done}/${cur.matches}</b><span>matchs joués</span></div><div><b id="curCourtsN">–</b><span>terrains</span></div></div>
         ${cur.drawn ? `<div class="prog"><i style="width:${pct}%"></i></div>` : ''}
         <div class="ps-courts" id="curCourts" hidden></div>
-        <div class="phead-act" style="margin-top:16px"><a class="btn primary" href="/t/${cur.id}">${pic(P.open)}Ouvrir le tournoi</a><a class="btn" href="/t/${cur.id}/remote" target="_blank">${pic(P.score)}Saisir un score</a><a class="btn" href="/t/${cur.id}/tv" target="_blank">${pic(P.tv)}Écran TV</a></div></div>`;
+        <div class="ps-curact"><a class="btn primary" href="/t/${cur.id}">${pic(P.open)}Ouvrir le tournoi</a><a class="btn sq" href="/t/${cur.id}/remote" target="_blank" aria-label="Saisir un score" title="Saisir un score">${pic(P.score)}</a><a class="btn sq" href="/t/${cur.id}/tv" target="_blank" aria-label="Écran TV" title="Écran TV">${pic(P.tv)}</a></div></div>`;
       if (cur.kind !== 'animation' && cur.type !== 'interne' && !info.copie) courts(cur);
     } else {
       $('#current').innerHTML = `<div style="position:relative;z-index:1"><span class="eyebrow">Tournoi en cours</span><h2>Aucun tournoi ouvert</h2><p>Créez votre prochain tournoi en partant d'un modèle.</p>
