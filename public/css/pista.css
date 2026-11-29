@@ -1680,6 +1680,8 @@ body.editor-page main > .top { margin-left: calc(-1 * var(--s6)); margin-right: 
   dialog.nvdlg { margin: auto 0 0; width: 100%; max-width: 100%; max-height: calc(88dvh - env(safe-area-inset-top, 0px)); border-bottom: 0; border-left: 0; border-right: 0; box-shadow: 0 -4px 0 var(--c-ink); padding: 18px var(--s4) calc(18px + env(safe-area-inset-bottom, 0px)); animation: sheetUp .28s cubic-bezier(.2, .9, .3, 1); }
   dialog.nvdlg::backdrop { background: color-mix(in srgb, var(--c-dark) 65%, transparent); }
   .pmodal-box, .modal-box, .modal.ps-side .modal-box { max-height: calc(88dvh - env(safe-area-inset-top, 0px)); }
+  /* au-dessus de la barre du bas (z-index 90), et sans le décalage du menu latéral, qui n'existe pas au téléphone */
+  body .modal, body .pmodal, body.has-rail .modal { left: 0; z-index: 95; }
   body .in-modal { place-items: end stretch; padding: 0; }
   body .in-modal > div { width: 100%; max-height: calc(88dvh - env(safe-area-inset-top, 0px)); overflow: auto; border-radius: 0; padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); animation: sheetUp .28s cubic-bezier(.2, .9, .3, 1); }
 }
