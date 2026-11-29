@@ -1343,7 +1343,9 @@ input.ps-set::-webkit-inner-spin-button, input.ps-set::-webkit-outer-spin-button
 .ps-fside .tpl p { grid-column: 1; }
 .ps-fside .tpl .btns { grid-column: 2; grid-row: 1 / span 2; margin: 0; flex-wrap: nowrap; }
 .ps-fside .tpl.cur [data-apply] { background: var(--c-lime); color: var(--c-dark); }
-#tsecTabs.r-itabs { display: flex; }
+/* intercalaires de la fiche tournoi : seulement là où ils servent (ordinateur, iPad en paysage) ; au téléphone, les parties s'empilent et se replient */
+#tsecTabs.r-itabs { display: none; }
+@media (hover: hover) and (pointer: fine) and (min-width: 721px), (min-width: 1101px) { #tsecTabs.r-itabs { display: flex; } }
 #tsecTabs .tsec-tab span:empty { display: none; }
 /* 2 · Tirage : poules côte à côte (rang, paire, TS rose, poids), têtes de série en pastilles roses */
 .tag.ps-valid { background: var(--c-green); color: var(--c-dark); box-shadow: none; padding: 1px 8px; font-size: 12px; }
