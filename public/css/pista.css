@@ -1635,6 +1635,7 @@ body.editor-page .top { top: 0; z-index: 30; padding-top: calc(var(--s5) + env(s
    fond, toute la largeur (marges négatives jusqu'aux bords), collé en haut */
 .acct .page-h { position: sticky; top: 0; z-index: 30; margin: calc(-1 * (var(--s5) + env(safe-area-inset-top, 0px))) calc(-1 * var(--s6)) var(--s5); padding: calc(var(--s5) + env(safe-area-inset-top, 0px)) var(--s6) var(--s4); background: var(--c-bg); }
 .acct .page-h h1 { font: 400 48px/1 var(--f-display); text-transform: uppercase; margin: 0; }
+.acct .ch-note { margin: 0 0 var(--s4); max-width: 70ch; }
 @media (max-width: 720px) { .acct .page-h { margin: calc(-1 * var(--s4)) calc(-1 * var(--s4)) var(--s4); padding: calc(var(--s3) + env(safe-area-inset-top, 0px)) var(--s4) var(--s3); } }
 /* éditeur de tournoi : le bandeau d'en-tête va jusqu'aux bords de la zone principale (la marge passe à l'intérieur du bandeau) */
 body.editor-page main > .top { margin-left: calc(-1 * var(--s6)); margin-right: calc(-1 * var(--s6)); padding-left: var(--s6); padding-right: var(--s6); }

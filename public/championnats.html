@@ -182,6 +182,7 @@
     const corps = vue === 'rec' ? retour(t.name, 'team') + recPart(r, t, ct) : vue === 'team' ? retour('Toutes les équipes', 'home') + `<p class="muted" style="margin:0 0 10px">${esc(ct ? ct.name : '')}${ct && ct.div ? ' · ' + esc(ct.div) : ''} · <button class="ib2" data-c="${t.champ}" style="text-decoration:underline">règlement et format</button></p>` + teamPart(t) : vue === 'champ' ? retour('Toutes les équipes', 'home') + champForm(c) : home();
     $('#app').innerHTML = `<div class="page-h"><span class="eyebrow">Championnats par équipes</span><h1>${vue === 'team' ? esc(t.name) : vue === 'rec' ? esc(t.name) + ' contre ' + esc(r.opp) : vue === 'champ' ? esc(c.name) : 'Équipes du club'}</h1>
       ${clubs.length > 1 ? `<label style="max-width:320px">Club<select id="ch-club">${clubs.map(x => `<option value="${x.id}" ${x.id === club.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : ''}</div>
+      ${vue === 'home' ? '<p class="muted ch-note">Tout ce que vous réglez ici est aussitôt dans /Buvette : agenda des équipes, convocations, réponses, résultats et statistiques de chaque joueur.</p>' : ''}
       <div class="grid ch-ecran${vue === 'home' ? ' ps-wide' : ''}">${corps}</div>`;
     scrollTo(0, 0);
     bind(c, t, r);
