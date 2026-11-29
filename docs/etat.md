@@ -21,6 +21,7 @@ Dernière mise à jour : 29/11/2026.
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
 ## Fait le 29/11 (mis en ligne)
+- /Buvette Agenda : un collectif n'apparaît plus en double (sa publication + la séance créée par le serveur, cours.nv) ; séance au planning → la séance seule, séance annulée faute de minimum → la ligne du collectif seule (ui/4-agenda.js).
 - Notifications /Dojo et /Pista réglables par appli et par compte (lib/webpush.js CATEGORIES, route /api/ram/push/reglages) : /Dojo 7 catégories (Réglages > Mes notifications), /Pista 3 (Profil > Sur cet appareil). Une catégorie coupée ne sonne plus, la cloche la garde. Les notifications enseignant ne dépendent plus des réglages club de /Buvette (lib/pushnotif.js). Diagnostic : elles partaient déjà vers /Dojo (étiquette coach, Apple les accepte).
 - /Dojo : les notifications restent 7 jours, lues ou non (marque « coach » gardée dans l'historique, les 7 derniers jours du serveur relus au lancement).
 - /Dojo Planning : boîte Statistiques sous chaque vue (séances, heures, élèves différents, nouveaux, formules, tournois, autres créneaux ; u2PlStats dans coach/8-ui2.js).

@@ -12,6 +12,8 @@ function planItems(iso) {
     mine = x => x === me || (M[me].kids || []).includes(x);
   GROUPS.filter(g => g.type === 'train' && trainOn(g, iso)).forEach(g => {
     const cx = (g.cancel || []).includes(iso);
+    // séance d'un collectif (créée par le serveur, g.nv = sa publication) annulée faute de minimum : la ligne du collectif la remplace
+    if (g.nv && cx) return;
     out.push({
       cat: 'ens',
       sport: g.sport,
@@ -126,7 +128,10 @@ function planMore(iso, out, me, mine) {
       });
     }
     // partie dirigée, séance collective : une ligne par date
-    if (p.kind === 'niveaux' && p.nv && (p.nv.dates || []).includes(iso)) {
+    // un collectif dont la séance de ce jour est au planning (minimum atteint, ou complet dès le départ) : la séance seule, pas de doublon
+    const auPlanning = d =>
+      GROUPS.some(g => g.type === 'train' && g.nv === p.id && g.once === d && !(g.cancel || []).includes(d));
+    if (p.kind === 'niveaux' && p.nv && (p.nv.dates || []).includes(iso) && !auPlanning(iso)) {
       const nv = p.nv,
         st = nvState(nv, iso),
         mineK = Object.keys(st.status).find(k => keys.includes(k.split('|')[1])),
