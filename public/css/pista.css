@@ -1693,3 +1693,34 @@ body.editor-page main > .top { margin-left: calc(-1 * var(--s6)); margin-right: 
 /* Tableau de bord, tournoi en cours : un pictogramme devant chaque chiffre */
 .hero-stats > div { display: flex; align-items: flex-start; gap: 10px; }
 .hero-stats .hs-ic { width: 26px; height: 26px; flex: none; margin-top: 1px; color: var(--c-pink); }
+
+/* Profil /Pista sur le modèle des Réglages /Dojo (29/11/2026) : une colonne, une boîte collée à ses intercalaires ;
+   identité en sous-boîte, chiffres en tuiles, puis les parties séparées par un trait (une seule ombre : la boîte) */
+.ps-pfw { max-width: 1100px; }
+.ps-pf .ps-ppane { display: flex; flex-direction: column; gap: 18px; }
+.ps-pf .ps-ppane[hidden] { display: none; }
+.ps-pfhero { padding: 18px; background: var(--c-surface-2); border: var(--bw) solid var(--c-ink); box-shadow: none; }
+.ps-pfhero > .eyebrow { display: block; margin-bottom: 12px; color: var(--c-pink); }
+.ps-pfhero .who { display: flex; align-items: center; gap: 18px; margin: 0; }
+.ps-pfhero .who > div:last-child { min-width: 0; }
+.ps-pfhero .av-wrap { position: relative; display: block; flex: none; }
+.ps-pfhero .avatar.av-edit { width: 96px; height: 96px; border-radius: 0; font: 400 34px/1 var(--f-display); }
+.ps-pfhero .ps-cam { position: absolute; left: 66px; top: 66px; width: 32px; height: 32px; display: grid; place-items: center; background: var(--c-surface); border: var(--bw) solid var(--c-ink); pointer-events: none; }
+.ps-pfhero .ps-cam svg { width: 16px; height: 16px; }
+.ps-pfhero #wName { display: block; font: 400 clamp(30px, 5vw, 44px)/.95 var(--f-display); text-transform: uppercase; }
+.ps-pfhero .av-acts { display: flex; gap: 8px; margin-top: 12px; }
+.ps-pfstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ps-pfstats > div { padding: 14px 10px; text-align: center; background: var(--c-surface-2); border: var(--bw) solid var(--c-ink); }
+.ps-pfstats b { display: block; font: 400 30px/1 var(--f-display); }
+.ps-pfstats span { display: block; margin-top: 4px; font-size: 13px; color: var(--c-muted); }
+.ps-pfsec { padding-bottom: 18px; border-bottom: var(--bw) solid var(--c-ink); }
+.ps-pfsec:last-child { border-bottom: 0; padding-bottom: 0; }
+.ps-pfsec > .eyebrow { display: block; color: var(--c-pink); }
+.ps-pfsec > h2 { font: 400 26px/1.05 var(--f-display); text-transform: uppercase; margin: 2px 0 12px; }
+@media (max-width: 720px) {
+  .ps-pfstats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ps-pfstats > div { padding: 10px 8px; }
+  .ps-pfstats b { font-size: 26px; }
+  .ps-pfhero .avatar.av-edit { width: 76px; height: 76px; font-size: 28px; }
+  .ps-pfhero .ps-cam { left: 50px; top: 50px; width: 28px; height: 28px; }
+}

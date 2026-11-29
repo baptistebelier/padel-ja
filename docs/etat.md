@@ -21,6 +21,7 @@ Dernière mise à jour : 29/11/2026.
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
 ## Fait le 29/11 (mis en ligne)
+- /Pista Profil refait sur le modèle des Réglages /Dojo : une colonne, boîte collée aux intercalaires (Profil, Mes modèles, Agenda, Reprises) ; onglet Profil = identité en sous-boîte (photo, nom, étiquettes), 4 tuiles (tournois, ouverts, clôturés, joueurs), puis Mes informations, Mes clubs, Apparence, Sur cet appareil, Mon compte (mot de passe, déconnexion), séparés par un trait (script de fin de profil.html, .ps-pf* dans pista.css).
 - /Pista tableau de bord : pictogrammes devant les chiffres du tournoi en cours (paires, matchs, terrains ; .hs-ic).
 - /Pista tableau de bord, tournoi en cours : « Ouvrir le tournoi » en grand, « Saisir un score » et « Écran TV » en pictogrammes sur la même ligne (.ps-curact).
 - /Pista Administration : les intercalaires restent collés à leur boîte (écart de la colonne .ps-bmain annulé sous la barre).

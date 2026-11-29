@@ -385,33 +385,54 @@
 })();
 </script>
 <script>
-/* Profil et réglages (maquette /Pista, écran 11) : à gauche une boîte à intercalaires
-   (Mes informations, Mes clubs, Mes modèles, Reprises), à droite Apparence (jour, nuit ou auto ; taille du texte)
-   puis Sur cet appareil (notifications, mot de passe, déconnexion). Les cartes existantes sont déplacées, leur code ne change pas. */
+/* Profil (29/11/2026) : même interface que les Réglages de /Dojo, aux couleurs de /Pista.
+   Une boîte unique collée à ses intercalaires (Profil, Modèles, Agenda, Reprises) ;
+   l'onglet Profil empile, comme /Dojo : l'identité (photo, nom, étiquettes), les chiffres en tuiles,
+   puis chaque partie (petit titre + grand titre) séparée par un trait. Les cartes existantes sont déplacées, leur code ne change pas. */
 (function () {
   const $ = s => document.querySelector(s);
   const card = el => el && el.closest('section.card');
   const grid = $('main .grid.g-2'); if (!grid) return;
-  const [colL, colR] = grid.children;
-  const ident = card($('#av')), infos = card($('#fMe')), clubs = card($('#myClubs')), pw = card($('#fPw')), notif = $('#notifCard'), app = card($('#seg')), prefs = card($('#prof')), tpls = card($('#tpls'));
-  // gauche : intercalaires + une seule carte dont on change le contenu
-  const tabs = [['infos', 'Mes informations', [ident, infos]], ['clubs', 'Mes clubs', [clubs]], ['modeles', 'Mes modèles', [tpls]], ['reprises', 'Reprises', [prefs]]].filter(t => t[2].every(Boolean));
-  const it = document.createElement('div'); it.className = 'r-itabs ps-itabs'; it.setAttribute('role', 'tablist');
-  const box = document.createElement('section'); box.className = 'card ps-pbox';
-  tabs.forEach(([k, l, cards]) => {
-    it.insertAdjacentHTML('beforeend', `<button type="button" role="tab" data-pt="${k}">${l}</button>`);
-    const pane = document.createElement('div'); pane.className = 'ps-ppane'; pane.dataset.pane = k;
-    cards.forEach(c => { while (c.firstChild) pane.appendChild(c.firstChild); c.remove(); });
-    box.appendChild(pane);
-  });
-  let cur = 'infos'; try { cur = localStorage.getItem('pista-profil-onglet') || 'infos'; } catch (e) {}
-  const pick = k => { if (!tabs.some(t => t[0] === k)) k = 'infos'; it.querySelectorAll('[data-pt]').forEach(b => b.setAttribute('aria-selected', b.dataset.pt === k)); box.querySelectorAll('.ps-ppane').forEach(p => { p.hidden = p.dataset.pane !== k; }); try { localStorage.setItem('pista-profil-onglet', k); } catch (e) {} };
-  it.onclick = e => { const b = e.target.closest('[data-pt]'); if (b) pick(b.dataset.pt); };
-  colL.prepend(it, box); pick(cur);
-  // droite : Apparence (sans l'ancien « Style de l'interface »), taille du texte ; puis Sur cet appareil
+  const ident = card($('#av')), infos = card($('#fMe')), clubs = card($('#myClubs')), pw = card($('#fPw')), notif = $('#notifCard'),
+    app = card($('#seg')), prefs = card($('#prof')), tpls = card($('#tpls')), ga = $('#gaCard');
+  const svg = d => `<svg class="pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  // une partie de l'onglet : petit titre, grand titre, puis le contenu de la carte d'origine
+  const partie = (c, ey, titre) => {
+    if (!c) return null;
+    const s = document.createElement('section'); s.className = 'ps-pfsec';
+    if (c.id) s.id = c.id;   // #notifCard, #gaCard : le code de la page les retrouve par leur identifiant
+    const e = c.querySelector(':scope > .eyebrow'), h = c.querySelector(':scope > h2');
+    if (e) e.remove();
+    if (h) h.remove();
+    s.innerHTML = `<span class="eyebrow">${ey}</span><h2>${titre}</h2>`;
+    while (c.firstChild) s.appendChild(c.firstChild);
+    c.remove();
+    return s;
+  };
+
+  // identité : photo carrée avec pastille appareil photo, nom en grand, étiquettes, puis Photo / Retirer
+  const hero = document.createElement('section'); hero.className = 'ps-pfhero';
+  if (ident) {
+    hero.innerHTML = '<span class="eyebrow">Mon compte juge-arbitre</span>';
+    const who = ident.querySelector('.who'), wrap = ident.querySelector('.av-wrap'), acts = ident.querySelector('.av-acts');
+    if (wrap) wrap.insertAdjacentHTML('beforeend', `<span class="ps-cam" aria-hidden="true">${svg('<path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="9" r="1.5"/>')}</span>`);
+    if (who) { if (acts) who.lastElementChild.appendChild(acts); hero.appendChild(who); }
+    const dl = $('#wInfo'); if (dl) { dl.hidden = true; hero.appendChild(dl); }   // rempli par le code de la page, déjà présent dans « Mes informations »
+    ident.remove();
+  }
+  // chiffres : tournois, ouverts, clôturés, joueurs
+  const stats = document.createElement('div'); stats.className = 'ps-pfstats';
+  const tuile = (k, l) => `<div><b data-st="${k}">–</b><span>${l}</span></div>`;
+  stats.innerHTML = tuile('tous', 'Tournois') + tuile('ouverts', 'Ouverts') + tuile('clos', 'Clôturés') + tuile('joueurs', 'Joueurs');
+  const met = (k, n) => { const b = stats.querySelector(`[data-st="${k}"]`); if (b) b.textContent = n; };
+  if (window.Donnees && Donnees.lire) {
+    Donnees.lire('/api/tournaments').then(d => { const l = d.tournaments || []; met('tous', l.length); met('ouverts', l.filter(t => !t.closed).length); met('clos', l.filter(t => t.closed).length); }).catch(() => {});
+    Donnees.lire('/api/club-players').then(d => met('joueurs', (d.players || []).length)).catch(() => {});
+  }
+
+  // Apparence : sans « Style de l'interface », libellés courts, taille du texte
   if (app) {
     const st = $('#segStyle'); if (st) { const h = st.previousElementSibling; if (h && h.tagName === 'H3') h.remove(); st.remove(); }
-    const h2 = app.querySelector('h2'); if (h2) h2.innerHTML = '<svg class="pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Apparence';
     const auto = app.querySelector('#seg [data-v="auto"]'); if (auto) auto.lastChild.textContent = 'Auto';
     app.querySelector('#seg').insertAdjacentHTML('beforebegin', '<span class="ps-lbl">Mode</span>');
     app.querySelector('#seg').insertAdjacentHTML('afterend', `<span class="ps-lbl">Taille du texte</span><div class="seg ps-txt" role="tablist"><button type="button" data-tx="">Normale</button><button type="button" data-tx="grand">Grande</button></div><p class="muted small">Le zoom du navigateur reste toujours possible.</p>`);
@@ -419,19 +440,38 @@
     app.querySelectorAll('[data-tx]').forEach(b => b.onclick = () => { const v = b.dataset.tx; if (v) document.documentElement.dataset.texte = v; else delete document.documentElement.dataset.texte; try { localStorage.setItem('pista-texte', v); } catch (e) {} mark(); });
     mark();
     app.querySelectorAll('h3').forEach(h => { const l = document.createElement('span'); l.className = 'ps-lbl'; l.textContent = h.textContent; h.replaceWith(l); });
-    colR.prepend(app);
   }
-  if (notif) {
-    const h2 = notif.querySelector('h2'); if (h2) h2.innerHTML = '<svg class="pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20"/><path d="M11 18h2"/></svg>Sur cet appareil';
-    if (pw) { const sep = document.createElement('div'); sep.className = 'ps-psep'; notif.appendChild(sep); while (pw.firstChild) notif.appendChild(pw.firstChild); pw.remove(); }
+  // Mon compte : mot de passe, puis déconnexion
+  let compte = null;
+  if (pw) {
+    compte = partie(pw, 'Compte /RAM', 'Mon compte');
     const out = document.querySelector('.phead-act a[href="/deconnexion"]');
-    if (out) { out.className = 'btn ps-out'; out.innerHTML = '<svg class="pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v16h-6M10 8l-4 4 4 4M6 12h10"/></svg>Se déconnecter'; const d = document.createElement('div'); d.className = 'btns'; d.appendChild(out); notif.appendChild(d); }
-    if (app) app.after(notif); else colR.prepend(notif);
+    if (out) { out.className = 'btn ps-out'; out.innerHTML = svg('<path d="M14 4h6v16h-6M10 8l-4 4 4 4M6 12h10"/>') + 'Se déconnecter'; const d = document.createElement('div'); d.className = 'btns'; d.appendChild(out); compte.appendChild(d); }
   }
-  // en-tête : « Enregistrer » en citron enregistre « Mes informations »
+
+  const tabs = [
+    ['profil', 'Profil', [hero, stats, partie(infos, 'Modifier', 'Mes informations'), partie(clubs, 'Clubs', 'Mes clubs'), partie(app, 'Affichage', 'Apparence'), partie(notif, 'Notifications', 'Sur cet appareil'), compte]],
+    ['modeles', 'Mes modèles', [partie(tpls, 'Formats', 'Mes modèles')]],
+    ['agenda', 'Agenda', [partie(ga, 'Agenda', 'Mes tournois dans Google Agenda')]],
+    ['reprises', 'Reprises', [partie(prefs, 'Mes préférences', 'Reprises dans chaque nouveau tournoi')]]
+  ].map(([k, l, l2]) => [k, l, l2.filter(Boolean)]).filter(t => t[2].length);
+  const it = document.createElement('div'); it.className = 'r-itabs ps-itabs'; it.setAttribute('role', 'tablist'); it.setAttribute('aria-label', 'Profil');
+  const box = document.createElement('section'); box.className = 'card ps-pbox ps-pf';
+  tabs.forEach(([k, l, parts]) => {
+    it.insertAdjacentHTML('beforeend', `<button type="button" role="tab" data-pt="${k}">${l}</button>`);
+    const pane = document.createElement('div'); pane.className = 'ps-ppane'; pane.dataset.pane = k;
+    parts.forEach(p => pane.appendChild(p));
+    box.appendChild(pane);
+  });
+  let cur = 'profil'; try { cur = localStorage.getItem('pista-profil-onglet') || 'profil'; } catch (e) {}
+  const pick = k => { if (!tabs.some(t => t[0] === k)) k = 'profil'; it.querySelectorAll('[data-pt]').forEach(b => b.setAttribute('aria-selected', b.dataset.pt === k)); box.querySelectorAll('.ps-ppane').forEach(p => { p.hidden = p.dataset.pane !== k; }); try { localStorage.setItem('pista-profil-onglet', k); } catch (e) {} };
+  it.onclick = e => { const b = e.target.closest('[data-pt]'); if (b) pick(b.dataset.pt); };
+  // une seule colonne, comme /Dojo : intercalaires et boîte dans un même bloc, collés
+  const bloc = document.createElement('div'); bloc.className = 'ps-tabw ps-pfw'; bloc.append(it, box);
+  grid.replaceWith(bloc); pick(cur);
+  // en-tête : « Enregistrer » enregistre « Mes informations »
   const act = document.querySelector('.phead-act');
-  if (act && $('#fMe')) { act.innerHTML = '<button class="btn primary" type="button" id="psSave"><svg class="pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Enregistrer</button>'; $('#psSave').onclick = () => { pick('infos'); $('#fMe').requestSubmit(); }; }
-  colL.querySelectorAll(':scope > section.card:empty').forEach(c => c.remove());
+  if (act && $('#fMe')) { act.innerHTML = '<button class="btn primary" type="button" id="psSave">' + svg('<path d="M5 12l5 5 9-10"/>') + 'Enregistrer</button>'; $('#psSave').onclick = () => { pick('profil'); $('#fMe').requestSubmit(); }; }
 })();
 </script>
 </body>
