@@ -1671,3 +1671,13 @@ body.editor-page main > .top { margin-left: calc(-1 * var(--s6)); margin-right: 
 @media (max-width: 759px) {
   .card, .tcard, .profile-box, .ucard { padding: 16px; }
 }
+
+/* Fenêtres au téléphone : panneau qui remonte du bas, comme /Buvette et /Dojo (29/11/2026) ;
+   jamais plus haut que 88 % de l'écran, l'heure et la batterie restent visibles au-dessus */
+@media (max-width: 720px) {
+  dialog.nvdlg { margin: auto 0 0; width: 100%; max-width: 100%; max-height: calc(88dvh - env(safe-area-inset-top, 0px)); border-bottom: 0; border-left: 0; border-right: 0; box-shadow: 0 -4px 0 var(--c-ink); padding: 18px var(--s4) calc(18px + env(safe-area-inset-bottom, 0px)); animation: sheetUp .28s cubic-bezier(.2, .9, .3, 1); }
+  dialog.nvdlg::backdrop { background: color-mix(in srgb, var(--c-dark) 65%, transparent); }
+  .pmodal-box, .modal-box, .modal.ps-side .modal-box { max-height: calc(88dvh - env(safe-area-inset-top, 0px)); }
+  body .in-modal { place-items: end stretch; padding: 0; }
+  body .in-modal > div { width: 100%; max-height: calc(88dvh - env(safe-area-inset-top, 0px)); overflow: auto; border-radius: 0; padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); animation: sheetUp .28s cubic-bezier(.2, .9, .3, 1); }
+}

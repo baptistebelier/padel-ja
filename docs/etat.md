@@ -21,6 +21,7 @@ Dernière mise à jour : 29/11/2026.
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
 ## Fait le 29/11 (mis en ligne)
+- /Pista au téléphone : toutes les fenêtres (Nouveau tournoi, fiche du compte, fenêtres du tournoi interne, match…) remontent du bas comme /Buvette, 88 % de l'écran au plus (fin de pista.css).
 - /Pista, Équipes du club : le texte « Tout ce que vous réglez ici… » sort de l'en-tête et passe juste dessous (.ch-note).
 - /Pista, fiche tournoi au téléphone : plus d'intercalaires (Informations, Tarifs…), les parties s'empilent et se replient ; ils restent sur ordinateur et iPad en paysage (pista.css, #tsecTabs).
 - /Dojo, Élèves au téléphone : les 5 intercalaires suivent la règle commune (picto seul sur les inactifs, picto + titre + compteur sur l'actif) ; « À encaisser » n'est plus une case vide et garde la même barre ; sa vue est une seule boîte collée aux intercalaires, tuiles et listes en sous-boîtes.
