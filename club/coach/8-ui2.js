@@ -233,7 +233,7 @@ if (UI2) {
         .map(k => [k, coPacks(k).find(a => a.t === 'pack' && a.n && REGLES.etatAchat(a, TODAY) === 'encours')])
         .filter(([, a]) => a && a.n - a.used <= 1);
     const tile = (i, n, l) => `<div class="cotile">${ic(i)}<b>${n}</b><span>${l}</span></div>`;
-    return `<div class="pad cowide u2enc"><div class="cotiles n3">${tile('euro', eur(tot), 'À encaisser')}${tile('users', ks.length, ks.length > 1 ? 'Élèves concernés' : 'Élève concerné')}${tile('ladder', fins.length, 'Packs bientôt finis')}</div><div class="card u2c"><div class="calh">${ic('euro')}<b>Qui doit quoi</b></div>${
+    return `<div class="pad cowide u2enc"><div class="card u2encbox"><div class="cotiles n3">${tile('euro', eur(tot), 'À encaisser')}${tile('users', ks.length, ks.length > 1 ? 'Élèves concernés' : 'Élève concerné')}${tile('ladder', fins.length, 'Packs bientôt finis')}</div><div class="card u2c"><div class="calh">${ic('euro')}<b>Qui doit quoi</b></div>${
       ks.length
         ? ks
             .map(k => {
@@ -251,7 +251,7 @@ if (UI2) {
             )
             .join('')}</div>`
         : ''
-    }</div>`;
+    }</div></div>`;
   }
   const u2ElevesE = V.eleves;
   V.eleves = () => {
@@ -735,9 +735,11 @@ if (UI2) {
   /* Élèves : une seule boîte sous les intercalaires (recherche et filtre, puis le titre et la liste, puis l'ajout d'un élève) */
   function u2BoiteEleves() {
     const main = $('main');
-    if (!main || view().v !== 'eleves' || S.elF === 'pay') return;
+    if (!main || view().v !== 'eleves') return;
+    // la barre garde le même aspect sur tous ses intercalaires, « À encaisser » compris
     const seg = document.querySelector('#main > .seg, #subnav > .seg');
     if (seg) seg.classList.add('u2elseg');
+    if (S.elF === 'pay') return;
     let box = main.querySelector('.card.colist');
     const search = main.querySelector('.card:has(> .cosearch)'),
       add = main.querySelector('.card:has(> [data-a="coNewEl"])');

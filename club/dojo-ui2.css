@@ -35,6 +35,10 @@
 :root[data-ui="2"] .u2cx { text-decoration: line-through; }
 :root[data-ui="2"] .u2sem .btn { margin-top: 12px; }
 /* Élèves > À encaisser */
+/* Élèves > À encaisser : une seule boîte collée aux intercalaires ; tuiles et listes dedans en sous-boîtes (trait noir, autre fond, sans ombre) */
+#phone #main .card.u2encbox { display: flex; flex-direction: column; gap: 12px; background: var(--c-surface); border: var(--bw, 2px) solid var(--c-ink); box-shadow: var(--sh); }
+#phone #main .u2encbox > .card, #phone #main .u2encbox .cotile { background: var(--c-surface-2); border: var(--bw, 2px) solid var(--c-ink); box-shadow: none; }
+#phone #main .u2encbox > .cotiles { margin: 0; }
 :root[data-ui="2"] .u2encl { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line, rgba(0,0,0,.12)); }
 :root[data-ui="2"] .u2encl:first-of-type { border-top: 0; }
 :root[data-ui="2"] .u2encl .nm { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; text-align: left; cursor: pointer; color: inherit; }
@@ -192,13 +196,16 @@
 #phone #main .card.u2elbox:has(> .cosearch) { background: var(--c-surface); border: var(--bw, 2px) solid var(--c-ink); box-shadow: var(--sh); padding: 14px; }
 :root[data-ui="2"] .u2elbox > .btn.full { margin-top: 6px; }
 @media (max-width: 700px) {
-  /* les cinq intercalaires tiennent dans la largeur : pas de pictogramme, libellés serrés */
-  :root:root[data-ui="2"] #main > .seg.u2elseg { gap: 3px; overflow: hidden; padding-right: 0; -webkit-mask-image: none; mask-image: none; }
-  :root:root[data-ui="2"] #main > .seg.u2elseg > button { flex: 1 1 auto; min-width: 0; padding: 0 3px; gap: 2px; font-size: 12px; letter-spacing: 0; justify-content: center; }
-  :root:root[data-ui="2"] #main > .seg.u2elseg > button svg { display: none; }
-  :root:root[data-ui="2"] #main > .seg.u2elseg > button .cnt { padding: 0 4px; font-size: 11px; margin: 0; }
+  /* les cinq intercalaires tiennent dans la largeur : règle commune des intercalaires compacts (club/empilement.js),
+     pictogramme seul sur les inactifs ; pictogramme, titre et compteur sur l'actif, qui prend la place restante */
+  :root:root[data-ui="2"] #main > .seg.u2elseg { gap: 4px; overflow: hidden; padding-right: 0; -webkit-mask-image: none; mask-image: none; }
+  :root:root[data-ui="2"] #main > .seg.u2elseg > button { flex: none; min-width: 0; padding: 0 12px; gap: 6px; font-size: 13px; letter-spacing: 0; justify-content: center; }
+  :root:root[data-ui="2"] #main > .seg.u2elseg > button[aria-selected="true"] { flex: 1 1 auto; padding: 0 8px; }
+  :root:root[data-ui="2"] #main > .seg.u2elseg > button:not([aria-selected="true"]) .cnt { display: none; }
+  :root:root[data-ui="2"] #main > .seg.u2elseg > button .lb { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  :root:root[data-ui="2"] #main > .seg.u2elseg > button .cnt { padding: 0 4px; font-size: 11px; margin: 0; flex: none; }
   :root:root[data-ui="2"] #main > .seg.u2elseg > button[data-v="all"] .lb { font-size: 0; }
-  :root:root[data-ui="2"] #main > .seg.u2elseg > button[data-v="all"] .lb::before { content: "Tous"; font-size: 12px; }
+  :root:root[data-ui="2"] #main > .seg.u2elseg > button[data-v="all"] .lb::before { content: "Tous"; font-size: 13px; }
 }
 
 /* ---------- Réglages : une seule boîte sous ses intercalaires ; Planning : sélecteur de période et grille réunis ---------- */
