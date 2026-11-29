@@ -1395,6 +1395,15 @@ const server = http.createServer(async (req, res) => {
       // heures calmes de ce compte (22 h à 7 h par défaut, heure de Paris)
       if (p === '/api/ram/push/calme' && req.method === 'GET') return json(res, 200, await push.calme(u.id));
       if (p === '/api/ram/push/calme' && req.method === 'POST') return push.setCalme(u.id, await readBody(req)).then(r => json(res, 200, r), fail);
+      // réglages des notifications de /Dojo (app coach) et /Pista (app ja) : catégories et choix de ce compte
+      if (p === '/api/ram/push/reglages' && req.method === 'GET') {
+        const app = url.searchParams.get('app') === 'ja' ? 'ja' : 'coach', r = (await push.reglages(u.id))[app] || {};
+        return json(res, 200, { app, categories: require('./lib/webpush.js').CATEGORIES[app].map(([k, l]) => ({ k, l, on: r[k] !== false })) });
+      }
+      if (p === '/api/ram/push/reglages' && req.method === 'POST') {
+        const b = await readBody(req), app = b.app === 'ja' ? 'ja' : 'coach';
+        return push.setReglage(u.id, app, String(b.k || ''), !!b.on).then(() => json(res, 200, { ok: true }), fail);
+      }
       // pour le bureau : combien d'adhérents reçoivent les notifications
       if (p === '/api/ram/push/suivi' && req.method === 'GET') {
         const au = await ram.audience(String(url.searchParams.get('club') || ''));

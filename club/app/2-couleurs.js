@@ -194,8 +194,11 @@ window.ramNotifsMerge = items => {
     .slice()
     .reverse()
     .forEach(x => {
-      const id = 'srv-' + x.id;
-      if (NOTIFS.some(y => y.id === id)) return;
+      const id = 'srv-' + x.id,
+        ex = NOTIFS.find(y => y.id === id);
+      // déjà là (gardée dans l'historique) : elle garde son état lu ou non lu, et sa marque « enseignement »
+      const ens = window.RAM_APP === 'coach' || x.app === 'coach';
+      if (ex) return void (ens && (ex.coach = 1));
       const go = notifGo(x.url),
         cl = (String(x.url).match(/[?&]club=([\w-]+)/) || [])[1],
         // la même chose déjà notée par cet appareil, appli ouverte : pas de doublon
@@ -214,7 +217,7 @@ window.ramNotifsMerge = items => {
         at: x.at,
         go,
         url: x.url,
-        coach: 1
+        coach: ens ? 1 : 0
       });
       n++;
     });

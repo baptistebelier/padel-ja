@@ -628,10 +628,66 @@ if (UI2) {
   };
 
   /* ---------- Planning : Jour / Semaine / Mois en intercalaires collés à la boîte (sélecteur de période + grille) ---------- */
+  /* Statistiques de la période affichée (29/11/2026), sous chaque vue du planning : séances, heures de cours, élèves différents,
+     nouveaux élèves (aucune séance dans l'année qui précède), formules achetées, tournois /Pista et autres créneaux */
+  function u2PlPeriode() {
+    const v = S.pl.v || 'semaine';
+    if (v === 'jour') {
+      const d = S.pl.j || TODAY;
+      return { from: d, to: d, nom: 'du jour' };
+    }
+    if (v === 'mois') {
+      const m0 = new Date(+TODAY.slice(0, 4), +TODAY.slice(5, 7) - 1 + (S.pl.m || 0), 1);
+      return {
+        from: REGLES.isoOfAt(m0),
+        to: REGLES.isoOfAt(new Date(m0.getFullYear(), m0.getMonth() + 1, 0)),
+        nom: 'du mois'
+      };
+    }
+    const from = monday(S.pl.w);
+    return { from, to: isoIn(6, from), nom: 'de la semaine' };
+  }
+  function u2PlStats() {
+    const { from, to, nom } = u2PlPeriode(),
+      faites = coSessions(from, to, '', 1).filter(x => !isCx(x.g, x.d)),
+      min = faites.reduce((s, x) => s + durMin(durAt(x.g, x.d)), 0),
+      eleves = new Set(faites.flatMap(coWho)),
+      avant = new Set(
+        coSessions(isoIn(-365, from), isoIn(-1, from), '', 1)
+          .filter(x => !isCx(x.g, x.d))
+          .flatMap(coWho)
+      ),
+      nouveaux = [...eleves].filter(k => !avant.has(k)).length,
+      achats = coStudents().flatMap(k => ((coEl(k) || {}).achats || []).filter(a => a.d && a.d >= from && a.d <= to)),
+      ca = achats.reduce((s, a) => s + REGLES.prixAchat(a, OFFRES), 0),
+      jours = [];
+    for (let d = from; d <= to; d = isoIn(1, d)) jours.push(d);
+    const autres = typeof crAffDu === 'function' ? jours.flatMap(d => crAffDu(d)) : [],
+      tournois = new Set(autres.filter(c => c.c && c.c.type === 'pista').map(c => c.c.id)).size,
+      crs = autres.filter(c => !(c.c && c.c.type === 'pista')),
+      crMin = crs.reduce((s, c) => s + Math.max(0, (c.au || 0) - (c.du || 0)), 0),
+      h = m => (m % 60 ? (m / 60).toFixed(1).replace('.', ',') : String(m / 60)),
+      tile = (i, n, l) => `<div class="cotile">${ic(i)}<b>${n}</b><span>${l}</span></div>`;
+    return `<section class="card u2c u2plstat"><div class="calh">${ic('chart')}<b>Statistiques ${nom}</b></div><div class="cotiles u2plst">${[
+      tile('cal', faites.length, faites.length > 1 ? 'Séances' : 'Séance'),
+      tile('clock', h(min) + ' h', 'De cours'),
+      tile('users', eleves.size, eleves.size > 1 ? 'Élèves différents' : 'Élève'),
+      tile('plus', nouveaux, nouveaux > 1 ? 'Nouveaux élèves' : 'Nouvel élève'),
+      tile('euro', achats.length, (achats.length > 1 ? 'Formules' : 'Formule') + (ca ? ' · ' + eur(ca) : '')),
+      tile('medal', tournois, tournois > 1 ? 'Tournois' : 'Tournoi'),
+      tile(
+        'flag',
+        crs.length,
+        (crs.length > 1 ? 'Autres créneaux' : 'Autre créneau') + (crMin ? ' · ' + h(crMin) + ' h' : '')
+      )
+    ].join('')}</div></section>`;
+  }
   const u2Plan = V.planning;
   V.planning = () => {
-    const h = u2Plan().replace(/<div class="chips covue"[\s\S]*?<\/div>/, '');
+    let h = u2Plan().replace(/<div class="chips covue"[\s\S]*?<\/div>/, '');
     if (!/class="pad covue/.test(h)) return h;
+    // la boîte des statistiques ferme la page, sous la grille de la vue
+    h = h.replace(/<\/div>\s*$/, u2PlStats() + '</div>');
     return (
       `<div class="seg haut u2sous u2vue" role="tablist" aria-label="Vue du planning">${COVUES.map(([v, l]) => `<button role="tab" aria-selected="${(S.pl.v || 'semaine') === v}" data-a="coVue" data-k="${v}"><span class="lb">${l}</span></button>`).join('')}</div>` +
       h

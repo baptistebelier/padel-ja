@@ -2028,7 +2028,10 @@ select option { background: var(--c-surface); color: var(--c-text); }
 :root #main > .card.bvbox { margin: 0 var(--gut, 16px) 24px !important; padding: 14px; gap: 14px; min-width: 0; }
 :root #main .bvbox .pad, :root #main .bvbox .stack { padding: 0 !important; margin: 0 !important; gap: 14px; background: transparent; }
 :root #main .bvbox .lis, :root #main .bvbox .feed { margin: 0 !important; box-shadow: none !important; border: 0 !important; background: transparent !important; border-radius: 0 !important; }
-:root #main .bvbox .card, :root #main .bvbox .post, :root #main .bvbox .note:not(.bvaide) { box-shadow: none !important; background: transparent !important; border-radius: 0 !important; border-width: 0 0 var(--bw, 2px) 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
+/* dans la grande boîte, chaque carte est une sous-boîte (règle du 29/11/2026) : trait noir tout autour, autre fond, sans ombre ;
+   plus de trait séparateur entre les cartes. Une carte posée dans une carte reste à plat (une seule sous-boîte de profondeur) */
+:root #main .bvbox .card, :root #main .bvbox .post, :root #main .bvbox .note:not(.bvaide) { box-shadow: none !important; background: var(--c-surface-2) !important; border: var(--bw, 2px) solid var(--c-ink) !important; border-radius: var(--rb, 0) !important; }
+:root #main .bvbox :is(.card, .post, .note) :is(.card, .post) { background: transparent !important; border: 0 !important; padding: 0 !important; }
 :root #main .bvbox .bvaide { font-size: 13px; color: var(--c-muted, var(--muted)); border: 0 !important; box-shadow: none !important; background: transparent !important; padding: 0 !important; }
 :root #main .bvbox > :last-child { margin-bottom: 0; }
 /* page Trophées : les trophées à paliers dans une seule boîte */
@@ -2150,7 +2153,8 @@ select option { background: var(--c-surface); color: var(--c-text); }
 /* Rien posé sur l'arrière-plan (règle du 27/11/2026) : la grande boîte de l'Agenda garde son fond, son contour et son ombre,
    malgré la règle qui vide le premier bloc des pages à sous-menu */
 /* contour dessiné à l'intérieur (ombre intérieure) : il ne prend pas de place et ne rétrécit pas le calendrier */
-:root #main > .card.bvbox.bvagb { background: var(--c-surface) !important; box-shadow: var(--sh), inset 0 0 0 var(--bw, 2px) var(--c-ink) !important; }
+:root #main > .card.bvbox.bvagb { background: var(--c-surface) !important; box-shadow: var(--sh) !important; }
+/* (29/11/2026) plus de contour intérieur en plus du trait : il doublait le cadre et barrait le bas de l’intercalaire actif ; même boîte que Jouer et Messages */
 
 /* Échelle d'espacement commune aux 3 applis (revue design, 29/11/2026) : 4 · 8 · 12 · 16 · 24 · 32 px ;
    carte principale 20 px (16 au téléphone), sous-boîte 12 px, 16 px entre les cartes */
@@ -2160,4 +2164,38 @@ select option { background: var(--c-surface); color: var(--c-text); }
 @media (max-width: 759px) {
   .card, .post, .rec, .bvtile { padding: 16px; }
   :is(.card, .post, .rec) :is(.card, .post, .rec) { padding: 12px; }
+}
+
+/* Agenda (29/11/2026) : chaque jour est une sous-boîte avec ses marges et un pictogramme calendrier ;
+   chaque événement a sa propre sous-boîte (trait noir, autre fond, sans ombre) au lieu d'un simple trait séparateur */
+:root #main .bvbox.bvagb .evday > span { display: flex !important; align-items: center; gap: 10px; padding: 8px 14px !important; }
+:root #main .bvbox.bvagb .evday > span > svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; }
+:root #main .bvbox.bvagb .card.evx { background: var(--c-surface-2) !important; border: var(--bw, 2px) solid var(--c-ink) !important; border-radius: var(--rb, 0) !important; padding: 0 !important; margin: 0 !important; }
+:root #main .bvbox.bvagb .plc { gap: 10px; }
+/* Agenda : Événements / Semaine / Jour en une barre segmentée (un seul contour, segments égaux, pictos), le filtre à part, carré */
+:root #main .plan-modes { display: flex; flex-wrap: nowrap; gap: 8px; align-items: stretch; }
+:root #main .plan-modes > [data-a="planMode"] { flex: 1 1 auto; min-width: 0; justify-content: center; gap: 5px; white-space: nowrap; margin: 0 !important; border: var(--bw, 2px) solid var(--c-ink) !important; border-left-width: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding-left: 6px !important; padding-right: 6px !important; }
+:root #main .plan-modes > [data-a="planMode"]:first-child { border-left-width: var(--bw, 2px) !important; }
+:root #main .plan-modes > [data-a="planMode"] + [data-a="planMode"] { margin-left: -8px !important; }
+:root #main .plan-modes > [data-a="planMode"] svg { display: block !important; width: 16px; height: 16px; flex: none; }
+:root #main .plan-modes > [data-a="planMode"][aria-pressed="false"] { background: var(--c-surface-2) !important; }
+:root #main .plan-modes > .fbtn { flex: none; margin-left: 4px !important; }
+
+/* Page Club (29/11/2026) : le logo entier dans un sous-en-tête sombre en haut de la carte du club, puis les chiffres */
+.bvclubh.alogo { flex-direction: column; align-items: stretch; gap: 0; padding: 0 !important; overflow: hidden; }
+.bvclubh.alogo .bvclogob { display: flex; justify-content: center; align-items: center; padding: 16px; background: var(--stage, var(--bg, #121417)) !important; border-bottom: var(--bw, 2px) solid var(--c-ink); }
+.bvclubh.alogo .bvclogo { width: auto; height: 72px; max-width: 100%; object-fit: contain; background: none; border: 0; box-shadow: none; }
+.bvclubh.alogo > .grow { padding: 14px 16px; }
+/* tuiles de la page Club : le pictogramme et le titre sur la même ligne, dans la même boîte (plus de boîte dans la boîte) */
+.bvtile { display: grid !important; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 4px; align-items: center; align-content: start; min-height: 0 !important; }
+.bvtile > .tile { grid-column: 1; grid-row: 1; width: auto !important; height: auto !important; min-width: 0; padding: 0 !important; margin: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; display: grid; place-items: center; }
+.bvtile > .tile svg { width: 24px; height: 24px; }
+.bvtile > .nm { grid-column: 2; grid-row: 1; }
+.bvtile > small { grid-column: 1 / -1; grid-row: 2; }
+
+/* Panneau qui remonte du bas (téléphone) : toujours la même hauteur, même avec peu de contenu (29/11/2026) ;
+   le contenu défile à l'intérieur, le pied reste en bas */
+@media (max-width: 480px) {
+  .back:not(.side):not(.viewer):not(.install) .sheet { height: 88%; }
+  .back:not(.side):not(.viewer):not(.install) .sheet > .body { flex: 1 1 auto; }
 }

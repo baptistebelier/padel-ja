@@ -1601,11 +1601,6 @@ function coProfile() {
     clubs = coMyClubs(),
     [fn, ...ln] = String(m.n).split(' '),
     role = S.super ? 'Administrateur' : S.role === 'admin' ? 'Bureau et enseignant' : 'Enseignant',
-    N = [
-      ['suivi', 'Messages, réponses et vidéos de mes élèves'],
-      ['resa', 'Réservations et annulations de séances'],
-      ['chan', 'Messages dans mes groupes']
-    ],
     seg = (a, val, l) =>
       `<div class="coseg">${l.map(([k, t, i]) => `<button data-a="${a}" data-k="${k}" aria-pressed="${val === k}">${i ? ic(i) : ''}${t}</button>`).join('')}</div>`,
     user = window.RAM && RAM.user;
@@ -1641,7 +1636,7 @@ function coProfile() {
   const notifs = coPCard(
     'Notifications',
     'Mes notifications',
-    `${N.map(x => `<div class="ct"><span class="grow">${x[1]}</span><button class="tg" role="switch" aria-checked="${!!S.nset[x[0]]}" aria-label="${x[1]}" data-a="nset" data-k="${x[0]}"></button></div>`).join('')}<div class="ct"><span class="grow">Notifications sur ce téléphone<br><span class="muted small">Même quand l'appli est fermée</span></span><button class="btn sm ghost" data-a="pushOn">Activer</button></div>`
+    `${coNotifReglages()}<div class="ct"><span class="grow">Notifications sur ce téléphone<br><span class="muted small">Même quand l'appli est fermée</span></span><button class="btn sm ghost" data-a="pushOn">Activer</button></div>`
   );
   const compte = coPCard(
     'Compte /RAM',
@@ -1650,6 +1645,37 @@ function coProfile() {
   );
   const stats = `<div class="stats"><div><b>${mine.length}</b><span>Groupes</span></div><div><b>${nEl}</b><span>Élèves</span></div><div><b>${fr(hrs)}</b><span>Heures / sem.</span></div><div><b>${p.since ? +TODAY.slice(0, 4) - +p.since : '–'}</b><span>Ans d'expérience</span></div></div>`;
   return `<div class="pad coprof">${hero}${stats}${fiche}${tarifs}${coDispoCard()}${typeof coOutilsCard === 'function' ? coOutilsCard() : ''}${coVacCard()}${mesClubs}${look}${notifs}${compte}</div>`;
+}
+/* Réglages > Mes notifications : ce qui fait sonner le téléphone dans /Dojo, par catégorie et pour tout le compte
+   (lib/webpush.js, CATEGORIES.coach) ; /Buvette garde ses propres réglages, club par club. La cloche garde tout. */
+let CO_NOTIF = null;
+const CO_NOTIF_DEMO = [
+  ['resa', 'Réservations, inscriptions et annulations de séances'],
+  ['abs', 'Absences et présences annoncées par mes élèves'],
+  ['suivi', 'Messages, réponses et vidéos de mes élèves'],
+  ['chan', 'Messages dans mes groupes'],
+  ['pay', 'Paiements attendus et packs terminés'],
+  ['veille', 'Programme du lendemain'],
+  ['agenda', 'Alertes de mes agendas reliés']
+].map(([k, l]) => ({ k, l, on: true }));
+function coNotifReglages() {
+  if (!CO_NOTIF) {
+    CO_NOTIF = CO_NOTIF_DEMO;
+    if (window.RAM && RAM.live)
+      fetch('/api/ram/push/reglages?app=coach', { credentials: 'include' })
+        .then(r => (r.ok ? r.json() : null))
+        .then(x => {
+          if (x && Array.isArray(x.categories)) {
+            CO_NOTIF = x.categories;
+            render(true);
+          }
+        })
+        .catch(() => {});
+  }
+  return CO_NOTIF.map(
+    c =>
+      `<div class="ct"><span class="grow">${esc(c.l)}</span><button class="tg" role="switch" aria-checked="${!!c.on}" aria-label="${esc(c.l)}" data-a="coNotif" data-k="${esc(c.k)}"></button></div>`
+  ).join('');
 }
 Object.assign(V, {
   today: coToday,

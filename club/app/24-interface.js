@@ -732,7 +732,7 @@ V.club = () => {
   ]
     .filter(Boolean)
     .join(' · ');
-  return `<div class="pad"><div class="bvclubh">${clubLogo() ? `<img class="bvclogo" src="${clubLogo()}" alt="">` : `<span class="tile bvclogo">${esc(club().short || '')}</span>`}<span class="grow"><b>Tennis · Padel · saison ${S.season}</b><span>${chiffres}</span>${I2.house ? `<span>Club-house : ${esc(I2.house)}</span>` : ''}</span></div>${isAdmin() && I2.joined < I2.members ? `<button class="note" data-a="open" data-v="join" style="width:100%;text-align:left">${I2.joined} adhérents sur ${I2.members} ont rejoint l'appli. <b style="color:var(--accent)">Inviter les autres</b></button>` : ''}<div class="bvtiles">${tiles.join('')}</div></div>`;
+  return `<div class="pad"><div class="bvclubh${clubLogo() ? ' alogo' : ''}">${clubLogo() ? `<span class="bvclogob"><img class="bvclogo" src="${clubLogo()}" alt="${esc(club().name || 'Logo du club')}"></span>` : `<span class="tile bvclogo">${esc(club().short || '')}</span>`}<span class="grow"><b>Tennis · Padel · saison ${S.season}</b><span>${chiffres}</span>${I2.house ? `<span>Club-house : ${esc(I2.house)}</span>` : ''}</span></div>${isAdmin() && I2.joined < I2.members ? `<button class="note" data-a="open" data-v="join" style="width:100%;text-align:left">${I2.joined} adhérents sur ${I2.members} ont rejoint l'appli. <b style="color:var(--accent)">Inviter les autres</b></button>` : ''}<div class="bvtiles">${tiles.join('')}</div></div>`;
 };
 I.bag = '<path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/>';
 

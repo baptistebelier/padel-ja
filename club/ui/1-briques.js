@@ -141,7 +141,7 @@ const evCard = o => {
 const evLabel = iso => (iso === TODAY ? "Aujourd'hui · " : iso === isoIn(1) ? 'Demain · ' : '') + fmtD(iso);
 /* un jour : son étiquette reste en haut de l'écran tant qu'on est dans ses cartes, la suivante la remplace */
 const evDay = (iso, rows, c = '') =>
-  `<section class="plc${c ? ' ' + c : ''}${iso === TODAY ? ' today' : ''}"><h2 class="evday"><span>${evLabel(iso)}</span></h2>${rows}</section>`;
+  `<section class="plc${c ? ' ' + c : ''}${iso === TODAY ? ' today' : ''}"><h2 class="evday"><span>${ic('cal')}${evLabel(iso)}</span></h2>${rows}</section>`;
 /* une liste déjà triée, regroupée par jour */
 const evDays = (l, dateOf, carte) => {
   const out = [];

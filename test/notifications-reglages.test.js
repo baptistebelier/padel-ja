@@ -253,3 +253,29 @@ test('routes : heures calmes du compte, essai, suivi réservé au bureau', async
     assert.equal((await fetch(B + '/api/ram/push/calme')).status, 401, 'réservé aux comptes connectés');
   } finally { srv.kill(); }
 });
+
+/* ---------- réglages par appli de /Dojo et /Pista ---------- */
+test('réglages /Dojo et /Pista : une catégorie coupée ne fait plus sonner son appli, la cloche la garde ; /Buvette n’est pas concernée', async () => {
+  const store = localStore('ram-reglages-');
+  const push = W.createWebPush({ store });
+  await push.subscribe('U', sub('dojo'), 'Safari', 'coach');
+  await push.subscribe('U', sub('buvette'), 'Safari', 'club');
+  await push.subscribe('U', sub('pista'), 'Safari', 'ja');
+  assert.equal(W.catDe({ app: 'coach', tag: 'club1-resa-g1' }), 'resa');
+  assert.equal(W.catDe({ app: 'coach', tag: 'club1-abs-g1x' }), 'abs');
+  assert.equal(W.catDe({ app: 'ja', tag: 'ja-ins-t1' }), 'ins');
+  assert.equal(W.catDe({ app: '', tag: 'club1-resa-g1' }), '', 'un message de /Buvette n’a pas de catégorie de ces réglages');
+  await push.setReglage('U', 'coach', 'resa', false);
+  await push.setReglage('U', 'ja', 'ins', false);
+  await assert.rejects(push.setReglage('U', 'coach', 'inconnu', false), /Réglage inconnu/);
+  const hits = await avecFetch(async () => {
+    await push.sendMany(['U'], { title: 'C', body: 'Nouvelle réservation', tag: 'club1-resa-g1', app: 'coach' });
+    await push.sendMany(['U'], { title: 'C', body: 'Absent', tag: 'club1-abs-g1x', app: 'coach' });
+    await push.sendMany(['U'], { title: '/Pista', body: 'Inscription', tag: 'ja-ins-t1', app: 'ja' });
+    await push.sendMany(['U'], { title: 'C', body: 'Rappel', tag: 'club1-resa-g2' });
+  });
+  assert.deepEqual(hits.map(x => x.to).sort(), ['buvette', 'dojo'], 'seuls l’absence (/Dojo) et le rappel (/Buvette) sonnent');
+  assert.equal((await push.boite('U', 0)).length, 4, 'la cloche garde tout');
+  await push.setReglage('U', 'coach', 'resa', true);
+  assert.deepEqual(await push.reglages('U'), { coach: {}, ja: { ins: false } });
+});

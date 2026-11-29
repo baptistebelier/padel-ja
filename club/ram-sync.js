@@ -375,7 +375,25 @@
   /* ---------- historique des notifications, partagé entre mes appareils ----------
      Rangé dans mes réglages (privés) : { id: { by, txt, at, go…, r: 1 si lue } }. L'identifiant est tiré du contenu :
      la même notification produite sur deux appareils (trophée, like…) n'en fait qu'une. */
-  const NKEEP = ['by', 'txt', 'go', 'kick', 'head', 'det', 'tier', 'kind', 'live', 'frame', 'conv', 'to', 'team', 'sc'];
+  const NKEEP = [
+    'by',
+    'txt',
+    'go',
+    'kick',
+    'head',
+    'det',
+    'tier',
+    'kind',
+    'live',
+    'frame',
+    'conv',
+    'to',
+    'team',
+    'sc',
+    'coach',
+    'srv',
+    'url'
+  ];
   function nid(n) {
     const s = [n.kick || '', n.by || '', n.txt || '', n.go ? (n.go.v || '') + '/' + (n.go.id || '') : ''].join('|');
     let h = 5381;
@@ -1070,7 +1088,8 @@
   const NAPP = window.RAM_APP === 'coach' ? 'coach' : 'club',
     NSINCE = 'ram-notif-since-' + NAPP;
   let notifT = 0,
-    suiviVuT = 0;
+    suiviVuT = 0,
+    notifSession = false; // au lancement : les 7 derniers jours du serveur, pas seulement les nouvelles
   function pullNotifs() {
     if (!R.key || Date.now() - notifT < 15000) return;
     notifT = Date.now();
@@ -1089,8 +1108,9 @@
     }
     let since = 0;
     try {
-      since = +localStorage.getItem(NSINCE) || 0;
+      since = notifSession ? +localStorage.getItem(NSINCE) || 0 : 0;
     } catch (e) {}
+    notifSession = true;
     since = since || Date.now() - 7 * 864e5;
     fetch('/api/ram/notifs?app=' + NAPP + '&since=' + since, { credentials: 'include' })
       .then(r => (r.ok ? r.json() : { items: [] }))

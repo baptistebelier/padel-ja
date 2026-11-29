@@ -990,3 +990,26 @@ document.addEventListener('submit', e => {
     coSaveScales('Échelle renommée');
   }
 });
+
+/* Réglages > Mes notifications : une catégorie de /Dojo s'allume ou s'éteint pour tout le compte (coNotifReglages, coach/2-ecrans.js) */
+A.coNotif = d => {
+  const c = (CO_NOTIF || []).find(x => x.k === d.k);
+  if (!c) return;
+  c.on = !c.on;
+  render(true);
+  if (!(window.RAM && RAM.live)) return;
+  fetch('/api/ram/push/reglages', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ app: 'coach', k: c.k, on: c.on })
+  })
+    .then(r => {
+      if (!r.ok) throw new Error();
+    })
+    .catch(() => {
+      c.on = !c.on;
+      render(true);
+      toast('Réglage non enregistré, réessaie dans un instant');
+    });
+};

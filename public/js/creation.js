@@ -1,5 +1,5 @@
 /* /Pista — la fenêtre « Nouveau tournoi » (maquette /Pista, écran 5) : la même depuis Tournois, Calendrier et Tableau de bord.
-   Fenêtre centrée, segmenté Officiels / Mes modèles / Vierge / Animations / Interne, tuiles sur deux colonnes,
+   Fenêtre centrée, liste « Partir de » : Officiels / Mes modèles / Vierge / Animations / Interne, tuiles sur deux colonnes,
    le premier modèle présélectionné en citron ; le nom se règle dessous, puis « Continuer » crée le tournoi.
    Tout lien vers /app#nouveau ou /app#animation l'ouvre sans quitter la page. */
 (function () {
@@ -37,7 +37,7 @@
     dlg.querySelector('#nvLab').textContent = pick && pick.kind === 'animation' ? 'Nom de l’animation' : 'Nom du tournoi';
   }
   function draw() {
-    dlg.querySelector('.nvtabs').innerHTML = TABS.map(([k, l]) => `<button type="button" role="tab" aria-selected="${tab === k}" data-tab="${k}">${l}</button>`).join('');
+    const src = dlg.querySelector('#nvSrc'); if (src && src.value !== tab) src.value = tab;
     const l = items();
     if (!pick || !l.some(it => it[0] === pick.kind && it[1] === pick.id)) choose(l[0]);
     const body = !data ? '<p class="muted">Chargement…</p>'
@@ -61,7 +61,7 @@
     dlg.className = 'nvdlg';
     dlg.setAttribute('aria-labelledby', 'nvTitle');
     dlg.innerHTML = `<div class="nvhead"><h2 id="nvTitle">Nouveau tournoi</h2><button class="nvx" type="button" data-close aria-label="Fermer">${X}</button></div>
-      <div class="nvtabs seg" role="tablist" aria-label="Partir de"></div><div class="nvbody"></div>
+      <label class="nvsrc">Partir de<select id="nvSrc">${TABS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label><div class="nvbody"></div>
       <form id="nvForm" class="nvform"><label class="nvlab" id="nvLab" for="nvName">Nom du tournoi</label><input id="nvName" maxlength="80" required>
         <p class="muted small">Le modèle remplit la fiche, la formule et les formats de jeu. Tout reste modifiable.</p>
         <p class="nverr" id="nvErr" hidden></p>
@@ -74,6 +74,7 @@
       const c = e.target.closest('.tpl');
       if (c) { const it = items().find(x => x[0] === c.dataset.k && String(x[1]) === c.dataset.id); choose(it); draw(); }
     });
+    dlg.querySelector('#nvSrc').addEventListener('change', e => { tab = e.target.value; draw(); });
     dlg.querySelector('#nvName').addEventListener('input', () => { named = true; });
     dlg.addEventListener('submit', e => { e.preventDefault(); const n = dlg.querySelector('#nvName').value.trim(); if (n && pick) create(n); });
   }

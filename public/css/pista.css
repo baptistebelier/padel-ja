@@ -313,8 +313,11 @@ a.row:hover { background: var(--c-surface-2); }
 .foldable .fold-h h3 { margin-bottom: 0; }
 .foldable.open .fold-h { margin-bottom: 14px; }
 .foldable:not(.open) .fold-act { display: none; }
-.fold-tg { transition: transform .2s; }
-.foldable.open .fold-tg { transform: rotate(180deg); }
+/* bouton réduire : flèche centrée ; seule la flèche tourne (le bouton et son ombre restent en place) */
+.fold-tg { display: inline-grid; place-items: center; padding: 0; }
+.fold-tg svg { display: block; margin: 0; transition: transform .2s; }
+.foldable.open .fold-tg { transform: none; }
+.foldable.open .fold-tg svg { transform: rotate(180deg); }
 .foldable.open .fold-hint { display: none; }
 details summary { cursor: pointer; margin-top: 12px; font: 700 15px var(--f-label); letter-spacing: .04em; color: var(--c-muted); }
 .grid { display: grid; gap: var(--s5); }
@@ -1637,6 +1640,8 @@ body.editor-page .top { top: 0; z-index: 30; padding-top: calc(var(--s5) + env(s
    fond, toute la largeur (marges négatives jusqu'aux bords), collé en haut */
 .acct .page-h { position: sticky; top: 0; z-index: 30; margin: calc(-1 * (var(--s5) + env(safe-area-inset-top, 0px))) calc(-1 * var(--s6)) var(--s5); padding: calc(var(--s5) + env(safe-area-inset-top, 0px)) var(--s6) var(--s4); background: var(--c-bg); }
 .acct .page-h h1 { font: 400 48px/1 var(--f-display); text-transform: uppercase; margin: 0; }
+/* même taille que les autres en-têtes (.phead h1) : 30 px au téléphone */
+@media (max-width: 720px) { .acct .page-h h1 { font-size: 30px; } }
 .acct .ch-note { margin: 0 0 var(--s4); max-width: 70ch; }
 @media (max-width: 720px) { .acct .page-h { margin: calc(-1 * var(--s4)) calc(-1 * var(--s4)) var(--s4); padding: calc(var(--s3) + env(safe-area-inset-top, 0px)) var(--s4) var(--s3); } }
 /* éditeur de tournoi : le bandeau d'en-tête va jusqu'aux bords de la zone principale (la marge passe à l'intérieur du bandeau) */
@@ -1677,13 +1682,14 @@ body.editor-page main > .top { margin-left: calc(-1 * var(--s6)); margin-right: 
 /* Fenêtres au téléphone : panneau qui remonte du bas, comme /Buvette et /Dojo (29/11/2026) ;
    jamais plus haut que 88 % de l'écran, l'heure et la batterie restent visibles au-dessus */
 @media (max-width: 720px) {
-  dialog.nvdlg { margin: auto 0 0; width: 100%; max-width: 100%; max-height: calc(88dvh - env(safe-area-inset-top, 0px)); border-bottom: 0; border-left: 0; border-right: 0; box-shadow: 0 -4px 0 var(--c-ink); padding: 18px var(--s4) calc(18px + env(safe-area-inset-bottom, 0px)); animation: sheetUp .28s cubic-bezier(.2, .9, .3, 1); }
+  dialog.nvdlg { margin: auto 0 0; width: 100%; max-width: 100%; height: calc(88dvh - env(safe-area-inset-top, 0px)); max-height: calc(88dvh - env(safe-area-inset-top, 0px)); border-bottom: 0; border-left: 0; border-right: 0; box-shadow: 0 -4px 0 var(--c-ink); padding: 18px var(--s4) calc(18px + env(safe-area-inset-bottom, 0px)); animation: sheetUp .28s cubic-bezier(.2, .9, .3, 1); }
   dialog.nvdlg::backdrop { background: color-mix(in srgb, var(--c-dark) 65%, transparent); }
-  .pmodal-box, .modal-box, .modal.ps-side .modal-box { max-height: calc(88dvh - env(safe-area-inset-top, 0px)); }
+  /* toujours la même hauteur, même avec peu de contenu (29/11/2026) */
+  .pmodal-box, .modal-box, .modal.ps-side .modal-box { height: calc(88dvh - env(safe-area-inset-top, 0px)); max-height: calc(88dvh - env(safe-area-inset-top, 0px)); }
   /* au-dessus de la barre du bas (z-index 90), et sans le décalage du menu latéral, qui n'existe pas au téléphone */
   body .modal, body .pmodal, body.has-rail .modal { left: 0; z-index: 95; }
   body .in-modal { place-items: end stretch; padding: 0; }
-  body .in-modal > div { width: 100%; max-height: calc(88dvh - env(safe-area-inset-top, 0px)); overflow: auto; border-radius: 0; padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); animation: sheetUp .28s cubic-bezier(.2, .9, .3, 1); }
+  body .in-modal > div { width: 100%; height: calc(88dvh - env(safe-area-inset-top, 0px)); align-content: start; max-height: calc(88dvh - env(safe-area-inset-top, 0px)); overflow: auto; border-radius: 0; padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); animation: sheetUp .28s cubic-bezier(.2, .9, .3, 1); }
 }
 
 /* Tableau de bord, tournoi en cours : « Ouvrir le tournoi » en grand, score et écran TV en simples pictogrammes sur la même ligne */
@@ -1726,3 +1732,11 @@ body.editor-page main > .top { margin-left: calc(-1 * var(--s6)); margin-right: 
   .ps-pfhero .avatar.av-edit { width: 76px; height: 76px; font-size: 28px; }
   .ps-pfhero .ps-cam { left: 50px; top: 50px; width: 28px; height: 28px; }
 }
+
+/* Profil > Sur cet appareil : ce qui fait sonner le téléphone, catégorie par catégorie */
+.ps-nreg { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 14px; }
+.ps-nreg .chk { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+
+/* Nouveau tournoi : « Partir de » en une liste déroulante (plus de rangée de boutons) */
+.nvdlg .nvsrc { display: flex; flex-direction: column; gap: 6px; margin: 0 0 14px; font: 700 13px var(--f-label); letter-spacing: .06em; text-transform: uppercase; }
+.nvdlg .nvsrc select { width: 100%; }

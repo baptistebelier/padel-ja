@@ -2423,3 +2423,10 @@ select option { background: var(--c-surface); color: var(--c-text); }
   .card, .post, .rec, .cogcard { padding: 16px; }
   :is(.card, .post, .rec) :is(.card, .post, .rec) { padding: 12px; }
 }
+
+/* Panneau qui remonte du bas (téléphone) : toujours la même hauteur, même avec peu de contenu (29/11/2026) ;
+   le contenu défile à l'intérieur, le pied reste en bas */
+@media (max-width: 480px) {
+  .back:not(.side):not(.viewer):not(.install) .sheet { height: 88%; }
+  .back:not(.side):not(.viewer):not(.install) .sheet > .body { flex: 1 1 auto; }
+}
