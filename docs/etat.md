@@ -21,6 +21,7 @@ Dernière mise à jour : 29/11/2026.
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
 ## Fait le 29/11 (mis en ligne)
+- /Pista tableau de bord : pictogrammes devant les chiffres du tournoi en cours (paires, matchs, terrains ; .hs-ic).
 - /Pista tableau de bord, tournoi en cours : « Ouvrir le tournoi » en grand, « Saisir un score » et « Écran TV » en pictogrammes sur la même ligne (.ps-curact).
 - /Pista Administration : les intercalaires restent collés à leur boîte (écart de la colonne .ps-bmain annulé sous la barre).
 - Règle commune des intercalaires (club/empilement.js, 3 applis) : une barre de moins de 4 intercalaires passe aussi en compact quand elle déborde de sa largeur (Statistiques /Pista au téléphone) ; pictos « matchs » (balle) et « points » (courbe).

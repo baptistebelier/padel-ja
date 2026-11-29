@@ -1689,3 +1689,7 @@ body.editor-page main > .top { margin-left: calc(-1 * var(--s6)); margin-right: 
 .ps-curact .btn.primary { flex: 1 1 auto; min-width: 0; justify-content: center; white-space: nowrap; padding-left: 12px; padding-right: 12px; gap: 8px; }
 .ps-curact .btn.sq { flex: none; width: 48px; padding: 0; justify-content: center; }
 .ps-curact .btn.sq svg { margin: 0; }
+
+/* Tableau de bord, tournoi en cours : un pictogramme devant chaque chiffre */
+.hero-stats > div { display: flex; align-items: flex-start; gap: 10px; }
+.hero-stats .hs-ic { width: 26px; height: 26px; flex: none; margin-top: 1px; color: var(--c-pink); }
