@@ -1699,3 +1699,21 @@ if (UI2) {
     });
   })();
 }
+/* iPad avec souris ou pavé tactile (30/11/2026) : passer le curseur sur une séance de l'historique révèle la corbeille, comme sur
+   ordinateur, en plus du glissement au doigt. L'appareil se déclare « tactile », donc le survol CSS de l'ordinateur ne joue pas :
+   on écoute les pointeurs de type souris et on décale la carte comme un glissement (classe « souris », sans toucher à « open »). */
+if (UI2 && !matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  document.addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse') return;
+    const w = e.target.closest && e.target.closest('.u2sw');
+    if (w && !w.classList.contains('souris')) {
+      document.querySelectorAll('.u2sw.souris').forEach(x => x !== w && x.classList.remove('souris'));
+      w.classList.add('souris');
+    }
+  });
+  document.addEventListener('pointerout', e => {
+    if (e.pointerType !== 'mouse') return;
+    const w = e.target.closest && e.target.closest('.u2sw');
+    if (w && !(e.relatedTarget && w.contains(e.relatedTarget))) w.classList.remove('souris');
+  });
+}

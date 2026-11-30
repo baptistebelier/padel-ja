@@ -388,3 +388,5 @@
 @media (min-width: 1024px) {
   #subnav > .seg, #main > .seg.seg-in { border-top: 0 !important; border-left: 0 !important; border-bottom: 0 !important; box-shadow: none !important; }
 }
+/* iPad avec souris ou pavé tactile : la carte survolée se décale et la corbeille apparaît (coach/8-ui2.js, classe « souris ») */
+:root[data-ui="2"] .u2sw.souris > .u2hs { transform: translateX(-88px); }
