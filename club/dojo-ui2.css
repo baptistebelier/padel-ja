@@ -383,3 +383,8 @@
   :root[data-ui="2"] .u2swd { transform: translateX(24px); transition: opacity .18s ease, transform .22s cubic-bezier(.2, .9, .3, 1.2); }
   :root[data-ui="2"] .u2sw:hover .u2swd, :root[data-ui="2"] .u2sw:focus-within .u2swd { transform: translateX(0); }
 }
+/* sous-menu vertical (ordinateur, iPad en paysage) : collé en haut de l'écran, seulement un trait à droite ; il prenait le cadre
+   d'une boîte (trait en haut, à gauche, en bas et ombre), d'où un liseré sombre tout en haut, signalé par Baptiste le 30/11/2026 */
+@media (min-width: 1024px) {
+  #subnav > .seg, #main > .seg.seg-in { border-top: 0 !important; border-left: 0 !important; border-bottom: 0 !important; box-shadow: none !important; }
+}
