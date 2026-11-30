@@ -1754,3 +1754,7 @@ body.editor-page main > .top { margin-left: calc(-1 * var(--s6)); margin-right: 
 @media (min-width: 721px) and (max-width: 1100px) {
   nav#nav .r-sub__it { padding-left: 2px; padding-right: 2px; }
 }
+/* pages sans sous-menu (Mes tournois, Calendrier, Joueurs, Équipes, Stats, Admin, Profil…) : le bandeau d'en-tête va d'un bord
+   à l'autre de la zone à droite du menu, même quand la page est centrée et limitée en largeur (grand écran) ; son contenu reste
+   aligné sur la page. Le fond déborde sur les côtés (ombre pleine coupée en haut et en bas), passe sous le menu — 30/11/2026 */
+.acct .phead, .acct .page-h { box-shadow: 0 0 0 100vmax var(--c-bg); clip-path: inset(0 -100vmax); }

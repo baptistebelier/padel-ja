@@ -296,6 +296,7 @@
     SEANCES.forEach(x => !x._club && add('seance', x.id, x));
     if (typeof BROUILLONS !== 'undefined') BROUILLONS.forEach(x => !x._club && add('brouillon', x.id, x));
     OBJECTIFS.forEach(x => !x._club && add('objectif', x.id, x));
+    if (typeof TACHES !== 'undefined') TACHES.forEach(x => !x._club && add('tache', x.id, x));
     SUIVI.forEach(x => {
       if (x._club) return;
       at(x, 'suivi');
@@ -553,7 +554,8 @@
     seance: () => SEANCES,
     brouillon: () => (typeof BROUILLONS !== 'undefined' ? BROUILLONS : []),
     suivi: () => SUIVI,
-    objectif: () => OBJECTIFS
+    objectif: () => OBJECTIFS,
+    tache: () => (typeof TACHES !== 'undefined' ? TACHES : [])
   };
   function place(list, obj, desc) {
     const i = list.findIndex(x => x.id === obj.id);
@@ -922,6 +924,8 @@
       case 'brouillon':
       case 'objectif':
         return staff;
+      case 'tache':
+        return staff && (d.tab !== 'perso' || d.by === k);
       case 'suivi':
         return staff || (d.by === k && myKeys().includes(d.to) && (d.k === 'msg' || d.k === 'video'));
     }
@@ -1987,6 +1991,7 @@
     if (typeof BROUILLONS !== 'undefined') BROUILLONS.length = 0;
     SUIVI.length = 0;
     OBJECTIFS.length = 0;
+    if (typeof TACHES !== 'undefined') TACHES.length = 0;
     ['tel', 'mail'].forEach(k => {
       MYCT[k][2] = '';
     });
@@ -2140,6 +2145,7 @@
       'brouillon',
       'suivi',
       'objectif',
+      'tache',
       'form',
       'rep',
       'msg',

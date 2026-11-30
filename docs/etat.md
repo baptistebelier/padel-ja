@@ -27,6 +27,10 @@ Dernière mise à jour : 30/11/2026.
 - /Dojo : l'affiche d'un tournoi ou d'un événement (.poster) prend la hauteur de son contenu comme dans /Buvette (plus de format 16/10 pleine largeur) ; avec photo, 200 à 280 px (fin de dojo-ui2.css).
 - Test d'écran « Réservation : l'élève voit la semaine » : réserve dans deux mois (le mois prochain tombait à moins de 24 h le 30/11).
 - /Dojo Élèves > Abonnés : la jauge du mois (séances faites / quota de l'abonnement) est une petite barre de 96 px sur la ligne « 3/4 ce mois-ci » ; c'était un trait vertical sur sa propre ligne (élément en ligne sans largeur ; fin de dojo-ui2.css).
+- /Dojo Tableau façon Trello (coach/11-tableau.js ; Aujourd'hui > intercalaire Tableau) : tableau Club (toute l'équipe pédagogique) et Perso (son auteur seul) ; colonnes À faire / En cours / Fait au départ (ids fixes, enregistrées à la première carte), ajout, renommage, déplacement, suppression d'une colonne vide ; cartes avec titre, notes, échéance (en rose si dépassée), enseignant chargé, élève, groupe, couleur ; glisser-déposer, ou colonne choisie dans la fiche au téléphone ; filtre « Les miennes ». Serveur : collection « tache » (lib/ramclub.js, test/tableau.test.js). Pas encore d'outil dans le connecteur /RAM.
+- /Pista : le bandeau d'en-tête des pages sans sous-menu (.phead, .page-h) va jusqu'aux deux bords même sur grand écran (fond prolongé par une ombre pleine coupée en haut et en bas ; fin de pista.css).
+- /Dojo fiche élève > Séances : sur ordinateur et iPad en paysage, À venir et Faites côte à côte (les boutons deviennent des titres non cliquables, chiffres en 2×2) ; au téléphone et iPad en portrait, une colonne à la fois. Étiquette (Présent…) juste à droite du titre dans toutes les cartes de séance (u2HistCarte). Corbeille : glisse depuis l'intérieur de la carte au survol (souris), glissement de la carte au doigt (déjà en place). Les séances à venir n'ont plus l'enveloppe de glissement (u2swx).
+- Liseré en haut de l'écran signalé par Baptiste (30/11) : pas reproduit (tout commence au pixel 0 dans les 3 applis) ; précision demandée.
 - Revue design : « Réglages du groupe regroupés » tranché par Baptiste le 30/11 → on garde la fiche groupe validée telle quelle. Revue close.
 
 ## Fait le 29/11 (mis en ligne)
@@ -66,7 +70,7 @@ Dernière mise à jour : 30/11/2026.
 
 ## Prochaines fonctions (ordre choisi le 30/11)
 1. Boîte à idées /Buvette — faite le 30/11.
-2. Tableau façon Trello /Dojo : un tableau partagé par club (tous les enseignants), plus un tableau personnel ; carte reliable à un élève ou un groupe.
+2. Tableau façon Trello /Dojo — fait le 30/11.
 3. Rétroplanning /Dojo (proposition de l'enseignant, validation de l'élève dans /Buvette) : macro/méso/microcycles, objectifs techniques, tactiques, de performance, tournois.
 
 ## Revue design des 3 applis (close le 30/11)

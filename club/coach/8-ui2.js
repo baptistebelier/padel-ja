@@ -16,6 +16,7 @@ if (UI2) {
   ];
   const U2_HORS = [
     ['dash', 'chart', 'Statistiques'],
+    ['tableau', 'kanban', 'Tableau'],
     ['asuivi', 'check', 'Suivi'],
     ['me', 'gear', 'Réglages']
   ];
@@ -23,7 +24,8 @@ if (UI2) {
   const u2Hors = k => U2_HORS.some(x => x[0] === k);
   /* l'entrée du menu allumée, lue par render() avant de placer le curseur (la corriger après coup le faisait clignoter) :
      une fiche élève ouverte depuis une autre page (Planning, Groupes…) allume Élèves ; Statistiques allume Aujourd'hui */
-  window.tabActif = () => (view().v === 'eleve' ? 'eleves' : S.tab === 'dash' && !S.stack.length ? 'today' : S.tab);
+  window.tabActif = () =>
+    view().v === 'eleve' ? 'eleves' : (S.tab === 'dash' || S.tab === 'tableau') && !S.stack.length ? 'today' : S.tab;
 
   /* titres des pages */
   const u2Titres = {
@@ -41,13 +43,15 @@ if (UI2) {
   const u2Sous = on =>
     `<div class="seg haut u2sous" role="tablist" aria-label="Aujourd’hui">${[
       ['today', 'Aujourd’hui', 'home'],
-      ['dash', 'Statistiques', 'chart']
+      ['dash', 'Statistiques', 'chart'],
+      ['tableau', 'Tableau', 'kanban']
     ]
       .map(
         ([k, l, i]) =>
           `<button role="tab" aria-selected="${on === k}" data-a="tab" data-t="${k}">${ic(i)}<span class="lb">${l}</span></button>`
       )
       .join('')}</div>`;
+  window.u2Sous = u2Sous; // aussi pour le Tableau (coach/11-tableau.js)
   const u2Today = V.today,
     u2Dash = V.dash;
   /* ---------- Étape 2 — Aujourd'hui : la prochaine séance et l'appel, la semaine, « À faire », le mois en chiffres ---------- */
@@ -836,7 +840,7 @@ if (UI2) {
      s'empilent, ce n'est pas un agenda. tone : ok (faite), ex (excusé), ab (absent ou annulée), '' (à venir) */
   const u2HistCarte = o => {
     const el = o.go ? 'button' : 'div';
-    return `<${el} class="u2hs ${o.tone || ''}"${o.go ? ' ' + o.go : ''}><span class="u2hd"><b>${esc(DA[new Date(o.d + 'T12:00').getDay()])} ${+o.d.slice(8)}</b><span>${U2M[+o.d.slice(5, 7) - 1]}</span>${o.h ? `<i>${esc(o.h)}</i>` : ''}</span><span class="u2hb"><span class="nm${o.cx ? ' u2cx' : ''}">${o.title}</span>${o.sub ? `<span class="muted small">${o.sub}</span>` : ''}</span>${o.tags ? `<span class="u2ht">${o.tags}</span>` : ''}</${el}>`;
+    return `<${el} class="u2hs ${o.tone || ''}"${o.go ? ' ' + o.go : ''}><span class="u2hd"><b>${esc(DA[new Date(o.d + 'T12:00').getDay()])} ${+o.d.slice(8)}</b><span>${U2M[+o.d.slice(5, 7) - 1]}</span>${o.h ? `<i>${esc(o.h)}</i>` : ''}</span><span class="u2hb"><span class="u2htl"><span class="nm${o.cx ? ' u2cx' : ''}">${o.title}</span>${o.tags ? `<span class="u2ht">${o.tags}</span>` : ''}</span>${o.sub ? `<span class="muted small">${o.sub}</span>` : ''}</span></${el}>`;
   };
   const u2Hist = o =>
     o.del
@@ -922,15 +926,12 @@ if (UI2) {
               `<button class="chip" data-a="seg" data-k="elSes" data-val="${k}" aria-pressed="${f === k}">${l}<span class="cnt">${n}</span></button>`
           )
           .join('')}</div>`;
-      if (f === 'avenir') {
-        body =
-          filtre +
-          (av.length
-            ? `<div class="u2hl">${av.map(x => u2Ses(x.g, x.d).replace(/<div class="u2sw"><button class="u2swd"[^>]*>[\s\S]*?<\/button>/, '<div class="u2sw">')).join('')}</div>`
-            : none('cal', 'Aucune séance à venir', 'Ajoute-le à un groupe ou programme-lui un cours.'));
-      } else
-        body =
-          filtre +
+      /* les deux colonnes sont toujours écrites : au téléphone (et iPad en portrait) on passe de l'une à l'autre avec les
+         boutons ; sur ordinateur et iPad en paysage, elles sont côte à côte et les boutons deviennent leurs titres (30/11/2026) */
+      const colAv = av.length
+          ? `<div class="u2hl">${av.map(x => u2Ses(x.g, x.d).replace(/<div class="u2sw"><button class="u2swd"[^>]*>[\s\S]*?<\/button>/, '<div class="u2swx">')).join('')}</div>`
+          : none('cal', 'Aucune séance à venir', 'Ajoute-le à un groupe ou programme-lui un cours.'),
+        colFa =
           `<div class="cotiles">${coTile('cal', hs.length, 'Séances')}${coTile('check', (hs.length ? Math.round((nP * 100) / hs.length) : 0) + ' %', 'Présence')}${coTile('excuse', hs.filter(s => s.pres[id] === 'E').length, 'Excusé')}${coTile('x', hs.filter(s => s.pres[id] === 'A').length, 'Absent')}</div>` +
           (hs.length
             ? `<div class="u2hl">${hs
@@ -948,6 +949,7 @@ if (UI2) {
                 )
                 .join('')}</div>`
             : none('cal', 'Aucune séance', ''));
+      body = `<div class="u2ses2" data-f="${f}">${filtre}<div class="u2sesc u2sesav">${colAv}</div><div class="u2sesc u2sesfa">${colFa}</div></div>`;
     }
     return `<div class="pad u2f"><div class="card u2fiche"><div class="u2fh">${coAv(id, 'lg')}<div class="u2fn"><span class="u2fp">${esc(fn)}</span><b class="u2fl">${esc(ln)}</b><span class="tag">${M[id] ? 'Compte /Buvette' : 'Sans compte'}</span></div><div class="u2fc">${cell('phone', 'Téléphone', tel, 'tel:' + esc(String(tel).replace(/[^+\d]/g, '')))}${cell('mail', 'E-mail', mail, 'mailto:' + esc(mail))}</div><div class="u2fa"><button class="btn" data-a="u2Prog" data-id="${id}">${ic('cal')}Programmer une séance</button><button class="btn ghost" data-a="coEditEl" data-id="${id}">${ic('edit')}Modifier la fiche</button>${M[id] ? '' : `<button class="btn" data-a="coLink" data-id="${id}">${ic('link')}Relier à un compte /RAM</button>`}</div></div></div><div class="u2boite">${tabs}<div class="card u2fb">${body}</div></div></div>`;
   };

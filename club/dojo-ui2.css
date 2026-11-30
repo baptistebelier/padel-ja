@@ -302,3 +302,84 @@
 .coabm { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; }
 .coabm .cobarre { display: block; flex: none; width: 96px; max-width: 96px; height: 8px; margin: 0; padding: 0; border: var(--bw, 2px) solid var(--c-ink); background: var(--c-surface-2); box-sizing: content-box; }
 .coabm .cobarre i { display: block; height: 100%; }
+/* ---------- Tableau façon Trello (coach/11-tableau.js, 30/11/2026) : colonnes côte à côte qui défilent sur le côté ;
+   chaque colonne est une boîte, chaque carte une sous-boîte (trait noir, autre fond, sans ombre) ---------- */
+#main > .card.tbpage { padding: 20px !important; margin: 0 16px 40px !important; }
+.tbbarre { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 8px; }
+.tbseg { display: inline-flex; border: var(--bw, 2px) solid var(--c-ink); box-shadow: var(--sh-sm, 2px 2px 0 #000); }
+.tbseg button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; background: var(--c-surface); color: var(--c-text); border: 0; border-left: var(--bw, 2px) solid var(--c-ink); font: 700 14px/1 var(--f-sub, inherit); cursor: pointer; }
+.tbseg button:first-child { border-left: 0; }
+.tbseg button svg { width: 16px; height: 16px; }
+.tbseg button[aria-pressed="true"] { background: var(--c-lime, #E0F50A); color: var(--c-dark, #1A0509); }
+.tbaide { margin: 0 0 16px; }
+.tbcols { display: flex; gap: 16px; align-items: flex-start; overflow-x: auto; padding: 0 0 12px; scroll-snap-type: x proximity; }
+.tbcol { flex: none; width: 300px; display: flex; flex-direction: column; background: var(--c-surface-2); border: var(--bw, 2px) solid var(--c-ink); box-shadow: none; scroll-snap-align: start; max-height: calc(100vh - 260px); max-height: calc(100dvh - 260px); }
+.tbcolh { display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px 16px; }
+.tbcolh b { flex: 1; min-width: 0; font: 700 16px/1.2 var(--f-sub, inherit); text-transform: uppercase; letter-spacing: .04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tbn { padding: 1px 7px; border: var(--bw, 2px) solid var(--c-ink); background: var(--c-surface); font-size: 12px; font-weight: 700; }
+.tbliste { flex: 1; min-height: 56px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 12px 8px; transition: background-color .15s; }
+.tbliste.survol { background: color-mix(in srgb, var(--c-lime, #E0F50A) 12%, transparent); }
+.tbvide { margin: 8px 0; text-align: center; }
+.tbcarte { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 10px 14px; background: var(--c-surface); border: var(--bw, 2px) solid var(--c-ink); cursor: grab; text-align: left; }
+.tbcarte:hover { outline: var(--bw, 2px) solid var(--c-lime, #E0F50A); outline-offset: -4px; }
+.tbcarte.glisse { opacity: .45; }
+.tbcarte::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: transparent; }
+.tbcarte.c-rose::before, .tbcoul.c-rose span::before { background: #FF3D6B; }
+.tbcarte.c-citron::before, .tbcoul.c-citron span::before { background: #E0F50A; }
+.tbcarte.c-bleu::before, .tbcoul.c-bleu span::before { background: #2467D6; }
+.tbcarte.c-vert::before, .tbcoul.c-vert span::before { background: #9BD43C; }
+.tbcarte.c-orange::before, .tbcoul.c-orange span::before { background: #FF8A1F; }
+.tbtitre { font: 700 15px/1.3 var(--f-body, inherit); overflow-wrap: anywhere; }
+.tbinfos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12px; color: var(--c-muted); }
+.tbi { display: inline-flex; align-items: center; gap: 4px; }
+.tbi svg { width: 14px; height: 14px; }
+.tbi.retard { color: var(--c-pink, #FF3D6B); font-weight: 700; }
+.tbi.bientot { color: var(--c-text); font-weight: 700; }
+.tbqui { margin-left: auto; }
+.tbqui .av { width: 24px; height: 24px; font-size: 11px; }
+.tbadd { display: flex; gap: 6px; padding: 8px 12px 12px; }
+.tbadd input { flex: 1; min-width: 0; min-height: 38px; }
+.tbform { display: flex; flex-direction: column; gap: 10px; }
+.tbform2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tbform2 > span { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tbcouls { display: flex; flex-wrap: wrap; gap: 6px; }
+.tbcoul { position: relative; }
+.tbcoul input { position: absolute; opacity: 0; pointer-events: none; }
+.tbcoul span { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px; border: var(--bw, 2px) solid var(--c-ink); background: var(--c-surface-2); font-size: 13px; cursor: pointer; }
+.tbcoul span::before { content: ''; width: 12px; height: 12px; border: 1px solid var(--c-ink); background: transparent; }
+.tbcoul input:checked + span { background: var(--c-lime, #E0F50A); color: var(--c-dark, #1A0509); }
+.tbcoul input:focus-visible + span { outline: 2px solid var(--c-lime, #E0F50A); outline-offset: 2px; }
+@media (max-width: 1023px) {
+  #main > .card.tbpage { padding: 16px !important; margin: 0 12px 32px !important; }
+  .tbcol { width: min(86vw, 320px); max-height: none; }
+  .tbliste { overflow: visible; }
+}
+@media (max-width: 480px) {
+  .tbbarre .tbseg button { padding: 0 10px; }
+  .tbform2 { grid-template-columns: 1fr; }
+}
+/* ---------- Fiche élève > Séances (30/11/2026) ----------
+   étiquette (Présent, Excusé…) juste à droite du titre, plus au bord droit (la corbeille ne la recouvre plus) */
+:root[data-ui="2"] .u2htl { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; min-width: 0; }
+:root[data-ui="2"] .u2htl > .nm { min-width: 0; }
+:root[data-ui="2"] .u2htl > .u2ht { padding-right: 0; }
+:root[data-ui="2"] .u2hb { padding-right: 12px; }
+/* À venir / Faites : une colonne à la fois au téléphone et sur iPad en portrait */
+.u2ses2[data-f="avenir"] .u2sesfa, .u2ses2[data-f="faites"] .u2sesav { display: none; }
+/* ordinateur et iPad en paysage : les deux colonnes côte à côte, les boutons deviennent leurs titres (non cliquables) */
+@media (min-width: 1024px) and (orientation: landscape) {
+  .u2ses2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 16px; align-items: start; }
+  .u2ses2 > .u2sesf { display: contents; }
+  .u2ses2 > .u2sesf .chip, .u2ses2 > .u2sesf .chip[aria-pressed="true"] { pointer-events: none; justify-self: start; background: var(--c-surface-2); color: var(--c-text); box-shadow: none; }
+  .u2ses2 > .u2sesf .chip:first-child { grid-column: 1; grid-row: 1; }
+  .u2ses2 > .u2sesf .chip:last-child { grid-column: 2; grid-row: 1; }
+  .u2ses2 .u2sesav, .u2ses2 .u2sesfa { display: block !important; grid-row: 2; min-width: 0; }
+  .u2ses2 .u2sesav { grid-column: 1; }
+  .u2ses2 .u2sesfa { grid-column: 2; }
+  .u2ses2 .u2sesfa .cotiles { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+/* corbeille au survol (souris) : elle glisse depuis l'intérieur de la carte */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-ui="2"] .u2swd { transform: translateX(24px); transition: opacity .18s ease, transform .22s cubic-bezier(.2, .9, .3, 1.2); }
+  :root[data-ui="2"] .u2sw:hover .u2swd, :root[data-ui="2"] .u2sw:focus-within .u2swd { transform: translateX(0); }
+}
