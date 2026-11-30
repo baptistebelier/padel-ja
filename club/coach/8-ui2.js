@@ -8,7 +8,7 @@ const UI2 = document.documentElement.dataset.ui === '2';
 if (UI2) {
   /* ---------- le menu : 5 rubriques ; Statistiques, Suivi et Réglages restent des pages, sans entrée dans le menu ---------- */
   const U2_MENU = [
-    ['today', 'home', 'Aujourd’hui'],
+    ['today', 'home', 'Tableau de bord'], // comme /Pista (Baptiste, 30/11/2026) ; intercalaires Aujourd’hui, Statistiques, Tableau
     ['planning', 'cal', 'Planning'],
     ['eleves', 'users', 'Élèves'],
     ['clubs', 'club', 'Groupes'],
@@ -29,8 +29,8 @@ if (UI2) {
 
   /* titres des pages */
   const u2Titres = {
-    today: () => ['Aujourd’hui', fmtD(TODAY)],
-    dash: () => ['Statistiques', 'Aujourd’hui'],
+    today: () => ['Tableau de bord', fmtD(TODAY)],
+    dash: () => ['Tableau de bord', 'Statistiques'],
     clubs: () => ['Groupes', 'Mes groupes'],
     asuivi: () => ['Bilans et paiements', 'À suivre'],
     me: () => ['Réglages', 'Mon compte enseignant']
@@ -41,7 +41,7 @@ if (UI2) {
 
   /* ---------- Aujourd'hui | Statistiques : un sous-onglet dans la page (pas une colonne de sous-menu) ---------- */
   const u2Sous = on =>
-    `<div class="seg haut u2sous" role="tablist" aria-label="Aujourd’hui">${[
+    `<div class="seg haut u2sous" role="tablist" aria-label="Tableau de bord">${[
       ['today', 'Aujourd’hui', 'home'],
       ['dash', 'Statistiques', 'chart'],
       ['tableau', 'Tableau', 'kanban']

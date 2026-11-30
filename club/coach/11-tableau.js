@@ -7,7 +7,7 @@
    - Une colonne est { k: 'col', tab, by, nom, ord } ; une carte { k: 'carte', tab, by, col, titre, txt, ech, qui, el, gr, coul, ord }.
    Rangé dans Aujourd'hui (intercalaire « Tableau », à côté de Statistiques). */
 I.kanban = '<path d="M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v13h-4z"/>';
-TITLES.tableau = () => ['Tableau', 'Aujourd’hui'];
+TITLES.tableau = () => ['Tableau de bord', 'Tableau'];
 if (typeof S.tbTab === 'undefined') S.tbTab = 'club';
 if (typeof S.tbMes === 'undefined') S.tbMes = false;
 
