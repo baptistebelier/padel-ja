@@ -26,6 +26,7 @@ Dernière mise à jour : 30/11/2026.
 - Page de réservation /Dojo (public/reserver.html) : le dernier jour du mois, plus aucun jour libre dans le mois → la page passe toute seule au mois suivant (5 tests d'écran tombaient le 30/11 pour cette raison).
 - /Dojo : l'affiche d'un tournoi ou d'un événement (.poster) prend la hauteur de son contenu comme dans /Buvette (plus de format 16/10 pleine largeur) ; avec photo, 200 à 280 px (fin de dojo-ui2.css).
 - Test d'écran « Réservation : l'élève voit la semaine » : réserve dans deux mois (le mois prochain tombait à moins de 24 h le 30/11).
+- /Dojo Élèves > Abonnés : la jauge du mois (séances faites / quota de l'abonnement) est une petite barre de 96 px sur la ligne « 3/4 ce mois-ci » ; c'était un trait vertical sur sa propre ligne (élément en ligne sans largeur ; fin de dojo-ui2.css).
 - Revue design : « Réglages du groupe regroupés » tranché par Baptiste le 30/11 → on garde la fiche groupe validée telle quelle. Revue close.
 
 ## Fait le 29/11 (mis en ligne)
