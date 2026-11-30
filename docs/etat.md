@@ -2,7 +2,7 @@
 
 À lire au début de chaque session (Claude ou Codex), puis à tenir à jour à la fin : ce qui est fait, ce qui reste,
 les décisions prises. Court et factuel ; le détail est dans le code et l'historique git.
-Dernière mise à jour : 29/11/2026.
+Dernière mise à jour : 30/11/2026.
 
 ## Comment on travaille
 - Applis : /Pista (juges-arbitres, `public/`), /Buvette (club, `club/index.html`), /Dojo (enseignants, `club/coach.html`).
@@ -19,6 +19,14 @@ Dernière mise à jour : 29/11/2026.
 - Économie de jetons (décision du 27/11) : sessions courtes (une par sujet) ; Codex fait le travail mécanique
   (chercher, modifier, tester) sur une consigne précise de Claude, Claude relit, vérifie et met en ligne ;
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
+
+## Fait le 30/11 (mis en ligne)
+- Menu pleine largeur validé par Baptiste et étendu : dans le menu vertical (ordinateur, iPad en paysage ; /Pista dès 721 px) et le sous-menu, la section active prend toute la largeur de la barre, bord à bord, sans ombre ni contour (fin de club.css pour /Buvette, fin de pista.css pour /Pista ; /Dojo dans dojo-ui2.css).
+- /Buvette Boîte à idées (club/app/27-idees.js, tuile dans Club) : tout adhérent propose (titre + détails), tous voient et soutiennent (likers), intercalaires En cours / Faites / Écartées, les plus soutenues d'abord ; le bureau et l'équipe donnent un statut (Nouvelle, À l'étude, Retenue, Faite, Écartée) et une réponse ; commentaires des publications ; l'auteur retire son idée tant qu'elle est Nouvelle. Publication kind « idee », mur: false. Notifications : nouvelle idée → bureau seulement ; statut ou réponse → l'auteur ; soutien → l'auteur.
+- Page de réservation /Dojo (public/reserver.html) : le dernier jour du mois, plus aucun jour libre dans le mois → la page passe toute seule au mois suivant (5 tests d'écran tombaient le 30/11 pour cette raison).
+- /Dojo : l'affiche d'un tournoi ou d'un événement (.poster) prend la hauteur de son contenu comme dans /Buvette (plus de format 16/10 pleine largeur) ; avec photo, 200 à 280 px (fin de dojo-ui2.css).
+- Test d'écran « Réservation : l'élève voit la semaine » : réserve dans deux mois (le mois prochain tombait à moins de 24 h le 30/11).
+- Revue design : « Réglages du groupe regroupés » tranché par Baptiste le 30/11 → on garde la fiche groupe validée telle quelle. Revue close.
 
 ## Fait le 29/11 (mis en ligne)
 - /Buvette Agenda : un collectif n'apparaît plus en double (sa publication + la séance créée par le serveur, cours.nv) ; séance au planning → la séance seule, séance annulée faute de minimum → la ligne du collectif seule (ui/4-agenda.js).
@@ -55,7 +63,12 @@ Dernière mise à jour : 29/11/2026.
   passe ; le test « Intercalaires collés » a échoué une fois au hasard (« S is not defined », page rechargée en cours
   de route) puis passe : son message d'erreur nomme désormais l'appli, l'onglet et la largeur.
 
-## En cours : revue design des 3 applis
+## Prochaines fonctions (ordre choisi le 30/11)
+1. Boîte à idées /Buvette — faite le 30/11.
+2. Tableau façon Trello /Dojo : un tableau partagé par club (tous les enseignants), plus un tableau personnel ; carte reliable à un élève ou un groupe.
+3. Rétroplanning /Dojo (proposition de l'enseignant, validation de l'élève dans /Buvette) : macro/méso/microcycles, objectifs techniques, tactiques, de performance, tournois.
+
+## Revue design des 3 applis (close le 30/11)
 Revue (page privée) : https://claude.ai/artifact/LsVW48RwUKLzoEbUwsa1bt — règles figées : `docs/regles-design.md`.
 - **Lot 1 — fait** (commit b594878) : titre Statistiques (Dojo), « À faire » regroupé, doublon « Lancer le tirage »
   retiré (Pista), état vide standard `.etat-vide` (ds.css) dans Direct et Programmation, teinte du jour en vue Mois
@@ -92,8 +105,6 @@ Revue (page privée) : https://claude.ai/artifact/LsVW48RwUKLzoEbUwsa1bt — rè
   administrateur sur https://buvette.riseandmove.fr/demo (Baptiste doit être devant son ordinateur).
 - **Appli iOS /Buvette** : coque Capacitor `natif/`, compilation Codemagic (`codemagic.yaml`). Restent côté Baptiste :
   compte Apple Developer, clés APNs et API, compte Codemagic ; mode d'emploi `natif/LISEZMOI.md`.
-- **Menu pleine largeur** (section active du menu sur toute la largeur) : essai seulement sur /Dojo, pas encore
-  validé ni étendu à /Buvette et /Pista.
 - **Bascule des noms de domaine** : code prêt ; DNS, Render et `NOMS_OFFICIELS` à faire.
 
 ## Fait récemment (repères)

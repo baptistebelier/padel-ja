@@ -293,3 +293,7 @@
 .co-groupe-ligne .grow { min-width: 0; }
 .cofr:has(.costar) { padding: 0 8px; min-width: 0; }
 .cofr .costar { margin: 0; }
+/* affiche d'une publication (tournoi /Pista, événement) : hauteur de son contenu, comme dans /Buvette (Baptiste, 30/11/2026) ;
+   avec une photo de couverture, une hauteur modérée pour la laisser voir, sans obliger à faire défiler pour les détails */
+.poster { aspect-ratio: auto; min-height: 0; padding: 18px; }
+.poster.photo { min-height: 200px; max-height: 280px; }

@@ -1740,3 +1740,17 @@ body.editor-page main > .top { margin-left: calc(-1 * var(--s6)); margin-right: 
 /* Nouveau tournoi : « Partir de » en une liste déroulante (plus de rangée de boutons) */
 .nvdlg .nvsrc { display: flex; flex-direction: column; gap: 6px; margin: 0 0 14px; font: 700 13px var(--f-label); letter-spacing: .06em; text-transform: uppercase; }
 .nvdlg .nvsrc select { width: 100%; }
+/* menu vertical (iPad et ordinateur) : la section active prend toute la largeur de la barre, bord à bord, comme sur
+   /Dojo et /Buvette (validé par Baptiste le 30/11/2026). Même chose dans le sous-menu du tournoi. */
+@media (min-width: 721px) {
+  .rail .r-rail__it { width: 100%; margin-left: 0; margin-right: 0; border-left: 0; border-right: 0; }
+  .rail .r-rail__it[aria-current='page'] { border-color: transparent; box-shadow: none; }
+  .rail .live-dot { right: 14px; }
+  .side { padding-left: 0; padding-right: 0; }
+  .side > :not(nav) { margin-left: var(--s3); margin-right: var(--s3); }
+  nav#nav .r-sub__it { border-left: 0; border-right: 0; padding-left: 24px; padding-right: 24px; }
+  nav#nav .r-sub__it[aria-selected='true'] { border-color: transparent; box-shadow: none; }
+}
+@media (min-width: 721px) and (max-width: 1100px) {
+  nav#nav .r-sub__it { padding-left: 2px; padding-right: 2px; }
+}

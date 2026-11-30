@@ -1276,7 +1276,8 @@
         notify('club', b.by, `signale : ${String(b.excerpt || 'un contenu').slice(0, 70)}`, { v: 'admin' })
       );
     if (coll === 'post' && a) {
-      const go = { v: 'post', id },
+      const idee = b.kind === 'idee',
+        go = idee ? { v: 'idees' } : { v: 'post', id },
         mine = b.by === me,
         clubEv = b.by === 'club' && isAdmin();
       if (mine)
@@ -1284,8 +1285,22 @@
           k =>
             k !== me &&
             known(k) &&
-            once(`like/${id}/${k}`, () => notify('mine', k, 'aime ta publication' + quoted(b), go))
+            once(`like/${id}/${k}`, () =>
+              notify('mine', k, (idee ? 'soutient ton idée' : 'aime ta publication') + quoted(b), go)
+            )
         );
+      // boîte à idées : l'auteur est prévenu quand le club change le statut de son idée ou lui répond
+      if (idee && mine && (a.st !== b.st || (b.rep && a.rep !== b.rep))) {
+        const ST = { nouvelle: 'nouvelle', etude: "à l'étude", retenue: 'retenue', faite: 'faite', ecartee: 'écartée' };
+        once(`idee/${id}/${b.st}/${String(b.rep || '').length}`, () =>
+          notify(
+            'mine',
+            'club',
+            a.st !== b.st ? `Ton idée est ${ST[b.st] || b.st}` + quoted(b) : 'a répondu à ton idée' + quoted(b),
+            go
+          )
+        );
+      }
       if (
         b.play &&
         a.play &&
@@ -1743,6 +1758,12 @@
       const nk = kind + '/' + (o._id || o.id);
       if (R.notified.has(nk)) return;
       R.notified.add(nk);
+      // boîte à idées : une nouvelle idée prévient le bureau seulement (les autres la voient dans Club > Boîte à idées)
+      if (kind === 'post' && o.kind === 'idee') {
+        if (isAdmin() && o.by !== R.key && canSee(o))
+          notify('club', o.by, 'propose une idée : « ' + String(o.title || '').slice(0, 70) + ' »', { v: 'idees' });
+        return;
+      }
       if (kind === 'post' && canSee(o)) {
         // publications d'un adhérent : ses abonnés sont prévenus (résultats détaillés) ; celles du club : tout le monde
         const type =

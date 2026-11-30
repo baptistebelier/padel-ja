@@ -2199,3 +2199,40 @@ select option { background: var(--c-surface); color: var(--c-text); }
   .back:not(.side):not(.viewer):not(.install) .sheet { height: 88%; }
   .back:not(.side):not(.viewer):not(.install) .sheet > .body { flex: 1 1 auto; }
 }
+/* menu vertical (ordinateur, iPad en paysage) : la section active prend toute la largeur de la barre, bord à bord,
+   comme sur /Dojo (validé par Baptiste le 30/11/2026) ; plus de boîte posée sous le pictogramme. Même chose dans le
+   sous-menu vertical. */
+@media (min-width: 1024px) {
+  #phone .tabs, :root[style*="color-scheme: light"] #phone .tabs { padding-left: 0; padding-right: 0; align-items: stretch; }
+  #phone .tabs > button { width: 100%; margin-left: 0; margin-right: 0; border-left: 0; border-right: 0; }
+  #phone .tabs > button[aria-current="page"], #phone .tabs > button[aria-current="page"]:hover { border-color: transparent; box-shadow: none; }
+  #phone .tabs .cnt { right: 14px; }
+  #phone :is(#main, #subnav) > .seg { padding-left: 0; padding-right: 0; }
+  #phone :is(#main, #subnav) > .seg > button { width: 100%; margin-left: 0; margin-right: 0; padding-left: 24px; padding-right: 24px; border-left: 0; border-right: 0; }
+  #phone :is(#main, #subnav) > .seg > :not(button) { padding-left: 24px; padding-right: 24px; }
+  #phone :is(#main, #subnav) > .seg > button[aria-selected="true"] { border-color: transparent; box-shadow: none; }
+  .phone.subfold :is(#main, #subnav) > .seg { padding-left: 8px; padding-right: 8px; }
+  .phone.subfold :is(#main, #subnav) > .seg > :not(button) { padding-left: 0; padding-right: 0; }
+}
+/* Boîte à idées (app/27-idees.js, 30/11/2026) : une grande boîte, chaque idée en sous-boîte (trait noir, autre fond,
+   sans ombre) ; le soutien en colonne à gauche, comme un compteur de votes */
+.idhaut { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.idhaut p { margin: 0; min-width: 200px; }
+.idliste { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+.idcarte { display: flex; gap: 12px; align-items: flex-start; padding: 12px; background: var(--c-surface-2); border: var(--bw, 2px) solid var(--c-ink); }
+.idvote { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 52px; min-height: 60px; padding: 4px 0; background: var(--c-surface); color: var(--c-text); border: var(--bw, 2px) solid var(--c-ink); font: 400 20px/1 var(--f-display); cursor: pointer; }
+.idvote svg { width: 20px; height: 20px; }
+.idvote.on { background: var(--c-menu-act, var(--accent)); color: var(--c-on-menu-act, var(--on-accent)); }
+.idcorps { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.idtete { display: flex; align-items: flex-start; gap: 8px; justify-content: space-between; }
+.idtitre { font: 700 17px/1.25 var(--f-sub, inherit); overflow-wrap: anywhere; }
+.idtexte { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.idrep { padding: 8px 10px; background: var(--c-surface); border: var(--bw, 2px) solid var(--c-ink); }
+.idrep p { margin: 4px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+.idacts, .idgest { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.idgest { padding-top: 8px; border-top: 1px dashed color-mix(in srgb, var(--c-ink) 40%, transparent); }
+.idgest select { min-height: 36px; }
+@media (max-width: 480px) {
+  .idliste { padding: 16px; }
+  .idhaut .btn { width: 100%; justify-content: center; }
+}

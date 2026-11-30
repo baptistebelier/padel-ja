@@ -1,6 +1,6 @@
 /* ---------- Service worker de l'appli du club : hors connexion + notifications push ----------
    Changer VERSION à chaque mise en ligne : l'ancien cache est supprimé à l'activation. */
-const VERSION = '2026-11-29-agenda-collectifs';
+const VERSION = '2026-11-30-idees-affiche-dojo';
 /* /Dojo (coach.html) enregistre ce même fichier avec « ?app=coach » : sa page et ses fichiers à lui */
 const APP = new URL(location.href).searchParams.get('app') === 'coach' ? 'coach' : 'club';
 const SHELL = APP === 'coach' ? 'coach.html' : 'index.html';
@@ -79,6 +79,7 @@ const CORE = [
   'app/24-achats.js',
   'app/25-ecole.js',
   'app/26-tournois.js',
+  'app/27-idees.js',
   'manifest.webmanifest',
   'icon-180.png',
   'icon-512.png'

@@ -1755,8 +1755,8 @@ test('Réservation : l’élève voit la semaine de l’enseignant, réserve, et
   await page.goto(JA + '/club/index.html');
   await page.waitForFunction(() => window.RAM && RAM.live, null, { timeout: 15000 });
   await page.waitForTimeout(800);
-  // le mois prochain : forcément à plus de 24 h, donc annulable
-  await page.evaluate(k => { S.resaM = 1; A.open({ v: 'resa', id: k }); }, club.key);
+  // dans deux mois : forcément à plus de 24 h, donc annulable (le mois prochain ne suffit pas le dernier jour du mois)
+  await page.evaluate(k => { S.resaM = 2; A.open({ v: 'resa', id: k }); }, club.key);
   await page.waitForSelector('.rsl', { timeout: 8000 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'pas de débordement');
   const n0 = await page.locator('.rsl').count();

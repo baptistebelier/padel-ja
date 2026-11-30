@@ -707,6 +707,7 @@ V.club = () => {
         ),
       t('school', 'École', 'Enseignants, stages', 'data-a="bvEcole"'),
       t('medal', 'Tournois', trResume(), 'data-a="open" data-v="tournois"'),
+      typeof idResume === 'function' && t('bulb', 'Boîte à idées', idResume(), 'data-a="open" data-v="idees"'),
       !kid && t('users', 'Adhérents', 'Annuaire', 'data-a="open" data-v="list"'),
       I2.mods.actus &&
         t(
