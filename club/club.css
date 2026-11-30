@@ -2241,4 +2241,6 @@ select option { background: var(--c-surface); color: var(--c-text); }
 @media (min-width: 1024px) {
   /* au-dessus de la bande .phone::before (10 px couleur du fond, z-index 7) qui rognait le haut du sous-menu */
   #subnav > .seg, #main > .seg.seg-in { z-index: 8 !important; border-top: 0 !important; border-left: 0 !important; border-bottom: 0 !important; box-shadow: none !important; }
+  /* le menu principal reste au-dessus : le sous-menu glisse dessous en arrivant */
+  #phone .tabs { z-index: 9 !important; }
 }
