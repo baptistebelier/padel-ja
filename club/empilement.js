@@ -16,7 +16,10 @@
     {
       // zones traitées : /Buvette et /Dojo (#main, .sheet), /Pista (main, fenêtres .modal-box) ; navigation et intercalaires laissés de côté
       racines: '#main, .sheet, main, .modal-box, dialog[open]',
-      ignore: '#tabs, #subnav, .seg.haut, .rl, .tabs, .rbot, .rail, .r-rail, .r-itabs, .tsec-tabs, .ps-side'
+      ignore: '#tabs, #subnav, .seg.haut, .rl, .tabs, .rbot, .rail, .r-rail, .r-itabs, .tsec-tabs, .ps-side',
+      // exceptions à « rien posé sur l'arrière-plan » (Baptiste, 30/11) : les raccourcis colorés (favoris, déjà des carrés
+      // pleins) et le repère « Tu es à jour » du mur restent posés sur le fond, sans boîte autour
+      libres: '.story, .ajour'
     },
     window.RamEmpilement || {}
   );
@@ -260,7 +263,7 @@
       // le bandeau d'en-tête a un fond uni qui masque le motif, même s'il a la couleur de l'arrière-plan
       const couvre = (!!vu && (!egal(vu, fondAppli) || x.matches('header, .top, #top, .page-h'))) || image;
       const texte = [...x.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
-      if (!couvert && !couvre && (texte || inter) && L >= 4 && H >= 4) orphelins.push(x);
+      if (!couvert && !couvre && (texte || inter) && L >= 4 && H >= 4 && !x.closest(cfg.libres)) orphelins.push(x);
       fait.set(x, { gen, sous, boite, r, couvre, plein: couvre && grand });
       visite(x, sous, prof + (boite ? 1 : 0), r, boite ? x : cadre, couvert || couvre);
     }

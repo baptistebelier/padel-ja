@@ -34,6 +34,7 @@ Dernière mise à jour : 30/11/2026.
 - /Dojo : l'entrée « Aujourd'hui » du menu devient « Tableau de bord » (comme /Pista) ; titre « Tableau de bord » sur ses trois intercalaires Aujourd'hui, Statistiques, Tableau (surtitre : la date, Statistiques ou Tableau).
 - /Dojo Tableau, suite : description lisible sur les cartes (4 lignes), échéance en date + heure (rose si dépassée, à l'heure près le jour même), étiquettes par tableau (k:'etiq', 8 couleurs prédéfinies ; bouton Étiquettes de la barre, ou « Créer ou gérer » depuis une carte sans perdre la saisie), sport (Padel/Tennis), glisser-déposer maison aux pointeurs : souris dès 6 px, doigt après appui long 300 ms (sinon défilement), emplacement en pointillé, défilement auto près des bords. Testé en simulation tactile, pas sur un vrai iPad.
 - Liseré au-dessus du sous-menu vertical (/Buvette, /Dojo, ordinateur et iPad), vraie cause : la bande .phone::before (10 px + zone de sécurité, couleur du fond, z-index 7) passait au-dessus du sous-menu (z-index 6) ; sous-menu remonté en z-index 8 dès 1024 px, menu principal (#phone .tabs) en z-index 9 pour que le sous-menu glisse dessous en arrivant.
+- Exceptions à « rien posé sur l'arrière-plan » (empilement.js, cfg.libres = .story, .ajour) : les raccourcis colorés des favoris et le repère « Tu es à jour » du mur restent sans boîte autour.
 - Revue design : « Réglages du groupe regroupés » tranché par Baptiste le 30/11 → on garde la fiche groupe validée telle quelle. Revue close.
 
 ## Fait le 29/11 (mis en ligne)
