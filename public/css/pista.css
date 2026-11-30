@@ -1758,3 +1758,17 @@ body.editor-page main > .top { margin-left: calc(-1 * var(--s6)); margin-right: 
    à l'autre de la zone à droite du menu, même quand la page est centrée et limitée en largeur (grand écran) ; son contenu reste
    aligné sur la page. Le fond déborde sur les côtés (ombre pleine coupée en haut et en bas), passe sous le menu — 30/11/2026 */
 .acct .phead, .acct .page-h { box-shadow: 0 0 0 100vmax var(--c-bg); clip-path: inset(0 -100vmax); }
+
+/* Statistiques du tableau de bord (30/11) : comme les tuiles Club de /Buvette, le pictogramme est sur la ligne du titre,
+   dans la même boîte (plus de boîte dans la boîte) */
+.kpi small { display: flex !important; align-items: center; gap: 8px; }
+.kpi .kpi-ic { width: 20px; height: 20px; flex: none; color: var(--c-kick, var(--c-lime)); }
+.kpi-row .kpi:nth-child(1) .kpi-ic { color: var(--c-pink); }
+
+/* Survol à la souris des menus de navigation (30/11), comme /Buvette et /Dojo : léger voile clair sur l'entrée survolée,
+   l'entrée choisie garde sa couleur */
+@media (hover: hover) {
+  .rail .r-rail__it:not([aria-current='page']):hover,
+  nav#nav .r-sub__it:not([aria-selected='true']):hover,
+  .ps-bottom .r-rail__it:not([aria-current='page']):hover { background: color-mix(in srgb, #FFFFFF 8%, transparent) !important; color: #FFFFFF !important; }
+}

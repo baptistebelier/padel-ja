@@ -113,7 +113,7 @@
       ['À venir', upcoming.length, ceMois ? ceMois + ' ce mois-ci' : 'aucun ce mois-ci', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', '/calendrier'],
       ['Inscrits', pairs, pl(pairs, 'paire', 'paires') + ' dans vos tournois ouverts', '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><circle cx="17" cy="9" r="2.6"/>', '/app'],
       ['Clôturés', closedSaison.length, 'cette saison', '<path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M12 13v4M8 21h8M9 17h6"/>', '/app#clotures']
-    ].map(([l, n, u, i, h]) => `<a class="kpi" href="${h}"><div><small>${l}</small><b>${n}</b><span>${u}</span></div>${ico(i)}</a>`).join('');
+    ].map(([l, n, u, i, h]) => `<a class="kpi" href="${h}"><div><small><svg class="kpi-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${i}</svg>${l}</small><b>${n}</b><span>${u}</span></div></a>`).join('');
 
     // tournoi en cours : même règle que le raccourci /en-cours
     const score = t => (t.drawn && t.done < t.matches ? 0 : 1) * 1e9 + Math.abs(Date.parse(t.dateStart || today) - Date.parse(today)) / 864e5;
