@@ -59,7 +59,7 @@ function trLigne(t, avecMur) {
       avecMur && isAdmin()
         ? `<button class="btn sm ${p.promo ? 'on' : 'ghost'} trmur" data-a="trMur" data-id="${p.id}" aria-pressed="${!!p.promo}">${ic(p.promo ? 'check' : 'plus')}${p.promo ? 'Sur le mur' : 'Mettre sur le mur'}</button>`
         : '';
-  return `<div class="trl"><button class="item trrow" data-a="open" data-v="post" data-id="${p.id}"><span class="u2d trd"><b>${esc(jour)}</b><span>${esc(mois)}</span></span><span class="grow"><span class="nm">${esc(p.title || 'Tournoi')}</span><br><span class="muted small">${infos}</span>${etat ? `<br><span class="tag${t.statut === 'live' ? ' hot' : ''}">${etat}</span>` : ''}</span>${ic('back')}</button>${mur}</div>`;
+  return `<div class="card trl"><button class="item trrow" data-a="open" data-v="post" data-id="${p.id}"><span class="u2d trd"><b>${esc(jour)}</b><span>${esc(mois)}</span></span><span class="grow"><span class="nm">${esc(p.title || 'Tournoi')}</span><br><span class="muted small">${infos}</span>${etat ? `<br><span class="tag${t.statut === 'live' ? ' hot' : ''}">${etat}</span>` : ''}</span>${ic('back')}</button>${mur}</div>`;
 }
 A.trMur = d => {
   if (!isAdmin()) return;
@@ -82,7 +82,7 @@ function trJouer() {
     .sort((a, b) => (a.d || '9').localeCompare(b.d || '9'));
   return `<div class="pad trj">${
     l.length
-      ? `<span class="kicker">Tournois à venir · ${l.length}</span><div class="card trliste">${l.map(t => trLigne(t, true)).join('')}</div>`
+      ? `<span class="kicker">Tournois à venir · ${l.length}</span><div class="trliste">${l.map(t => trLigne(t, true)).join('')}</div>`
       : empty(
           'medal',
           'Aucun tournoi à venir',
@@ -214,7 +214,7 @@ function trCalendrier(l) {
     .map(x => `<span class="trjs">${x}</span>`)
     .join('')}${cases}</div></div>${
     duMois.length
-      ? `<span class="kicker">Ce mois-ci · ${duMois.length}</span><div class="card trliste">${duMois.map(t => trLigne(t, true)).join('')}</div>`
+      ? `<span class="kicker">Ce mois-ci · ${duMois.length}</span><div class="trliste">${duMois.map(t => trLigne(t, true)).join('')}</div>`
       : `<p class="muted small">Aucun tournoi ce mois-ci avec ces filtres.</p>`
   }`;
 }
@@ -237,7 +237,7 @@ V.tournois = () => {
     seg +
     `<div class="pad trpage">${trFiltres(tous)}${
       l.length
-        ? `<span class="kicker">${{ avenir: 'À venir', passes: 'Passés', tout: 'Tous les tournois' }[S.trf.quand]} · ${l.length}</span><div class="card trliste">${l
+        ? `<span class="kicker">${{ avenir: 'À venir', passes: 'Passés', tout: 'Tous les tournois' }[S.trf.quand]} · ${l.length}</span><div class="trliste">${l
             .map(t => trLigne(t, true))
             .join('')}</div>`
         : empty(

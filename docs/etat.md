@@ -37,6 +37,7 @@ Dernière mise à jour : 30/11/2026.
 - Exceptions à « rien posé sur l'arrière-plan » (empilement.js, cfg.libres = .story, .ajour) : les raccourcis colorés des favoris et le repère « Tu es à jour » du mur restent sans boîte autour.
 - En-tête des publications /Buvette (01/12/2026) : nom et étiquettes (rôle, classement) sur le moins de lignes possible. Deux réserves pour le coin du sport s'additionnaient (66 px + 84 px) : retirées, le bouton « … » occupe déjà cette colonne ; seul le coin à deux sports garde 52 px sur la ligne du nom.
 - Jouer > Parties (/Buvette) : la liste des parties dirigées et collectifs est dans la même boîte (.bvjouer) que les parties ouvertes, sans marge propre (.feed.bvcoll padding 0) : même largeur que les cartes du dessus.
+- Listes de tournois /Buvette (Jouer > Tournois, Club > Tournois, page filtrée) : chaque tournoi dans sa propre boîte (.card.trl, en ligne : la règle des cartes les mettait en colonne), plus de séparateur.
 - Tests rendus indépendants de l'heure et du jour : réglages de notifications sans heures calmes (échouait la nuit), courbes /Dojo à horloge fixée au 18 / 28 du mois (échouaient le 1er).
 - /Pista : statistiques du tableau de bord avec le pictogramme sur la ligne du titre, sans boîte (comme les tuiles Club de /Buvette) ; survol à la souris des menus (rail, sous-menu, barre du bas) : voile clair 8 %, comme /Buvette et /Dojo.
 - Revue design : « Réglages du groupe regroupés » tranché par Baptiste le 30/11 → on garde la fiche groupe validée telle quelle. Revue close.

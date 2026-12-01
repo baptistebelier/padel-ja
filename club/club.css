@@ -2108,9 +2108,9 @@ select option { background: var(--c-surface); color: var(--c-text); }
 .plien { display: inline; padding: 0; margin: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 
 /* ===== Tournois (app/26-tournois.js) : Jouer > Tournois, Club > Tournois (liste, calendrier, filtres) ===== */
-.trliste { padding: 4px 14px; }
-.trl { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); }
-.trl:last-child { border-bottom: 0; }
+/* chaque tournoi dans sa propre boîte (plus de séparateur entre les lignes) */
+.trliste { display: flex; flex-direction: column; gap: 12px; }
+.trliste > .card.trl { display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 4px 14px; }
 .trl .trrow { border-bottom: 0; flex: 1; min-width: 0; text-align: left; background: none; color: inherit; font: inherit; cursor: pointer; }
 .trrow > svg:last-child { width: 18px; height: 18px; flex: none; transform: rotate(180deg); color: var(--c-muted, var(--muted)); }
 .trd { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 58px; padding: 4px 6px; border: var(--bw, 2px) solid var(--c-ink); font-family: var(--f-sub, var(--f-label)); font-weight: 700; font-size: 13px; text-transform: uppercase; line-height: 1.15; flex: none; }
@@ -2136,7 +2136,7 @@ select option { background: var(--c-surface); color: var(--c-text); }
 @media (max-width: 600px) {
   .trc { min-height: 48px; padding: 3px; }
   .trce { font-size: 0; height: 8px; padding: 0; }
-  .trl { flex-wrap: wrap; gap: 0 10px; padding-bottom: 10px; }
+  .trliste > .card.trl { flex-wrap: wrap; gap: 0 10px; padding-bottom: 14px; }
   .trl .trrow { flex: 1 1 100%; }
   .trmur { margin-left: 70px; }
 }
