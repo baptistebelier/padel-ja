@@ -2,7 +2,7 @@
 
 À lire au début de chaque session (Claude ou Codex), puis à tenir à jour à la fin : ce qui est fait, ce qui reste,
 les décisions prises. Court et factuel ; le détail est dans le code et l'historique git.
-Dernière mise à jour : 30/11/2026.
+Dernière mise à jour : 01/12/2026.
 
 ## Comment on travaille
 - Applis : /Pista (juges-arbitres, `public/`), /Buvette (club, `club/index.html`), /Dojo (enseignants, `club/coach.html`).
@@ -19,6 +19,10 @@ Dernière mise à jour : 30/11/2026.
 - Économie de jetons (décision du 27/11) : sessions courtes (une par sujet) ; Codex fait le travail mécanique
   (chercher, modifier, tester) sur une consigne précise de Claude, Claude relit, vérifie et met en ligne ;
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
+
+## Fait le 01/12 (mis en ligne)
+- /Pista : survol à la souris des menus visible sur iPad avec souris ou pavé tactile (`any-hover` au lieu de `hover`, qui y est faux), voile 12 % et picto un peu agrandi, animation courte (fin de pista.css).
+- Rétroplanning /Dojo → /Buvette (règles tranchées le 01/12 : un par élève, frise par dates, validation d'un bloc, tournois du club ou saisis). Serveur : collection « retro » (lib/ramclub.js : l'élève ne lit que la version proposée et n'écrit que `rep` ; test/retro.test.js), notifications (lib/pushnotif.js : proposition → élève `#/retro/<id>`, réponse → enseignant `#/eleve/<id>`). Commun : club/retro.js (frise par semaines, mésocycles en bandes, tournois en repères, trait du jour, objectifs, tournois) + styles .rt* en fin de ds.css. /Dojo : coach/12-retro.js, fiche élève > intercalaire Saison (créer, modifier, proposer ; copie figée `pub`, version `v`). /Buvette : app/28-retro.js, Moi > Mon suivi > Rétroplanning (J'accepte / Demander une modification). Test d'écran « Rétroplanning ». Pas encore d'outil dans le connecteur /RAM.
 
 ## Fait le 30/11 (mis en ligne)
 - Menu pleine largeur validé par Baptiste et étendu : dans le menu vertical (ordinateur, iPad en paysage ; /Pista dès 721 px) et le sous-menu, la section active prend toute la largeur de la barre, bord à bord, sans ombre ni contour (fin de club.css pour /Buvette, fin de pista.css pour /Pista ; /Dojo dans dojo-ui2.css).
@@ -80,7 +84,8 @@ Dernière mise à jour : 30/11/2026.
 ## Prochaines fonctions (ordre choisi le 30/11)
 1. Boîte à idées /Buvette — faite le 30/11.
 2. Tableau façon Trello /Dojo — fait le 30/11.
-3. Rétroplanning /Dojo (proposition de l'enseignant, validation de l'élève dans /Buvette) : macro/méso/microcycles, objectifs techniques, tactiques, de performance, tournois.
+3. Rétroplanning /Dojo — fait le 01/12.
+4. Reste des idées du 23/11 : périodes de travail administratif au planning /Dojo, éditeur de séance et d'exercice.
 
 ## Revue design des 3 applis (close le 30/11)
 Revue (page privée) : https://claude.ai/artifact/LsVW48RwUKLzoEbUwsa1bt — règles figées : `docs/regles-design.md`.

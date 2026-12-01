@@ -961,13 +961,15 @@ ${(e.parents || []).length ? hd(ic('kid') + 'Parents') + `<div class="card">${e.
       `<div class="card cotools"><button class="btn ghost" data-a="coContent" data-id="${id}">${ic('spark')}Envoyer un contenu</button></div>` +
       (cards ? hd('Bilans, vidéos et contenus') + cards : '');
   }
+  if (tab === 'saison' && typeof retroVue === 'function') b = retroVue(id);
   return (
     `<div class="pad"><div class="card coid"><div class="row" style="gap:12px">${coAv(id, 'lg')}<div class="grow"><span class="h3">${esc(svName(id))}</span><br><span class="tag">${M[id] ? 'Compte /Buvette' : 'Sans compte'}</span></div></div><div class="cocontact">${tel ? `<a href="tel:${esc(String(tel).replace(/[^+\d]/g, ''))}">${ic('phone')}${esc(tel)}</a>` : `<button data-a="coEditEl" data-id="${id}">${ic('phone')}Ajouter un téléphone</button>`}${mail ? `<a href="mailto:${esc(mail)}">${ic('mail')}${esc(mail)}</a>` : ''}</div></div><div class="card cotools"><button class="btn ghost" data-a="coEditEl" data-id="${id}">${ic('edit')}Modifier la fiche</button>${M[id] ? '' : `<button class="btn" data-a="coLink" data-id="${id}">${ic('link')}Relier à un compte /RAM</button>`}</div></div>` +
     segs('elTab', [
       ['fiche', 'Fiche', 'user'],
       ['histo', 'Historique', 'cal'],
       ['prog', 'Progression', 'ladder'],
-      ['suivi', 'Suivi', 'chat']
+      ['suivi', 'Suivi', 'chat'],
+      ['saison', 'Saison', 'retro']
     ]) +
     `<div class="pad">${b}</div>`
   );

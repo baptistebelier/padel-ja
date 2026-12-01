@@ -396,3 +396,57 @@
 .etat-vide > b { font: 700 18px/1.2 var(--f-label, inherit); }
 .etat-vide > span { color: var(--c-muted); max-width: 52ch; }
 .etat-vide > button, .etat-vide > a { margin-top: 4px; }
+
+/* ---------- Rétroplanning (club/retro.js : /Dojo et /Buvette, 01/12/2026) ----------
+   Une grande boîte (.rtbox, la seule ombre) ; dedans, des sous-boîtes au trait noir sur un fond d'une autre valeur.
+   La frise défile dans sa propre boîte au téléphone, jamais la page. */
+.rtbox { display: flex; flex-direction: column; gap: var(--s3); padding: var(--s4); border: var(--bw) solid var(--c-ink); background: var(--c-surface); box-shadow: var(--sh); min-width: 0; }
+.rthd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.rthd .grow { min-width: 0; }
+.rtti { font: 400 22px/1.1 var(--f-display); text-transform: uppercase; overflow-wrap: anywhere; }
+.rtet { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border: var(--bw) solid var(--c-ink); font: 700 12px/1.2 var(--f-label); text-transform: uppercase; letter-spacing: .03em; background: var(--c-surface-2); white-space: nowrap; }
+.rtet.propose { background: var(--c-accent); color: var(--c-on-accent); }
+.rtet.accepte { background: var(--c-green); color: var(--c-dark); }
+.rtet.modif { background: var(--c-pink); color: #fff; }
+.rtsb { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3); border: var(--bw) solid var(--c-ink); background: var(--c-surface-2); min-width: 0; }
+.rtsb.alerte { background: color-mix(in srgb, var(--c-pink) 14%, var(--c-surface)); }
+.rtsb > .btn { align-self: flex-start; }
+.rth { display: flex; align-items: center; gap: var(--s2); margin: 0; font: 700 15px/1.2 var(--f-label); text-transform: uppercase; letter-spacing: .03em; }
+.rth svg { width: 18px; height: 18px; flex: none; color: var(--c-kick); }
+.rtgr { display: flex; flex-direction: column; gap: 6px; }
+.rtgr + .rtgr { padding-top: var(--s2); border-top: 1px solid color-mix(in srgb, var(--c-ink) 20%, transparent); }
+.rtgr > .btn { align-self: flex-start; }
+.rtgt { font: 700 12px/1.2 var(--f-label); text-transform: uppercase; letter-spacing: .04em; color: var(--c-muted); }
+.rtli { display: flex; align-items: center; gap: var(--s2); width: 100%; padding: 8px 10px; border: 1px solid var(--c-ink); background: var(--c-surface); color: var(--c-text); text-align: left; font: inherit; min-width: 0; overflow-wrap: anywhere; }
+button.rtli { cursor: pointer; }
+.rtli > svg { width: 16px; height: 16px; flex: none; opacity: .6; }
+.rtvide { margin: 0; }
+.rtact { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.rtact .note { flex-basis: 100%; color: var(--c-muted); font-size: 13px; }
+/* frise */
+.rtfr { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; border: var(--bw) solid var(--c-ink); background: var(--c-surface-2); -webkit-overflow-scrolling: touch; }
+.rtfr-in { --w: 46px; position: relative; display: flex; flex-direction: column; gap: 4px; width: calc(var(--n) * var(--w)); padding-bottom: 6px; }
+.rtfr-l { display: grid; grid-template-columns: repeat(var(--n), var(--w)); align-items: center; min-height: 28px; }
+.rtfr-mo span, .rtfr-se span { padding: 0 4px; font: 700 11px/1.2 var(--f-label); text-transform: uppercase; white-space: nowrap; }
+.rtfr-mo { min-height: 20px; padding-top: 4px; }
+.rtfr-mo span { color: var(--c-kick); }
+.rtfr-se { min-height: 22px; border-bottom: 1px solid var(--c-ink); }
+.rtfr-se span { color: var(--c-muted); border-left: 1px solid color-mix(in srgb, var(--c-ink) 18%, transparent); }
+.rtfr-se span.on { color: var(--c-ink); background: var(--c-accent); }
+.rtfr-b { display: block; min-width: 0; height: 26px; margin: 0 2px; padding: 0 8px; border: 1px solid var(--c-ink); font: 700 12px/24px var(--f-label); text-transform: uppercase; color: #fff; background: #8A8A8A; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+button.rtfr-b, button.rtfr-m { cursor: pointer; }
+.rtfr-b.e-rose { background: #FF3D6B; } .rtfr-b.e-orange { background: #FF8A1F; color: #1A0509; } .rtfr-b.e-citron { background: #E0F50A; color: #1A0509; }
+.rtfr-b.e-vert { background: #9BD43C; color: #1A0509; } .rtfr-b.e-bleu { background: #2467D6; } .rtfr-b.e-violet { background: #7C4DDB; }
+.rtfr-b.e-bordeaux { background: #6B0F2A; } .rtfr-b.e-gris { background: #6E6E6E; }
+.rtfr-m { box-sizing: border-box; display: inline-grid; place-items: center; justify-self: center; width: 26px; height: 26px; padding: 0; border: var(--bw) solid var(--c-pink); background: var(--c-surface); color: var(--c-pink); }
+.rtfr-m.rtperf { background: var(--c-pink); color: var(--c-dark); }
+.rtfr-m svg { width: 16px; height: 16px; }
+.rtfr-vide { display: block; padding: 4px 8px; color: var(--c-muted); font-size: 13px; }
+.rtfr-auj { position: absolute; top: 0; bottom: 0; left: calc(var(--p) * var(--w) + var(--w) / 2); border-left: 2px dashed var(--c-kick); pointer-events: none; }
+.rtleg { display: flex; flex-wrap: wrap; gap: var(--s3); font-size: 12px; color: var(--c-muted); }
+.rtleg > span { display: inline-flex; align-items: center; gap: 6px; }
+.rtleg .rtfr-m { width: 20px; height: 20px; min-width: 0; min-height: 0; padding: 0; }
+.rtleg .rtfr-m svg { width: 11px; height: 11px; }
+.rtpasse > summary { cursor: pointer; font: 700 14px/1.2 var(--f-label); text-transform: uppercase; padding: 4px 0; }
+.rtpasse > .rtsb { margin-top: var(--s2); }
+@media (max-width: 600px) { .rtbox { padding: var(--s3); } .rtfr-in { --w: 40px; } }

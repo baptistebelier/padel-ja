@@ -600,6 +600,39 @@ test('Coach : statistiques sans chiffre d’affaires, paiements à régulariser,
   await ctx.close();
 });
 
+test('Rétroplanning : l’enseignant le construit et le propose (/Dojo), l’élève le valide (/Buvette), sans débordement à 360 px', async () => {
+  for (const w of [1280, 360]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 800 } }), page = await ctx.newPage(), errs = [];
+    page.on('pageerror', x => errs.push(x.message));
+    await page.goto(JA + '/club/coach.html');
+    await page.waitForSelector('#tabs', { state: 'attached', timeout: 8000 });
+    await page.evaluate(() => openFromUrl('/coach/#/eleve/ines'));
+    await page.waitForSelector('.rtbox .rtfr');
+    assert.equal(await page.locator('.rtfr-b').count(), 3, 'trois mésocycles sur la frise');
+    assert.equal(await page.locator('.rtfr .rtfr-m').count(), 3, 'trois tournois sur la frise');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Dojo : la frise défile dans sa boîte, pas la page');
+    await page.evaluate(() => A.rtEdit({ kind: 'objectifs', type: 'tact' }));
+    await page.fill('#rt-txt', 'Varier les lobs');
+    await page.click('#rt-form button:not([type])');
+    await page.click('[data-a="rtProposer"]');
+    assert.deepEqual(await page.evaluate(() => [RETROS[0].v, RETROS[0].etat, RETROS[0].pub.objectifs.length]), [2, 'propose', 7], 'nouvelle version proposée, copie figée');
+    const ctx2 = await browser.newContext({ viewport: { width: w, height: 800 } }), club = await ctx2.newPage();   // appareil à part : l'élève n'a pas les données de l'enseignant
+    club.on('pageerror', x => errs.push(x.message));
+    await club.goto(JA + '/club/demo');
+    await club.waitForSelector('#tabs', { state: 'attached', timeout: 8000 });
+    await club.evaluate(() => openFromUrl('/club/#/retro/retro-demo'));
+    await club.waitForSelector('.rtbox [data-a="rtOk"]');
+    assert.ok(await club.locator('[data-a="rtModif"]').isVisible(), 'deux réponses possibles');
+    assert.ok(await club.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Buvette : pas de débordement');
+    await club.click('[data-a="rtOk"]');
+    assert.deepEqual(await club.evaluate(() => [RETROS[0].rep.etat, RETROS[0].rep.v]), ['ok', 1], 'réponse sur la version proposée');
+    assert.equal(await club.locator('[data-a="rtOk"]').count(), 0, 'plus de bouton une fois répondu');
+    assert.deepEqual(errs, []);
+    await ctx.close();
+    await ctx2.close();
+  }
+});
+
 test('Coach : le volet du menu suit le doigt, comme /Pista', async () => {
   const ctx = await browser.newContext({ viewport: { width: 360, height: 780 }, hasTouch: true }), page = await ctx.newPage(), errs = [];
   page.on('pageerror', x => errs.push(x.message));
@@ -4144,7 +4177,7 @@ test('Dojo : planning en Semaine, intercalaire collé à sa carte, fiche élève
   await tel.close();
   // fiche élève : une carte, onglets dedans ; l'historique en cartes empilées avec date et heure
   await page.evaluate(() => { S.tab = 'eleves'; S.stack = [{ v: 'eleve', id: ELEVES[0].id }]; S.elTab = 'fiche'; render(); });
-  assert.equal(await page.locator('#main .u2boite .u2itabs button').count(), 4, 'quatre onglets sur la boîte 2');
+  assert.equal(await page.locator('#main .u2boite .u2itabs button').count(), 5, 'cinq onglets sur la boîte 2 (Saison ajouté le 01/12)');
   assert.equal(await page.locator('#main .u2fiche .u2itabs').count(), 0, 'les intercalaires ne sont plus dans la carte d’identité');
   assert.ok(await page.locator('#main .u2fb .cohd, #main .u2fb .card').count() > 0, 'des sous-cartes sous les onglets');
   await page.evaluate(() => { S.elTab = 'histo'; render(); });

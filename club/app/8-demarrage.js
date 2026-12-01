@@ -258,6 +258,25 @@ function openFromUrl(u) {
     A.tab({ t: 'ecole' });
     return true;
   }
+  // /Dojo : réponse d'un élève à son rétroplanning → sa fiche complète, intercalaire Saison
+  if (v === 'eleve' && id && window.RAM_APP === 'coach') {
+    A.tab({ t: 'eleves' });
+    if (A.coOpenEl) A.coOpenEl({ id });
+    else A.open({ v: 'eleve', id });
+    S.elTab = 'saison';
+    render(true);
+    return true;
+  }
+  // /Buvette : rétroplanning proposé par l'enseignant → Moi > Mon suivi > le rétroplanning
+  if (v === 'retro' && id && window.RAM_APP !== 'coach' && V.retro) {
+    S.tab = typeof sideNav === 'function' && sideNav() ? 'me' : 'home';
+    S.stack = [
+      { v: 'moi', id: 'suivi' },
+      { v: 'retro', id }
+    ];
+    render();
+    return true;
+  }
   // conversation privée enseignant-élève (/Dojo)
   if (v === 'dm' && id) {
     A.tab({ t: S.tab });

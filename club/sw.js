@@ -1,6 +1,6 @@
 /* ---------- Service worker de l'appli du club : hors connexion + notifications push ----------
    Changer VERSION à chaque mise en ligne : l'ancien cache est supprimé à l'activation. */
-const VERSION = '2026-12-01-tournois-boites';
+const VERSION = '2026-12-01-retroplanning';
 /* /Dojo (coach.html) enregistre ce même fichier avec « ?app=coach » : sa page et ses fichiers à lui */
 const APP = new URL(location.href).searchParams.get('app') === 'coach' ? 'coach' : 'club';
 const SHELL = APP === 'coach' ? 'coach.html' : 'index.html';
@@ -49,6 +49,7 @@ const CORE = [
   'ui/11-tournois.js',
   'ui/12-aide.js',
   'ui/13-suivi.js',
+  'retro.js',
   'sons.js',
   'trophees.js',
   'app/1-affichage.js',
@@ -80,6 +81,7 @@ const CORE = [
   'app/25-ecole.js',
   'app/26-tournois.js',
   'app/27-idees.js',
+  'app/28-retro.js',
   'manifest.webmanifest',
   'icon-180.png',
   'icon-512.png'
@@ -110,6 +112,7 @@ if (APP === 'coach')
     'coach/9-creneaux.js',
     'coach/10-annules.js',
     'coach/11-tableau.js',
+    'coach/12-retro.js',
     'dojo-ui2.css',
     'img/dojo-favicon.png'
   );

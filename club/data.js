@@ -1805,6 +1805,7 @@ const ELEVES = [],
   SEANCES = [],
   SUIVI = [],
   BROUILLONS = [],
+  RETROS = [], // /Dojo : rétroplanning d'un élève (coach/12-retro.js), lu et validé par l'élève dans /Buvette (app/28-retro.js)
   TACHES = [], // /Dojo : tableau façon Trello (colonnes et cartes, coach/11-tableau.js)
   OBJECTIFS = []; // objectifs et compétences (objectif d'un élève ou d'un groupe, regles.js objDe) ; bilans de séance préparés : bilans de séance préparés (par Claude, via le connecteur /RAM), publiés par l'enseignant
 /* la séance d'un groupe à une date (enregistrée dans le club du groupe), ou rien */

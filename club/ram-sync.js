@@ -297,6 +297,7 @@
     if (typeof BROUILLONS !== 'undefined') BROUILLONS.forEach(x => !x._club && add('brouillon', x.id, x));
     OBJECTIFS.forEach(x => !x._club && add('objectif', x.id, x));
     if (typeof TACHES !== 'undefined') TACHES.forEach(x => !x._club && add('tache', x.id, x));
+    if (typeof RETROS !== 'undefined') RETROS.forEach(x => !x._club && add('retro', x.id, x));
     SUIVI.forEach(x => {
       if (x._club) return;
       at(x, 'suivi');
@@ -555,7 +556,8 @@
     brouillon: () => (typeof BROUILLONS !== 'undefined' ? BROUILLONS : []),
     suivi: () => SUIVI,
     objectif: () => OBJECTIFS,
-    tache: () => (typeof TACHES !== 'undefined' ? TACHES : [])
+    tache: () => (typeof TACHES !== 'undefined' ? TACHES : []),
+    retro: () => (typeof RETROS !== 'undefined' ? RETROS : [])
   };
   function place(list, obj, desc) {
     const i = list.findIndex(x => x.id === obj.id);
@@ -926,6 +928,8 @@
         return staff;
       case 'tache':
         return staff && (d.tab !== 'perso' || d.by === k);
+      case 'retro':
+        return staff;
       case 'suivi':
         return staff || (d.by === k && myKeys().includes(d.to) && (d.k === 'msg' || d.k === 'video'));
     }
@@ -977,6 +981,9 @@
       // jamais une copie locale un peu ancienne qui écraserait leurs abonnements, coordonnées ou compteurs
       if (coll === 'member' && id !== R.key && !(b.data && b.data.parent === R.key))
         patch = R.role === 'bureau' ? patch.filter(op => ['valid', 'req', 'mail', 'via'].includes(op.p[0])) : [];
+      // rétroplanning proposé : l'élève (ou son parent) n'envoie que sa réponse, d'un seul bloc (lib/ramclub.js checkOp)
+      if (coll === 'retro' && !mayWrite(coll, id, b.data))
+        patch = s.rep && J(s.rep) !== J((b.data || {}).rep) ? [{ t: 'set', p: ['rep'], v: s.rep }] : [];
       if (coll === 'stats' && id !== R.key)
         patch = patch.filter(op => op.p[0] === 'k' && op.t === 'add' && /^award:/.test(op.v));
       if (patch.length) list.push({ coll, id, op: 'patch', patch, after: patchLocal(b.data, patch), _s: s });
@@ -1992,6 +1999,7 @@
     SUIVI.length = 0;
     OBJECTIFS.length = 0;
     if (typeof TACHES !== 'undefined') TACHES.length = 0;
+    if (typeof RETROS !== 'undefined') RETROS.length = 0;
     ['tel', 'mail'].forEach(k => {
       MYCT[k][2] = '';
     });
@@ -2146,6 +2154,7 @@
       'suivi',
       'objectif',
       'tache',
+      'retro',
       'form',
       'rep',
       'msg',
