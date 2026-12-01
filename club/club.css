@@ -1868,6 +1868,8 @@ select option { background: var(--c-surface); color: var(--c-text); }
 .bvfil { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
 .bvfil .chips { flex-wrap: wrap; overflow: visible; padding: 0 0 4px; }
 .bvfil .chip { min-height: 44px; }
+/* Jouer > Parties : les collectifs, dans la même boîte que les parties ouvertes, prennent toute sa largeur */
+.bvjouer > .feed.bvcoll { padding: 0; }
 .bvfavs { padding: 0; margin: 0; }
 /* la publication : l'étiquette de sport ne chevauche plus le nom ni le rôle */
 /* le bouton « … » occupe déjà la colonne sous le coin : seul le coin à deux sports déborde sur la ligne du nom.

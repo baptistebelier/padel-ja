@@ -588,7 +588,7 @@ V.jouer = () => {
             S.jouF === 'all' ? 'Aucune partie ouverte' : 'Aucune partie avec ce filtre',
             'Propose la première : les adhérents de ton niveau sont prévenus.'
           )
-    }${coll.length ? `<span class="kicker">Parties dirigées et collectifs · ${coll.length}</span>` : ''}</div>${coll.length ? `<div class="feed">${coll.map(postHTML).join('')}</div>` : ''}`
+    }${coll.length ? `<span class="kicker">Parties dirigées et collectifs · ${coll.length}</span>` : ''}${coll.length ? `<div class="feed bvcoll">${coll.map(postHTML).join('')}</div>` : ''}</div>`
   );
 };
 A.bvJouF = d => {
