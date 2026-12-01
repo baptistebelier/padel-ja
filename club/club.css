@@ -1740,7 +1740,7 @@ select option { background: var(--c-surface); color: var(--c-text); }
 .avedit > .av.fr5 { --lvl: var(--b-legende); }
 
 /* Accueil : l étiquette du sport (dans le coin de la publication) ne chevauche plus le nom ni la pastille Club */
-#phone #main .post:has(> .sp) > .hd > .grow { padding-right: 66px; }
+/* (réserve retirée le 01/12/2026 : elle s ajoutait à celle de la ligne du nom et empilait nom et étiquettes) */
 
 /* ---------- 4. Animations et gestes ---------- */
 .stories::-webkit-scrollbar, .seg::-webkit-scrollbar, .chips::-webkit-scrollbar, .swipe::-webkit-scrollbar { display: none; }
@@ -1870,9 +1870,9 @@ select option { background: var(--c-surface); color: var(--c-text); }
 .bvfil .chip { min-height: 44px; }
 .bvfavs { padding: 0; margin: 0; }
 /* la publication : l'étiquette de sport ne chevauche plus le nom ni le rôle */
-#main .post:has(> .sp) .hd .grow > .row:first-child { padding-right: 84px; }
-#main .post:has(> .sp.duo) .hd .grow > .row:first-child { padding-right: 140px; }
-/* feuille Publier */
+/* le bouton « … » occupe déjà la colonne sous le coin : seul le coin à deux sports déborde sur la ligne du nom.
+   Le nom tient sur une ligne, les étiquettes suivent à côté et ne passent dessous que faute de place. */
+#main .post:has(> .sp.duo) .hd .grow > .row:first-child { padding-right: 52px; }/* feuille Publier */
 .bvpub-b { display: flex; flex-direction: column; gap: 10px; }
 .bvpubr { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; min-height: 64px; background: var(--c-bg); color: var(--c-text); border: var(--bw) solid var(--c-ink); box-shadow: var(--sh-sm); text-align: left; font: inherit; }
 .bvpubr b { display: block; font-weight: 600; font-size: 16px; }

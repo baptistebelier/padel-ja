@@ -532,10 +532,13 @@ test('Coach : fiche élève en blocs, notes de 1 à 10 et toile, jauge du cycle,
   await ctx.close();
 });
 
+/* le 18 (ou le jour donné) du mois en cours à 10 h : les courbes du mois ont des jours, quel que soit le jour où les tests tournent */
+function milieuDuMois(j = 18) { const d = new Date(); d.setDate(j); d.setHours(10, 0, 0, 0); return d; }
 test('Coach : statistiques sans chiffre d’affaires, paiements à régulariser, ensemble d’abonnements, vacances', async () => {
   const ctx = await browser.newContext({ viewport: { width: 360, height: 780 } }), page = await ctx.newPage(), errs = [];
   page.on('pageerror', x => errs.push(x.message));
   page.on('dialog', d => d.accept());
+  await page.clock.setFixedTime(milieuDuMois());   // le 1er du mois, la courbe « ce mois » n'a qu'un point : invisible
   await page.goto(JA + '/club/coach.html?ui=1');
   await page.waitForFunction(() => typeof A !== 'undefined' && typeof coPayTodo === 'function');
   const large = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
@@ -753,6 +756,7 @@ test('Club : Gérer le club sans cours individuels, cartes vides, en-tête de di
 test('Coach : toute la largeur sur ordinateur, club dans l’en-tête, chiffres sur la courbe', async () => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } }), errs = [];
   page.on('pageerror', x => errs.push(x.message));
+  await page.clock.setFixedTime(milieuDuMois(28));   // au survol du 60 % du mois, le jour doit être déjà passé (« Ce mois », pas « Prévu »)
   await page.goto(JA + '/club/coach.html?ui=1');
   await page.waitForFunction(() => typeof coGoogleSheet === 'function', null, { timeout: 8000 });
   for (const t of ['eleves', 'clubs', 'dash']) {

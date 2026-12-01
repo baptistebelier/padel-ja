@@ -258,6 +258,7 @@ test('routes : heures calmes du compte, essai, suivi réservé au bureau', async
 test('réglages /Dojo et /Pista : une catégorie coupée ne fait plus sonner son appli, la cloche la garde ; /Buvette n’est pas concernée', async () => {
   const store = localStore('ram-reglages-');
   const push = W.createWebPush({ store });
+  await push.setCalme('U', { on: false });   // sans heures calmes : le test ne dépend pas de l'heure où il tourne (la nuit, rien ne sonnerait)
   await push.subscribe('U', sub('dojo'), 'Safari', 'coach');
   await push.subscribe('U', sub('buvette'), 'Safari', 'club');
   await push.subscribe('U', sub('pista'), 'Safari', 'ja');
