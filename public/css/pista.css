@@ -1767,8 +1767,18 @@ body.editor-page main > .top { margin-left: calc(-1 * var(--s6)); margin-right: 
 
 /* Survol à la souris des menus de navigation (30/11), comme /Buvette et /Dojo : léger voile clair sur l'entrée survolée,
    l'entrée choisie garde sa couleur */
-@media (hover: hover) {
+/* « any-hover » et non « hover » (01/12) : sur iPad, le pointeur principal reste le doigt même avec une souris ou un pavé
+   tactile, « hover: hover » y est faux et le survol ne s'affichait jamais */
+@media (any-hover: hover) {
+  .rail .r-rail__it, nav#nav .r-sub__it, .ps-bottom .r-rail__it { transition: background-color .18s ease, color .18s ease; }
+  .rail .r-rail__it .ic, nav#nav .r-sub__it .ic, .ps-bottom .r-rail__it .ic { transition: transform .18s ease; }
   .rail .r-rail__it:not([aria-current='page']):hover,
   nav#nav .r-sub__it:not([aria-selected='true']):hover,
-  .ps-bottom .r-rail__it:not([aria-current='page']):hover { background: color-mix(in srgb, #FFFFFF 8%, transparent) !important; color: #FFFFFF !important; }
+  .ps-bottom .r-rail__it:not([aria-current='page']):hover { background: color-mix(in srgb, #FFFFFF 12%, transparent) !important; color: #FFFFFF !important; }
+  .rail .r-rail__it:not([aria-current='page']):hover .ic,
+  nav#nav .r-sub__it:not([aria-selected='true']):hover .ic,
+  .ps-bottom .r-rail__it:not([aria-current='page']):hover .ic { transform: scale(1.12); }
+}
+@media (any-hover: hover) and (prefers-reduced-motion: reduce) {
+  .rail .r-rail__it .ic, nav#nav .r-sub__it .ic, .ps-bottom .r-rail__it .ic { transition: none; transform: none !important; }
 }
