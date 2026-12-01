@@ -1081,7 +1081,7 @@ button.ps-more .ic, .ps-ib .ic { width: 20px; height: 20px; }
 .ps-inslist #waitTitle, .ps-inslist #wdTitle { margin-top: 0; }
 .card .tbl td button.danger[data-a='del'] { background: var(--c-bg); color: var(--c-text); }
 @media (min-width: 1024px) {
-  #tab-inscriptions.on { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-areas: "tabs side" "list side"; column-gap: var(--s5); align-items: start; }
+  #tab-inscriptions.on { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto 1fr; grid-template-areas: "tabs side" "list side"; column-gap: var(--s5); align-items: start; }
   #psInsTabs { grid-area: tabs; }
   .ps-inslist { grid-area: list; }
   .ps-insform { grid-area: side; position: sticky; top: 150px; }

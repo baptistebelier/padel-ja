@@ -175,9 +175,11 @@
   /* ---------------------------------------------------------------------
      PAIRES : poids, sélection, liste d'attente
      --------------------------------------------------------------------- */
-  const NC_RANK = 99999;
+  const NC_RANK = 1000000; /* au-delà de tout classement réel (les derniers messieurs dépassent 60 000) */
   const rankOf = pl => { const r = parseInt(pl && pl.rank, 10); return isNaN(r) ? NC_RANK : r; };
   const weightOf = pair => rankOf(pair.p1) + rankOf(pair.p2);
+  /* poids affiché : NC seulement si un des deux joueurs n'a pas de classement */
+  const weightLabel = pair => (rankOf(pair.p1) === NC_RANK || rankOf(pair.p2) === NC_RANK ? 'NC' : String(weightOf(pair)));
   const isPair = t => typeof t === 'string' && t !== 'BYE' && t.indexOf(':') < 0;
 
   /* ---------- paires fictives (simulation d'un tirage) ----------
@@ -1429,7 +1431,7 @@
   return {
     FORMATS, FORMAT_KEYS, CATEGORIES, FORMULAS, PRESETS, TEMPLATE_FIELDS, templateFromState, PROFILE_FIELDS, profileFromState, applyProfile, pointsFor, liveStandings, REST, DEFAULT_DUR, ROUND_NAMES, ROUND_SHORT, RAM_COLORS, DEFAULT_LOOK, LOOK_FONTS,
     computeScore, pointFlags, pointLabels, setsText, scoreText, winnerScoreText, manualToSets,
-    weightOf, rankOf, isPair, isFictif, hasFictifs, fictifsMissing, tokenLabel, selection, plan, pouleSizes, seedOrder, nextPow2, defaultSeeds,
+    weightOf, weightLabel, rankOf, isPair, isFictif, hasFictifs, fictifsMissing, tokenLabel, selection, plan, pouleSizes, seedOrder, nextPow2, defaultSeeds,
     prepareDraw, currentPot, sessionSlots, posLabel, buildAll, matchLabel, formatOf,
     resolve, pouleStandings, standings, finalResults, matchKey, orderedMatches, orderIssues, previewStructure, timeline, autoSchedule, depsOf, pairsStatus, dayChecks, restMsAfter,
     checkRules, initialState, migrate, reduce, localNow, diffState, applyDiff

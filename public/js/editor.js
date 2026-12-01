@@ -688,7 +688,7 @@
     if (!list.length) return '<tbody><tr><td>' + psVide('Aucune paire', 'Les paires inscrites apparaîtront ici.', 'Ajouter une paire', 'inscriptions') + '</td></tr></tbody>';
     return '<tbody>' + list.map((p, i) => {
       const ts = A.seedOf(p.id), nom = [p.p1, p.p2].map(pl => esc([pl.last, pl.first].filter(Boolean).join(' '))).join(' / ');
-      return `<tr data-id="${p.id}" tabindex="0" role="button" aria-label="Modifier la paire ${nom}"><td><div class="ps-pair-name">${nom}</div><div class="ps-pair-tags"><span class="tag">${kind === 'main' && ts ? 'TS' + ts : 'N° ' + (i + 1)}</span><span class="tag">Poids ${E.weightOf(p) >= 99999 ? 'NC' : E.weightOf(p)}</span><span class="tag">${fmtDate(p.registeredAt)}</span>${p.wc ? '<span class="tag">WC</span>' : ''}${E.isFictif(p) ? '<span class="tag pink fic-tag">Fictif</span>' : ''}${p.src ? '<span class="tag">/Buvette</span>' : ''}</div></td><td class="acts"><button class="ps-more" data-a="more" data-kind="${kind}" aria-haspopup="menu" aria-label="Actions de la paire ${nom}">${PSI.more}</button></td></tr>`;
+      return `<tr data-id="${p.id}" tabindex="0" role="button" aria-label="Modifier la paire ${nom}"><td><div class="ps-pair-name">${nom}</div><div class="ps-pair-tags"><span class="tag">${kind === 'main' && ts ? 'TS' + ts : 'N° ' + (i + 1)}</span><span class="tag">Poids ${E.weightLabel(p)}</span><span class="tag">${fmtDate(p.registeredAt)}</span>${p.wc ? '<span class="tag">WC</span>' : ''}${E.isFictif(p) ? '<span class="tag pink fic-tag">Fictif</span>' : ''}${p.src ? '<span class="tag">/Buvette</span>' : ''}</div></td><td class="acts"><button class="ps-more" data-a="more" data-kind="${kind}" aria-haspopup="menu" aria-label="Actions de la paire ${nom}">${PSI.more}</button></td></tr>`;
     }).join('') + '</tbody>';
   }
 
@@ -774,7 +774,7 @@
     openModal(() => `<span class="eyebrow">Forfait</span><h3>${esc(A.pairName(id, 'initial'))}</h3>
       <p>Cette paire est engagée dans le tirage. Choisissez :</p>
       <div class="form"><label class="span2">Remplacer par une paire de la liste d'attente (même place)
-        <select id="rpSel">${sel.waiting.map(p => `<option value="${p.id}">${esc(A.pairName(p.id, 'initial'))} — poids ${E.weightOf(p)}</option>`).join('') || '<option value="">Liste d\'attente vide</option>'}</select></label></div>
+        <select id="rpSel">${sel.waiting.map(p => `<option value="${p.id}">${esc(A.pairName(p.id, 'initial'))} — poids ${E.weightLabel(p)}</option>`).join('') || '<option value="">Liste d\'attente vide</option>'}</select></label></div>
       <div class="btns"><button class="accent" id="rpGo" ${sel.waiting.length ? '' : 'disabled'}>Remplacer</button>
       <button class="ghost" id="rpWo">Garder et déclarer WO sur le match</button><button class="ghost" data-close>Annuler</button></div>`, box => {
       $('#rpGo', box).onclick = () => { send('draw/replace', { oldId: id, newId: $('#rpSel', box).value }); closeModal(); };
@@ -833,7 +833,7 @@
             <p class="muted small">${esc(E.FORMULAS[S.draw.formula || S.tournament.formula] || '')}${S.tournament.pouleMethod && String(S.draw.formula || '').startsWith('poules') ? ' · ' + (S.tournament.pouleMethod === 'serpentin' ? 'poules en serpentin (placement imposé)' : 'poules par rang (tirage)') : ''}</p>
             <p class="muted small">Pour changer ces réglages, annulez le tirage puis modifiez la formule dans la fiche du tournoi.</p></section>
           <section class="card"><h3>${psIc('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>')}Têtes de série</h3>
-            <div class="ps-seeds">${seeds.map(p => `<div class="ps-seed"><span class="r-pastille r-pastille--rose">${A.seedOf(p.id)}</span><span>${esc(A.pairName(p.id, 'last'))}</span><b>${E.weightOf(p) >= 99999 ? 'NC' : E.weightOf(p)}</b></div>`).join('') || '<p class="muted small">Aucune tête de série.</p>'}</div></section>
+            <div class="ps-seeds">${seeds.map(p => `<div class="ps-seed"><span class="r-pastille r-pastille--rose">${A.seedOf(p.id)}</span><span>${esc(A.pairName(p.id, 'last'))}</span><b>${E.weightLabel(p)}</b></div>`).join('') || '<p class="muted small">Aucune tête de série.</p>'}</div></section>
         </aside></div>`;
       $$('[data-ss]', el).forEach(b => b.onclick = () => { psDrawSel = b.dataset.ss; renderTirage(); });
       $('#goTab').onclick = () => setTab('tableaux');
@@ -877,7 +877,7 @@
       if (s.kind === 'poules') {
         return `<h4>${esc(s.label)}</h4><div class="pgrid">${s.letters.map((L, i) => `<div><div class="ps-ph"><b>Poule ${L}</b><small>Poids</small></div>${Array.from({ length: s.sizes[i] }, (_, r) => {
           const tk = s.fill[`${L}:${r}`], pp = tk && A.pairs[tk], ts = tk && A.seedOf(tk);
-          return `<p class="ps-pr${tk ? '' : ' empty'}${ts ? ' ts1' : ''}"><i>${r + 1}</i><span>${tk ? esc(A.pairName(tk, 'last')) : '—'}${ts ? '<span class="tag ps-ts">TS</span>' : ''}</span><b>${pp ? (E.weightOf(pp) >= 99999 ? 'NC' : E.weightOf(pp)) : ''}</b></p>`; }).join('')}</div>`).join('')}</div>`;
+          return `<p class="ps-pr${tk ? '' : ' empty'}${ts ? ' ts1' : ''}"><i>${r + 1}</i><span>${tk ? esc(A.pairName(tk, 'last')) : '—'}${ts ? '<span class="tag ps-ts">TS</span>' : ''}</span><b>${pp ? (E.weightLabel(pp)) : ''}</b></p>`; }).join('')}</div>`).join('')}</div>`;
       }
       return `<h4>${esc(s.label)} · ${s.size} places</h4><div class="lines">${E.sessionSlots(s).map((tk, i) => {
         const ts = tk && A.seedOf(tk);
@@ -1574,7 +1574,7 @@
   function pairsRows() {
     const rows = [['Statut', 'NOM 1', 'Prénom 1', 'Clt 1', 'Licence 1', 'NOM 2', 'Prénom 2', 'Clt 2', 'Licence 2', 'Poids', 'Inscription', 'WC']];
     const sel = E.selection(S);
-    [['Retenue', sel.main], ['Attente', sel.waiting], ['Forfait', sel.withdrawn]].forEach(([st, l]) => l.forEach(p => rows.push([st, p.p1.last, p.p1.first, p.p1.rank, p.p1.licence, p.p2.last, p.p2.first, p.p2.rank, p.p2.licence, E.weightOf(p), p.registeredAt, p.wc ? 'oui' : ''])));
+    [['Retenue', sel.main], ['Attente', sel.waiting], ['Forfait', sel.withdrawn]].forEach(([st, l]) => l.forEach(p => rows.push([st, p.p1.last, p.p1.first, p.p1.rank, p.p1.licence, p.p2.last, p.p2.first, p.p2.rank, p.p2.licence, E.weightLabel(p), p.registeredAt, p.wc ? 'oui' : ''])));
     return rows;
   }
   function downloadCsv(name, rows) {
