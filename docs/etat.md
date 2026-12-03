@@ -39,6 +39,7 @@ Dernière mise à jour : 03/12/2026.
 - /Dojo abonnés : historique mois par mois dans le cadre Abonné (REGLES.histoAbo, coAboHisto) : heures, séances sur dues, report ; abonnements passés gardés.
 - /Dojo planning : élèves (photo ou initiales, nom) dans chaque boîte, vues Jour et Semaine (coSesEleves) ; heures plus hautes (CO_H 76, CO_HW 92) ; au téléphone en Semaine, avatars seuls.
 - /Dojo jauge de cycle : une graduation par séance prévue, vide à poser, citron foncé posée, citron faite.
+- /Pista stories : marges 240 / 300 px, logos sans fond posés sur l’arrière-plan, contenu réduit (--k) pour tenir dans une story ; convocations sur deux colonnes, une seule story, sinon une par heure entière.
 - Durée : les rotations sont de 35 min si la durée du format D est réglée à 35 (55 par défaut dans /Pista).
 - Éditeur de séance /Dojo : mis de côté par Baptiste le 03/12 ; les périodes administratives existent (créneaux hors cours).
 

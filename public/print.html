@@ -74,25 +74,30 @@ tr.p1 td { background: var(--ci); font-weight: 700; } tr.p2 td { background: #FF
 #out.st { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; }
 .stw { width: 378px; height: 672px; overflow: hidden; flex: none; border: 2px solid var(--nr); }
 .stw > .story { transform: scale(.35); transform-origin: 0 0; }
-.story { width: 1080px; height: 1920px; background: var(--bx); color: #fff; display: flex; flex-direction: column; padding: 130px 70px 150px; overflow: hidden; }
-.story .sh { display: flex; align-items: center; justify-content: center; height: 250px; margin: 0 0 36px; padding: 24px 40px; background: #fff; border: 5px solid #000; }
-.story .sh.clair { background: var(--bx); border: 0; padding: 0; }
-.story .sh img { display: block; max-width: 840px; max-height: 198px; object-fit: contain; } .story .sh.clair img { max-height: 250px; }
-.story .sh b { font: 400 92px/1 var(--display); text-transform: uppercase; text-align: center; color: var(--nr); overflow-wrap: anywhere; }
-.story .ey { font: 700 38px/1.2 var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--ro); }
-.story h1 { margin: 6px 0 10px; font: 400 76px/1.02 var(--display); text-transform: uppercase; overflow-wrap: anywhere; }
-.story .meta { font: 600 36px/1.3 var(--label); }
-.story .tt { align-self: flex-start; margin: 34px 0 26px; padding: 6px 26px 4px; background: var(--ci); color: var(--nr); font: 400 58px/1.2 var(--display); text-transform: uppercase; }
+.story { width: 1080px; height: 1920px; background: var(--bx); color: #fff; display: flex; flex-direction: column; padding: 240px 70px 300px; overflow: hidden; }
+.story .sh { display: flex; align-items: center; justify-content: flex-start; height: 120px; margin: 0 0 24px; }
+.story .sh img { display: block; max-width: 560px; max-height: 120px; object-fit: contain; object-position: left center; }
+.story .sh b { font: 400 64px/1 var(--display); text-transform: uppercase; color: #fff; overflow-wrap: anywhere; }
+.story .ey { font: 700 32px/1.2 var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--ro); }
+.story h1 { margin: 4px 0 6px; font: 400 62px/1.02 var(--display); text-transform: uppercase; overflow-wrap: anywhere; }
+.story .meta { font: 600 31px/1.3 var(--label); }
+.story .tt { align-self: flex-start; margin: 22px 0 20px; padding: 4px 22px 2px; background: var(--ci); color: var(--nr); font: 400 48px/1.2 var(--display); text-transform: uppercase; }
 .story .sb { flex: 1; min-height: 0; overflow: hidden; }
-.story .sg { margin-bottom: 26px; background: #fff; color: var(--nr); border: 5px solid #000; }
-.story .sg h2 { display: block; margin: 0; padding: 10px 24px; background: var(--bx2); color: #fff; font: 400 46px/1.2 var(--display); }
-.story .sr { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 13px 24px; border-top: 2px solid var(--trait); font: 600 35px/1.2 var(--body); }
-.story .sr > span { min-width: 0; overflow-wrap: anywhere; } .story .sr b { flex: none; font: 700 38px/1.1 var(--label); }
-.story .sr i { flex: none; width: 78px; font: 400 44px/1 var(--display); font-style: normal; } .story .sr i + span { flex: 1; }
+/* --k : réduction commune du contenu, pour tout faire tenir dans une seule story */
+.story { --k: 1; }
+.story .sg { margin-bottom: calc(24px * var(--k)); background: #fff; color: var(--nr); border: 4px solid #000; }
+.story .sg:last-child { margin-bottom: 0; }
+.story .sg h2 { display: block; margin: 0; padding: calc(9px * var(--k)) 24px; background: var(--bx2); color: #fff; font: 400 calc(44px * var(--k))/1.2 var(--display); }
+.story .sr { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: calc(12px * var(--k)) 24px; border-top: 2px solid var(--trait); font: 600 calc(35px * var(--k))/1.2 var(--body); }
+.story .sr > span { min-width: 0; overflow-wrap: anywhere; } .story .sr b { flex: none; font: 700 calc(38px * var(--k))/1.1 var(--label); }
+.story .sr i { flex: none; width: calc(78px * var(--k)); font: 400 calc(44px * var(--k))/1 var(--display); font-style: normal; } .story .sr i + span { flex: 1; }
+/* convocations : deux paires par ligne, pour garder de grands noms */
+.story .sg.duo { display: grid; grid-template-columns: 1fr 1fr; } .story .sg.duo h2 { grid-column: 1 / 3; font-size: calc(56px * var(--k)); }
+.story .sg.duo .sr:nth-child(odd) { border-left: 2px solid var(--trait); }
 .story .sr.or { background: var(--ci); } .story .sr.fort { font-weight: 800; }
-.story .sf { display: flex; align-items: center; justify-content: space-between; gap: 30px; padding-top: 26px; border-top: 5px solid var(--ci); font: 700 34px var(--label); }
+.story .sf { display: flex; align-items: center; justify-content: space-between; gap: 30px; margin-top: 24px; padding-top: 20px; border-top: 4px solid var(--ci); font: 700 34px var(--label); }
 .story .sf .pi { display: block; height: 44px; width: auto; opacity: .85; }
-.story .sf .sp { display: flex; gap: 24px; } .story .sf .sp i { display: block; background: #fff; padding: 8px 14px; } .story .sf .sp img { display: block; max-height: 64px; max-width: 200px; object-fit: contain; }
+.story .sf .sp { display: flex; gap: 24px; } .story .sf .sp { align-items: center; } .story .sf .sp img { display: block; max-height: 56px; max-width: 210px; object-fit: contain; }
 @media print {
   body { background: none; } .bar { display: none; } #out { padding: 0; overflow: visible; }
   .page, .page.portrait { width: 100%; min-height: 100vh; margin: 0; page-break-after: always; } .page:last-child { page-break-after: auto; }
@@ -251,7 +256,7 @@ tr.p1 td { background: var(--ci); font-weight: 700; } tr.p2 td { background: #FF
     w.innerHTML = `<div class="story">${club('sh')}
       <div class="ey">${esc(t.category + ' ' + t.gender)}</div><h1>${esc(t.name)}</h1><div class="meta">${esc([t.club, dateLongue()].filter(Boolean).join(' · '))}</div>
       <div class="tt">${esc(DOCS[doc])}${i ? ' · ' + (i + 1) : ''}</div><div class="sb"></div>
-      <div class="sf"><span class="sp">${sp.map(x => `<i><img src="${x.logo}" alt=""></i>`).join('')}</span><img class="pi" src="/img/pista-detoure-blanc.png" alt="/Pista"></div></div>`;
+      <div class="sf"><span class="sp">${sp.map(x => `<img src="${x.logo}" alt="">`).join('')}</span><img class="pi" src="/img/pista-detoure-blanc.png" alt="/Pista"></div></div>`;
     return w;
   }
   function stories(out) {
@@ -259,15 +264,29 @@ tr.p1 td { background: var(--ci); font-weight: 700; } tr.p2 td { background: #FF
     let i = 0, w, sb, g;
     const neuf = () => { w = cadre(i++); out.appendChild(w); sb = w.querySelector('.sb'); };
     const plein = () => sb.scrollHeight > sb.clientHeight + 1;
-    const groupe = h => { g = document.createElement('div'); g.className = 'sg'; g.innerHTML = '<h2>' + esc(h) + '</h2>'; sb.appendChild(g); };
+    const groupe = h => { g = document.createElement('div'); g.className = 'sg' + (doc === 'convocations' ? ' duo' : ''); g.innerHTML = '<h2>' + esc(h) + '</h2>'; sb.appendChild(g); };
     neuf();
     const l = blocs();
     if (!l.length) { groupe('Rien à afficher pour l’instant'); return; }
+    const remplir = gs => gs.forEach(b => { groupe(b.h); b.rows.forEach(x => g.appendChild(ligneS(x))); });
+    // réduit le contenu jusqu'à ce qu'il tienne ; faux s'il faudrait trop réduire
+    const ajuster = mini => { for (let k = 1; k >= mini - 0.001; k -= 0.02) { w.querySelector('.story').style.setProperty('--k', k.toFixed(2)); if (!plein()) return true; } return false; };
+    const cv = doc === 'convocations';
+    // une seule story si tout reste lisible (le plus souvent le cas)
+    remplir(l);
+    if (ajuster(cv ? 0.56 : 0.74)) return;
+    out.innerHTML = ''; i = 0;
+    // convocations : une story entière par heure, jamais une heure à cheval sur deux stories
+    if (cv) {
+      l.forEach(b => { neuf(); remplir([b]); ajuster(0.4); });
+      numeroter(out);
+      return;
+    }
+    neuf();
     l.forEach(b => {
       groupe(b.h);
       b.rows.forEach((x, k) => {
-        const d = document.createElement('div'); d.className = 'sr ' + (x.c || '');
-        d.innerHTML = (x.i ? '<i>' + x.i + '</i>' : '') + '<span>' + esc(x.l) + '</span>' + (x.r ? '<b>' + esc(x.r) + '</b>' : '');
+        const d = ligneS(x);
         g.appendChild(d);
         // deux lignes d'un même match, ou un groupe qui commence : jamais coupés
         if (plein() && (sb.children.length > 1 || g.children.length > 2)) {
@@ -277,8 +296,16 @@ tr.p1 td { background: var(--ci); font-weight: 700; } tr.p2 td { background: #FF
         }
       });
     });
+    numeroter(out);
+  }
+  function numeroter(out) {
     const tot = out.children.length;
     if (tot > 1) [...out.querySelectorAll('.tt')].forEach((x, k) => { x.textContent = DOCS[doc] + ' ' + (k + 1) + '/' + tot; });
+  }
+  function ligneS(x) {
+    const d = document.createElement('div'); d.className = 'sr ' + (x.c || '');
+    d.innerHTML = (x.i ? '<i>' + x.i + '</i>' : '') + '<span>' + esc(x.l) + '</span>' + (x.r ? '<b>' + esc(x.r) + '</b>' : '');
+    return d;
   }
   /* l'arrière-plan de l'habillage TV, en discret : bandeau des feuilles, fond des stories */
   function fonds() {
