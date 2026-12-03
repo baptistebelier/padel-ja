@@ -80,7 +80,7 @@
     document.body.appendChild(m); psMenuEl = m;
     const r = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
     m.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px';
-    m.style.top = (r.bottom + h + 8 > innerHeight && r.top - h - 4 > 0 ? r.top - h - 4 : r.bottom + 4) + 'px';
+    m.style.top = Math.max(8, Math.min(r.bottom + h + 8 > innerHeight && r.top - h - 4 > 0 ? r.top - h - 4 : r.bottom + 4, innerHeight - h - 8)) + 'px';
     m.onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const f = list[+b.dataset.i][2]; psMenuClose(); f(); };
     m.querySelector('button').focus();
   }
@@ -985,8 +985,8 @@
      ===================================================================== */
   /* « Saisir un score » (maquette, écran 4) : panneau plein à droite (fenêtre du bas au téléphone).
      Choix du match, grille des sets (cases modifiables), « Pendant le match » : +1 jeu et +1 set par paire,
-     Abandon ou forfait, Annuler / Valider le score. Le point par point, le serveur, le format, le terrain,
-     l'overlay, les remplacements et la remise à zéro restent dans « Plus d'options ». */
+     Abandon ou forfait, Annuler / Valider le score. Le format et le terrain du match se changent en haut ;
+     le point par point, le serveur, l'overlay, les remplacements et la remise à zéro restent dans « Plus d'options ». */
   function openMatchModal(id) {
     const draft = {};   // cases du score en cours de frappe : gardées quand l'état du tournoi se met à jour
     $('#modal').classList.add('ps-side');
@@ -1019,6 +1019,10 @@
         <div class="ps-mh"><h3>Saisir un score</h3><button type="button" class="ps-ib" data-close aria-label="Fermer (Échap)">${PSI.x}</button></div>
         <label class="ps-mf">Match<select data-pick>${choix.map(x => `<option value="${x.id}" ${x.id === id ? 'selected' : ''}>${esc(x.court ? A.courtName(x.court) : 'Non programmé')} · M${x.num} · ${esc(E.matchLabel(x))}</option>`).join('')}</select></label>
         <div class="ps-mst"><span class="tag ${r.state === 'live' ? 'ps-st-live' : r.state === 'done' ? 'ps-st-done' : ''}">${state}</span><span class="muted">Format ${r.fk} · ${esc(E.FORMATS[r.fk].name)}${live && live.decisivePoint ? ' · <b class="hot">point décisif</b>' : ''}</span></div>
+        <div class="form ps-oform ps-regl">
+          <label>Format de ce match<select data-fmt ${r.state === 'done' ? 'disabled' : ''}><option value="">${esc(E.formatOf(S, Object.assign({}, m, { format: null })))} (réglage du tournoi)</option>${E.FORMAT_KEYS.map(k => `<option value="${k}" ${m.format === k ? 'selected' : ''}>${k} — ${esc(E.FORMATS[k].name)}</option>`).join('')}</select></label>
+          ${r.state !== 'done' ? `<label>Terrain<select data-court><option value="" ${m.status === 'live' ? 'disabled' : ''}>Non programmé</option>${S.courts.map(c => `<option value="${c.id}" ${m.court === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>` : ''}
+        </div>
         ${restWarn.map(w => `<div class="alert info">${esc(w)}. Le match peut être lancé (règle FFT : accord écrit des 4 joueurs).</div>`).join('')}
         <form class="ps-grid" data-man autocomplete="off">
           <span></span>${[1, 2, 3].map(i => `<small>Set ${i}</small>`).join('')}
@@ -1039,8 +1043,6 @@
           </div>
           <div class="form ps-oform">
             <label>1er serveur<select data-srv><option value="A" ${m.firstServer === 'A' ? 'selected' : ''}>${esc(A.sideName(m, 'A'))}</option><option value="B" ${m.firstServer === 'B' ? 'selected' : ''}>${esc(A.sideName(m, 'B'))}</option></select></label>
-            <label>Format<select data-fmt><option value="">Par défaut</option>${E.FORMAT_KEYS.map(k => `<option ${m.format === k ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
-            ${r.state !== 'done' && m.status !== 'live' ? `<label>Terrain<select data-court><option value="">Non programmé</option>${S.courts.map(c => `<option value="${c.id}" ${m.court === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>` : ''}
             ${replaceable('A')}${replaceable('B')}
           </div>
           <div class="btns"><button type="button" data-stream>Envoyer sur l'overlay</button><button type="button" data-reset>Réinitialiser le score</button></div>
@@ -1066,8 +1068,8 @@
       if (ab) { ab.checked = !!draft.ab; wo.hidden = !ab.checked; ab.onchange = () => { draft.ab = ab.checked; wo.hidden = !ab.checked; }; }
       const u = $('[data-undo]', box); if (u) u.onclick = () => send('match/undoPoint', { id });
       $('[data-srv]', box).onchange = e => send('match/server', { id, team: e.target.value });
-      $('[data-fmt]', box).onchange = e => send('match/format', { id, format: e.target.value || null });
-      const ct = $('[data-court]', box); if (ct) ct.onchange = e => send('schedule/move', { id, court: e.target.value || null });
+      $('[data-fmt]', box).onchange = e => { if (!changerFormat(id, e.target.value || null)) e.target.value = (S.matches.find(x => x.id === id) || {}).format || ''; };
+      const ct = $('[data-court]', box); if (ct) ct.onchange = e => changerTerrain(id, e.target.value || null);
       $('[data-stream]', box).onclick = () => { send('display/set', { stream: id }); A.toast('Match envoyé sur l\'overlay', 'ok'); };
       const valid = () => {
         const f = $('[data-man]', box);
@@ -1079,6 +1081,28 @@
       $('[data-reset]', box).onclick = () => confirm('Effacer le score de ce match ?') && send('match/reset', { id });
       $$('[data-rep]', box).forEach(s => s.onchange = () => s.value && send('draw/replace', { oldId: s.dataset.rep, newId: s.value }));
     }, { matchId: id });
+  }
+
+  /* Réglages d'un seul match, à tout moment du tournoi : ni le modèle ni le scénario ne changent.
+     Le format règle aussi la durée prévue, donc la hauteur du match dans la programmation et les heures qui suivent. */
+  function changerFormat(id, format) {
+    const m = S.matches.find(x => x.id === id); if (!m) return false;
+    if (m.points.length && !confirm('Des points sont déjà marqués : le score sera recalculé avec le nouveau format. Changer quand même ?')) return false;
+    send('match/format', { id, format });
+    return true;
+  }
+  function changerTerrain(id, court) {
+    // un match en cours passe devant ceux qui restent à jouer sur le nouveau terrain
+    const m = S.matches.find(x => x.id === id), live = m && m.status === 'live';
+    const faits = S.matches.filter(x => x.court === court && x.id !== id && R[x.id].state === 'done').length;
+    send('schedule/move', live ? { id, court, index: faits } : { id, court });
+  }
+  const PSI_COCHE = psIc('<path d="M5 12l5 5 9-10"/>');
+  function menuFormat(btn, id) {
+    const m = S.matches.find(x => x.id === id); if (!m) return;
+    const defaut = E.formatOf(S, Object.assign({}, m, { format: null }));
+    psMenu(btn, [[`${defaut} (réglage du tournoi)`, m.format ? '' : PSI_COCHE, () => changerFormat(id, null)],
+      ...E.FORMAT_KEYS.map(k => [`${k} — ${E.FORMATS[k].name}`, m.format === k ? PSI_COCHE : '', () => changerFormat(id, k)])]);
   }
 
   function startMatch(id) {
@@ -1123,7 +1147,7 @@
     const r = R[m.id], t = tl[m.id];
     const team = (s, pre) => `<div class="sc-t"><span>${pre}${esc(A.sideName(m, s))}</span>${r.state === 'ready' || r.state === 'waiting' ? A.restBadge(PS[r[s]]) : ''}</div>`;
     const etat = r.state === 'live' ? '<span class="tag ps-st-live">En cours</span>' : r.state === 'done' ? '<span class="tag ps-st-done">Joué · ' + esc(E.scoreText(r)) + '</span>' : '';
-    const menu = r.state !== 'done' && m.status !== 'live';
+    const menu = r.state !== 'done';
     return `<div class="scard st-${r.state}" draggable="${r.state === 'done' ? 'false' : 'true'}" data-id="${m.id}">
       <div class="sc-top"><span>${t ? (r.state === 'live' ? 'Depuis ' + A.hhmm(m.startedAt) : r.state === 'done' ? '' : A.hhmm(t.start)) : ''}${t && r.state !== 'done' ? ' · ' : ''}M${m.num} · ${r.fk}</span><span class="tag ps-sc-lbl">${esc(E.matchLabel(m))}</span></div>
       ${team('A', '')}${team('B', 'contre ')}
@@ -1336,10 +1360,11 @@
       b('[data-open]', () => openMatchModal(id));
       const mb = $('[data-more]', card);
       if (mb) mb.onclick = e => { e.stopPropagation(); psMenu(mb, [
-        m.court && ['Monter', PSI.up, () => send('schedule/move', { id, court: m.court, index: Math.max(0, m.order - 1), at: null })],
-        m.court && ['Descendre', PSI.down, () => send('schedule/move', { id, court: m.court, index: m.order + 1, at: null })],
-        m.court && m.notBefore && ['Enlever l’heure fixe', PSI.x, () => send('schedule/move', { id, court: m.court, index: m.order, at: null })],
-        m.court && ['Retirer du créneau', PSI.x, () => send('schedule/move', { id, court: null })],
+        ['Changer le format (' + R[id].fk + ')', PSI.edit, () => menuFormat(mb, id)],
+        m.court && m.status !== 'live' && ['Monter', PSI.up, () => send('schedule/move', { id, court: m.court, index: Math.max(0, m.order - 1), at: null })],
+        m.court && m.status !== 'live' && ['Descendre', PSI.down, () => send('schedule/move', { id, court: m.court, index: m.order + 1, at: null })],
+        m.court && m.status !== 'live' && m.notBefore && ['Enlever l’heure fixe', PSI.x, () => send('schedule/move', { id, court: m.court, index: m.order, at: null })],
+        m.court && m.status !== 'live' && ['Retirer du créneau', PSI.x, () => send('schedule/move', { id, court: null })],
         !m.court && ['Ouvrir le match', PSI.edit, () => openMatchModal(id)]
       ]); };
       card.ondblclick = () => openMatchModal(id);
@@ -1375,7 +1400,7 @@
 
   /* ---------- Programmation en agenda : une colonne par terrain, l'heure de haut en bas ----------
      Chaque match prend la hauteur de sa durée estimée (onglet Tournoi), à l'heure calculée par le moteur
-     (file du terrain, repos obligatoires, matchs dont il dépend, heure posée). Une ligne marque l'heure actuelle. */
+     (file du terrain, matchs dont il dépend, heure posée). Une ligne marque l'heure actuelle. */
   const AGD_PX = 1.6;                 // pixels par minute (96 px par heure)
   let agd = { lo: 0, hi: 0 }, agdGrab = 0, agdDay = null;
   const dayOf = ts => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -1383,7 +1408,7 @@
     const r = R[m.id], top = ((t.start - agd.lo) / 60000) * AGD_PX, h = Math.max(26, ((t.end - t.start) / 60000) * AGD_PX - 3);
     const taille = h < 46 ? ' agd-xs' : h < 80 ? ' agd-s' : '';
     const quand = r.state === 'live' ? 'En cours' : r.state === 'done' ? E.scoreText(r) : A.hhmm(t.start);
-    const menu = r.state !== 'done' && m.status !== 'live';
+    const menu = r.state !== 'done';
     return `<div class="scard agd-b st-${r.state}${taille}" style="top:${top}px;height:${h}px" draggable="${r.state === 'done' || m.status === 'live' ? 'false' : 'true'}" data-id="${m.id}" title="M${m.num} · ${esc(A.sideName(m, 'A'))} contre ${esc(A.sideName(m, 'B'))}">
       <div class="agd-bh"><b>M${m.num}</b><span>${esc(quand)}</span>${m.notBefore && r.state !== 'done' && m.status !== 'live' ? `<i class="agd-pin" title="Heure posée à la souris : ${A.hhmm(m.notBefore)} (dès que le terrain et les joueurs sont libres)">${A.hhmm(m.notBefore)}</i>` : ''}<span class="agd-fk">${r.state === 'done' ? 'Joué' : 'Fin ~' + A.hhmm(t.end)} · ${r.fk} · ${esc(E.matchLabel(m))}</span></div>
       <div class="agd-tm">${esc(A.sideName(m, 'A'))}</div><div class="agd-tm">${esc(A.sideName(m, 'B'))}</div>

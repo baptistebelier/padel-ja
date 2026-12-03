@@ -93,6 +93,26 @@ test('un scénario vaut pour un nombre de paires, 4 terrains et le format D : si
   assert.ok(!U.draw.tee10); assert.equal(E.scenarioOf(U), null);
 });
 
+test('pendant le tournoi : déplacer un match ou changer son format ne touche ni au scénario ni au modèle', () => {
+  const T = tournoi(12);
+  const tpl = JSON.stringify(E.templateFromState(T, 'x').fields), sc = JSON.stringify(E.SCENARIOS);
+  const R = E.resolve(T), premier = T.matches.find(m => R[m.id].state === 'ready');
+  act(T, 'match/start', { id: premier.id });
+  const autre = T.matches.find(m => m.id !== premier.id && R[m.id].state === 'ready' && m.court !== premier.court);
+  act(T, 'schedule/move', { id: autre.id, court: premier.court, index: 1, at: new Date('2030-06-01T20:00:00').getTime() });
+  assert.equal(E.timeline(T)[autre.id].start, new Date('2030-06-01T20:00:00').getTime());
+  const duree = id => { const t = E.timeline(T)[id]; return (t.end - t.start) / MIN; };
+  assert.equal(duree(autre.id), 35);
+  act(T, 'match/format', { id: autre.id, format: 'B2' });
+  assert.equal(duree(autre.id), E.DEFAULT_DUR.B, 'la durée suit le format');
+  assert.equal(E.formatOf(T, premier), 'D2', 'les autres matchs gardent le leur');
+  act(T, 'match/format', { id: autre.id, format: null });
+  assert.equal(duree(autre.id), 35);
+  assert.equal(E.scenarioOf(T).n, 12);
+  assert.equal(JSON.stringify(E.SCENARIOS), sc);
+  assert.equal(JSON.stringify(E.templateFromState(T, 'x').fields), tpl);
+});
+
 test('ordre standard choisi, ordre fait à la main, autre effectif : le scénario ne s\'applique pas', () => {
   assert.equal(E.scenarioOf(tournoi(16, { scenario: 'non' })), null);
   assert.equal(E.scenarioOf(tournoi(13)), null);

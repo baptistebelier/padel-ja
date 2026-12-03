@@ -1782,3 +1782,7 @@ body.editor-page main > .top { margin-left: calc(-1 * var(--s6)); margin-right: 
 @media (any-hover: hover) and (prefers-reduced-motion: reduce) {
   .rail .r-rail__it .ic, nav#nav .r-sub__it .ic, .ps-bottom .r-rail__it .ic { transition: none; transform: none !important; }
 }
+
+/* réglages d'un match (format, terrain) en haut de sa fenêtre ; menu des formats défilant s'il dépasse l'écran */
+.ps-regl { margin: var(--s2) 0; }
+.ps-pop { max-height: calc(100vh - 16px); overflow-y: auto; }
