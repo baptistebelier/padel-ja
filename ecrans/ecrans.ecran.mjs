@@ -4413,7 +4413,7 @@ test('Abonnés : compteur « 2/4 ce mois-ci » sur la fiche élève, dans l’on
     if (!e) return null;
     const mois = isoIn(0).slice(0, 7), g = GROUPS.find(x => coStu(x).includes(e.id)) || GROUPS[0];
     // 5 séances ce mois-ci (dates fixes dans le mois courant, passées ou non : la couverture ne compte que les séances faites)
-    e.achats = [{ id: 'hmois', t: 'abo', ref: 'a1', d: mois + '-01', fin: isoIn(60), nom: 'Abo mensuel', pm: 4 }];
+    e.achats = [{ id: 'hmois', t: 'abo', ref: 'a1', d: mois + '-01', fin: isoIn(60), nom: 'Abo mensuel', pm: 4, rat: { m: TODAY.slice(0, 7), n: 0 } }];
     S.tab = 'eleves'; S.elF = 'abo'; S.stack = []; render();
     return e.id;
   });
@@ -4493,7 +4493,7 @@ test('Dojo : fiche élève en deux boîtes (identité / intercalaires collés au
     page.on('pageerror', x => errs.push(x.message));
     await page.goto(JA + '/club/coach.html?ui=2');
     await page.waitForSelector('#tabs button[data-t]', { timeout: 8000 });
-    await page.evaluate(() => { const e = ELEVES.find(x => coInClub(x)); e.achats = [{ id: 'hab2', t: 'abo', ref: 'a1', d: isoIn(-5), fin: isoIn(60), nom: 'Abo mensuel', pm: 4 }]; S.tab = 'eleves'; S.elTab = 'fiche'; S.stack = [{ v: 'eleve', id: e.id }]; render(true); });
+    await page.evaluate(() => { const e = ELEVES.find(x => coInClub(x)); e.achats = [{ id: 'hab2', t: 'abo', ref: 'a1', d: isoIn(-5), fin: isoIn(60), nom: 'Abo mensuel', pm: 4, rat: { m: TODAY.slice(0, 7), n: 0 } }]; S.tab = 'eleves'; S.elTab = 'fiche'; S.stack = [{ v: 'eleve', id: e.id }]; render(true); });
     await page.waitForSelector('#main .u2boite .u2fb');
     for (const t of ['fiche', 'histo', 'prog', 'suivi']) {
       await page.evaluate(t => { S.elTab = t; render(true); }, t);
