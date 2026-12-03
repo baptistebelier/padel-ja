@@ -21,6 +21,7 @@ Dernière mise à jour : 03/12/2026.
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
 ## Fait le 03/12 (mis en ligne)
+- /Pista, bouton « E-mails et contacts » (Inscriptions et Convocations) : copie des e-mails, fichier Google Contacts (E.contactsDe, E.googleCsv : numéros en +33, libellé au nom du tournoi) pour les paires retenues, la liste d’attente ou tous.
 - /Pista : le repos obligatoire n'entre plus dans les horaires (timeline, autoSchedule) et ne demande plus de confirmation au lancement ; il reste signalé (fenêtre du match, Direct & repos) et E.restChecks garde les heures réelles des repos écourtés.
 - /Pista : scénarios de programmation (SCENARIOS, engine.js ; test/scenarios.test.js) pour 8, 10, 12, 14, 16 paires, valables seulement en tableau direct TMC, sur 4 terrains, tout en format D. Choisis à la numérotation des matchs (T.draw.scn) ; un ordre fait à la main passe avant ; rien ne change une fois le tournoi commencé ; les tirages déjà faits gardent leur ordre. Réglage « Ordre des matchs » dans Formule (t.scenario : auto / non). 10 paires : tableau à entrées échelonnées (D.tee10, 17 matchs, 3 ou 4 par paire).
 - /Pista, pendant le tournoi : format et terrain d'un match en haut de sa fenêtre (tous les onglets, même match en cours) ; « Changer le format » dans le menu « … » d'un match de la programmation ; la boîte prend la hauteur de la nouvelle durée. Glisser un match ou changer son format ne touche ni au scénario ni aux modèles.

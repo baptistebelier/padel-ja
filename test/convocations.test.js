@@ -151,3 +151,12 @@ test('téléphones : rangés à part des paires, nettoyés, retirés avec la pai
   act(T, 'pair/add', { id: T.pairs[0].id, p1: { last: 'C' }, p2: { last: 'D' }, tels: ['1'] });
   assert.equal(new Set(T.pairs.map(x => x.id)).size, T.pairs.length);
 });
+
+test('contacts : numéros internationaux, sans doublon ni fictif, fichier lisible par Google Contacts', () => {
+  const p = { id: 'a', p1: { last: 'DUPONT', first: 'Léa', licence: '1', club: 'O"Padel' }, p2: { last: 'MARTIN', first: 'Zoé' } };
+  const l = E.contactsDe([p, p, { id: 'b', fictif: true, p1: { last: 'X' }, p2: { last: 'Y' } }], { a: ['06 12 34 56 78', '+33600000000'] }, { a: ['Lea@ex.fr', ''] });
+  assert.deepEqual(l.map(x => [x.tel, x.mail]), [['+33612345678', 'lea@ex.fr'], ['+33600000000', '']]);
+  const lignes = E.googleCsv(l, 'P100 Soirée 04/12/2026').split('\r\n');
+  assert.equal(lignes.length, 3);
+  assert.equal(lignes[1], '"Léa","DUPONT","O""Padel","P100 Soirée 04/12/2026 ::: * myContacts","*","lea@ex.fr","Mobile","+33612345678"');
+});

@@ -810,6 +810,35 @@
     const msg = `${t.name || 'Tournoi'} : vous êtes convoqués à ${hFr(g.convoc)} (premier match prévu à ${hFr(g.match)}), ${new Date(g.match).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}${t.club ? ', ' + t.club : ''}. Merci de confirmer votre présence.${t.ja ? ' ' + t.ja + ', juge-arbitre.' : ''}`;
     return '<span class="cv-tels">' + [p.p1, p.p2].map((j, i) => (l[i] || em[i] ? `<span>${esc(j.first || j.last)} ${l[i] ? `<a href="tel:${esc(l[i])}">${esc(telLisible(l[i]))}</a> <a class="cv-sms" href="sms:${esc(l[i])}?&body=${encodeURIComponent(msg)}">SMS</a>` : ''} ${em[i] ? `<a class="cv-sms" title="${esc(em[i])}" href="mailto:${esc(em[i])}?subject=${encodeURIComponent('Convocation · ' + (t.name || 'Tournoi'))}&body=${encodeURIComponent(msg)}">E-mail</a>` : ''}</span>` : '')).join('') + '</span>';
   }
+  /* coordonnées : e-mails à coller dans un message, fichier pour Google Contacts (puis WhatsApp) */
+  const COORD_PIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg>', GOOGLE_PIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg>';
+  function menuCoord(btn) {
+    lireTels();   // au plus frais : le connecteur a pu les compléter depuis l'ouverture de la page
+    const sel = E.selection(S), noms = { main: ['retenues', sel.main], wait: ['en attente', sel.waiting], tout: ['retenues et en attente', sel.main.concat(sel.waiting)] };
+    const ctc = k => E.contactsDe(noms[k][1], TELS, MAILS);
+    const mails = k => {
+      const l = ctc(k), m = [...new Set(l.map(x => x.mail).filter(Boolean))], sans = l.filter(x => !x.mail).length;
+      if (!m.length) return A.toast('Aucun e-mail enregistré', 'err');
+      copier(m.join(', '), `${m.length} e-mail${m.length > 1 ? 's' : ''} copié${m.length > 1 ? 's' : ''}` + (sans ? `, ${sans} joueur${sans > 1 ? 's' : ''} sans e-mail` : ''));
+    };
+    const google = k => {
+      const t = S.tournament, l = ctc(k).filter(x => x.tel || x.mail), sans = l.filter(x => !x.tel).length;
+      if (!l.length) return A.toast('Aucun téléphone ni e-mail enregistré', 'err');
+      const jour = /^\d{4}-\d\d-\d\d/.test(t.dateStart || '') ? ' ' + t.dateStart.slice(0, 10).split('-').reverse().join('/') : '';
+      telecharger('google-contacts', E.googleCsv(l, (t.name || 'Tournoi') + jour));
+      A.toast(`${l.length} contact${l.length > 1 ? 's' : ''} dans le fichier` + (sans ? `, ${sans} sans téléphone` : ''), 'ok');
+    };
+    const att = sel.waiting.length;
+    psMenu(btn, [
+      ['Copier les e-mails · paires retenues', COORD_PIC, () => mails('main')],
+      att && ['Copier les e-mails · liste d’attente', COORD_PIC, () => mails('wait')],
+      att && ['Copier les e-mails · tous', COORD_PIC, () => mails('tout')],
+      ['Google Contacts · paires retenues', GOOGLE_PIC, () => google('main')],
+      att && ['Google Contacts · liste d’attente', GOOGLE_PIC, () => google('wait')],
+      att && ['Google Contacts · tous', GOOGLE_PIC, () => google('tout')]
+    ]);
+  }
+  $('#insCoord').onclick = e => menuCoord(e.currentTarget);
   function copier(txt, ok) {
     const fin = () => A.toast(ok, 'ok');
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(txt).then(fin, () => prompt('Copiez le texte :', txt));
@@ -846,13 +875,14 @@
           <ul>${triNoms(g.ids).map(id => `<li>${esc(nomsPaire(id))}${telsPaire(id, g)}${C.forfaits.includes(id) ? ' <span class="tag">Forfait</span>' : manque.includes(id) ? ' <span class="tag">À convoquer</span>' : ''}</li>`).join('')}</ul>
           <div class="btns"><button type="button" data-cvcop="${g.r}">Copier le message</button><button type="button" class="ghost" data-cvok="${g.r}" data-v="${g.envoye && !g.change && !manque.length ? '' : '1'}">${g.envoye && !g.change && !manque.length ? 'Pas encore convoqués' : 'Marquer convoqués'}</button></div></section>`;
       }).join('')}</div>
-      <div class="btns">${D ? '' : '<button class="accent" id="cvTir">Étape 2 : tirage au sort</button>'}<button type="button" id="cvTout">Copier toutes les convocations</button><button type="button" id="cvPdf">PDF</button>${D ? '' : '<button class="ghost" id="cvX">Refaire les convocations</button>'}</div></div>`;
+      <div class="btns">${D ? '' : '<button class="accent" id="cvTir">Étape 2 : tirage au sort</button>'}<button type="button" id="cvTout">Copier toutes les convocations</button><button type="button" id="cvCoord">E-mails et contacts</button><button type="button" id="cvPdf">PDF</button>${D ? '' : '<button class="ghost" id="cvX">Refaire les convocations</button>'}</div></div>`;
     $('#cvAv').onchange = e => { const v = +e.target.value; e.target.blur(); send('convoc/avance', { min: v }); };
     $$('[data-cvrep]', el).forEach(s => s.onchange = () => { const v = s.value; s.blur(); if (v) send('convoc/replace', { oldId: s.dataset.cvrep, newId: v }); });
     const gr = r => C.groupes.find(g => g.r === +r);
     $$('[data-cvcop]', el).forEach(b => b.onclick = () => copier(texteConvoc(gr(b.dataset.cvcop)), 'Message copié'));
     $$('[data-cvok]', el).forEach(b => b.onclick = () => send('convoc/envoye', { r: +b.dataset.cvok, value: !!b.dataset.v }));
     $('#cvTout').onclick = () => copier(C.groupes.map(texteConvoc).join('\n\n'), 'Convocations copiées');
+    $('#cvCoord').onclick = e => menuCoord(e.currentTarget);
     $('#cvPdf').onclick = () => window.open(A.page + '/print?doc=convocations', 'padelja-print', 'popup,width=1100,height=800');
     if ($('#cvTir')) $('#cvTir').onclick = () => setTab('tirage');
     if ($('#cvX')) $('#cvX').onclick = () => confirm('Annuler les convocations ? Les horaires seront tirés à nouveau : il faudra reconvoquer tout le monde.') && send('convoc/reset', {});
@@ -1721,7 +1751,9 @@
     return rows;
   }
   function downloadCsv(name, rows) {
-    const csv = '﻿' + rows.map(r => r.map(v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+    telecharger(name, '﻿' + rows.map(r => r.map(v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`).join(';')).join('\r\n'));
+  }
+  function telecharger(name, csv) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     a.download = `${(S.tournament.name || 'tournoi').replace(/[^\w\- ]+/g, '').trim()}_${name}.csv`;

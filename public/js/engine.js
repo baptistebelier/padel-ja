@@ -1463,6 +1463,28 @@
   const propreTel = x => String(x || '').replace(/[^\d+]/g, '').slice(0, 16);
   const propreMail = x => { const m = String(x || '').trim().toLowerCase().slice(0, 120); return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m) ? m : ''; };
   // tels et mails : [joueur 1, joueur 2] ; une liste absente ne change rien
+  /* participants de paires choisies, avec leurs coordonnées : un joueur par ligne, sans doublon ni paire fictive */
+  function contactsDe(paires, tels, mails) {
+    const vus = new Set(), out = [];
+    paires.filter(p => !isFictif(p)).forEach(p => [p.p1, p.p2].forEach((j, i) => {
+      if (!j || !(j.last || j.first)) return;
+      const tel = telInter(((tels || {})[p.id] || [])[i]), mail = propreMail(((mails || {})[p.id] || [])[i]);
+      const cle = [j.last, j.first, j.licence || tel || mail].join('|').toUpperCase();
+      if (vus.has(cle)) return;
+      vus.add(cle); out.push({ prenom: j.first || '', nom: j.last || '', club: j.club || '', tel, mail });
+    }));
+    return out;
+  }
+  /* numéro international, le seul que WhatsApp reconnaît à coup sûr */
+  const telInter = x => { const t = propreTel(x).replace(/^00/, '+'); return /^0\d{9}$/.test(t) ? '+33' + t.slice(1) : /^33\d{9}$/.test(t) ? '+' + t : t; };
+  /* fichier d'import de Google Contacts ; le libellé regroupe les joueurs du tournoi */
+  function googleCsv(contacts, libelle) {
+    const c = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const lib = String(libelle || 'Tournoi').replace(/:::/g, ' ').trim() + ' ::: * myContacts';
+    return [['First Name', 'Last Name', 'Organization Name', 'Labels', 'E-mail 1 - Label', 'E-mail 1 - Value', 'Phone 1 - Label', 'Phone 1 - Value']]
+      .concat(contacts.map(x => [x.prenom, x.nom, x.club, lib, x.mail ? '*' : '', x.mail, x.tel ? 'Mobile' : '', x.tel]))
+      .map(r => r.map(c).join(',')).join('\r\n');
+  }
   function poserTels(T, id, tels, neuf, mails) {
     if (!neuf && !T.pairs.some(x => x.id === id)) throw new Error('Paire introuvable.');
     T.prive = T.prive || {};
@@ -1702,7 +1724,7 @@
   return {
     FORMATS, FORMAT_KEYS, CATEGORIES, FORMULAS, PRESETS, TEMPLATE_FIELDS, templateFromState, PROFILE_FIELDS, profileFromState, applyProfile, pointsFor, liveStandings, REST, DEFAULT_DUR, ROUND_NAMES, ROUND_SHORT, RAM_COLORS, DEFAULT_LOOK, LOOK_FONTS,
     computeScore, pointFlags, pointLabels, setsText, scoreText, winnerScoreText, manualToSets,
-    weightOf, weightLabel, rankOf, isPair, isFictif, hasFictifs, fictifsMissing, tokenLabel, selection, plan, restChecks, convocState, convocPossible, apercuConvoc, SCENARIOS, scenarioOf, scenarioPour, pouleSizes, seedOrder, nextPow2, defaultSeeds,
+    contactsDe, googleCsv, weightOf, weightLabel, rankOf, isPair, isFictif, hasFictifs, fictifsMissing, tokenLabel, selection, plan, restChecks, convocState, convocPossible, apercuConvoc, SCENARIOS, scenarioOf, scenarioPour, pouleSizes, seedOrder, nextPow2, defaultSeeds,
     prepareDraw, currentPot, sessionSlots, posLabel, buildAll, matchLabel, formatOf,
     resolve, pouleStandings, standings, finalResults, matchKey, orderedMatches, orderIssues, previewStructure, timeline, autoSchedule, depsOf, pairsStatus, dayChecks, restMsAfter,
     checkRules, initialState, migrate, reduce, localNow, diffState, applyDiff
