@@ -452,7 +452,9 @@ setInterval(() => {
 
 /* droits d'accès à un tournoi */
 const VIEW_ACTIONS = new Set(['noop', 'draw/flip', 'draw/flipRandom']);
-const SCORE_ACTIONS = new Set(['noop', 'match/point', 'match/undoPoint', 'match/game', 'match/set', 'match/ungame', 'match/server', 'match/start', 'display/set', 'ani/score']);
+const SCORE_ACTIONS = new Set(['noop', 'match/point', 'match/undoPoint', 'match/game', 'match/set', 'match/ungame', 'match/server', 'match/start', 'display/set', 'ani/score',
+  // tirage au sort depuis la télécommande (l'annuler reste réservé au juge-arbitre)
+  'draw/prepare', 'draw/flip', 'draw/flipRandom', 'draw/auto']);
 // anti-force brute : au-delà de 10 codes PIN / clés faux en 15 min, l'appareil est bloqué pour ce tournoi
 const accessFails = new Map();
 /* écrans TV appairés par QR code (lib/ecrans.js) : codes en mémoire, limites par adresse IP et par compte */

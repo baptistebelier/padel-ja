@@ -35,6 +35,7 @@ Dernière mise à jour : 03/12/2026.
 - À décider : navigation /Pista sans rechargement entre le tableau de bord et un tournoi.
 - /Pista documents (print.html, js/affiche.js) : le logo du club en grand en tête (son nom à défaut), /Pista discret en pied (décision de Baptiste du 03/12 : communication du club avant tout ; remplace « encre seule »), partenaires ; Image JPEG et Story 1080 × 1920 pour chaque document (peinture du DOM sur canvas, sans dépendance ; feuille de partage sur iPad et téléphone). srcLabel ne dit plus jamais « M0 ».
 - /Pista arrière-plan de l’habillage TV visible aussi dans le style /Pista (tv.css), et repris en discret dans les documents et stories (Affiche.fond).
+- /Pista télécommande : onglet Tirage (lancer, retourner les cartes, terminer ; le code PIN y donne droit, l’annulation reste au juge-arbitre). TV : logo du club à gauche, /Pista discret à gauche de l’heure, tous les écrans.
 - Durée : les rotations sont de 35 min si la durée du format D est réglée à 35 (55 par défaut dans /Pista).
 - Éditeur de séance /Dojo : mis de côté par Baptiste le 03/12 ; les périodes administratives existent (créneaux hors cours).
 

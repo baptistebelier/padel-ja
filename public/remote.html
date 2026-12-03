@@ -46,10 +46,16 @@ body { padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(30px + env(
 .pin { display: grid; gap: 12px; margin-top: 18vh; }
 .pin input { width: 100%; text-align: center; font: 400 30px var(--f-display); letter-spacing: .3em; }
 .pin .big { min-height: 56px; font-size: 22px; }
+.rc-t { padding: 14px; border: var(--bw) solid var(--c-ink); background: var(--c-surface); box-shadow: var(--sh-sm); }
+.rc-t b { display: block; font: 400 28px/1.1 var(--f-display); text-transform: uppercase; } .rc-t p { margin: 4px 0 0; }
+.rc-t .big { margin-top: 14px; }
+.rc-last { min-height: 62px; margin: 12px 0; padding: 10px 14px; border: var(--bw) solid var(--c-ink); background: var(--c-surface-2); }
+.rc-last small { display: block; font: 700 13px var(--f-label); } .rc-last b { font: 700 20px/1.2 var(--f-label); overflow-wrap: anywhere; }
+.row.u1 { grid-template-columns: 1fr; }
 </style>
 </head>
 <body>
-<header class="rc-h"><span class="eyebrow">Télécommande · écran TV</span><h1 id="rcName">/Pista</h1></header>
+<header class="rc-h"><span class="eyebrow">Télécommande</span><h1 id="rcName">/Pista</h1></header>
 <div id="app"></div>
 <script src="/js/engine.js"></script>
 <script src="/js/client.js"></script>
@@ -80,10 +86,54 @@ body { padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(30px + env(
     A.connect(render);
   }
 
+  /* tirage au sort debout, téléphone en main : les mêmes cartes que sur l'ordinateur et l'écran TV */
+  const tirer = n => {
+    const c = E.currentPot(A.state.draw), k = c && c.pot.cards.find(x => x.n === +n);
+    if (!k || k.pos != null) return;
+    if (navigator.vibrate) navigator.vibrate(30);
+    A.sendFast('draw/flip', { n: +n, pot: c.session.key + ':' + c.index });
+  };
+  const onglets = () => app.querySelectorAll('[data-part]').forEach(b => b.onclick = () => { part = b.dataset.part; try { localStorage.setItem('padelja-remote-part', part); } catch (_) {} app.dataset.t = ''; render(A.state); });
+  const direErr = e => { const d = document.getElementById('tErr'); if (d) d.textContent = (e && e.message) || 'Action impossible'; };
+  function tirage(S, seg) {
+    const D = S.draw, ps = D && A.potState(), cur = D && (E.currentPot(D) || (ps && ps.linger ? ps : null));
+    const tv = `<button type="button" id="tTv">${(S.display || {}).tv === 'draw' && !(S.display || {}).rotate ? 'Tirage affiché sur la TV' : 'Afficher le tirage sur la TV'}</button>`;
+    if (!cur) {
+      const n = E.selection(S).main.length, cv = E.convocState(S);
+      const non = D ? '' : n < 2 ? 'Il faut au moins 2 paires.' : cv && cv.perime ? 'Les terrains, le format ou le scénario ont changé depuis les convocations : refaites-les sur l’ordinateur.' : cv && cv.forfaits.length ? 'Une paire convoquée est forfait : remplacez-la dans Convocations.' : '';
+      app.dataset.t = '';
+      app.innerHTML = seg + (D
+        ? `<div class="rc-t"><b>Tirage terminé</b><p>${D.entrants.length} paires placées.</p><button class="big" id="tFin">Montrer le tableau sur la TV</button></div>`
+        : `<div class="rc-t"><b>${n} paires</b><p>${cv ? 'Convocations faites : les paires sont placées dans leur rotation.' : 'Cartes numérotées, chapeau par chapeau.'}</p>${non ? '<p class="err">' + esc(non) + '</p>' : ''}<button class="big" id="tGo" ${non ? 'disabled' : ''}>Lancer le tirage</button></div>`)
+        + '<p class="err" id="tErr" role="alert"></p>';
+      onglets();
+      const go = document.getElementById('tGo'), fin = document.getElementById('tFin');
+      if (go) go.onclick = () => { if (!confirm('Lancer le tirage au sort de ' + n + ' paires ?')) return; go.disabled = true; A.send('draw/prepare', { method: 'physical' }).then(() => A.send('display/set', { tv: 'draw', rotate: false })).catch(e => { go.disabled = false; direErr(e); }); };
+      if (fin) fin.onclick = () => A.send('display/set', { tv: 'bracket', rotate: false }).catch(direErr);
+      return;
+    }
+    const { session, pot } = cur, reste = pot.cards.length - pot.next;
+    if (app.dataset.t !== D.id) {   // les cartes restent en place d'un tirage à l'autre : elles se retournent vraiment
+      app.dataset.t = D.id;
+      app.innerHTML = seg + `<div class="rc-t"><b id="tPot"></b><p id="tInfo"></p></div><div class="rc-last" id="tLast" aria-live="polite"></div><div id="tCartes"></div>
+        <div class="row"><button type="button" id="tHas">Carte au hasard</button><button type="button" id="tAuto">Tout terminer</button></div><div class="row u1">${tv}</div><p class="err" id="tErr" role="alert"></p>`;
+      onglets();
+      document.getElementById('tHas').onclick = () => { const c = E.currentPot(A.state.draw); if (!c) return; const l = c.pot.cards.filter(x => x.pos == null); tirer(l[Math.floor(Math.random() * l.length)].n); };
+      document.getElementById('tAuto').onclick = () => { if (confirm('Laisser l’ordinateur tirer toutes les cartes restantes ?')) A.send('draw/auto', {}).catch(direErr); };
+      document.getElementById('tTv').onclick = () => A.send('display/set', { tv: 'draw', rotate: false }).then(() => { const b = document.getElementById('tTv'); if (b) b.textContent = 'Tirage affiché sur la TV'; }, direErr);
+    }
+    document.getElementById('tPot').textContent = pot.label;
+    document.getElementById('tInfo').textContent = (pot.hint ? pot.hint + ' · ' : '') + (reste ? reste + ' carte' + (reste > 1 ? 's' : '') + ' à retourner' : 'chapeau terminé');
+    document.getElementById('tLast').innerHTML = D.last ? `<small>Carte n° ${D.last.n} · ${esc(E.posLabel(D.sessions.find(x => x.key === D.last.session) || session, D.last.pos))}</small><b>${esc(A.pairName(D.last.token))}</b>` : '<small>Touchez une carte</small>';
+    const z = document.getElementById('tCartes');
+    A.renderPot(z, { width: z.clientWidth, maxW: 160, gap: 10, onFlip: tirer, onRefresh: () => part === 'tirage' && render(A.state) });
+  }
+
   function render(S) {
     const R = A.R, d = S.display || {};
     document.getElementById('rcName').textContent = (S.tournament && S.tournament.name) || '/Pista';
-    let h = `<div class="seg rc-seg" role="tablist" aria-label="Partie de la télécommande"><button type="button" role="tab" data-part="tv" aria-selected="${part === 'tv'}">Écran TV</button><button type="button" role="tab" data-part="score" aria-selected="${part === 'score'}">Score d'un match</button></div>`;
+    let h = `<div class="seg rc-seg" role="tablist" aria-label="Partie de la télécommande"><button type="button" role="tab" data-part="tv" aria-selected="${part === 'tv'}">Écran TV</button><button type="button" role="tab" data-part="score" aria-selected="${part === 'score'}">Scores</button><button type="button" role="tab" data-part="tirage" aria-selected="${part === 'tirage'}">Tirage</button></div>`;
+    if (part === 'tirage') return tirage(S, h);
     if (part === 'tv') {
       h += `<div class="rc-tiles">${VIEWS.map(([k, l, p]) => `<button type="button" data-tv="${k}" aria-pressed="${d.tv === k && !d.rotate}">${ic(p)}${l}</button>`).join('')}</div>
         <label class="rc-rot chk"><span>Rotation automatique</span><input type="checkbox" id="rot" ${d.rotate ? 'checked' : ''}></label>
