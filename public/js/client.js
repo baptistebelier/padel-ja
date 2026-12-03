@@ -240,7 +240,7 @@
     const D = App.state && App.state.draw; if (!D) return null;
     // la dernière carte d'un chapeau reste visible un instant (heure de cet appareil : celle du serveur peut différer)
     const vue = D.last ? D.id + D.last.session + ':' + D.last.pos : '';
-    if (vue !== App._vue) { App._vue = vue; App._vueA = Date.now(); }
+    if (vue !== App._vue) { App._vueA = App._vue === undefined ? 0 : Date.now(); App._vue = vue; }   // à l'ouverture de la page, rien n'attend
     if (D.last && Date.now() - App._vueA < App.LINGER) {
       for (const s of D.sessions) for (let j = 0; j < s.pots.length; j++) {
         const p = s.pots[j];
@@ -266,7 +266,8 @@
     if (cur.linger && opts.onRefresh) el._linger = setTimeout(opts.onRefresh, cur.linger + 50);
     const key = D.id + session.key + index;
     const n = pot.cards.length;
-    const cols = n <= 4 ? n : n <= 8 ? 4 : n <= 12 ? 6 : 8;
+    // téléphone : des cartes d'au moins 100 px, le nom reste lisible
+    const cols = Math.max(1, Math.min(n <= 4 ? n : n <= 8 ? 4 : n <= 12 ? 6 : 8, Math.floor(((opts.width || 700) + 14) / 114)));
     const rows = Math.ceil(n / cols);
     const gap = opts.gap || 14;
     let dw = Math.min(opts.maxW || 160, ((opts.width || 700) - gap * (cols - 1)) / cols);

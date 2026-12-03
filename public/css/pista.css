@@ -703,7 +703,7 @@ button.urow { background: var(--c-surface-2); }
 .dcard .num { position: relative; z-index: 2; font: 400 calc(var(--dh, 200px) * .46)/1 var(--f-display); color: var(--c-on-hero); }
 .dcard .back { transform: rotateY(180deg); padding: 10px; text-align: center; background: var(--c-lime); color: var(--c-dark); border: var(--bw) solid var(--c-ink); box-shadow: var(--sh); }
 .dcard .back small { font: 700 max(12px, calc(var(--dh, 200px) * .06)) var(--f-label); letter-spacing: .12em; text-transform: uppercase; }
-.dcard .back b { margin: 6px 0; font: 400 calc(var(--dh, 200px) * .1)/1.05 var(--f-display); text-transform: uppercase; }
+.dcard .back b { margin: 6px 0; font: 400 max(13px, calc(var(--dh, 200px) * .1))/1.05 var(--f-display); text-transform: uppercase; overflow-wrap: anywhere; }
 .dcard .back .dest { padding: 2px 8px; background: var(--c-dark); color: var(--c-lime); font: 800 max(12px, calc(var(--dh, 200px) * .075)) var(--f-label); text-transform: uppercase; }
 .dcard .back .ts { margin-top: 6px; }
 .dcard.just { animation: cardpop 1.1s cubic-bezier(.2, .9, .25, 1.15); }
