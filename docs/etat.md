@@ -33,7 +33,7 @@ Dernière mise à jour : 03/12/2026.
 - /Pista Convocations : heure de convocation et avance réglable dès l'aperçu.
 - Test d'écran /Dojo « Historique d'un élève » (glissement) intermittent avant ces lots : 26 au lieu de 25, une fois sur deux. À stabiliser.
 - À décider : navigation /Pista sans rechargement entre le tableau de bord et un tournoi.
-- /Pista documents (print.html, js/affiche.js) : bandeau bordeaux au logo /Pista sur tous les PDF (remplace « encre seule »), logo du club, partenaires ; Image JPEG et Story 1080 × 1920 pour chaque document (peinture du DOM sur canvas, sans dépendance ; feuille de partage sur iPad et téléphone). srcLabel ne dit plus jamais « M0 ».
+- /Pista documents (print.html, js/affiche.js) : le logo du club en grand en tête (son nom à défaut), /Pista discret en pied (décision de Baptiste du 03/12 : communication du club avant tout ; remplace « encre seule »), partenaires ; Image JPEG et Story 1080 × 1920 pour chaque document (peinture du DOM sur canvas, sans dépendance ; feuille de partage sur iPad et téléphone). srcLabel ne dit plus jamais « M0 ».
 - Durée : les rotations sont de 35 min si la durée du format D est réglée à 35 (55 par défaut dans /Pista).
 - Éditeur de séance /Dojo : mis de côté par Baptiste le 03/12 ; les périodes administratives existent (créneaux hors cours).
 

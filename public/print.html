@@ -20,15 +20,20 @@ body { margin: 0; background: #cfc6ca; color: var(--nr); font: 13px/1.4 var(--bo
 #out { overflow-x: auto; padding: 14px; }
 .page { width: 1123px; min-height: 794px; margin: 0 auto 18px; background: #fff; position: relative; display: flex; flex-direction: column; }
 .page.portrait { width: 794px; min-height: 1123px; }
-.head { display: flex; align-items: center; gap: 22px; padding: 20px 36px; background: var(--bx); color: #fff; border-bottom: 8px solid var(--ci); }
-.head .lg { height: 54px; width: auto; flex: none; }
-.head .ti { flex: 1; min-width: 0; }
+.head { display: flex; align-items: stretch; gap: 28px; min-height: 124px; padding: 0 36px 0 0; background: var(--bx); color: #fff; border-bottom: 8px solid var(--ci); }
+.head .ti { flex: 1; min-width: 0; align-self: center; padding: 16px 0; }
+.head .ti:first-child { padding-left: 36px; }
 .head .ey { font: 700 14px/1.2 var(--label); letter-spacing: .12em; text-transform: uppercase; color: var(--ro); }
 .head h1 { margin: 2px 0 4px; font: 400 36px/1.02 var(--display); text-transform: uppercase; color: #fff; }
 .head .meta { font: 600 15px/1.3 var(--label); letter-spacing: .03em; color: #fff; }
-.head .club { max-height: 58px; max-width: 160px; flex: none; object-fit: contain; }
+.clubp { flex: none; display: flex; align-items: center; justify-content: center; width: 260px; padding: 14px 24px; background: #fff; }
+.clubp.clair { background: var(--bx); padding-left: 36px; }
+.clubp img { display: block; max-width: 212px; max-height: 96px; object-fit: contain; }
+.clubp b { font: 400 34px/1.02 var(--display); text-transform: uppercase; text-align: center; color: var(--nr); overflow-wrap: anywhere; }
+.portrait .clubp { width: 210px; } .portrait .clubp img { max-width: 166px; }
 .corps { flex: 1; padding: 22px 36px 18px; }
 .foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0 36px; padding: 10px 0 14px; border-top: 2px solid var(--nr); font: 600 13px var(--label); letter-spacing: .04em; }
+.foot .pi { display: flex; align-items: center; gap: 10px; } .foot .pi img { height: 17px; width: auto; }
 .foot .sp { display: flex; align-items: center; gap: 16px; } .foot .sp img { max-height: 30px; max-width: 100px; object-fit: contain; }
 h2 { display: inline-block; margin: 4px 0 8px; padding: 2px 12px; background: var(--bx2); color: #fff; font: 400 21px/1.3 var(--display); text-transform: uppercase; }
 table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
@@ -67,11 +72,13 @@ tr.p1 td { background: var(--ci); font-weight: 700; } tr.p2 td { background: #FF
 #out.st { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; }
 .stw { width: 378px; height: 672px; overflow: hidden; flex: none; border: 2px solid var(--nr); }
 .stw > .story { transform: scale(.35); transform-origin: 0 0; }
-.story { width: 1080px; height: 1920px; background: var(--bx); color: #fff; display: flex; flex-direction: column; padding: 150px 70px 170px; overflow: hidden; }
-.story .sh { display: flex; align-items: center; justify-content: space-between; gap: 30px; margin-bottom: 34px; }
-.story .sh .lg { height: 110px; width: auto; } .story .sh .club { max-height: 120px; max-width: 320px; object-fit: contain; }
+.story { width: 1080px; height: 1920px; background: var(--bx); color: #fff; display: flex; flex-direction: column; padding: 130px 70px 150px; overflow: hidden; }
+.story .sh { display: flex; align-items: center; justify-content: center; height: 250px; margin: 0 0 36px; padding: 24px 40px; background: #fff; border: 5px solid #000; }
+.story .sh.clair { background: var(--bx); border: 0; padding: 0; }
+.story .sh img { display: block; max-width: 840px; max-height: 198px; object-fit: contain; } .story .sh.clair img { max-height: 250px; }
+.story .sh b { font: 400 92px/1 var(--display); text-transform: uppercase; text-align: center; color: var(--nr); overflow-wrap: anywhere; }
 .story .ey { font: 700 38px/1.2 var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--ro); }
-.story h1 { margin: 6px 0 10px; font: 400 88px/1.02 var(--display); text-transform: uppercase; overflow-wrap: anywhere; }
+.story h1 { margin: 6px 0 10px; font: 400 76px/1.02 var(--display); text-transform: uppercase; overflow-wrap: anywhere; }
 .story .meta { font: 600 36px/1.3 var(--label); }
 .story .tt { align-self: flex-start; margin: 34px 0 26px; padding: 6px 26px 4px; background: var(--ci); color: var(--nr); font: 400 58px/1.2 var(--display); text-transform: uppercase; }
 .story .sb { flex: 1; min-height: 0; overflow: hidden; }
@@ -82,6 +89,7 @@ tr.p1 td { background: var(--ci); font-weight: 700; } tr.p2 td { background: #FF
 .story .sr i { flex: none; width: 78px; font: 400 44px/1 var(--display); font-style: normal; } .story .sr i + span { flex: 1; }
 .story .sr.or { background: var(--ci); } .story .sr.fort { font-weight: 800; }
 .story .sf { display: flex; align-items: center; justify-content: space-between; gap: 30px; padding-top: 26px; border-top: 5px solid var(--ci); font: 700 34px var(--label); }
+.story .sf .pi { display: block; height: 44px; width: auto; opacity: .85; }
 .story .sf .sp { display: flex; gap: 24px; } .story .sf .sp i { display: block; background: #fff; padding: 8px 14px; } .story .sf .sp img { display: block; max-height: 64px; max-width: 200px; object-fit: contain; }
 @media print {
   body { background: none; } .bar { display: none; } #out { padding: 0; overflow: visible; }
@@ -115,15 +123,16 @@ tr.p1 td { background: var(--ci); font-weight: 700; } tr.p2 td { background: #FF
   A.connect(st => { S = st; R = A.R; if (!done) { done = true; render(); } });
 
   const dateLongue = () => (S.tournament.dateStart ? new Date(S.tournament.dateStart + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '');
-  const logoClub = clair => { const t = S.tournament; return clair ? t.logoLight || t.logo : t.logoDark || t.logo; };
+  /* le club d'abord : sa version claire posée sur le bandeau, sinon sa version couleur ou sombre sur un fond blanc, sinon son nom */
+  const club = cls => { const t = S.tournament, i = t.logoLight || t.logo || t.logoDark; return `<div class="${cls}${t.logoLight ? ' clair' : ''}">${i ? `<img src="${i}" alt="${esc(t.club || '')}">` : `<b>${esc(t.club || t.name || 'Tournoi')}</b>`}</div>`; };
   const sponsors = n => (S.tournament.sponsors || []).filter(x => x.logo).slice(0, n);
   let portraits = false;
   function page(title, body, portrait) {
-    const t = S.tournament, club = logoClub(true);
+    const t = S.tournament;
     portraits = !!portrait;
-    return `<div class="page ${portrait ? 'portrait' : ''}"><div class="head"><img class="lg" src="/img/pista-detoure-blanc.png" alt="/Pista"><div class="ti"><div class="ey">${esc(title)}</div><h1>${esc(t.name)}</h1>
-      <div class="meta">${esc([t.category + ' ' + t.gender, t.club, dateLongue()].filter(Boolean).join(' · '))}</div></div>${club ? `<img class="club" src="${club}" alt="">` : ''}</div><div class="corps">${body}</div>
-      <div class="foot"><span>${t.ja ? 'Juge-arbitre : ' + esc(t.ja) : 'Juge-arbitre'}</span><span class="sp">${sponsors(4).map(x => `<img src="${x.logo}" alt="">`).join('')}</span><span>/Pista · ${new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</span></div></div>`;
+    return `<div class="page ${portrait ? 'portrait' : ''}"><div class="head">${club('clubp')}<div class="ti"><div class="ey">${esc(title)}</div><h1>${esc(t.name)}</h1>
+      <div class="meta">${esc([t.category + ' ' + t.gender, t.club, dateLongue()].filter(Boolean).join(' · '))}</div></div></div><div class="corps">${body}</div>
+      <div class="foot"><span>${t.ja ? 'Juge-arbitre : ' + esc(t.ja) : 'Juge-arbitre'}</span><span class="sp">${sponsors(4).map(x => `<img src="${x.logo}" alt="">`).join('')}</span><span class="pi"><img src="/img/pista-detoure-noir.png" alt="/Pista">${new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</span></div></div>`;
   }
   const mBox = m => {
     const r = R[m.id];
@@ -234,12 +243,12 @@ tr.p1 td { background: var(--ci); font-weight: 700; } tr.p2 td { background: #FF
     return choix.map(m => ({ h: E.matchLabel(m), rows: ligne(m) }));
   }
   function cadre(i) {
-    const t = S.tournament, club = logoClub(true), sp = sponsors(2);
+    const t = S.tournament, sp = sponsors(2);
     const w = document.createElement('div'); w.className = 'stw';
-    w.innerHTML = `<div class="story"><div class="sh"><img class="lg" src="/img/pista-detoure-blanc.png" alt="/Pista">${club ? `<img class="club" src="${club}" alt="">` : ''}</div>
+    w.innerHTML = `<div class="story">${club('sh')}
       <div class="ey">${esc(t.category + ' ' + t.gender)}</div><h1>${esc(t.name)}</h1><div class="meta">${esc([t.club, dateLongue()].filter(Boolean).join(' · '))}</div>
       <div class="tt">${esc(DOCS[doc])}${i ? ' · ' + (i + 1) : ''}</div><div class="sb"></div>
-      <div class="sf"><span>Rise And Move</span><span class="sp">${sp.map(x => `<i><img src="${x.logo}" alt=""></i>`).join('')}</span></div></div>`;
+      <div class="sf"><span class="sp">${sp.map(x => `<i><img src="${x.logo}" alt=""></i>`).join('')}</span><img class="pi" src="/img/pista-detoure-blanc.png" alt="/Pista"></div></div>`;
     return w;
   }
   function stories(out) {
