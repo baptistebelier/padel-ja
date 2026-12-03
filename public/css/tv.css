@@ -309,7 +309,8 @@ body.pointer { cursor: default; }
    cartes pleines aux couleurs « Surfaces » à trait et ombre noirs, cases de score carrées (set gagné en citron),
    bandeau défilant citron en bas. Les couleurs restent celles du tournoi (Fond, Surfaces, Accent, Accent 2).
    ========================================================================= */
-.look-style-pista #stage::before { display: none; }
+/* l'arrière-plan choisi dans l'habillage reste visible, discret, derrière les cartes pleines (Baptiste, 03/12/2026) */
+.look-style-pista #stage::before { display: block; }
 .look-style-pista .deco { display: none; }
 .look-style-pista .tvh { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; grid-template-rows: auto auto; align-items: center; column-gap: 28px; height: 118px; padding: 10px 56px; background: color-mix(in srgb, var(--bg) 70%, #000); border-bottom: 4px solid #000; }
 .look-style-pista .tvh-l, .look-style-pista .tvh-l > div, .look-style-pista .tvh-r { display: contents; }
