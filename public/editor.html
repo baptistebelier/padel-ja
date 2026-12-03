@@ -126,6 +126,7 @@
           <label class="span2">Formule<select data-f="formula"><option value="tf">Tableau final direct</option><option value="qualif_tf">Qualifications + tableau final</option><option value="poules_tf">Poules + tableau final</option><option value="poules">Poules uniquement</option></select></label>
           <label>Nombre de paires acceptées<input type="number" min="2" max="128" data-f="maxPairs"></label>
           <label data-show="tf qualif_tf poules_tf">Tableau final<select data-f="drawMode"><option value="tmc">TMC — tous les classements</option><option value="elim">Élimination directe</option></select></label>
+          <label data-show="tf">Ordre des matchs<select data-f="scenario"><option value="auto">Scénario selon les paires, les terrains et le format</option><option value="non">Ordre standard</option></select></label>
           <label data-show="qualif_tf">Entrées directes au TF<input type="number" min="1" data-f="tfDirect"></label>
           <label data-show="qualif_tf">Qualifiés sortants<input type="number" min="1" data-f="qualifCount"></label>
           <label data-show="poules poules_tf">Paires par poule<input type="number" min="3" max="8" data-f="pouleSize"></label>
@@ -297,7 +298,7 @@
     </div>
     <div class="card">
       <div class="row-between">
-        <p class="muted" style="margin:0">Glissez-déposez les matchs entre terrains. Les horaires tiennent compte des durées et des repos obligatoires (A : 1h30, B : 1h, C/D : 30 min, F : 15 min).</p>
+        <p class="muted" style="margin:0">Glissez-déposez les matchs entre terrains. Les horaires tiennent compte des durées ; les matchs s'enchaînent. Les repos obligatoires sont seulement signalés (Direct &amp; repos).</p>
         <div class="btns">
           <button id="schedAuto" class="accent"><svg class="pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> Programmation automatique</button>
           <button id="schedClear" class="ghost">Vider (non commencés)</button>

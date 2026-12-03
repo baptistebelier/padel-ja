@@ -20,15 +20,13 @@ test('aucun chevauchement sur un même terrain', () => {
   });
 });
 
-test('une paire ne rejoue pas avant la fin de son temps de repos', () => {
+test('les matchs s’enchaînent : jamais avant la fin de ceux dont ils dépendent, sans attendre le repos', () => {
   const T = demoTournament({ courts: 4 });
   const R = E.resolve(T), tl = E.timeline(T, R);
-  const MIN = 60000;
-  // pour chaque match, ceux dont il dépend doivent finir + repos avant qu'il commence
+  // pour chaque match, ceux dont il dépend doivent finir avant qu'il commence
   T.matches.filter(m => tl[m.id]).forEach(m => {
     E.depsOf(T, m).filter(id => tl[id]).forEach(id => {
-      const rest = (E.REST[R[id].fk[0]] || 0) * MIN;
-      assert.ok(tl[m.id].start >= tl[id].end + rest - 1, `${m.id} après ${id} + ${rest / MIN} min`);
+      assert.ok(tl[m.id].start >= tl[id].end, `${m.id} après ${id}`);
     });
   });
 });

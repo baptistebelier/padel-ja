@@ -293,7 +293,7 @@
              cards: shuffle(tokens, rand).map((token, i) => ({ n: i + 1, token, pos: null, at: null })) };
   }
 
-  function bracketSession(key, label, tokens, seeds, rand, outputs) {
+  function bracketSession(key, label, tokens, seeds, rand, outputs, coupe) {
     const N = tokens.length;
     let S = nextPow2(Math.max(N, 2));
     if (outputs) S = Math.max(S, 2 * outputs);
@@ -305,12 +305,14 @@
     const pots = [];
     let lo = 1, size = 1;
     while (lo <= seeds) {
-      const hi = Math.min(lo + size - 1, seeds);
+      let hi = Math.min(lo + size - 1, seeds);
+      if (coupe && lo <= coupe && hi > coupe) hi = coupe;   // chapeau coupé : les exempts restent les mieux classés
       const positions = []; for (let v = lo; v <= hi; v++) positions.push(slotOf[v]);
       positions.sort((a, b) => a - b);
       const hint = lo === 1 ? 'En bas du tableau' : lo === 2 ? 'En haut du tableau' : `Places des têtes de série ${lo} à ${hi}`;
       pots.push(makePot(lo === hi ? `Tête de série ${lo}` : `Chapeau ${lo} – ${hi}`, positions, tokens.slice(lo - 1, hi), rand, hint));
       lo = hi + 1; size = lo <= 2 ? 1 : lo - 1;
+      if (coupe && lo > coupe) size = seeds - coupe;
     }
     const used = new Set(pots.flatMap(p => p.positions));
     const rest = []; for (let i = 0; i < S; i++) if (fill[i] == null && !used.has(i)) rest.push(i);
@@ -371,7 +373,10 @@
     const P = plan(T, N);
     const D = { id: uid('d'), formula: P.formula, method: opts.method || 'physical', entrants: ids, seedNo: {}, sessions: [], built: false, createdAt: Date.now(), last: null };
     ids.forEach((id, i) => { D.seedNo[id] = i + 1; });
-    if (P.formula === 'tf') D.sessions.push(bracketSession('tf', 'Tableau final', ids, opts.seeds, rand));
+    if (P.formula === 'tf') {
+      D.tee10 = N === 10 && !!scenarioPour(T, N);
+      D.sessions.push(bracketSession('tf', 'Tableau final', ids, D.tee10 ? 8 : opts.seeds, rand, null, D.tee10 ? 6 : 0));
+    }
     if (P.formula === 'qualif_tf') {
       if (P.qualifPairs < P.Q + 1) throw new Error('Pas assez de paires pour les qualifications : réduisez le nombre d\'entrées directes.');
       D.sessions.push(bracketSession('qualif', 'Qualifications', ids.slice(P.direct), 0, rand, P.Q));
@@ -478,6 +483,20 @@
         if (typeof tk === 'string' && tk.startsWith('g:')) { const [, L, r] = tk.split(':'); return { poule: L, rank: +r }; }
         return { pair: tk };
       };
+      const ajoute = o => { const id = 'm' + (ms.length + 1); ms.push(newMatch(id, Object.assign({ phase: 'TF' }, o))); return id; };
+      /* 10 paires : 2 barrages (8es), tableau de 8, puis les perdants des barrages rencontrent les perdants des quarts sans barrage
+         (places 5-10) ; leurs vainqueurs, les perdants des autres quarts (places 5-8). Au moins 3 matchs par paire, 10 places. */
+      const construireTee10 = () => {
+        const W = id => ({ from: id, take: 'W' }), L = id => ({ from: id, take: 'L' });
+        const s = sessionSlots(ts).map(toSrc);
+        const h = Array.from({ length: 8 }, (_, i) => ajoute({ a: 1, size: 16, depth: 1, idx: i, srcA: s[2 * i], srcB: s[2 * i + 1] }));
+        const q = Array.from({ length: 4 }, (_, i) => ajoute({ a: 1, size: 8, depth: 2, idx: i, srcA: W(h[2 * i]), srcB: W(h[2 * i + 1]) }));
+        const d = [0, 1].map(i => ajoute({ a: 1, size: 4, depth: 3, idx: i, srcA: W(q[2 * i]), srcB: W(q[2 * i + 1]) }));
+        // barrages : 8es 2 et 7 (vers les quarts 1 et 4) ; moitiés croisées pour ne pas rejouer le même adversaire
+        const c = [[h[1], q[2]], [h[6], q[1]]].map(([b, e], i) => ajoute({ a: 5, size: 6, depth: 3, idx: i, srcA: L(e), srcB: L(b) }));
+        const e = [[c[0], q[3]], [c[1], q[0]]].map(([x, y], i) => ajoute({ a: 5, size: 4, depth: 4, idx: i, srcA: L(y), srcB: W(x) }));
+        [[1, W, d], [3, L, d], [5, W, e], [7, L, e], [9, L, c]].forEach(([a, f, x]) => ajoute({ a, size: 2, depth: 5, idx: 0, srcA: f(x[0]), srcB: f(x[1]) }));
+      };
       const B = (a, size, srcs, depth) => {
         if (size < 2) return;
         const W = [], L = [];
@@ -490,7 +509,7 @@
         if (tmc) B(a + size / 2, size / 2, L, depth + 1);
         else if (t.thirdPlace && a === 1 && size === 4) B(3, 2, L, depth + 1);
       };
-      B(1, ts.size, sessionSlots(ts).map(toSrc), 1);
+      if (D.tee10) construireTee10(); else B(1, ts.size, sessionSlots(ts).map(toSrc), 1);
     }
     T.matches = ms;
     D.built = true;
@@ -502,21 +521,75 @@
      Chaque match a une clé « structurelle » (phase, places, tour, rang) qui reste
      la même d'un tournoi à l'autre : l'ordre peut donc être gardé dans un modèle.
      --------------------------------------------------------------------- */
+  /* Scénarios de programmation selon le nombre de paires (Baptiste, 03/12/2026) : tableau direct avec tous les classements,
+     4 terrains, les matchs s'enchaînent. Une ligne = une rotation (terrains 1 à 4) ; chaque match = [1re place jouée, taille, rang].
+     8, 12, 14 et 16 paires : TMC. 10 paires : tableau à entrées échelonnées (construireTee10). */
+  const rang = (a, size, ...idx) => idx.map(i => `TF:${a}:${size}:${i}`);
+  const SCENARIOS = {
+    8: [rang(1, 8, 0, 1, 2, 3), [...rang(1, 4, 0, 1), ...rang(5, 4, 0, 1)],
+      [...rang(1, 2, 0), ...rang(3, 2, 0), ...rang(5, 2, 0), ...rang(7, 2, 0)]],
+    10: [[...rang(1, 16, 1, 6), ...rang(1, 8, 1, 2)], [...rang(1, 8, 0, 3), ...rang(5, 6, 0, 1)],
+      [...rang(1, 4, 0, 1), ...rang(5, 4, 0, 1)], [...rang(5, 2, 0), ...rang(7, 2, 0), ...rang(9, 2, 0)],
+      [...rang(1, 2, 0), ...rang(3, 2, 0)]],
+    12: [rang(1, 16, 0, 1, 2, 3, 4, 5, 6, 7), rang(1, 8, 0, 1, 2, 3), [...rang(1, 4, 0, 1), ...rang(9, 4, 0, 1)],
+      [...rang(5, 4, 0, 1), ...rang(9, 2, 0), ...rang(11, 2, 0)],
+      [...rang(1, 2, 0), ...rang(3, 2, 0), ...rang(5, 2, 0), ...rang(7, 2, 0)]],
+    14: [rang(1, 16, 1, 6, 2, 3), [...rang(1, 16, 4, 5), ...rang(1, 8, 0, 3)], [...rang(1, 8, 1, 2), ...rang(9, 8, 1, 2)],
+      [...rang(1, 4, 0, 1), ...rang(5, 4, 0, 1)], [...rang(9, 4, 0, 1), ...rang(13, 2, 0), ...rang(7, 2, 0)],
+      [...rang(5, 2, 0), ...rang(9, 2, 0), ...rang(11, 2, 0)], [...rang(1, 2, 0), ...rang(3, 2, 0)]],
+    16: [rang(1, 16, 0, 1, 2, 3), rang(1, 16, 4, 5, 6, 7), rang(1, 8, 0, 1, 2, 3), rang(9, 8, 0, 1, 2, 3),
+      [...rang(1, 4, 0, 1), ...rang(5, 4, 0, 1)], [...rang(9, 4, 0, 1), ...rang(13, 4, 0, 1)],
+      [...rang(9, 2, 0), ...rang(11, 2, 0), ...rang(13, 2, 0), ...rang(15, 2, 0)],
+      [...rang(1, 2, 0), ...rang(3, 2, 0), ...rang(5, 2, 0), ...rang(7, 2, 0)]]
+  };
+  /* chaque scénario vaut pour un nombre de paires, un nombre de terrains et un format de match (lettre : D = D1 ou D2) */
+  const scenariosListe = Object.keys(SCENARIOS).map(n => ({ id: n + '-4-D', n: +n, terrains: 4, format: 'D', rotations: SCENARIOS[n] }));
+  const formatsTableau = t => [t.formatMain, t.formatQuarter || t.formatMain, t.formatSemi || t.formatMain, t.formatFinal || t.formatSemi || t.formatMain, t.formatClass || t.formatMain];
+  /* le scénario qui correspond au tournoi pour n paires, ou null */
+  function scenarioPour(T, n) {
+    const t = T.tournament;
+    if ((t.formula || 'tf') !== 'tf' || t.drawMode !== 'tmc' || t.scenario === 'non') return null;
+    return scenariosListe.find(s => s.n === n && s.terrains === T.courts.length && formatsTableau(t).every(f => letter(f) === s.format)) || null;
+  }
+  const commence = T => T.matches.some(m => m.status !== 'pending' || m.points.length);
+  /* scénario retenu au moment de numéroter les matchs (D.scn) ; un ordre fait à la main passe avant */
+  function choisirScenario(T) {
+    const D = T.draw, n = D && D.entrants ? D.entrants.length : 0;
+    const sc = D && D.formula === 'tf' && (D.tfMode || T.tournament.drawMode) === 'tmc' ? scenarioPour(T, n) : null;
+    D.scn = sc && (n !== 10 || D.tee10) ? sc.id : null;
+  }
+  function scenarioOf(T) {
+    if (!T.draw || !T.draw.scn || (Array.isArray(T.order) && T.order.length)) return null;
+    return scenariosListe.find(s => s.id === T.draw.scn) || null;
+  }
   function matchKey(m) {
     if (m.phase === 'P') return `P:${m.poule}:${m.depth}:${m.idx}`;
     if (m.phase === 'Q') return `Q:${m.size}:${m.idx}`;
     return `TF:${m.a}:${m.size}:${m.idx}`;
   }
   const standardCmp = (x, y) => PHASE_ORDER[x.phase] - PHASE_ORDER[y.phase] || x.depth - y.depth || x.a - y.a || x.idx - y.idx;
+  /* terrains ou formats changés avant le premier match : le scénario est rechoisi ; la programmation n'est refaite que s'il change */
+  function revoirScenario(T) {
+    const D = T.draw;
+    if (!D || !D.built || commence(T)) return;
+    const avant = D.scn || null;
+    choisirScenario(T);
+    if (D.scn === avant) return;
+    numberMatches(T);
+    if (T.matches.some(m => m.court)) autoSchedule(T);
+  }
   function orderedMatches(T, R) {
     R = R || resolve(T);
     const list = T.matches.filter(m => !R[m.id].staticBye);
-    if (!Array.isArray(T.order) || !T.order.length) return list.sort(standardCmp);
-    const pos = {}; T.order.forEach((k, i) => { pos[k] = i; });
+    const sc = scenarioOf(T);
+    const ordre = sc ? sc.rotations.flat() : Array.isArray(T.order) && T.order.length ? T.order : null;
+    if (!ordre) return list.sort(standardCmp);
+    const pos = {}; ordre.forEach((k, i) => { pos[k] = i; });
     const P = m => (matchKey(m) in pos ? pos[matchKey(m)] : 1e6);
     return list.sort((x, y) => P(x) - P(y) || standardCmp(x, y));
   }
   function numberMatches(T) {
+    if (T.draw) choisirScenario(T);
     orderedMatches(T).forEach((m, i) => { m.num = i + 1; });
   }
   /* matchs placés avant un match dont ils dépendent */
@@ -553,7 +626,7 @@
     if (m.phase === 'Q') return m.qfinal ? 'Qualifs · tour décisif' : `Qualifs · tour ${m.depth}`;
     if (m.a === 1) return ROUND_NAMES[m.size] || `Tour ${m.depth}`;
     if (m.size === 2) return m.a === 3 ? 'Petite finale (3e place)' : `Match pour la ${m.a}e place`;
-    return `Places ${m.a}–${m.a + m.size - 1} · ${ROUND_SHORT[m.size] || ''}`;
+    return `Places ${m.a}–${m.a + m.size - 1}` + (ROUND_SHORT[m.size] ? ` · ${ROUND_SHORT[m.size]}` : '');
   }
 
   function formatOf(T, m) {
@@ -745,7 +818,7 @@
     now = now || Date.now();
     const started = (T.matches || []).some(m => m.status !== 'pending' || m.points.length);
     const floor = started ? now : 0;
-    const times = {}, pairFree = {}, pairEnd = {};
+    const times = {}, pairEnd = {};
     const queues = T.courts.map(c => ({ c, q: T.matches.filter(m => m.court === c.id && !R[m.id].staticBye).sort((a, b) => a.order - b.order), i: 0, free: baseTime(T, c) }));
     const scheduled = new Set(T.matches.filter(m => m.court).map(m => m.id));
     const deps = m => depsOf(T, m).filter(id => scheduled.has(id) && !R[id].staticBye);
@@ -754,20 +827,20 @@
       const d = deps(m);
       if (!force && d.some(id => !times[id])) return false;
       const r = R[m.id];
-      let ready = 0, pret = 0;   // ready : avec les repos obligatoires ; pret : seulement les matchs finis et les joueurs libres
-      d.forEach(id => { if (times[id]) { ready = Math.max(ready, times[id].end + (R[id].state === 'done' ? 0 : restOf(R[id].fk))); pret = Math.max(pret, times[id].end); } });
-      [r.A, r.B].forEach(p => { if (p && pairFree[p]) ready = Math.max(ready, pairFree[p]); if (p && pairEnd[p]) pret = Math.max(pret, pairEnd[p]); });
+      // les matchs s'enchaînent : le repos obligatoire n'entre jamais dans les horaires, il est seulement signalé (Baptiste, 03/12/2026)
+      let pret = 0;   // matchs dont il dépend finis et joueurs libres
+      d.forEach(id => { if (times[id]) pret = Math.max(pret, times[id].end); });
+      [r.A, r.B].forEach(p => { if (p && pairEnd[p]) pret = Math.max(pret, pairEnd[p]); });
       let start, end;
       if (r.state === 'done' && m.startedAt) { start = m.startedAt; end = m.endedAt || m.startedAt + durOf(T, r.fk); }
       else if (r.state === 'done') { start = Q.free; end = m.endedAt || start; }
       else if (m.status === 'live' && m.startedAt) { start = m.startedAt; end = Math.max(now + 5 * MIN, start + durOf(T, r.fk)); }
       // notBefore : heure posée à la souris sur l'agenda de la programmation. Le match y est placé tel quel dès que la place
-      // est libre (terrain libre, joueurs sur aucun autre match, matchs dont il dépend finis) ; le repos obligatoire n'y fait
-      // plus obstacle : il reste signalé dans les alertes (Baptiste, 29/11/2026). Sans heure posée : la file du terrain.
+      // est libre (terrain libre, joueurs sur aucun autre match, matchs dont il dépend finis). Sans heure posée : la file du terrain.
       else if (+m.notBefore) { start = Math.max(Q.free, pret, floor, +m.notBefore); end = start + durOf(T, r.fk); }
-      else { start = Math.max(Q.free, ready, floor); end = start + durOf(T, r.fk); }
+      else { start = Math.max(Q.free, pret, floor); end = start + durOf(T, r.fk); }
       times[m.id] = { start, end, court: Q.c.id };
-      [r.A, r.B].forEach(p => { if (p && p !== 'BYE') { pairFree[p] = end + restOf(r.fk); pairEnd[p] = end; } });
+      [r.A, r.B].forEach(p => { if (p && p !== 'BYE') pairEnd[p] = end; });
       Q.free = end; Q.i++;
       return true;
     };
@@ -795,10 +868,18 @@
       count[c.id] = mine.length ? Math.max(...mine.map(m => m.order || 0)) + 1 : 0;
     });
     const started = T.matches.some(m => m.status !== 'pending' || m.points.length);
+    // scénario sur 4 terrains : chaque rotation remplit les terrains dans l'ordre
+    const sc = scenarioOf(T);
+    if (sc && T.courts.length === sc.terrains && !started && !Object.keys(kept).length) {
+      const parCle = {}; T.matches.forEach(m => { if (!R[m.id].staticBye) parCle[matchKey(m)] = m; });
+      sc.rotations.forEach((rot, ri) => rot.map(k => parCle[k]).filter(Boolean).forEach((m, i) => { m.court = T.courts[i].id; m.order = ri; }));
+      if (T.matches.every(m => m.court || R[m.id].staticBye)) return;
+      T.matches.forEach(m => { m.court = null; m.order = null; });
+    }
     const end = {}, pairFree = {};
     Object.keys(kept).forEach(id => {
       end[id] = kept[id].end;
-      const r = R[id]; [r.A, r.B].forEach(p => { if (p) pairFree[p] = Math.max(pairFree[p] || 0, kept[id].end + (r.state === 'done' ? restOf(r.fk) : restOf(r.fk))); });
+      const r = R[id]; [r.A, r.B].forEach(p => { if (p) pairFree[p] = Math.max(pairFree[p] || 0, kept[id].end); });
     });
     const rest = T.matches.filter(m => !R[m.id].staticBye && !m.court && R[m.id].state !== 'done').sort((x, y) => x.num - y.num || sortKey(x, y));
     // on suit l'ordre M1, M2… mais un match ne passe jamais avant ceux dont il dépend
@@ -813,7 +894,7 @@
     for (const m of todo) {
       const r = R[m.id];
       let ready = started ? now : 0;
-      depsOf(T, m).forEach(id => { if (end[id] && !R[id].staticBye) ready = Math.max(ready, end[id] + restOf(R[id].fk)); });
+      depsOf(T, m).forEach(id => { if (end[id] && !R[id].staticBye) ready = Math.max(ready, end[id]); });
       [r.A, r.B].forEach(p => { if (p && pairFree[p]) ready = Math.max(ready, pairFree[p]); });
       let best = null, bestStart = Infinity;
       T.courts.forEach(c => { const st = Math.max(free[c.id], ready); if (st < bestStart) { bestStart = st; best = c.id; } });
@@ -821,7 +902,7 @@
       m.court = best; m.order = count[best]++;
       end[m.id] = bestStart + durOf(T, r.fk);
       free[best] = end[m.id];
-      [r.A, r.B].forEach(p => { if (p) pairFree[p] = end[m.id] + restOf(r.fk); });
+      [r.A, r.B].forEach(p => { if (p) pairFree[p] = end[m.id]; });
     }
   }
 
@@ -937,6 +1018,29 @@
     return W;
   }
 
+  /* matchs lancés avant la fin du repos d'une paire, aux heures réelles : simple information pour le juge-arbitre */
+  function restChecks(T, R) {
+    R = R || resolve(T);
+    const name = id => { const p = T.pairs.find(x => x.id === id); return p ? `${(p.p1.last || '').toUpperCase()} / ${(p.p2.last || '').toUpperCase()}` : id; };
+    const h = ts => new Date(ts).toTimeString().slice(0, 5);
+    const par = {};
+    T.matches.forEach(m => { const r = R[m.id]; if (m.startedAt && r.A && r.B && !r.staticBye && !m.wo) [r.A, r.B].forEach(p => (par[p] = par[p] || []).push(m)); });
+    const out = [];
+    Object.keys(par).forEach(p => {
+      const l = par[p].sort((a, b) => a.startedAt - b.startedAt);
+      let serieE = 0;
+      for (let i = 1; i < l.length; i++) {
+        const a = l[i - 1], b = l[i];
+        serieE = letter(R[a.id].fk) === 'E' ? serieE + 1 : 0;
+        // score saisi d'un coup, sans lancement : l'heure de début n'est pas connue
+        if (!a.endedAt || (b.endedAt && b.endedAt - b.startedAt < MIN)) continue;
+        const du = restMsAfter(R[a.id].fk, serieE), pris = b.startedAt - a.endedAt;
+        if (pris < du) out.push({ lvl: 'info', pair: p, at: b.startedAt, msg: `${name(p)} — M${a.num} fini à ${h(a.endedAt)}, M${b.num} lancé à ${h(b.startedAt)} : ${Math.max(0, Math.floor(pris / MIN))} min de repos (${du / MIN} min prévues).` });
+      }
+    });
+    return out.sort((a, b) => a.at - b.at);
+  }
+
   /* ---------------------------------------------------------------------
      CONTRÔLE DES RÈGLES (avertissements pour le JA)
      --------------------------------------------------------------------- */
@@ -987,7 +1091,7 @@
   /* ---------------------------------------------------------------------
      MODÈLES DE TOURNOI (formats préenregistrés)
      --------------------------------------------------------------------- */
-  const TEMPLATE_FIELDS = ['category', 'gender', 'age', 'maxPairs', 'formula', 'drawMode', 'thirdPlace', 'pouleSize', 'pouleQualif', 'pouleMethod',
+  const TEMPLATE_FIELDS = ['category', 'gender', 'age', 'maxPairs', 'formula', 'drawMode', 'scenario', 'thirdPlace', 'pouleSize', 'pouleQualif', 'pouleMethod',
     'tfDirect', 'qualifCount', 'formatMain', 'formatQuarter', 'formatSemi', 'formatFinal', 'formatClass', 'formatPoule', 'formatQualif', 'startTime', 'endTime', 'durations', 'balls'];
 
   const courtsOf = (n, start) => Array.from({ length: n }, (_, i) => ({ name: `Terrain ${i + 1}`, start }));
@@ -1144,7 +1248,7 @@
       tournament: {
         name: 'Open de padel', category: 'P100', gender: 'Messieurs', dateStart: today, dateEnd: today,
         club: '', address: '', ja: '', jaNumber: '', jaPhone: '', balls: '', deadline: '', maxPairs: 16,
-        formula: 'tf', drawMode: 'tmc', thirdPlace: true,
+        formula: 'tf', drawMode: 'tmc', scenario: 'auto', thirdPlace: true,
         pouleSize: 4, pouleQualif: 2, pouleMethod: 'serpentin', tfDirect: 12, qualifCount: 4,
         formatMain: 'C2', formatQuarter: '', formatSemi: '', formatFinal: 'B2', formatClass: 'C2', formatPoule: '', formatQualif: '',
         startTime: '09:00', endTime: '', durations: Object.assign({}, DEFAULT_DUR), prize: '', notes: '',
@@ -1239,15 +1343,21 @@
       throw new Error('Tournoi clôturé : rouvrez-le pour le modifier.');
     switch (action.type) {
       case 'noop': break;
-      case 'tournament/update': Object.assign(T.tournament, p); break;
+      case 'tournament/update': {
+        const clef = () => [T.tournament.scenario, T.tournament.drawMode].concat(formatsTableau(T.tournament)).join();
+        const avant = clef();
+        Object.assign(T.tournament, p);
+        if (clef() !== avant) revoirScenario(T);
+        break;
+      }
       case 'tournament/new': { const fresh = initialState(); Object.keys(T).forEach(k => delete T[k]); Object.assign(T, fresh); break; }
       case 'state/replace': { Object.keys(T).forEach(k => delete T[k]); Object.assign(T, migrate(p.state)); break; }
 
-      case 'court/add': T.courts.push({ id: uid('c'), name: p.name || `Terrain ${T.courts.length + 1}`, start: T.tournament.startTime || '09:00' }); break;
+      case 'court/add': T.courts.push({ id: uid('c'), name: p.name || `Terrain ${T.courts.length + 1}`, start: T.tournament.startTime || '09:00' }); revoirScenario(T); break;
       case 'court/update': Object.assign(T.courts.find(c => c.id === p.id) || {}, p.fields); break;
       case 'court/remove':
         T.courts = T.courts.filter(c => c.id !== p.id);
-        T.matches.forEach(m => { if (m.court === p.id) { m.court = null; m.order = null; } }); break;
+        T.matches.forEach(m => { if (m.court === p.id) { m.court = null; m.order = null; } }); revoirScenario(T); break;
 
       case 'pair/add':
         T.pairs.push(Object.assign({ id: uid('p'), p1: p.p1, p2: p.p2, registeredAt: p.registeredAt || localNow(), withdrawn: false, wc: !!p.wc, note: p.note || '' }, p.src ? { src: p.src } : {})); break;   // src : inscription venue de /Buvette
@@ -1367,7 +1477,7 @@
       case 'match/reset': { const m = findMatch(T, p.id); Object.assign(m, { points: [], manual: null, wo: null, status: 'pending', startedAt: null, endedAt: null }); break; }
       case 'match/format': { const m = findMatch(T, p.id); m.format = p.format || null; break; }
 
-      case 'schedule/auto': autoSchedule(T); break;
+      case 'schedule/auto': if (T.draw && T.draw.built && !commence(T)) numberMatches(T); autoSchedule(T); break;
       case 'order/set':
       case 'order/reset': {
         T.order = action.type === 'order/set' && Array.isArray(p.keys) && p.keys.length ? p.keys.slice() : null;
@@ -1431,7 +1541,7 @@
   return {
     FORMATS, FORMAT_KEYS, CATEGORIES, FORMULAS, PRESETS, TEMPLATE_FIELDS, templateFromState, PROFILE_FIELDS, profileFromState, applyProfile, pointsFor, liveStandings, REST, DEFAULT_DUR, ROUND_NAMES, ROUND_SHORT, RAM_COLORS, DEFAULT_LOOK, LOOK_FONTS,
     computeScore, pointFlags, pointLabels, setsText, scoreText, winnerScoreText, manualToSets,
-    weightOf, weightLabel, rankOf, isPair, isFictif, hasFictifs, fictifsMissing, tokenLabel, selection, plan, pouleSizes, seedOrder, nextPow2, defaultSeeds,
+    weightOf, weightLabel, rankOf, isPair, isFictif, hasFictifs, fictifsMissing, tokenLabel, selection, plan, restChecks, SCENARIOS, scenarioOf, scenarioPour, pouleSizes, seedOrder, nextPow2, defaultSeeds,
     prepareDraw, currentPot, sessionSlots, posLabel, buildAll, matchLabel, formatOf,
     resolve, pouleStandings, standings, finalResults, matchKey, orderedMatches, orderIssues, previewStructure, timeline, autoSchedule, depsOf, pairsStatus, dayChecks, restMsAfter,
     checkRules, initialState, migrate, reduce, localNow, diffState, applyDiff

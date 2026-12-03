@@ -1019,7 +1019,7 @@
         <div class="ps-mh"><h3>Saisir un score</h3><button type="button" class="ps-ib" data-close aria-label="Fermer (Échap)">${PSI.x}</button></div>
         <label class="ps-mf">Match<select data-pick>${choix.map(x => `<option value="${x.id}" ${x.id === id ? 'selected' : ''}>${esc(x.court ? A.courtName(x.court) : 'Non programmé')} · M${x.num} · ${esc(E.matchLabel(x))}</option>`).join('')}</select></label>
         <div class="ps-mst"><span class="tag ${r.state === 'live' ? 'ps-st-live' : r.state === 'done' ? 'ps-st-done' : ''}">${state}</span><span class="muted">Format ${r.fk} · ${esc(E.FORMATS[r.fk].name)}${live && live.decisivePoint ? ' · <b class="hot">point décisif</b>' : ''}</span></div>
-        ${restWarn.map(w => `<div class="alert err">${esc(w)} — accord écrit des 4 joueurs requis pour jouer avant.</div>`).join('')}
+        ${restWarn.map(w => `<div class="alert info">${esc(w)}. Le match peut être lancé (règle FFT : accord écrit des 4 joueurs).</div>`).join('')}
         <form class="ps-grid" data-man autocomplete="off">
           <span></span>${[1, 2, 3].map(i => `<small>Set ${i}</small>`).join('')}
           ${['A', 'B'].map(side => `<div class="ps-gn${r.winner && r.winner === r[side] ? ' win' : ''}">${live && live.server === side && !live.winner ? '<i class="ps-srv" aria-label="au service"></i>' : ''}${esc(A.sideName(m, side, 'initial'))}${live && !live.winner ? ` <span class="ps-pts">${live.labels[side]}</span>` : ''}${flags[side] ? `<em class="ps-flag">${flags[side]}</em>` : ''}</div>${cells(side)}`).join('<hr>')}
@@ -1082,9 +1082,7 @@
   }
 
   function startMatch(id) {
-    const PS = E.pairsStatus(S, R), r = R[id];
-    const resting = ['A', 'B'].filter(s => PS[r[s]] && PS[r[s]].state === 'rest');
-    if (resting.length && !confirm(resting.map(s => `${A.pairName(r[s])} est en repos obligatoire jusqu'à ${A.hhmm(PS[r[s]].restUntil)}.`).join('\n') + '\n\nLancer quand même (accord écrit des 4 joueurs) ?')) return;
+    // le repos ne bloque jamais le lancement : il reste signalé dans la fenêtre du match et dans Direct & repos
     send('match/start', { id }).then(() => openMatchModal(id));
   }
 
@@ -1260,7 +1258,7 @@
     el.addEventListener('touchend', e => { if (e.touches.length < 2) start = null; });
     if (reset) reset.addEventListener('click', () => set(1, el.getBoundingClientRect().left));
   })();
-  $('#orderReset').onclick = () => confirm('Revenir à l\'ordre standard des matchs ?') && send('order/reset');
+  $('#orderReset').onclick = () => confirm($('#orderReset').textContent + ' ?') && send('order/reset');
   $('#orderTpl').onclick = () => { setTab('tournoi'); setTimeout(() => $('#tplSave').click(), 50); };
 
   function renderOrder() {
@@ -1274,16 +1272,19 @@
     const src = s => {
       if (!s) return '';
       if (s.poule) return (s.rank === 1 ? '1er' : s.rank + 'e') + ' poule ' + s.poule;
+      if (s.from && RX[s.from].staticBye) return real && RX[s.from].winner ? A.pairName(RX[s.from].winner, 'last') : 'Exempt';
       if (s.from) return (s.take === 'W' ? 'V. M' : 'P. M') + byId[s.from].num;
       return real ? A.pairName(s.pair, 'last') : (s.pair === 'BYE' ? 'Exempt' : 'Tirage');
     };
     const custom = Array.isArray(S.order) && S.order.length;
-    $('#orderState').textContent = (custom ? '· ordre personnalisé' : '· ordre standard') + (real ? '' : ` · aperçu avant tirage (${list.length} matchs)`);
+    const sc = E.scenarioOf(X);
+    $('#orderState').textContent = (custom ? '· ordre personnalisé' : sc ? `· scénario ${sc.n} paires, ${sc.terrains} terrains, format ${sc.format}` : '· ordre standard') + (real ? '' : ` · aperçu avant tirage (${list.length} matchs)`);
     $('#orderReset').disabled = !custom;
+    $('#orderReset').textContent = E.scenarioPour(S, (X.draw && X.draw.entrants.length) || 0) ? 'Revenir au scénario' : 'Revenir à l’ordre standard';
     const issues = E.orderIssues(X, RX);
     $('#orderWarn').innerHTML = issues.length ? `<div class="alert warn">${issues.map(i => `M${i.num} est placé avant M${i.after.join(', M')} dont il dépend`).join(' · ')} : il sera programmé après eux sur les terrains.</div>` : '';
     const bad = new Set(issues.map(i => i.id));
-    const sig = list.map(m => m.id + (RX[m.id].state) + (real ? (RX[m.id].A || '') + (RX[m.id].B || '') : '')).join(',') + custom + issues.length;
+    const sig = list.map(m => m.id + (RX[m.id].state) + (real ? (RX[m.id].A || '') + (RX[m.id].B || '') : '')).join(',') + custom + (sc ? sc.n : '') + issues.length;
     if (box.dataset.sig === sig) return;
     box.dataset.sig = sig;
     box.innerHTML = list.map((m, i) => {
@@ -1455,8 +1456,8 @@
         <td>${nm ? `M${nm.num} · ${nm.court ? esc(A.courtName(nm.court)) + ' ' : ''}${tl[nm.id] ? '~' + A.hhmm(tl[nm.id].start) : ''}` : '-'}</td></tr>`;
     }).join('') + '</tbody>';
 
-    const W = E.dayChecks(S, R, tl);
-    $('#dayChecks').innerHTML = W.map(w => `<div class="alert ${w.lvl}">${esc(w.msg)}</div>`).join('') || '<div class="alert ok">Aucune infraction détectée sur le nombre de matchs par jour et les horaires.</div>';
+    const W = E.dayChecks(S, R, tl).concat(E.restChecks(S, R));
+    $('#dayChecks').innerHTML = W.map(w => `<div class="alert ${w.lvl}">${esc(w.msg)}</div>`).join('') || '<div class="alert ok">Aucune infraction détectée sur le nombre de matchs par jour, les horaires et les repos.</div>';
 
     const all = S.matches.filter(m => !R[m.id].staticBye).sort((a, b) => a.num - b.num);
     $('#allMatches').innerHTML = `<thead><tr><th>N°</th><th>Tour</th><th>Équipe 1</th><th>Équipe 2</th><th>Score</th><th>Terrain</th><th>État</th></tr></thead><tbody>` +

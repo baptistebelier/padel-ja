@@ -2,7 +2,7 @@
 
 À lire au début de chaque session (Claude ou Codex), puis à tenir à jour à la fin : ce qui est fait, ce qui reste,
 les décisions prises. Court et factuel ; le détail est dans le code et l'historique git.
-Dernière mise à jour : 01/12/2026.
+Dernière mise à jour : 03/12/2026.
 
 ## Comment on travaille
 - Applis : /Pista (juges-arbitres, `public/`), /Buvette (club, `club/index.html`), /Dojo (enseignants, `club/coach.html`).
@@ -19,6 +19,12 @@ Dernière mise à jour : 01/12/2026.
 - Économie de jetons (décision du 27/11) : sessions courtes (une par sujet) ; Codex fait le travail mécanique
   (chercher, modifier, tester) sur une consigne précise de Claude, Claude relit, vérifie et met en ligne ;
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
+
+## Fait le 03/12 (mis en ligne)
+- /Pista : le repos obligatoire n'entre plus dans les horaires (timeline, autoSchedule) et ne demande plus de confirmation au lancement ; il reste signalé (fenêtre du match, Direct & repos) et E.restChecks garde les heures réelles des repos écourtés.
+- /Pista : scénarios de programmation (SCENARIOS, engine.js ; test/scenarios.test.js) pour 8, 10, 12, 14, 16 paires, valables seulement en tableau direct TMC, sur 4 terrains, tout en format D. Choisis à la numérotation des matchs (T.draw.scn) ; un ordre fait à la main passe avant ; rien ne change une fois le tournoi commencé ; les tirages déjà faits gardent leur ordre. Réglage « Ordre des matchs » dans Formule (t.scenario : auto / non). 10 paires : tableau à entrées échelonnées (D.tee10, 17 matchs, 3 ou 4 par paire).
+- Durée : les rotations sont de 35 min si la durée du format D est réglée à 35 (55 par défaut dans /Pista).
+- Éditeur de séance /Dojo : mis de côté par Baptiste le 03/12 ; les périodes administratives existent (créneaux hors cours).
 
 ## Fait le 01/12 (mis en ligne)
 - /Pista, Inscriptions : poids « NC » à tort pour deux joueurs mal classés (seuil 99 999 dépassé par la somme). NC_RANK passe à 1 000 000 et E.weightLabel affiche NC seulement si un joueur n'a pas de classement (test/poids-paire.test.js). Intercalaires Retenues / Attente / Forfaits recollés à la liste sur ordinateur et iPad : la colonne de saisie, plus haute, étirait la ligne des intercalaires (grid-template-rows: auto 1fr).
