@@ -252,7 +252,7 @@ function coSesCycle(g, d) {
               : a.used >= 1
                 ? 'utilisée'
                 : 'à l’unité') +
-          (a.t === 'abo' && m.quota ? '/' + m.quota + ' ce mois-ci' : '') +
+          (a.t === 'abo' && m.quota ? '/' + m.du + ' ce mois-ci' : '') +
           (plein ? ' · complet' : '')
         );
       };

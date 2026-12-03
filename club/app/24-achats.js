@@ -44,7 +44,7 @@ function mesAchatLigne(a) {
       a.t === 'abo'
         ? (a.fin ? 'Jusqu’au ' + fmtD(a.fin, true) + ' · ' : '') +
           (a.mois && a.mois.quota
-            ? a.mois.fait + '/' + a.mois.quota + ' ce mois-ci'
+            ? a.mois.fait + '/' + (a.mois.du || a.mois.quota) + ' ce mois-ci' + (a.mois.report ? ' · ' + a.mois.report + ' à rattraper' : '')
             : a.n
               ? a.used + ' sur ' + maS(a.n)
               : maS(a.used) + ' faite' + (a.used > 1 ? 's' : ''))
@@ -57,7 +57,7 @@ function mesAchatLigne(a) {
             : 'À venir',
     mq = a.t === 'abo' && a.mois && a.mois.quota ? a.mois : null,
     pct = mq
-      ? Math.min(100, Math.round((mq.fait / mq.quota) * 100))
+      ? Math.min(100, Math.round((mq.fait / (mq.du || mq.quota)) * 100))
       : a.n
         ? Math.min(100, Math.round((a.used / a.n) * 100))
         : 0,
@@ -66,7 +66,7 @@ function mesAchatLigne(a) {
       : a.reste
         ? `<span class="muted small">Reste à régler plus tard : ${maEur(a.reste)}</span>`
         : '';
-  return `<div class="mesach-l"><div class="mesach-t"><b>${titre}</b>${a.t === 'abo' ? ' <span class="tag">Abonné</span>' : ''}</div><span class="muted small">${cpt}</span>${mq ? `<span class="mesach-bar${mq.depasse ? ' depasse' : ''}" role="img" aria-label="${mq.fait} sur ${mq.quota} ce mois-ci"><i style="width:${pct}%"></i></span>` : a.n > 1 ? `<span class="mesach-bar" role="img" aria-label="${a.used} sur ${a.n}"><i style="width:${pct}%"></i></span>` : ''}${pay ? '<div class="mesach-p">' + pay + '</div>' : ''}</div>`;
+  return `<div class="mesach-l"><div class="mesach-t"><b>${titre}</b>${a.t === 'abo' ? ' <span class="tag">Abonné</span>' : ''}</div><span class="muted small">${cpt}</span>${mq ? `<span class="mesach-bar${mq.depasse ? ' depasse' : ''}" role="img" aria-label="${mq.fait} sur ${mq.du || mq.quota} ce mois-ci"><i style="width:${pct}%"></i></span>` : a.n > 1 ? `<span class="mesach-bar" role="img" aria-label="${a.used} sur ${a.n}"><i style="width:${pct}%"></i></span>` : ''}${pay ? '<div class="mesach-p">' + pay + '</div>' : ''}</div>`;
 }
 function mesAchatsCarte() {
   const l = mesAchatsListe();

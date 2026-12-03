@@ -803,13 +803,15 @@
     if (!C) {
       const non = D ? 'Le tirage est déjà fait. Pour convoquer en deux étapes, annulez-le dans Tirage au sort.' : E.convocPossible(S);
       if (non) { el.innerHTML = psVide('Pas de convocations à préparer', esc(non), D ? 'Aller au tirage' : 'Voir les inscriptions', D ? 'tirage' : 'inscriptions'); return; }
-      const a = E.apercuConvoc(S);
-      el.innerHTML = `<div class="card"><span class="eyebrow">Étape 1 du tirage</span><h3>Valider l’effectif</h3>
+      const a = E.apercuConvoc(S), avance = S.tournament.convocAvance == null ? 15 : +S.tournament.convocAvance;
+      el.innerHTML = `<div class="card"><div class="row-between"><div><span class="eyebrow">Étape 1 du tirage</span><h3>Valider l’effectif</h3></div>
+        <label class="cv-av">Arriver avant le match (min)<input type="number" min="0" max="180" step="5" id="cvAv" value="${avance}"></label></div>
         <div class="plan" style="margin-bottom:18px"><span><b>${a ? a.n : 0}</b>paires retenues</span><span><b>${S.courts.length}</b>terrain${S.courts.length > 1 ? 's' : ''}</span><span><b>${esc(S.tournament.formatMain || '')}</b>format</span></div>
         <p class="muted small">${a && a.scenario ? `Scénario ${a.scenario.n} paires, ${a.scenario.terrains} terrains, format ${a.scenario.format}.` : 'Aucun scénario pour ce nombre de paires, de terrains et ce format : horaires de l’ordre standard.'}</p>
-        <div class="cvg">${(a ? a.groupes : []).map((g, i) => `<div class="cvg-b"><b>${hFr(g.match)}</b><span>${g.nb} paire${g.nb > 1 ? 's' : ''} · rotation ${i + 1}</span></div>`).join('')}</div>
+        <div class="cvg">${(a ? a.groupes : []).map((g, i) => `<div class="cvg-b"><b>${hFr(g.match - avance * 60000)}</b><span>convocation de ${g.nb} paire${g.nb > 1 ? 's' : ''} · match à ${hFr(g.match)} · rotation ${i + 1}</span></div>`).join('')}</div>
         <div class="alert info">Dans chaque chapeau, le hasard répartit les paires entre ces horaires. Personne ne sait encore qui joue contre qui : les paires seront placées dans le tableau à l’étape 2, dans Tirage au sort. Vérifiez avant l’effectif, les terrains, le format et la durée prévue des matchs.</div>
         <div class="btns"><button class="accent big" id="cvGo">Valider l’effectif et tirer les horaires</button></div></div>`;
+      $('#cvAv').onchange = e => { const v = +e.target.value; e.target.blur(); send('convoc/avance', { min: v }); };
       $('#cvGo').onclick = () => send('convoc/prepare', {});
       return;
     }

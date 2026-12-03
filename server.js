@@ -428,7 +428,7 @@ function restoreImages(v) {
 const sse = o => `data: ${JSON.stringify(o)}\n\n`;
 function fullMsg(room) {
   if (!room.sent || room.sent.rev !== room.rev) room.sent = { rev: room.rev, state: stripImages(room.row.state), msg: null };
-  return room.sent.msg || (room.sent.msg = sse({ rev: room.rev, state: room.sent.state, canUndo: room.history.length > 0 }));
+  return room.sent.msg || (room.sent.msg = sse({ rev: room.rev, state: room.sent.state, canUndo: room.history.length > 0, cid: room.cid }));
 }
 const stateMsg = fullMsg;
 function broadcast(room) {
@@ -438,7 +438,7 @@ function broadcast(room) {
   if (hasDiff && prev && prev.rev === room.rev - 1) {
     const next = stripImages(room.row.state), ops = Engine.diffState(prev.state, next);
     room.sent = { rev: room.rev, state: next, msg: null };
-    patch = sse({ rev: room.rev, base: prev.rev, patch: ops, canUndo });
+    patch = sse({ rev: room.rev, base: prev.rev, patch: ops, canUndo, cid: room.cid });   // cid : l'action que cet état vient de recevoir
   }
   // l'état complet n'est mis en texte que si quelqu'un en a besoin : ancien écran, ou différence trop lourde
   const full = !patch || patch.length > 20000 || [...room.clients].some(c => !c.diff) ? fullMsg(room) : null;
@@ -2219,9 +2219,15 @@ const server = http.createServer(async (req, res) => {
         }
         if (level === 'score' && !SCORE_ACTIONS.has(action.type)) return json(res, 403, { error: 'Action non autorisée depuis la télécommande.' });
         if (action.type === 'noop') return json(res, 200, { ok: true, rev: room.rev });
+        // action déjà reçue (réponse perdue, puis renvoi par la file hors ligne) : jamais appliquée deux fois
+        const cid = typeof action.cid === 'string' ? action.cid.slice(0, 24) : '';
+        room.cids = room.cids || new Set();
+        if (cid && room.cids.has(cid)) return json(res, 200, { ok: true, rev: room.rev });
         const before = JSON.stringify(room.row.state);
         const draft = JSON.parse(before);
         try { reducerOf(draft).reduce(draft, action); } catch (e) { return json(res, 400, { error: e.message }); }
+        room.cid = cid;
+        if (cid) { room.cids.add(cid); if (room.cids.size > 300) room.cids.delete(room.cids.values().next().value); }
         if (!/^match\/(point|undoPoint|game|ungame)$/.test(action.type)) { room.history.push(before); if (room.history.length > 60) room.history.shift(); }
         room.row.state = draft; room.rev++; saveRoom(room); broadcast(room);
         // terrains renommés / ajoutés / supprimés : mémorisés aussitôt dans les réglages du compte

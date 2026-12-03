@@ -139,11 +139,36 @@
      (rien n'est réécrit sur l'achat) */
   const quotaAffiche = (a, offres) => quotaMois(a) || parMoisDef(((offres || {}).abos || []).find(x => x.id === a.ref));
   /* le compteur du mois civil : séances de cet abonnement faites ce mois-ci (o.parMois, calculé par couverture) sur son quota ;
-     remis à zéro le 1er, sans report, jamais bloquant : 5 sur 4 reste possible (depasse) */
+     les séances non faites des mois d'avant se reportent (Baptiste, 03/12/2026) : du = quota + report. Jamais bloquant (depasse).
+     Le mois de départ compte au prorata de ses jours. a.rat { m, n } : report réglé à la main, à partir du mois m. */
+  function reportAbo(a, today, offres) {
+    const q = quotaAffiche(a || {}, offres),
+      cur = String(today).slice(0, 7);
+    if (!q || !a || !a.d) return 0;
+    const deb = String(a.du || a.d);
+    let m = deb.slice(0, 7),
+      r = 0,
+      prorata = true;
+    if (a.rat && a.rat.m && a.rat.m <= cur) {
+      m = a.rat.m;
+      r = Math.max(0, +a.rat.n || 0);
+      prorata = false;
+    }
+    for (let i = 0; m < cur && i < 240; i++) {
+      const [y, mo] = m.split('-').map(Number),
+        jours = new Date(Date.UTC(y, mo, 0)).getUTCDate(),
+        q0 = prorata && m === deb.slice(0, 7) ? Math.round((q * (jours - +deb.slice(8, 10) + 1)) / jours) : q;
+      r = Math.max(0, q0 + r - ((a.parMois || {})[m] || 0));
+      m = mo === 12 ? y + 1 + '-01' : y + '-' + String(mo + 1).padStart(2, '0');
+    }
+    return r;
+  }
   function moisAbo(a, today, offres) {
     const fait = ((a && a.parMois) || {})[String(today).slice(0, 7)] || 0,
       quota = quotaAffiche(a || {}, offres);
-    return { fait, quota, depasse: quota > 0 && fait > quota };
+    const report = reportAbo(a, today, offres),
+      du = quota + report;
+    return { fait, quota, report, du, depasse: quota > 0 && fait > du };
   }
   /* ancien calcul (séances par semaine sur la durée) : gardé pour lire d'anciennes données, plus utilisé pour décompter */
   function seancesAbo(a) {
@@ -202,6 +227,7 @@
         // un abonnement couvre toutes les séances faites pendant sa durée : le quota mensuel (quotaMois) ne bloque rien, il se compte
         // par mois civil (o.parMois : { 'AAAA-MM': séances })
         o.parMois = {};
+        o.vues = []; // les séances de l'abonnement (repérage dans le planning /Dojo)
         vs.forEach(v => {
           // une séance rattachée à cet abonnement (v.ac) y compte dans le mois de sa date, même hors de ses dates
           if (!couvre.has(v) && (v.ac === a.id || (v.d >= (a.du || a.d) && (!a.fin || v.d <= a.fin))) && ok(v)) {
@@ -209,6 +235,7 @@
             o.used++;
             const m = String(v.d).slice(0, 7);
             o.parMois[m] = (o.parMois[m] || 0) + 1;
+            o.vues.push(v);
           }
         });
         return;
@@ -807,6 +834,7 @@
     seancesAbo,
     achatDe,
     moisAbo,
+    reportAbo,
     quotaMois,
     quotaAffiche,
     parMoisDef,

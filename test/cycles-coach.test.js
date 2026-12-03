@@ -118,9 +118,13 @@ test('états d’une attribution : en cours, utilisé, terminé ; abonnement à 
   const ab2 = { id: 'z', t: 'abo', ref: 'ab', d: '2030-05-01', fin: '2030-09-30', pm: 4 };
   const vm = ['2030-05-28', '2030-05-30', '2030-06-03', '2030-06-10', '2030-06-17', '2030-06-24', '2030-06-25'].map(d => ({ d, min: 90, n: 4 }));
   const c2 = R.couverture([ab2], vm, OFFRES).achats[0];
-  assert.deepEqual(R.moisAbo(c2, '2030-05-31'), { fait: 2, quota: 4, depasse: false });
-  assert.deepEqual(R.moisAbo(c2, '2030-06-26'), { fait: 5, quota: 4, depasse: true }, '5 sur 4 : possible, en alerte');
-  assert.deepEqual(R.moisAbo(c2, '2030-07-01'), { fait: 0, quota: 4, depasse: false }, 'remis à zéro le 1er, sans report');
+  assert.deepEqual(R.moisAbo(c2, '2030-05-31'), { fait: 2, quota: 4, report: 0, du: 4, depasse: false });
+  assert.deepEqual(R.moisAbo(c2, '2030-06-26'), { fait: 5, quota: 4, report: 2, du: 6, depasse: false }, '2 séances de mai à rattraper : 6 dues en juin');
+  assert.deepEqual(R.moisAbo(c2, '2030-07-01'), { fait: 0, quota: 4, report: 1, du: 5, depasse: false }, 'une séance encore à rattraper');
+  assert.equal(R.reportAbo({ ...c2, rat: { m: '2030-07', n: 0 } }, '2030-07-10'), 0, 'report corrigé à la main');
+  assert.equal(R.reportAbo({ ...c2, rat: { m: '2030-07', n: 3 } }, '2030-08-01'), 7, 'puis le calcul continue');
+  assert.equal(R.reportAbo({ t: 'abo', pm: 4, d: '2030-11-16', parMois: {} }, '2030-12-03'), 2, 'mois de départ au prorata');
+  assert.equal(R.reportAbo({ t: 'abo', pm: 4, d: '2030-11-01', parMois: { '2030-11': 6 } }, '2030-12-03'), 0, 'une avance ne se reporte pas');
   assert.equal(R.resumeAchats('k', [ab2], [], [], OFFRES, '2030-06-26').achats[0].mois.quota, 4);
   // ancien achat sans quota noté : celui de sa définition, 4 par défaut (la jauge apparaît toujours, rien n'est réécrit)
   const sans = { id: 'y', t: 'abo', ref: 'ab', d: '2030-05-01', fin: '2030-09-30' };

@@ -33,23 +33,29 @@
   const notify = () => { statusFn && statusFn(App.connected); document.dispatchEvent(new CustomEvent('padelja-queue', { detail: queue.length })); };
   /* Actions immédiates (cartes du tirage) : appliquées à l'écran au clic, envoyées au serveur derrière, dans l'ordre.
      Chacune reste appliquée ici jusqu'à ce que l'état du serveur la contienne ; sans réseau, elle rejoint la file hors ligne. */
-  let rapides = [], envoi = null;
+  let rapides = [], envoi = null, nCid = 0;
+  const monId = Math.random().toString(36).slice(2, 8);
+  // actions sans hasard ni identifiant créé : le même calcul donne le même résultat ici et sur le serveur
+  const RAPIDES = new Set(['match/point', 'match/game', 'match/set', 'match/ungame', 'match/undoPoint', 'match/server', 'match/start', 'match/manual', 'match/winner', 'match/wo',
+    'match/reset', 'match/format', 'schedule/move', 'schedule/clear', 'schedule/auto', 'order/set', 'order/reset', 'pair/update', 'pair/withdraw', 'tournament/update', 'court/update',
+    'display/set', 'convoc/envoye', 'convoc/avance', 'convoc/replace', 'draw/flip']);
   App.sendFast = function (type, payload) {
     if (!serverState) return App.send(type, payload);
-    rapides.push({ action: { type, payload }, rev: 0 });
+    rapides.push({ action: { type, payload, cid: monId + (++nCid) }, rev: 0 });
     show(serverState);
     if (!envoi) envoi = envoyerRapides().finally(() => { envoi = null; });
     return Promise.resolve({ ok: true });
   };
   async function envoyerRapides() {
-    for (let x; (x = rapides.find(y => !y.rev));) {
+    for (let x; (x = rapides.find(y => !y.rev && !y.parti));) {
+      x.parti = true;
       let r = null;
       try { r = await fetch(App.base + '/action', { method: 'POST', headers: authHeaders(), body: JSON.stringify(x.action) }); } catch (e) {}
       if (!r || r.status >= 500) {          // réseau coupé : tout ce qui reste part dans la file hors ligne, dans l'ordre
-        const reste = rapides.filter(y => !y.rev);
+        const reste = rapides.filter(y => !y.rev);   // rejouées dans l'ordre par la file hors ligne
         rapides = rapides.filter(y => y.rev);
         reste.forEach(y => queue.push(y.action)); lsSet(qKey, queue); notify();
-        App.toast && App.toast('Hors ligne : le tirage continue, envoi au retour du réseau', 'err');
+        App.toast && App.toast('Hors ligne : action gardée, envoi au retour du réseau', 'err');
         return;
       }
       const d = await r.json().catch(() => ({}));
@@ -111,7 +117,8 @@
         } else raw = { rev: d.rev, state: d.state };
         d.state = Engine.migrate(JSON.parse(JSON.stringify(raw.state)));
         serverState = d.state; App.rev = d.rev; App.canUndo = d.canUndo;
-        rapides = rapides.filter(x => !x.rev || x.rev > d.rev);
+        // l'état reçu contient déjà cette action : elle n'est pas rejouée par-dessus (un point ne compte jamais deux fois)
+        rapides = rapides.filter(x => x.action.cid !== d.cid && (!x.rev || x.rev > d.rev));
         lsSet(sKey, { rev: d.rev, state: d.state });
         App.connected = true; onStatus && onStatus(true);
         show(d.state);
@@ -123,7 +130,13 @@
   };
 
   App.send = async function (type, payload) {
-    if (envoi && type !== 'display/set') await envoi;   // les cartes déjà retournées passent d'abord
+    if (RAPIDES.has(type) && serverState && App.connected && !queue.length) {
+      // essai ici d'abord : une action refusée (score incomplet, tournoi clôturé…) le dit aussitôt, sans rien envoyer
+      const essai = JSON.parse(JSON.stringify(App.state));
+      try { Engine.reduce(essai, { type, payload }); } catch (e) { App.toast && App.toast(e.message, 'err'); throw e; }
+      return App.sendFast(type, payload);
+    }
+    while (envoi) await envoi;   // les actions déjà à l'écran passent d'abord
     const action = { type, payload };
     let r;
     try { r = await fetch(App.base + '/action', { method: 'POST', headers: authHeaders(), body: JSON.stringify(action) }); }
@@ -141,7 +154,7 @@
     return d;
   };
   App.check = () => fetch(App.base + '/action', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ type: 'noop' }) }).then(r => r.status);
-  App.undo = async () => { if (envoi) await envoi; return fetch(App.base + '/undo', { method: 'POST', headers: authHeaders() }).catch(() => { App.toast && App.toast('Hors ligne : « Annuler » sera possible au retour du réseau', 'err'); }); };
+  App.undo = async () => { while (envoi) await envoi; return fetch(App.base + '/undo', { method: 'POST', headers: authHeaders() }).catch(() => { App.toast && App.toast('Hors ligne : « Annuler » sera possible au retour du réseau', 'err'); }); };
   App.api = (url, opts) => fetch(url, Object.assign({ headers: authHeaders() }, opts || {})).then(r => r.json());
 
   /* ---------- noms ---------- */

@@ -95,6 +95,12 @@ test('invalidation : créer, supprimer, clôturer ou rouvrir vide la copie et la
     await f('http://x.test' + chemin, { method, body: '{}' });
     assert.equal(m.D.copie('/api/tournaments'), null, 'copie vidée par ' + method + ' ' + chemin);
   }
+  // une action dans un tournoi (point, programmation) garde la copie ; une clôture la vide
+  m.D.ranger('/api/tournaments', { tournaments: [{ id: 'old' }] });
+  await f('http://x.test/api/t/t1/action', { method: 'POST', body: JSON.stringify({ type: 'match/point', payload: {} }) });
+  assert.ok(m.D.copie('/api/tournaments'), 'copie gardée après un point');
+  await f('http://x.test/api/t/t1/action', { method: 'POST', body: JSON.stringify({ type: 'tournament/setClosed', payload: {} }) });
+  assert.equal(m.D.copie('/api/tournaments'), null, 'copie vidée par une clôture');
   await m.D.lire('/api/tournaments');
   assert.ok(m.appels.filter(a => a.chemin === '/api/tournaments').length > avant, 'la lecture suivante repart au réseau');
 });

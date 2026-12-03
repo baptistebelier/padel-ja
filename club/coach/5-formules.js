@@ -281,7 +281,7 @@ function coAboMois(id) {
 /* sa jauge « 2/4 ce mois-ci », comme celle d'un pack ; en couleur d'alerte au-delà du quota (la séance reste possible) */
 const coAboJauge = m =>
   m && m.quota
-    ? `<span class="coabm${m.depasse ? ' depasse' : ''}"><span class="cobarre" role="img" aria-label="${m.fait} séances sur ${m.quota} ce mois-ci"><i style="width:${Math.min(100, Math.round((m.fait * 100) / m.quota))}%"></i></span><span class="small">${m.fait}/${m.quota} ce mois-ci</span></span>`
+    ? `<span class="coabm${m.depasse ? ' depasse' : ''}"><span class="cobarre" role="img" aria-label="${m.fait} séances sur ${m.du} ce mois-ci"><i style="width:${Math.min(100, Math.round((m.fait * 100) / m.du))}%"></i></span><span class="small">${m.fait}/${m.du} ce mois-ci${m.report ? ' · ' + m.report + ' à rattraper' : ''}</span></span>`
     : '';
 /* jauge sectionnée du mois : un segment par séance du quota, les séances faites remplies ; au-delà du quota tout est rempli et passe en alerte */
 const coMoisNom = d =>
@@ -301,13 +301,13 @@ const coMoisNom = d =>
   ][+String(d).slice(5, 7) - 1] || '';
 const coAboSegs = m =>
   m && m.quota
-    ? `<div class="coabsg${m.depasse ? ' depasse' : ''}"><div class="coabs" role="img" aria-label="${m.fait} séances sur ${m.quota} en ${coMoisNom(TODAY)}">${Array.from({ length: Math.min(m.quota, 31) }, (_, i) => `<i${i < m.fait ? ' class="on"' : ''}></i>`).join('')}</div><b class="coabt">${m.fait}/${m.quota} ce mois-ci</b> <span class="muted small">${coMoisNom(TODAY)}</span></div>`
+    ? `<div class="coabsg${m.depasse ? ' depasse' : ''}"><div class="coabs" role="img" aria-label="${m.fait} séances sur ${m.du} en ${coMoisNom(TODAY)}${m.report ? ', dont ' + m.report + ' à rattraper' : ''}">${Array.from({ length: Math.min(m.du, 31) }, (_, i) => `<i class="${i < m.fait ? 'on' : ''}${i >= m.quota ? ' rat' : ''}"></i>`).join('')}</div><b class="coabt">${m.fait}/${m.du} ce mois-ci</b> <span class="muted small">${coMoisNom(TODAY)}${m.report ? ' · ' + plural(m.report, 'séance') + ' à rattraper des mois d’avant' : ''}</span></div>`
     : '';
 /* l'abonnement en cours : l'étiquette « Abonné », avec ses séances par mois */
 function coAboCard(id) {
   const a = REGLES.aboEnCours((coEl(id) || {}).achats, TODAY);
   if (!a) return '';
-  return `<div class="card coabocard"><div class="coabh"><span class="tag coabo">Abonné</span><b>${esc(a.nom || ofLabel('abo', a.ref))}</b></div><span class="muted small">${REGLES.quotaAffiche(a, OFFRES) ? plural(REGLES.quotaAffiche(a, OFFRES), 'séance') + ' par mois' : 'Séances par mois sans limite'}${a.fin ? ' · jusqu’au ' + fmtD(a.fin) : ''}</span>${coAboSegs(coAboMois(id))}<button class="colk" data-a="coFreq" data-id="${id}" data-x="${a.id}">Modifier les séances par mois</button></div>`;
+  return `<div class="card coabocard"><div class="coabh"><span class="tag coabo">Abonné</span><b>${esc(a.nom || ofLabel('abo', a.ref))}</b></div><span class="muted small">${REGLES.quotaAffiche(a, OFFRES) ? plural(REGLES.quotaAffiche(a, OFFRES), 'séance') + ' par mois' : 'Séances par mois sans limite'}${a.fin ? ' · jusqu’au ' + fmtD(a.fin) : ''}</span>${coAboSegs(coAboMois(id))}<button class="colk" data-a="coFreq" data-id="${id}" data-x="${a.id}">Séances par mois et rattrapage</button></div>`;
 }
 Object.assign(A, {
   /* séances par mois d'un abonnement, enregistrées sur l'achat de l'élève (a.pm) */
@@ -315,8 +315,8 @@ Object.assign(A, {
     const a = ((coEl(d.id) || {}).achats || []).find(x => x.id === d.x);
     if (!a) return;
     sheet(
-      'Séances par mois · ' + (a.nom || 'Abonnement'),
-      `<form class="body" id="co-freq" data-id="${d.id}" data-x="${d.x}"><div class="fld"><label for="co-fq">Séances par mois</label><input id="co-fq" type="number" min="0" max="31" step="1" inputmode="numeric" value="${REGLES.quotaAffiche(a, OFFRES) || ''}"></div><p class="muted small">L’abonnement couvre au plus ce nombre de séances par semaine sur sa durée ; quand elles sont faites avant la date de fin, il passe à « Utilisé ». Vide : sans limite.</p><button class="btn full">Enregistrer</button></form>`
+      'Abonnement · ' + (a.nom || 'Séances'),
+      `<form class="body" id="co-freq" data-id="${d.id}" data-x="${d.x}"><div class="fld"><label for="co-fq">Séances par mois</label><input id="co-fq" type="number" min="0" max="31" step="1" inputmode="numeric" value="${REGLES.quotaAffiche(a, OFFRES) || ''}"></div><div class="fld"><label for="co-fr">Séances à rattraper ce mois-ci</label><input id="co-fr" type="number" min="0" max="60" step="1" inputmode="numeric" value="${(coAboMois(d.id) || {}).report || 0}" data-v="${(coAboMois(d.id) || {}).report || 0}"></div><p class="muted small">Une séance pas faite dans le mois se reporte sur le mois suivant, toute seule. Change ce nombre seulement pour corriger le report (0 : repartir à zéro). Le mois de départ compte au prorata.</p><button class="btn full">Enregistrer</button></form>`
     );
   }
 });
@@ -329,9 +329,20 @@ document.addEventListener('submit', e => {
   if (n > 0) a.pm = n;
   else delete a.pm;
   delete a.freq;
+  // report corrigé à la main : le calcul repart de ce mois-ci
+  const fr = $('co-fr');
+  if (fr && fr.value !== fr.dataset.v) a.rat = { m: TODAY.slice(0, 7), n: Math.max(0, Math.round(+fr.value || 0)) };
   closeSheet();
   coSave(n ? 'Enregistré : ' + plural(n, 'séance') + ' par mois' : 'Abonnement sans quota mensuel');
 });
+/* le groupe d'un achat : son cycle, ses dates et ses réglages sont dans la fiche du groupe ; un pack en cours sans groupe peut
+   créer le sien (cycle prêt, dates à poser une par une) */
+const coAchatGrpBtn = (id, a, g, et) =>
+  g
+    ? `<button class="btn sm ghost" data-a="open" data-v="cgroupe" data-id="${g.id}">${ic('users')}Ouvrir le groupe et son cycle</button>`
+    : a.t === 'pack' && a.n > 1 && et === 'encours'
+      ? `<button class="btn sm ghost" data-a="coPackGrp" data-id="${id}" data-x="${a.id}">${ic('plus')}Créer le groupe de ce cycle</button>`
+      : '';
 function coAchatsCard(id) {
   const l = coPacks(id).reverse();
   return (
@@ -347,7 +358,7 @@ function coAchatsCard(id) {
               a.t === 'pack' && et === 'encours'
                 ? ' · ' + (a.n - a.used) + ' restante' + (a.n - a.used > 1 ? 's' : '')
                 : '';
-          return `<div class="coach-a"><div class="row" style="gap:10px;align-items:center"><div class="grow"><b>${esc(a.nom || ofLabel(a.t, a.ref))}</b><br><span class="muted small">Acheté le ${fmtD(a.d)}${a.prix ? ' · ' + eur(a.prix) : ''}${fin ? (fin < TODAY ? ' · terminé le ' : ' · jusqu’au ') + fmtD(fin) : ''}${g ? ' · ' + esc(g.name) : ''}${a.du ? ' · arrivé le ' + fmtD(a.du) : ''}${a.sortie ? ' · parti le ' + fmtD(a.sortie) : ''}${a.note ? ' · ' + esc(a.note) : ''}</span>${a.t === 'abo' ? `<br><button class="colk" data-a="coFreq" data-id="${id}" data-x="${a.id}">${a.freq ? plural(+a.freq, 'séance') + ' par semaine' : 'Fréquence à régler'} · modifier</button>` : ''}</div>${coEtatTag(et, reste)}<button class="ib" data-a="coAchatDel" data-id="${id}" data-x="${a.id}" aria-label="Retirer cet achat">${ic('x')}</button></div><button class="copayb" data-a="coPay" data-id="${id}" data-x="${a.id}">${coPayTag(coPayState(a))}<span class="muted small">${coPayLine(a)}</span></button>${a.t === 'pack' ? `<div class="cobarre" role="img" aria-label="${a.used} séances sur ${a.n}"><i style="width:${pct}%"></i></div><span class="muted small">${a.used} séance${a.used > 1 ? 's' : ''} sur ${a.n}</span>` : ''}</div>`;
+          return `<div class="coach-a"><div class="row" style="gap:10px;align-items:center"><div class="grow"><b>${esc(a.nom || ofLabel(a.t, a.ref))}</b><br><span class="muted small">Acheté le ${fmtD(a.d)}${a.prix ? ' · ' + eur(a.prix) : ''}${fin ? (fin < TODAY ? ' · terminé le ' : ' · jusqu’au ') + fmtD(fin) : ''}${g ? ' · ' + esc(g.name) : ''}${a.du ? ' · arrivé le ' + fmtD(a.du) : ''}${a.sortie ? ' · parti le ' + fmtD(a.sortie) : ''}${a.note ? ' · ' + esc(a.note) : ''}</span>${a.t === 'abo' ? `<br><button class="colk" data-a="coFreq" data-id="${id}" data-x="${a.id}">${a.freq ? plural(+a.freq, 'séance') + ' par semaine' : 'Fréquence à régler'} · modifier</button>` : ''}</div>${coEtatTag(et, reste)}<button class="ib" data-a="coAchatDel" data-id="${id}" data-x="${a.id}" aria-label="Retirer cet achat">${ic('x')}</button></div><button class="copayb" data-a="coPay" data-id="${id}" data-x="${a.id}">${coPayTag(coPayState(a))}<span class="muted small">${coPayLine(a)}</span></button>${a.t === 'pack' ? `<div class="cobarre" role="img" aria-label="${a.used} séances sur ${a.n}"><i style="width:${pct}%"></i></div><span class="muted small">${a.used} séance${a.used > 1 ? 's' : ''} sur ${a.n}</span>` : ''}${coAchatGrpBtn(id, a, g, et)}</div>`;
         })
         .join('') || '<p class="muted small">Aucun achat noté.</p>'
     }<button class="btn sm full" data-a="coAchat" data-id="${id}">${ic('plus')}Noter un achat</button></div>`
@@ -885,6 +896,37 @@ Object.assign(A, {
       )}${O('co-aps', 'Paiement demandé aux séances n° (facultatif)', '4  ou 1, 4, 8')}${O('co-apn', 'Nombre de paiements (en plusieurs fois)', '3')}${O('co-amo', 'Moyen de paiement (facultatif)', 'Espèces, virement, Shopify')}${O('co-an2', 'Note (facultatif)', 'Payé en 2 fois, offert…')}<button class="btn full">Enregistrer</button></form>`
     );
   },
+  /* créer le groupe d'un pack acheté (duo, individuel, collectif) ; si un groupe sans cycle lié existe déjà, on le propose */
+  coPackGrp(d) {
+    const e = coEl(d.id),
+      a = e && (e.achats || []).find(x => x.id === d.x);
+    if (!a) return;
+    const p = OFFRES.packs.find(x => x.id === a.ref) || {},
+      f = OFFRES.formules.find(x => x.id === p.formule) || {},
+      n = Math.max(1, +f.joueurs || 1),
+      cid = (M[d.id] && M[d.id]._club) || e._club || coMainId(),
+      autres = coStudents()
+        .filter(k => k !== d.id)
+        .sort((x, y) => svName(x).localeCompare(svName(y), 'fr')),
+      // partenaire probable : le même pack acheté, sans groupe
+      meme = autres.filter(k =>
+        ((coEl(k) || {}).achats || []).some(x => x.t === 'pack' && x.ref === a.ref && !x.groupe && !x.cycle)
+      ),
+      dur = { 45: '45 min', 60: '1 h', 90: '1 h 30', 120: '2 h' }[+f.duree] || '1 h',
+      mes = coGroups('', true).filter(g => coIsGrp(g) && coStu(g).includes(d.id));
+    sheet(
+      'Groupe du cycle',
+      `<form class="body" id="co-packgrp" data-id="${d.id}" data-x="${a.id}" data-c="${cid}"><p class="muted small">${esc(a.nom || ofLabel(a.t, a.ref))} · ${a.n} séances. Les dates se posent ensuite une par une dans le groupe ; sa discussion est créée dans /Buvette.</p>${
+        mes.length
+          ? `<div class="fld"><label for="co-pg">Groupe</label><select id="co-pg"><option value="">Créer un nouveau groupe</option>${mes.map(g => `<option value="${g.id}">Relier à ${esc(g.name)}</option>`).join('')}</select></div>`
+          : ''
+      }${F('co-pgn', 'Nom du groupe', 'Duo Mikael et Olivier', [first(d.id)].concat(n === 2 && meme.length === 1 ? first(meme[0]) : []).join(' et '))}${Array.from(
+        { length: Math.max(0, Math.min(n, 4) - 1) },
+        (_, i) =>
+          `<div class="fld"><label for="co-pgs${i}">Élève ${i + 2}</label><select id="co-pgs${i}"><option value="">Aucun pour l’instant</option>${autres.map(k => `<option value="${k}" ${meme[i] === k && meme.length <= n - 1 ? 'selected' : ''}>${esc(svName(k))}</option>`).join('')}</select></div>`
+      ).join('')}${Sel('co-pgh', 'Heure habituelle', HOURS, '18 h')}${Sel('co-pgd', 'Durée', ['45 min', '1 h', '1 h 30', '2 h'], dur)}<button class="btn full">Valider</button></form>`
+    );
+  },
   coAchatDel(d) {
     const e = coEl(d.id);
     if (!e) return;
@@ -1053,3 +1095,127 @@ document.addEventListener('keydown', e => {
   e.preventDefault();
   A.coSetupTick(c.dataset);
 });
+
+/* le groupe d'un pack acheté : créé ou relié, l'achat de chaque élève compte alors les séances de ce cycle */
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'co-packgrp') return;
+  e.preventDefault();
+  const f = e.target,
+    v = id => ($(id) ? $(id).value.trim() : ''),
+    el = coEl(f.dataset.id),
+    a = el && (el.achats || []).find(x => x.id === f.dataset.x);
+  if (!a) return closeSheet();
+  let g = v('co-pg') ? grp(v('co-pg')) : null;
+  const ks = [f.dataset.id].concat([0, 1, 2].map(i => v('co-pgs' + i))).filter((k, i, l) => k && l.indexOf(k) === i);
+  if (!g) {
+    const cid = f.dataset.c,
+      ext = CO_EXT[cid] ? cid : null,
+      id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      key = coKeyIn(ext);
+    g = {
+      id,
+      type: 'train',
+      name: v('co-pgn') || 'Groupe',
+      sport: coSport(f.dataset.id),
+      libre: 1,
+      day: new Date(TODAY + 'T12:00:00').getDay(),
+      h: v('co-pgh'),
+      dur: v('co-pgd'),
+      defLoc: 'En salle',
+      coach: key,
+      mem: ks.filter(k => M[k]),
+      ext: ks.filter(k => !M[k]),
+      sub: `Dates une par une · ${v('co-pgd')} · ${first(key)}`,
+      offre: 'pack:' + a.ref,
+      tarif: { mode: 'seance', prix: 0 }
+    };
+    const ch = { id, g: 'train', sport: g.sport, name: g.name, desc: g.sub, kid: 0 };
+    if (ext) {
+      g._club = ext;
+      if (CO_EXT[ext].base)
+        fetch('/api/ram/c/' + ext + '/ops', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ops: [{ coll: 'chan', id, op: 'put', data: Object.assign({ at: Date.now() }, ch) }] })
+        }).catch(() => {});
+    } else chans.push(Object.assign({ msgs: [], un: 0 }, ch));
+    GROUPS.push(g);
+  }
+  // le cycle de ce pack : celui qui attend encore des dates, sinon un nouveau
+  g.cycles = g.cycles || [];
+  let c = g.cycles.find(x => x.offre === 'pack:' + a.ref && REGLES.cycleOuvert(g) === x);
+  if (!c) {
+    c = { id: 'c' + Date.now().toString(36), nom: a.nom || ofLabel('pack', a.ref), offre: 'pack:' + a.ref, n: +a.n || 0, dates: [] };
+    g.cycles.push(c);
+  }
+  const lier = x => ((x.cycle = g.id + ':' + c.id), (x.groupe = g.id));
+  lier(a);
+  coStu(g).forEach(k => {
+    if (k === f.dataset.id) return;
+    const x = ((coEl(k) || {}).achats || []).find(y => y.t === 'pack' && y.ref === a.ref && !y.cycle && !y.groupe);
+    if (x) lier(x);
+  });
+  closeSheet();
+  S.stack.push({ v: 'cgroupe', id: g.id });
+  coSave(g.name + ' : cycle relié, ' + plural(Math.max(0, (c.n || 0) - c.dates.length), 'date') + ' à poser');
+});
+
+/* ---------- séances d'abonnés dans le planning ----------
+   Pour chaque abonné : ses séances faites et prévues que son abonnement couvre (REGLES.couverture, la même règle que le
+   décompte). Celles du mois au-delà de son quota, tant qu'il lui reste des séances reportées, sont des rattrapages.
+   Renvoie Map(clé de séance → { abo: [élèves], rat: [élèves] }), gardée une seconde (un affichage du planning). */
+let coAboCache = { at: 0, m: new Map() };
+function coAboSeances() {
+  if (Date.now() - coAboCache.at < 1000) return coAboCache.m;
+  const out = new Map(),
+    plan = coSessions(isoIn(-62), isoIn(93), '', 1).filter(x => !isCx(x.g, x.d));
+  coStudents()
+    .filter(coAbonne)
+    .forEach(k => {
+      const faites = coVenues(k),
+        vu = new Set(faites.map(v => v.ses)),
+        prev = plan
+          .filter(x => coStu(x.g).includes(k) && !vu.has(sesKey(x.g, x.d)))
+          // absent ou excusé à l'appel : ce n'est pas une séance de son abonnement
+          .filter(x => !REGLES.presDe(x.s, x.g, x.d)[k])
+          .map(x => ({
+            d: x.d,
+            min: durMin(x.g.dur),
+            n: coStu(x.g).length,
+            sport: x.g.sport,
+            gid: x.g.id,
+            cy: (REGLES.cycleDe(x.g, x.d) || {}).id,
+            ac: REGLES.achatDe(x.g, k),
+            ses: sesKey(x.g, x.d)
+          })),
+        achats = (coEl(k) || {}).achats || [],
+        a = REGLES.aboEnCours(achats, TODAY),
+        o = REGLES.couverture(achats, faites.concat(prev), OFFRES).achats.find(x => a && x.id === a.id),
+        reel = coPacks(k).find(x => a && x.id === a.id);
+      if (!o) return;
+      const n = {},
+        mois = TODAY.slice(0, 7),
+        q = REGLES.quotaAffiche(o, OFFRES);
+      o.vues
+        .slice()
+        .sort((x, y) => x.d.localeCompare(y.d))
+        .forEach(v => {
+          const m = v.d.slice(0, 7);
+          n[m] = (n[m] || 0) + 1;
+          const e = out.get(v.ses) || { abo: [], rat: [] };
+          e.abo.push(k);
+          // le report d'un mois à venir n'est pas encore connu : rien n'y est marqué
+          if (q && m <= mois && n[m] > q && n[m] <= q + REGLES.reportAbo(reel, m + '-28', OFFRES)) e.rat.push(k);
+          out.set(v.ses, e);
+        });
+    });
+  coAboCache = { at: Date.now(), m: out };
+  return out;
+}
+const coAboTagSes = (g, d) => {
+  const x = coAboSeances().get(sesKey(g, d));
+  return x
+    ? `<span class="coabos">${x.abo.length > 1 ? x.abo.length + ' abonnés' : 'Abonné'}</span>${x.rat.length ? '<span class="coabos rat">Rattrapage</span>' : ''}`
+    : '';
+};

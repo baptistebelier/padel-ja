@@ -13,10 +13,10 @@
   const PREFIX = 'pja:copie:', UID_KEY = 'pja:uid';
   const PARTAGEES = new Set(['/api/me', '/api/tournaments', '/api/club-players', '/api/stats']);
   const COPIABLES = new Set(['/api/tournaments', '/api/club-players', '/api/stats']);   // /api/me : seulement l'identité
-  const TTL = 3000, DELAI = 10000, RELANCE = 700, VIEILLE = 24 * 3600e3, MAX = 1.5e6;
+  const TTL = 3000, DELAI = 10000, DELAI_1 = 4000, RELANCE = 700, VIEILLE = 24 * 3600e3, MAX = 1.5e6;
 
   function createDonnees(env) {
-    const DELAI_MAX = env.delai || DELAI;
+    const DELAI_MAX = env.delai || DELAI, DELAI_PREMIER = env.delai || DELAI_1;   // premier essai court : une demande perdue (réveil de l'appareil) est vite relancée
     const raw = env.fetch, storage = env.storage, loc = env.location, now = env.now || Date.now;
     const wait = env.wait || ((ms) => new Promise(ok => setTimeout(ok, ms)));
     const vols = new Map();           // chemin → { at, p }   (demande partagée)
@@ -33,6 +33,10 @@
     function purger() { st.keys().filter(k => k && k.indexOf(PREFIX) === 0).forEach(st.del); }
     /* invalider : après une écriture, les copies de ce compte et la mémoire des demandes sont vidées */
     function invalider() { gen++; st.keys().filter(k => k && k.indexOf(PREFIX + uid() + ':') === 0).forEach(st.del); vols.clear(); }
+    /* invaliderLeger : une action dans un tournoi (point, carte, programmation) ; la mémoire est vidée, la copie reste : elle
+       s'affiche aussitôt au retour sur le tableau de bord, puis le réseau la remplace */
+    function invaliderLeger() { gen++; vols.clear(); }
+    const LEGERE = /^\/api\/t\/[\w-]+\/action$/, LOURDE = /"type":"(tournament\/(setClosed|new|reset)|state\/|int\/|ani\/(finish|reopen))/;
     function setUid(id) {
       id = id ? String(id) : '';
       const avant = uid();
@@ -53,11 +57,11 @@
     }
 
     /* demande réseau unique et partagée ; délai maximal ; renvoie { ok, status, body, type } */
-    function vol(chemin, force) {
+    function vol(chemin, force, delai) {
       const v = vols.get(chemin);
       if (!force && v && (!v.fini || now() - v.at < TTL)) return v.p;
       const ctl = typeof AbortController === 'function' ? new AbortController() : null;
-      const minuteur = setTimeout(() => { if (ctl) ctl.abort(); }, DELAI_MAX);
+      const minuteur = setTimeout(() => { if (ctl) ctl.abort(); }, delai || DELAI_MAX);
       const e = { at: now(), fini: false };
       e.p = raw(chemin, { credentials: 'same-origin', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
         .then(r => r.text().then(body => ({ ok: r.ok, status: r.status, body, type: r.headers && r.headers.get ? r.headers.get('content-type') : '' })))
@@ -74,7 +78,7 @@
       let derniere;
       for (let essai = 0; essai < 2; essai++) {
         try {
-          const d = await vol(chemin, essai > 0 || opt.force);
+          const d = await vol(chemin, essai > 0 || opt.force, essai ? DELAI_MAX : DELAI_PREMIER);
           if (d.status === 401) { aConnexion(); const e = new Error('Session expirée'); e.status = 401; e.expiree = true; throw e; }
           if (!d.ok) { const e = new Error('Le serveur répond ' + d.status); e.status = d.status; if (d.status < 500) throw e; throw Object.assign(e, { relancer: true }); }
           let data; try { data = JSON.parse(d.body); } catch (x) { const e = new Error('Réponse illisible'); e.relancer = true; throw e; }
@@ -97,7 +101,7 @@
       const vivant = () => mien === jeton;
       // le compte est confirmé par /api/me (demande partagée, rapide) : la copie rangée n'est montrée, et rien n'est rangé,
       // qu'une fois le compte connu. Un changement de compte a alors déjà vidé les copies de l'ancien.
-      const moi = chemin === '/api/me' ? Promise.resolve(true) : lire('/api/me').then(() => true, () => false);
+      const moi = chemin === '/api/me' ? Promise.resolve(true) : lire('/api/me').then(() => true, e => (e && e.expiree ? false : 'hors'));   // 'hors' : réseau coupé, la copie du dernier compte confirmé reste montrable
       const montrerCopie = moi.then(ok => {
         if (!ok || frais || !vivant()) return;
         const c = copie(chemin);
@@ -107,13 +111,13 @@
         if (!vivant()) return;
         frais = vu = true;
         try { o.rendre(data, { copie: false }); } catch (e) { console.error(e); }
-        if (await moi && g === gen) ranger(chemin, data);
+        if (await moi === true && g === gen) ranger(chemin, data);
       }, async err => {
         await montrerCopie;
         if (vivant() && !err.expiree) { try { o.erreur && o.erreur(err, { copie: vu }); } catch (e) { console.error(e); } }
       }); };
       const p = aller(false);
-      return { fini: Promise.all([p, montrerCopie]), relire: () => aller(true) };
+      return { fini: Promise.all([p, montrerCopie]), relire: () => aller(true), vivant, frais: () => frais };
     }
     const nouvellePage = () => ++jeton;
 
@@ -124,9 +128,11 @@
         let url; try { url = new URL(typeof input === 'string' ? input : input.url, loc.href); } catch (e) { return f(input, init); }
         if (url.origin !== loc.origin) return f(input, init);
         if (method !== 'GET') {
-          invalider();
+          const corps = init && typeof init.body === 'string' ? init.body : '';
+          const vider = LEGERE.test(url.pathname) && /"type":"/.test(corps) && !LOURDE.test(corps) ? invaliderLeger : invalider;
+          vider();
           const p = f(input, init);
-          p.then(() => { invalider(); if (/^\/(api\/auth\/|deconnexion)/.test(url.pathname)) purger(); }, () => {});
+          p.then(() => { vider(); if (/^\/(api\/auth\/|deconnexion)/.test(url.pathname)) purger(); }, () => {});
           return p;
         }
         if (!PARTAGEES.has(url.pathname) || url.search) return f(input, init);
@@ -171,10 +177,27 @@
      échec avec une copie à l'écran → signal discret « Données peut-être anciennes » */
   function page(chemin, rendre, hote) {
     const h = () => (typeof hote === 'string' ? document.querySelector(hote) : hote);
+    let dernier = '';
     const s = D.suivre(chemin, {
-      rendre: (d, i) => { U.ancien(false); rendre(d, i); },
-      erreur: (e, i) => { if (i.copie) U.ancien(true, () => s.relire()); else U.erreur(h(), e, () => s.relire()); }
+      rendre: (d, i) => {
+        if (!i.copie) U.ancien(false);
+        const t = JSON.stringify(d) + !!i.copie;   // relecture sans changement : rien n'est redessiné
+        if (t === dernier) return;
+        dernier = t; rendre(d, i);
+      },
+      erreur: (e, i) => { if (i.copie) U.ancien(true, () => s.relire()); else U.erreur(h(), e, () => s.relire()); dernier = ''; }
     });
+    // la page reste à jour : toutes les 15 s, au retour sur la page, au réveil de l'appareil, au retour du réseau
+    let enCours = false, la = Date.now();
+    const encore = () => {
+      if (!s.vivant()) { clearInterval(minuteur); EV.forEach(([o, e]) => o.removeEventListener(e, encore)); return; }
+      if (enCours || document.hidden || Date.now() - la < 2500) return;
+      enCours = true; la = Date.now();
+      Promise.resolve(s.relire()).finally(() => { enCours = false; });
+    };
+    const EV = [[document, 'visibilitychange'], [window, 'focus'], [window, 'online'], [window, 'pageshow']];
+    const minuteur = setInterval(() => { if (Date.now() - la >= 14000) encore(); }, 5000);
+    EV.forEach(([o, e]) => o.addEventListener(e, encore));
     return s;
   }
   window.Donnees = Object.assign(D, { ui: U, page });
