@@ -457,21 +457,32 @@
     const sq = squelette(T, ids.length, seeds);
     const rot = {}; let i = 0;
     sq.pots.forEach(p => { shuffle(ids.slice(i, i + p.positions.length), rand).forEach((id, k) => { rot[id] = sq.rot[p.positions[k]]; }); i += p.positions.length; });
-    T.convoc = { id: uid('v'), at: Date.now(), entrants: ids, seeds: seeds || null, rot, avance: T.tournament.convocAvance == null ? 15 : +T.tournament.convocAvance, envoye: {}, forme: formeConvoc(sq) };
+    T.convoc = { id: uid('v'), at: Date.now(), entrants: ids, seeds: seeds || null, rot, avance: T.tournament.convocAvance == null ? 15 : +T.tournament.convocAvance, envoye: {}, suivi: {}, forme: formeConvoc(sq) };
     return T.convoc;
   }
   // forme des convocations : combien de paires de chaque chapeau dans chaque rotation
   const formeConvoc = sq => sq.pots.map(p => p.positions.map(x => sq.rot[x]).sort((a, b) => a - b).join('')).join('|');
   /* état des convocations : groupes par heure, paires à remplacer, raisons de refaire */
+  // avant le suivi par paire, un groupe entier était noté convoqué (C.envoye) : encore lu
+  function suiviDe(C, id) {
+    if (C.suivi && C.suivi[id]) return C.suivi[id];
+    const v = C.envoye && C.envoye[C.rot[id]];
+    return v && !(v.manque || []).includes(id) ? { etat: 'envoyee', heure: v.heure } : {};
+  }
   function convocState(T) {
     const C = T.convoc; if (!C) return null;
     const vivants = new Set(T.pairs.filter(p => !p.withdrawn).map(p => p.id));
     const forfaits = C.entrants.filter(id => !vivants.has(id));
     let sq = null; try { sq = squelette(T, C.entrants.length, C.seeds || undefined); } catch (e) {}
     const perime = !sq || formeConvoc(sq) !== C.forme;
-    const groupes = sq && !perime ? sq.heures.map((h, r) => ({ r, match: h, convoc: h - C.avance * MIN, ids: C.entrants.filter(id => C.rot[id] === r), envoye: C.envoye[r] || null,
-      change: !!(C.envoye[r] && C.envoye[r].heure !== h - C.avance * MIN) })) : [];
-    return { groupes, forfaits, perime, avance: C.avance, n: C.entrants.length };
+    const groupes = sq && !perime ? sq.heures.map((h, r) => ({ r, match: h, convoc: h - C.avance * MIN, ids: C.entrants.filter(id => C.rot[id] === r) })) : [];
+    // suivi de chaque paire : à envoyer, envoyée, acceptée ; change : l'heure n'est plus celle envoyée
+    const suivi = {};
+    C.entrants.forEach(id => {
+      const x = suiviDe(C, id), g = groupes.find(k => k.r === C.rot[id]);
+      suivi[id] = { etat: x.etat || '', change: !!(x.etat && g && x.heure !== g.convoc) };
+    });
+    return { groupes, suivi, forfaits, perime, avance: C.avance, n: C.entrants.length };
   }
   function remplacerConvoc(T, oldId, newId) {
     const C = T.convoc, neuf = T.pairs.find(x => x.id === newId);
@@ -481,7 +492,7 @@
     C.rot[newId] = C.rot[oldId]; delete C.rot[oldId];
     const old = T.pairs.find(x => x.id === oldId); if (old) { old.withdrawn = true; neuf.tie = old.tie; }
     // la remplaçante n'a pas reçu la convocation de son groupe
-    if (T.convoc.envoye[C.rot[newId]]) (T.convoc.envoye[C.rot[newId]].manque = T.convoc.envoye[C.rot[newId]].manque || []).push(newId);
+    C.suivi = C.suivi || {}; delete C.suivi[oldId]; C.suivi[newId] = { etat: '' };
   }
   // cet ordre de paires laisse-t-il à chacune la rotation annoncée ?
   function convocCompatible(T, ids) {
@@ -1535,11 +1546,17 @@
       case 'convoc/reset': if (T.draw) throw new Error('Annulez d\'abord le tirage.'); T.convoc = null; break;
       case 'convoc/replace': if (T.draw) throw new Error('Le tirage est fait : utilisez « Remplacer » dans le tableau.'); remplacerConvoc(T, p.oldId, p.newId); break;
       case 'convoc/avance': { const v = Math.max(0, Math.min(180, Math.round(+p.min || 0))); T.tournament.convocAvance = v; if (T.convoc) T.convoc.avance = v; break; }
-      case 'convoc/envoye': {   // le juge-arbitre note qu'un groupe est convoqué (heure gardée : un changement se voit)
-        if (!T.convoc) break;
-        if (p.value === false) { delete T.convoc.envoye[p.r]; break; }
-        const g = convocState(T).groupes.find(x => x.r === +p.r);
-        if (g) T.convoc.envoye[g.r] = { at: now, heure: g.convoc };
+      case 'convoc/envoye': case 'convoc/suivi': {   // le juge-arbitre note où en est chaque paire (heure gardée : un changement se voit) ; envoye : un groupe entier
+        const C = T.convoc; if (!C) break;
+        const gs = convocState(T).groupes, grp = action.type === 'convoc/envoye' && gs.find(x => x.r === +p.r);
+        const ids = action.type === 'convoc/suivi' ? p.ids || [] : grp ? grp.ids : [], etat = action.type === 'convoc/suivi' ? p.etat || '' : p.value === false ? '' : 'envoyee';
+        if (!['', 'envoyee', 'acceptee'].includes(etat)) throw new Error('État inconnu.');
+        C.suivi = C.suivi || {};
+        ids.filter(id => C.entrants.includes(id)).forEach(id => {
+          const g = gs.find(x => x.ids.includes(id)), v = suiviDe(C, id);
+          // accepter garde l'heure envoyée à la paire ; envoyer note l'heure d'aujourd'hui
+          C.suivi[id] = etat ? { etat, at: now, heure: etat === 'acceptee' && v.heure ? v.heure : g ? g.convoc : v.heure || 0 } : { etat: '' };
+        });
         break;
       }
       case 'draw/prepare':

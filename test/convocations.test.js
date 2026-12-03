@@ -64,7 +64,7 @@ test('forfait après convocation : remplaçante à la même place et à la même
   const C = E.convocState(T);
   assert.equal(T.convoc.entrants[7], neuf); assert.equal(T.convoc.rot[neuf], r);
   assert.deepEqual(C.forfaits, []);
-  assert.deepEqual(C.groupes.find(g => g.r === r).envoye.manque, [neuf], 'à convoquer à part');
+  assert.deepEqual(C.groupes.find(g => g.r === r).ids.filter(x => !C.suivi[x].etat), [neuf], 'à convoquer à part');
   act(T, 'draw/create', {}, seeded(3));
   assert.equal(premiers(T)[neuf], C.groupes.find(g => g.r === r).match);
   assert.throws(() => act(T, 'convoc/reset'), /Annulez/);
@@ -102,7 +102,7 @@ test('terrains changés : convocations à refaire ; heure de début changée : h
   assert.equal(C.groupes[0].match - C.groupes[0].convoc, 20 * 60000);
   T.courts.forEach(c => { c.start = '19:00'; });
   C = E.convocState(T);
-  assert.equal(C.perime, false); assert.equal(C.groupes[0].change, true);
+  assert.equal(C.perime, false); assert.ok(C.groupes[0].ids.every(id => C.suivi[id].change));
   act(T, 'court/remove', { id: T.courts[3].id });
   C = E.convocState(T);
   if (C.perime) assert.throws(() => act(T, 'draw/create', {}), /refaites/);
@@ -159,4 +159,23 @@ test('contacts : numéros internationaux, sans doublon ni fictif, fichier lisibl
   const lignes = E.googleCsv(l, 'P100 Soirée 04/12/2026').split('\r\n');
   assert.equal(lignes.length, 3);
   assert.equal(lignes[1], '"Léa","DUPONT","O""Padel","P100 Soirée 04/12/2026 ::: * myContacts","*","lea@ex.fr","Mobile","+33612345678"');
+});
+
+test('suivi par paire : envoyée, acceptée, heure changée, ancien suivi par groupe encore lu', () => {
+  const T = tournoi(12);
+  act(T, 'convoc/prepare', {}, seeded(2));
+  const [a, b, c] = T.convoc.entrants, etat = id => E.convocState(T).suivi[id].etat;
+  act(T, 'convoc/suivi', { ids: [a, b, 'inconnue'], etat: 'envoyee' });
+  act(T, 'convoc/suivi', { ids: [b], etat: 'acceptee' });
+  assert.deepEqual([a, b, c].map(etat), ['envoyee', 'acceptee', '']);
+  assert.ok(!T.convoc.suivi.inconnue);
+  T.courts.forEach(k => { k.start = '19:00'; });
+  assert.ok(E.convocState(T).suivi[b].change && !E.convocState(T).suivi[c].change);
+  act(T, 'convoc/suivi', { ids: [b], etat: 'envoyee' });
+  assert.equal(E.convocState(T).suivi[b].change, false);
+  act(T, 'convoc/suivi', { ids: [b], etat: '' }); assert.equal(etat(b), '');
+  assert.throws(() => act(T, 'convoc/suivi', { ids: [b], etat: 'x' }), /inconnu/);
+  const g = E.convocState(T).groupes[0];
+  delete T.convoc.suivi; T.convoc.envoye = { [g.r]: { heure: g.convoc, manque: [g.ids[0]] } };
+  assert.deepEqual(g.ids.slice(0, 2).map(etat), ['', 'envoyee']);
 });

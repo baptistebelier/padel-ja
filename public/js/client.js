@@ -38,7 +38,7 @@
   // actions sans hasard ni identifiant créé : le même calcul donne le même résultat ici et sur le serveur
   const RAPIDES = new Set(['match/point', 'match/game', 'match/set', 'match/ungame', 'match/undoPoint', 'match/server', 'match/start', 'match/manual', 'match/winner', 'match/wo',
     'match/reset', 'match/format', 'schedule/move', 'schedule/swap', 'schedule/clear', 'schedule/auto', 'order/set', 'order/reset', 'pair/update', 'pair/withdraw', 'tournament/update', 'court/update',
-    'display/set', 'convoc/envoye', 'convoc/avance', 'convoc/replace', 'draw/flip']);
+    'display/set', 'convoc/envoye', 'convoc/suivi', 'convoc/avance', 'convoc/replace', 'draw/flip']);
   App.sendFast = function (type, payload) {
     if (!serverState) return App.send(type, payload);
     rapides.push({ action: { type, payload, cid: monId + (++nCid) }, rev: 0 });

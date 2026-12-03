@@ -694,9 +694,10 @@
 
   function pairRows(list, kind) {
     if (!list.length) return '<tbody><tr><td>' + psVide('Aucune paire', 'Les paires inscrites apparaîtront ici.', 'Ajouter une paire', 'inscriptions') + '</td></tr></tbody>';
+    const cv = E.convocState(S);
     return '<tbody>' + list.map((p, i) => {
       const ts = A.seedOf(p.id), nom = [p.p1, p.p2].map(pl => esc([pl.last, pl.first].filter(Boolean).join(' '))).join(' / ');
-      return `<tr data-id="${p.id}" tabindex="0" role="button" aria-label="Modifier la paire ${nom}"><td><div class="ps-pair-name">${nom}</div><div class="ps-pair-tags"><span class="tag">${kind === 'main' && ts ? 'TS' + ts : 'N° ' + (i + 1)}</span><span class="tag">Poids ${E.weightLabel(p)}</span><span class="tag">${fmtDate(p.registeredAt)}</span>${p.wc ? '<span class="tag">WC</span>' : ''}${E.isFictif(p) ? '<span class="tag pink fic-tag">Fictif</span>' : ''}${p.src ? '<span class="tag">/Buvette</span>' : ''}</div></td><td class="acts"><button class="ps-more" data-a="more" data-kind="${kind}" aria-haspopup="menu" aria-label="Actions de la paire ${nom}">${PSI.more}</button></td></tr>`;
+      return `<tr data-id="${p.id}" tabindex="0" role="button" aria-label="Modifier la paire ${nom}"><td><div class="ps-pair-name">${nom}</div><div class="ps-pair-tags"><span class="tag">${kind === 'main' && ts ? 'TS' + ts : 'N° ' + (i + 1)}</span><span class="tag">Poids ${E.weightLabel(p)}</span><span class="tag">${fmtDate(p.registeredAt)}</span>${cv && cv.suivi[p.id] && !p.withdrawn ? cvTag(cv.suivi[p.id]) : ''}${p.wc ? '<span class="tag">WC</span>' : ''}${E.isFictif(p) ? '<span class="tag pink fic-tag">Fictif</span>' : ''}${p.src ? '<span class="tag">/Buvette</span>' : ''}</div></td><td class="acts"><button class="ps-more" data-a="more" data-kind="${kind}" aria-haspopup="menu" aria-label="Actions de la paire ${nom}">${PSI.more}</button></td></tr>`;
     }).join('') + '</tbody>';
   }
 
@@ -844,6 +845,44 @@
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(txt).then(fin, () => prompt('Copiez le texte :', txt));
     prompt('Copiez le texte :', txt);
   }
+  /* suivi des convocations : à envoyer, envoyée, acceptée, paire par paire ou sur une sélection */
+  const CV_NOMS = { '': 'À envoyer', envoyee: 'Envoyée', acceptee: 'Acceptée' };
+  const cvTag = x => (x.change ? '<span class="tag pink">Heure changée</span>' : '') + `<span class="tag${x.etat ? ' cv-' + x.etat : ''}">${CV_NOMS[x.etat]}</span>`;
+  const cvSel = new Set();
+  let cvDrag = null, cvDernier = null;
+  function cvPeindre() {
+    const el = $('#convocPanel'), l = $$('[data-cvp]', el);
+    l.forEach(x => { const on = cvSel.has(x.dataset.cvp); x.classList.toggle('sel', on); $('.cv-chk', x).setAttribute('aria-checked', on); });
+    const n = cvSel.size, tout = $('#cvAll', el); if (!tout) return;
+    tout.textContent = n && n === l.length ? 'Tout désélectionner' : 'Tout sélectionner';
+    $('#cvNb', el).textContent = n ? `${n} paire${n > 1 ? 's' : ''} sélectionnée${n > 1 ? 's' : ''}` : 'Cliquez sur les paires, ou glissez la souris pour en prendre plusieurs';
+    $$('[data-cvetat]', el).forEach(b => b.disabled = !n);
+    $$('[data-cvgrp]', el).forEach(b => { const p = $$('[data-cvp]', b.closest('.cvc')); b.textContent = p.length && p.every(x => cvSel.has(x.dataset.cvp)) ? 'Désélectionner le groupe' : 'Sélectionner le groupe'; });
+  }
+  function cvNoter(ids, etat) { cvSel.clear(); cvPeindre(); if (ids.length) send('convoc/suivi', { ids, etat }); }
+  function cvBrancher(el) {
+    const l = $$('[data-cvp]', el), ids = l.map(x => x.dataset.cvp);
+    [...cvSel].forEach(id => ids.includes(id) || cvSel.delete(id));
+    const mettre = (id, on) => { if (on) cvSel.add(id); else cvSel.delete(id); };
+    const basculer = (id, maj) => {
+      const a = ids.indexOf(cvDernier), b = ids.indexOf(id), on = !cvSel.has(id);
+      if (maj && a >= 0) ids.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(x => cvSel.add(x)); else mettre(id, on);
+      cvDernier = id; cvPeindre(); return on;
+    };
+    l.forEach(x => {
+      const id = x.dataset.cvp, libre = e => !e.target.closest('a, [data-cvtag]');
+      // souris : un clic choisit, glisser étend, Maj étend depuis la dernière ; doigt et clavier : un appui choisit
+      x.onpointerdown = e => { if (e.pointerType !== 'mouse' || e.button || !libre(e)) return; e.preventDefault(); cvDrag = { id, on: basculer(id, e.shiftKey) }; };
+      x.onpointerenter = e => { if (cvDrag && e.buttons & 1) { const a = ids.indexOf(cvDrag.id), b = ids.indexOf(id); ids.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(k => mettre(k, cvDrag.on)); cvDernier = id; cvPeindre(); } };
+      x.onclick = e => { if (!libre(e) || (e.pointerType === 'mouse' && e.detail)) return; basculer(id, e.shiftKey); };
+    });
+    $$('[data-cvtag]', el).forEach(b => b.onclick = () => psMenu(b, Object.keys(CV_NOMS).map(k => [CV_NOMS[k], b.dataset.v === k ? PSI_COCHE : '', () => cvNoter([b.dataset.cvtag], k)])));
+    $$('[data-cvgrp]', el).forEach(b => b.onclick = () => { const p = $$('[data-cvp]', b.closest('.cvc')).map(x => x.dataset.cvp), tous = p.every(i => cvSel.has(i)); p.forEach(i => mettre(i, !tous)); cvPeindre(); });
+    $('#cvAll', el).onclick = () => { const tous = cvSel.size === ids.length; ids.forEach(i => mettre(i, !tous)); cvPeindre(); };
+    $$('[data-cvetat]', el).forEach(b => b.onclick = () => cvNoter([...cvSel], b.dataset.cvetat));
+    cvPeindre();
+  }
+  addEventListener('pointerup', () => { cvDrag = null; });
   function renderConvoc() {
     const el = $('#convocPanel'), C = E.convocState(S), D = S.draw;
     if (el.contains(document.activeElement) && /^(INPUT|SELECT)$/.test(document.activeElement.tagName)) return;
@@ -863,24 +902,27 @@
       return;
     }
     const att = E.selection(S).waiting;
+    const vivantes = S.convoc.entrants.filter(id => !C.forfaits.includes(id)), nbEtat = k => vivantes.filter(id => C.suivi[id].etat === k).length;
     const alertes = (C.perime ? '<div class="alert err">Le scénario, les terrains ou les formats ont changé depuis la validation : les horaires ne correspondent plus. Refaites les convocations.</div>' : '')
       + (D ? '' : C.forfaits.map(id => `<div class="alert warn cv-ff"><span>${esc(nomsPaire(id))} : forfait.${att.length ? ' La remplaçante prend sa place et son horaire.' : ' Liste d’attente vide : sans remplaçante, refaites les convocations avec le nouvel effectif.'}</span>${att.length ? `<label>Remplacer par<select data-cvrep="${id}"><option value="">Choisir…</option>${att.map(p => `<option value="${p.id}">${esc(nomsPaire(p.id))}</option>`).join('')}</select></label>` : ''}</div>`).join(''));
     el.innerHTML = `<div class="card"><div class="row-between"><div><span class="eyebrow">Étape 1 du tirage · effectif validé</span><h3>${C.n} paires, ${C.groupes.length} convocation${C.groupes.length > 1 ? 's' : ''}</h3></div>
         <label class="cv-av">Arriver avant le match (min)<input type="number" min="0" max="180" step="5" id="cvAv" value="${C.avance}"></label></div>
       ${alertes}
+      ${C.groupes.length ? `<div class="cv-bar"><div><b>${nbEtat('envoyee') + nbEtat('acceptee')} / ${vivantes.length}</b> envoyées · <b>${nbEtat('acceptee')} / ${vivantes.length}</b> acceptées<small id="cvNb"></small></div>
+        <div class="btns"><button type="button" class="ghost" id="cvAll">Tout sélectionner</button><button type="button" data-cvetat="envoyee">Convocation envoyée</button><button type="button" data-cvetat="acceptee">Convocation acceptée</button><button type="button" class="ghost" data-cvetat="">À envoyer</button></div></div>` : ''}
       <div class="cvl">${C.groupes.map(g => {
-        const manque = g.envoye && g.envoye.manque || [];
+        const viv = g.ids.filter(id => !C.forfaits.includes(id)), ok = viv.filter(id => C.suivi[id].etat === 'acceptee').length, env = viv.filter(id => C.suivi[id].etat).length;
         return `<section class="cvc"><div class="cvc-h"><div><b>${hFr(g.convoc)}</b><span>premier match à ${hFr(g.match)} · rotation ${g.r + 1} · ${g.ids.length} paires</span></div>
-          ${g.envoye ? `<span class="tag ${g.change || manque.length ? '' : 'ps-valid'}">${g.change ? 'Heure changée : à renvoyer' : manque.length ? 'Remplaçante à convoquer' : 'Convoqués'}</span>` : ''}</div>
-          <ul>${triNoms(g.ids).map(id => `<li>${esc(nomsPaire(id))}${telsPaire(id, g)}${C.forfaits.includes(id) ? ' <span class="tag">Forfait</span>' : manque.includes(id) ? ' <span class="tag">À convoquer</span>' : ''}</li>`).join('')}</ul>
-          <div class="btns"><button type="button" data-cvcop="${g.r}">Copier le message</button><button type="button" class="ghost" data-cvok="${g.r}" data-v="${g.envoye && !g.change && !manque.length ? '' : '1'}">${g.envoye && !g.change && !manque.length ? 'Pas encore convoqués' : 'Marquer convoqués'}</button></div></section>`;
+          <span class="tag${viv.length && ok === viv.length ? ' cv-acceptee' : ''}">${ok ? `${ok} / ${viv.length} acceptée${ok > 1 ? 's' : ''}` : `${env} / ${viv.length} envoyée${env > 1 ? 's' : ''}`}</span></div>
+          <ul>${triNoms(g.ids).map(id => (C.forfaits.includes(id) ? `<li>${esc(nomsPaire(id))} <span class="tag">Forfait</span></li>` : `<li class="cv-p" data-cvp="${id}"><button type="button" class="cv-chk" role="checkbox" aria-checked="false" aria-label="Choisir ${esc(nomsPaire(id))}">${PSI_COCHE}</button><div>${esc(nomsPaire(id))}${telsPaire(id, g)}</div><button type="button" class="cv-etat" data-cvtag="${id}" data-v="${C.suivi[id].etat}" aria-haspopup="menu" aria-label="Changer l’état de la convocation">${cvTag(C.suivi[id])}</button></li>`)).join('')}</ul>
+          <div class="btns"><button type="button" data-cvcop="${g.r}">Copier le message</button><button type="button" class="ghost" data-cvgrp="${g.r}">Sélectionner le groupe</button></div></section>`;
       }).join('')}</div>
       <div class="btns">${D ? '' : '<button class="accent" id="cvTir">Étape 2 : tirage au sort</button>'}<button type="button" id="cvTout">Copier toutes les convocations</button><button type="button" id="cvCoord">E-mails et contacts</button><button type="button" id="cvPdf">PDF</button>${D ? '' : '<button class="ghost" id="cvX">Refaire les convocations</button>'}</div></div>`;
     $('#cvAv').onchange = e => { const v = +e.target.value; e.target.blur(); send('convoc/avance', { min: v }); };
     $$('[data-cvrep]', el).forEach(s => s.onchange = () => { const v = s.value; s.blur(); if (v) send('convoc/replace', { oldId: s.dataset.cvrep, newId: v }); });
     const gr = r => C.groupes.find(g => g.r === +r);
     $$('[data-cvcop]', el).forEach(b => b.onclick = () => copier(texteConvoc(gr(b.dataset.cvcop)), 'Message copié'));
-    $$('[data-cvok]', el).forEach(b => b.onclick = () => send('convoc/envoye', { r: +b.dataset.cvok, value: !!b.dataset.v }));
+    if (C.groupes.length) cvBrancher(el);
     $('#cvTout').onclick = () => copier(C.groupes.map(texteConvoc).join('\n\n'), 'Convocations copiées');
     $('#cvCoord').onclick = e => menuCoord(e.currentTarget);
     $('#cvPdf').onclick = () => window.open(A.page + '/print?doc=convocations', 'padelja-print', 'popup,width=1100,height=800');
