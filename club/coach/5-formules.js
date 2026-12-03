@@ -303,11 +303,44 @@ const coAboSegs = m =>
   m && m.quota
     ? `<div class="coabsg${m.depasse ? ' depasse' : ''}"><div class="coabs" role="img" aria-label="${m.fait} séances sur ${m.du} en ${coMoisNom(TODAY)}${m.report ? ', dont ' + m.report + ' à rattraper' : ''}">${Array.from({ length: Math.min(m.du || m.quota, 31) }, (_, i) => `<i class="${i < m.fait ? 'on' : ''}${i >= m.quota ? ' rat' : ''}"></i>`).join('')}</div><b class="coabt">${m.fait}/${m.du || m.quota} ce mois-ci</b> <span class="muted small">${coMoisNom(TODAY)}${m.report ? ' · ' + plural(m.report, 'séance') + ' à rattraper des mois d’avant' : ''}</span></div>`
     : '';
+/* l'historique mois par mois des abonnements de l'élève (l'actuel et les précédents) : heures et séances faites, séances dues, report */
+function coAboHisto(id) {
+  const l = coPacks(id)
+      .filter(a => a.t === 'abo')
+      .sort((x, y) => String(y.d).localeCompare(String(x.d))),
+    an = TODAY.slice(0, 4),
+    ligne = h => {
+      const y = h.m.slice(0, 4),
+        etat = !h.du
+          ? ''
+          : h.enCours
+            ? h.reste
+              ? '<span class="tag">' + h.reste + ' à faire</span>'
+              : '<span class="tag ok">Complet</span>'
+            : h.reste
+              ? '<span class="tag hot">' + h.reste + ' reportée' + (h.reste > 1 ? 's' : '') + '</span>'
+              : '<span class="tag ok">Complet</span>';
+      return `<li><span class="grow"><b>${coMoisNom(h.m)}${y === an ? '' : ' ' + y}</b><span class="muted small">${plural(h.fait, 'séance')}${h.du ? ' sur ' + h.du : ''}${h.report ? ' (dont ' + h.report + ' à rattraper)' : ''}</span></span><b class="coabhh">${fr(Math.round((h.min / 60) * 100) / 100)} h</b>${etat}</li>`;
+    };
+  return l
+    .map(a => {
+      const h = REGLES.histoAbo(a, TODAY, OFFRES);
+      if (!h.length) return '';
+      const min = h.reduce((s, x) => s + x.min, 0),
+        n = h.reduce((s, x) => s + x.fait, 0);
+      return `<details class="coabhist"${REGLES.aboEnCours([a], TODAY) ? ' open' : ''}><summary><span class="grow">Historique${l.length > 1 ? ' · ' + esc(a.nom || ofLabel('abo', a.ref)) : ''}</span><span class="muted small">${fr(Math.round((min / 60) * 100) / 100)} h · ${plural(n, 'séance')}</span></summary><ul>${h.map(ligne).join('')}</ul></details>`;
+    })
+    .join('');
+}
 /* l'abonnement en cours : l'étiquette « Abonné », avec ses séances par mois */
 function coAboCard(id) {
   const a = REGLES.aboEnCours((coEl(id) || {}).achats, TODAY);
-  if (!a) return '';
-  return `<div class="card coabocard"><div class="coabh"><span class="tag coabo">Abonné</span><b>${esc(a.nom || ofLabel('abo', a.ref))}</b></div><span class="muted small">${REGLES.quotaAffiche(a, OFFRES) ? plural(REGLES.quotaAffiche(a, OFFRES), 'séance') + ' par mois' : 'Séances par mois sans limite'}${a.fin ? ' · jusqu’au ' + fmtD(a.fin) : ''}</span>${coAboSegs(coAboMois(id))}<button class="colk" data-a="coFreq" data-id="${id}" data-x="${a.id}">Séances par mois et rattrapage</button></div>`;
+  if (!a) {
+    // plus abonné : l'historique des abonnements passés reste consultable
+    const h = coAboHisto(id);
+    return h ? `<div class="card coabopasse">${h}</div>` : '';
+  }
+  return `<div class="card coabocard"><div class="coabh"><span class="tag coabo">Abonné</span><b>${esc(a.nom || ofLabel('abo', a.ref))}</b></div><span class="muted small">${REGLES.quotaAffiche(a, OFFRES) ? plural(REGLES.quotaAffiche(a, OFFRES), 'séance') + ' par mois' : 'Séances par mois sans limite'}${a.fin ? ' · jusqu’au ' + fmtD(a.fin) : ''}</span>${coAboSegs(coAboMois(id))}<button class="colk" data-a="coFreq" data-id="${id}" data-x="${a.id}">Séances par mois et rattrapage</button>${coAboHisto(id)}</div>`;
 }
 Object.assign(A, {
   /* séances par mois d'un abonnement, enregistrées sur l'achat de l'élève (a.pm) */

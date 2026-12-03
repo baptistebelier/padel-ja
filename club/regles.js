@@ -163,6 +163,37 @@
     }
     return r;
   }
+  /* l'historique d'un abonnement, mois par mois (du plus récent au plus ancien) : { m, fait, min (minutes faites), quota, report, du,
+     reste (reporté sur le mois suivant ; mois en cours : ce qu'il reste à faire), enCours } ; mêmes règles que reportAbo */
+  function histoAbo(a, today, offres) {
+    const q = quotaAffiche(a || {}, offres),
+      cur = String(today).slice(0, 7),
+      out = [];
+    if (!a || !a.d) return out;
+    const deb = String(a.du || a.d),
+      fin = [cur, String(a.fin || cur).slice(0, 7), String(a.sortie || cur).slice(0, 7)].sort()[0],
+      min = {};
+    (a.vues || []).forEach(v => {
+      const k = String(v.d).slice(0, 7);
+      min[k] = (min[k] || 0) + (+v.min || 0);
+    });
+    let m = deb.slice(0, 7),
+      r = 0;
+    for (let i = 0; m <= fin && i < 240; i++) {
+      const [y, mo] = m.split('-').map(Number),
+        jours = new Date(Date.UTC(y, mo, 0)).getUTCDate(),
+        main = a.rat && a.rat.m === m;
+      if (main) r = Math.max(0, +a.rat.n || 0);
+      const quota = !main && m === deb.slice(0, 7) && m < cur ? Math.round((q * (jours - +deb.slice(8, 10) + 1)) / jours) : q,
+        fait = (a.parMois || {})[m] || 0,
+        du = q ? quota + r : 0,
+        reste = q ? Math.max(0, du - fait) : 0;
+      out.unshift({ m, fait, min: min[m] || 0, quota: q ? quota : 0, report: r, du, reste, enCours: m === cur });
+      r = reste;
+      m = mo === 12 ? y + 1 + '-01' : y + '-' + String(mo + 1).padStart(2, '0');
+    }
+    return out;
+  }
   function moisAbo(a, today, offres) {
     const fait = ((a && a.parMois) || {})[String(today).slice(0, 7)] || 0,
       quota = quotaAffiche(a || {}, offres);
@@ -835,6 +866,7 @@
     achatDe,
     moisAbo,
     reportAbo,
+    histoAbo,
     quotaMois,
     quotaAffiche,
     parMoisDef,

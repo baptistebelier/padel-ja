@@ -125,6 +125,10 @@ test('états d’une attribution : en cours, utilisé, terminé ; abonnement à 
   assert.equal(R.reportAbo({ ...c2, rat: { m: '2030-07', n: 3 } }, '2030-08-01'), 7, 'puis le calcul continue');
   assert.equal(R.reportAbo({ t: 'abo', pm: 4, d: '2030-11-16', parMois: {} }, '2030-12-03'), 2, 'mois de départ au prorata');
   assert.equal(R.reportAbo({ t: 'abo', pm: 4, d: '2030-11-01', parMois: { '2030-11': 6 } }, '2030-12-03'), 0, 'une avance ne se reporte pas');
+  // historique mois par mois : heures, séances dues, report au mois suivant
+  assert.deepEqual(R.histoAbo(c2, '2030-07-10').map(h => [h.m, h.fait, h.min, h.du, h.reste]), [['2030-07', 0, 0, 5, 5], ['2030-06', 5, 450, 6, 1], ['2030-05', 2, 180, 4, 2]]);
+  assert.equal(R.histoAbo(c2, '2030-07-10')[0].report, R.reportAbo(c2, '2030-07-10'), 'même report que la jauge');
+  assert.equal(R.histoAbo({ ...c2, fin: '2030-06-30' }, '2031-01-10').length, 2, 'arrêté à la fin de l’abonnement');
   assert.equal(R.resumeAchats('k', [ab2], [], [], OFFRES, '2030-06-26').achats[0].mois.quota, 4);
   // ancien achat sans quota noté : celui de sa définition, 4 par défaut (la jauge apparaît toujours, rien n'est réécrit)
   const sans = { id: 'y', t: 'abo', ref: 'ab', d: '2030-05-01', fin: '2030-09-30' };
