@@ -301,7 +301,7 @@ const coMoisNom = d =>
   ][+String(d).slice(5, 7) - 1] || '';
 const coAboSegs = m =>
   m && m.quota
-    ? `<div class="coabsg${m.depasse ? ' depasse' : ''}"><div class="coabs" role="img" aria-label="${m.fait} séances sur ${m.du} en ${coMoisNom(TODAY)}${m.report ? ', dont ' + m.report + ' à rattraper' : ''}">${Array.from({ length: Math.min(m.du, 31) }, (_, i) => `<i class="${i < m.fait ? 'on' : ''}${i >= m.quota ? ' rat' : ''}"></i>`).join('')}</div><b class="coabt">${m.fait}/${m.du} ce mois-ci</b> <span class="muted small">${coMoisNom(TODAY)}${m.report ? ' · ' + plural(m.report, 'séance') + ' à rattraper des mois d’avant' : ''}</span></div>`
+    ? `<div class="coabsg${m.depasse ? ' depasse' : ''}"><div class="coabs" role="img" aria-label="${m.fait} séances sur ${m.du} en ${coMoisNom(TODAY)}${m.report ? ', dont ' + m.report + ' à rattraper' : ''}">${Array.from({ length: Math.min(m.du || m.quota, 31) }, (_, i) => `<i class="${i < m.fait ? 'on' : ''}${i >= m.quota ? ' rat' : ''}"></i>`).join('')}</div><b class="coabt">${m.fait}/${m.du || m.quota} ce mois-ci</b> <span class="muted small">${coMoisNom(TODAY)}${m.report ? ' · ' + plural(m.report, 'séance') + ' à rattraper des mois d’avant' : ''}</span></div>`
     : '';
 /* l'abonnement en cours : l'étiquette « Abonné », avec ses séances par mois */
 function coAboCard(id) {

@@ -3074,7 +3074,7 @@ test('Coach : réglages d’un cycle, remplaçant, séances à planifier, Abonn�
   // abonnement en cours : étiquette « Abonné », fréquence enregistrée ; états des attributions
   const ab = await page.evaluate(x => {
     const g = grp(x.id), k = g.mem[0], e = coElGet(k);
-    e.achats = [{ id: 'hab', t: 'abo', ref: 'a1', d: isoIn(-10), fin: isoIn(60), nom: 'Academy', freq: 1 }, { id: 'hpk', t: 'pack', ref: 'p1', d: isoIn(-300), n: 1, nom: 'Vieux pack' }];
+    e.achats = [{ id: 'hab', t: 'abo', ref: 'a1', d: isoIn(-10), fin: isoIn(60), nom: 'Academy', freq: 1, rat: { m: TODAY.slice(0, 7), n: 0 } }, { id: 'hpk', t: 'pack', ref: 'p1', d: isoIn(-300), n: 1, nom: 'Vieux pack' }];
     S.elTab = 'fiche'; S.stack = [{ v: 'eleve', id: k }]; render();
     return k;
   }, r);
@@ -4526,6 +4526,9 @@ test('Dojo : fiche élève en deux boîtes (identité / intercalaires collés au
       const h = await page.evaluate(() => ({ ok: coAboSegs({ fait: 2, quota: 4, depasse: false }), over: coAboSegs({ fait: 5, quota: 4, depasse: true }), none: coAboSegs(null) }));
       assert.equal((h.ok.match(/<i class="on">/g) || []).length, 2); assert.match(h.ok, /2\/4 ce mois-ci/); assert.doesNotMatch(h.ok, /depasse/);
       assert.equal((h.over.match(/<i class="on">/g) || []).length, 4); assert.match(h.over, /5\/4 ce mois-ci/); assert.match(h.over, /coabsg depasse/);
+      // une séance reportée du mois d'avant : un segment de plus, marqué rattrapage
+      const rat = await page.evaluate(() => coAboSegs({ fait: 5, quota: 4, report: 1, du: 5, depasse: false }));
+      assert.equal((rat.match(/<i /g) || []).length, 5); assert.match(rat, /<i class="on rat">/); assert.match(rat, /5\/5 ce mois-ci/); assert.match(rat, /1 séance à rattraper/);
       assert.match(h.ok, /(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)/); assert.equal(h.none, '');
       // sans abonnement en cours : aucun cadre
       await page.evaluate(() => { coEl(S.stack[0].id).achats = []; render(true); });
