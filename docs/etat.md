@@ -31,7 +31,7 @@ Dernière mise à jour : 03/12/2026.
 - /Dojo groupes : un cycle dont il reste des séances à poser n'est plus « terminé » (coInacheve, 92 jours) ; « Groupes terminés » replié sous la liste ; formule achetée → « Ouvrir le groupe et son cycle » ou « Créer le groupe de ce cycle » (coPackGrp) ; étiquette « Dates à poser ».
 - /Dojo abonnés : étiquette Abonné (et Rattrapage) dans le planning (coAboSeances) ; report automatique des séances non faites (REGLES.reportAbo, du = quota + report, prorata le mois de départ, a.rat = correction à la main), repris dans /Buvette et la réservation.
 - /Pista Convocations : heure de convocation et avance réglable dès l'aperçu.
-- Test d'écran /Dojo « Historique d'un élève » (glissement) intermittent avant ces lots : 26 au lieu de 25, une fois sur deux. À stabiliser.
+- /Dojo glissement : l'appui sur la corbeille moins de 350 ms après le glissement était ignoré (vrai défaut, et cause du test intermittent) ; corrigé le 03/12.
 - À décider : navigation /Pista sans rechargement entre le tableau de bord et un tournoi.
 - /Pista documents (print.html, js/affiche.js) : le logo du club en grand en tête (son nom à défaut), /Pista discret en pied (décision de Baptiste du 03/12 : communication du club avant tout ; remplace « encre seule »), partenaires ; Image JPEG et Story 1080 × 1920 pour chaque document (peinture du DOM sur canvas, sans dépendance ; feuille de partage sur iPad et téléphone). srcLabel ne dit plus jamais « M0 ».
 - /Pista arrière-plan de l’habillage TV visible aussi dans le style /Pista (tv.css), et repris en discret dans les documents et stories (Affiche.fond).
@@ -41,6 +41,7 @@ Dernière mise à jour : 03/12/2026.
 - /Dojo jauge de cycle : une graduation par séance prévue, vide à poser, citron foncé posée, citron faite.
 - /Pista stories : marges 240 / 300 px, logos sans fond posés sur l’arrière-plan, contenu réduit (--k) pour tenir dans une story ; convocations sur deux colonnes, une seule story, sinon une par heure entière.
 - /Pista téléphones des participants : T.prive.tel (action pair/tel, pair/add tels), jamais dans le direct (etatPublic, server.js), lus par GET /tels (juge-arbitre) ; formulaire, fiche de paire, Convocations (appel, SMS prérédigé). Stories : bandeaux pleins haut et bas (le bas passe en citron si un logo est sombre), coordonnées du juge-arbitre (jaMail, à défaut l’e-mail du compte propriétaire).
+- /Pista programmation : un match lâché sur un autre propose l’échange de place (schedule/swap), de le poser là, ou rien.
 - Durée : les rotations sont de 35 min si la durée du format D est réglée à 35 (55 par défaut dans /Pista).
 - Éditeur de séance /Dojo : mis de côté par Baptiste le 03/12 ; les périodes administratives existent (créneaux hors cours).
 

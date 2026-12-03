@@ -113,6 +113,20 @@ test('pendant le tournoi : déplacer un match ou changer son format ne touche ni
   assert.equal(JSON.stringify(E.templateFromState(T, 'x').fields), tpl);
 });
 
+test('échanger deux matchs : terrain, rang et heure posée s’échangent, sauf match en cours ou joué', () => {
+  const T = tournoi(12), R = E.resolve(T), [a, b] = T.matches.filter(m => m.size === 16 && m.court && !R[m.id].staticBye);
+  act(T, 'schedule/move', { id: b.id, court: b.court, index: b.order, at: new Date('2030-06-01T20:00:00').getTime() });
+  const avant = [a.court, a.order, b.court, b.order], h = b.notBefore;
+  act(T, 'schedule/swap', { a: a.id, b: b.id });
+  assert.deepEqual([b.court, b.order, a.court, a.order], avant);
+  assert.equal(a.notBefore, h); assert.ok(!b.notBefore);
+  const places = T.matches.filter(m => m.court).map(m => m.court + ':' + m.order);
+  assert.equal(new Set(places).size, places.length, 'aucune place en double');
+  assert.equal(E.scenarioOf(T).n, 12, 'le scénario ne change pas');
+  act(T, 'match/start', { id: a.id });
+  assert.throws(() => act(T, 'schedule/swap', { a: a.id, b: b.id }), /garde sa place/);
+});
+
 test('ordre standard choisi, ordre fait à la main, autre effectif : le scénario ne s\'applique pas', () => {
   assert.equal(E.scenarioOf(tournoi(16, { scenario: 'non' })), null);
   assert.equal(E.scenarioOf(tournoi(13)), null);

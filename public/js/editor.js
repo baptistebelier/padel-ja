@@ -61,6 +61,7 @@
   /* ---------- pictos au trait des boutons-icônes et des menus « … » ---------- */
   const psIc = d => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const PSI = {
+    swap: psIc('<path d="M7 4v14M3 8l4-4 4 4M17 20V6M13 16l4 4 4-4"/>'),
     play: psIc('<path d="M7 4l13 8-13 8z"/>'), edit: psIc('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>'),
     more: psIc('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>'),
     up: psIc('<path d="M6 15l6-6 6 6"/>'), down: psIc('<path d="M6 9l6 6 6-6"/>'), x: psIc('<path d="M6 6l12 12M18 6L6 18"/>'),
@@ -1422,6 +1423,7 @@
     });
   }
 
+  const eteindre = () => $$('#sched .agd-b.echange').forEach(x => x.classList.remove('echange'));
   function renderSched() {
     renderOrder();
     if (!S.draw || !S.draw.built) { $('#sched').innerHTML = psVide('Rien à programmer pour l’instant', 'Les matchs se placent sur les terrains une fois le tirage au sort fait.', 'Aller au tirage', 'tirage'); $('#schedWarn').innerHTML = ''; return; }
@@ -1434,7 +1436,7 @@
     $$('#sched .scard').forEach(card => {
       const id = card.dataset.id, m = S.matches.find(x => x.id === id);
       card.ondragstart = e => { dragging = true; e.dataTransfer.setData('text/plain', id); card.classList.add('drag'); };
-      card.ondragend = () => { dragging = false; card.classList.remove('drag'); };
+      card.ondragend = () => { dragging = false; card.classList.remove('drag'); eteindre(); };
       const b = (s, fn) => { const el = $(s, card); if (el) el.onclick = e => { e.stopPropagation(); fn(); }; };
       b('[data-start]', () => startMatch(id));
       b('[data-open]', () => openMatchModal(id));
@@ -1456,6 +1458,13 @@
       side.ondrop = e => { e.preventDefault(); side.classList.remove('over'); dragging = false; const id = e.dataTransfer.getData('text/plain'); if (id) send('schedule/move', { id, court: null }); };
     });
     // une colonne de terrain : le match est posé à l'heure du dépôt (pas de 5 min), et rangé à sa place dans la file du terrain
+    // le match sous le curseur avec lequel un échange est possible (ni lui-même, ni un match en cours ou joué)
+    const cible = (e, id) => {
+      const b = e.target.closest && e.target.closest('.agd-b');
+      if (!b || b.dataset.id === id) return null;
+      const m = S.matches.find(x => x.id === b.dataset.id);
+      return m && m.status === 'pending' && R[m.id].state !== 'done' ? b : null;
+    };
     $$('#sched .agd-col').forEach(colEl => {
       const atOf = e => {
         const y = e.clientY - colEl.getBoundingClientRect().top - (agdGrab || 0);
@@ -1465,15 +1474,24 @@
       colEl.ondragover = e => {
         e.preventDefault(); colEl.classList.add('over');
         const at = atOf(e);
-        guide.hidden = false; guide.style.top = ((at - agd.lo) / 60000) * AGD_PX + 'px'; guide.dataset.h = A.hhmm(at);
+        guide.style.top = ((at - agd.lo) / 60000) * AGD_PX + 'px'; guide.dataset.h = A.hhmm(at);
+        // par-dessus un autre match : il s'allume, l'échange de place est proposé au lâcher
+        const b = cible(e, agdId);
+        eteindre(); if (b) b.classList.add('echange');
+        guide.hidden = !!b;
       };
-      colEl.ondragleave = e => { if (!colEl.contains(e.relatedTarget)) { colEl.classList.remove('over'); guide.hidden = true; } };
+      colEl.ondragleave = e => { if (!colEl.contains(e.relatedTarget)) { colEl.classList.remove('over'); guide.hidden = true; eteindre(); } };
       colEl.ondrop = e => {
         e.preventDefault(); colEl.classList.remove('over'); guide.hidden = true; dragging = false;
         const id = e.dataTransfer.getData('text/plain'); if (!id) return;
         const court = colEl.dataset.court, at = atOf(e);
         const index = list.filter(x => x.court === court && x.id !== id && tl[x.id] && tl[x.id].start < at).length;
-        send('schedule/move', { id, court, index, at });
+        const poser = () => send('schedule/move', { id, court, index, at }), b = cible(e, id);
+        eteindre();
+        if (!b) return poser();
+        const n = x => 'M' + S.matches.find(y => y.id === x).num, autre = b.dataset.id;
+        psMenu(b, [['Échanger ' + n(id) + ' et ' + n(autre), PSI.swap, () => send('schedule/swap', { a: id, b: autre })],
+          ['Poser ' + n(id) + ' à ' + A.hhmm(at), PSI.down, poser], ['Ne rien changer', PSI.x, () => {}]]);
       };
     });
   }
@@ -1484,7 +1502,7 @@
   /* pixels par minute : réglés pour que le match le plus court montre tout (niveau, équipes, score, fin prévue) */
   const AGD_BOITE = 142;
   let AGD_PX = 3.6;
-  let agd = { lo: 0, hi: 0 }, agdGrab = 0, agdDay = null;
+  let agd = { lo: 0, hi: 0 }, agdGrab = 0, agdId = '', agdDay = null;
   const dayOf = ts => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   function agdBlock(m, t, suite, avant) {
     const r = R[m.id]; let top = ((t.start - agd.lo) / 60000) * AGD_PX;
@@ -1543,8 +1561,8 @@
     const sc = $('.agd-scroll'); if (sc) sc.scrollLeft = sl;
     $$('#sched [data-agd-day]').forEach(b => b.onclick = () => { agdDay = b.dataset.agdDay; renderSched(); });
     // la prise du bloc : l'heure de dépôt est celle du haut du bloc, pas celle du curseur
-    $$('#sched .agd-b').forEach(b => b.addEventListener('dragstart', e => { agdGrab = e.clientY - b.getBoundingClientRect().top; }));
-    $$('#sched .agd-side .scard').forEach(b => b.addEventListener('dragstart', () => { agdGrab = 0; }));
+    $$('#sched .agd-b').forEach(b => b.addEventListener('dragstart', e => { agdGrab = e.clientY - b.getBoundingClientRect().top; agdId = b.dataset.id; }));
+    $$('#sched .agd-side .scard').forEach(b => b.addEventListener('dragstart', () => { agdGrab = 0; agdId = b.dataset.id; }));
   }
   // la ligne de l'heure actuelle descend toute seule (le reste de l'agenda se redessine toutes les 15 s)
   setInterval(() => {

@@ -1624,6 +1624,13 @@
         break;
       }
       case 'schedule/move': moveMatch(T, p.id, p.court, p.index, p.at); break;
+      case 'schedule/swap': {   // deux matchs échangent leur place : terrain, rang et heure posée
+        const a = findMatch(T, p.a), b = findMatch(T, p.b), RS = resolve(T), libre = m => m.status === 'pending' && RS[m.id].state !== 'done';
+        if (a === b) break;
+        if (!libre(a) || !libre(b)) throw new Error('Un match en cours ou joué garde sa place.');
+        ['court', 'order', 'notBefore'].forEach(k => { const x = a[k]; a[k] = b[k]; b[k] = x; });
+        break;
+      }
       case 'schedule/clear': T.matches.forEach(m => { if (m.status === 'pending') { m.court = null; m.order = null; m.notBefore = null; } }); break;
 
       case 'template/apply': applyTemplate(T, p.template); break;

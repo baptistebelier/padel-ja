@@ -1675,10 +1675,12 @@ if (UI2) {
       }
       st = null;
     });
-    // un toucher sur une carte ouverte la referme (il n'ouvre pas la séance) ; juste après un glissement, aucun clic ne passe
+    // un toucher sur une carte ouverte la referme (il n'ouvre pas la séance) ; juste après un glissement, aucun clic ne passe,
+    // sauf sur la corbeille qui vient d'apparaître : un doigt rapide (moins de 350 ms) perdait son appui
     document.addEventListener(
       'click',
       e => {
+        if (e.target.closest && e.target.closest('.u2swd')) return;
         const carte = e.target.closest && e.target.closest('.u2sw > .u2hs');
         if (Date.now() - vu < 350 || (carte && carte.parentNode.classList.contains('open'))) {
           e.preventDefault();
