@@ -490,3 +490,12 @@ body.pointer { cursor: default; }
 .info-r:not(.dense) .it b { font-size: 34px; }
 .info-r:not(.dense) .it-format b { font-size: 27px; }
 .info-l h1 { font-size: 104px; }
+
+/* Programmation : toutes les boîtes de nom de piste (nom + logo) à la même hauteur, le logo reste dedans */
+.sched-grid .scol-h { box-sizing: border-box; flex: none; height: 98px; padding-top: 0; padding-bottom: 0; overflow: hidden; }
+.sched-grid .scol-h .c-logo { height: auto; width: auto; max-height: 70px; max-width: 45%; margin: 0; }
+/* Scores en direct : le logo du terrain ne dépasse jamais de sa plaque, ni en hauteur ni en largeur */
+.c-plate { box-sizing: border-box; overflow: hidden; }
+/* logo posé directement sur la boîte du match : ni fond, ni contour, ni ombre */
+.lpanel .lp-h .c-plate { padding: 0; background: none; border: 0; box-shadow: none; transform: none; }
+.c-plate img { width: auto; height: auto; max-height: 56px; max-width: 190px; min-width: 0; min-height: 0; }

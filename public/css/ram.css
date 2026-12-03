@@ -38,7 +38,7 @@
 
 /* ---------- cartes du tirage au sort (éditeur + TV) ---------- */
 .dcards { display: grid; gap: var(--dgap, 14px); grid-template-columns: repeat(var(--dcols, 4), var(--dw, 150px)); justify-content: center; perspective: 1400px; }
-.dcard { width: var(--dw, 150px); height: var(--dh, 200px); position: relative; cursor: pointer; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.2,.9,.25,1.15); }
+.dcard { width: var(--dw, 150px); height: var(--dh, 200px); position: relative; cursor: pointer; transform-style: preserve-3d; transition: transform .35s cubic-bezier(.2,.8,.3,1); will-change: transform; }
 .dcard.flipped { transform: rotateY(180deg); cursor: default; }
 .dcard:not(.flipped):hover { transform: translateY(-6px) rotate(-1.5deg); }
 .dcard .face { position: absolute; inset: 0; backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }

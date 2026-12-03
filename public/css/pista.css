@@ -695,7 +695,7 @@ button.urow { background: var(--c-surface-2); }
 .dbuffer { min-height: 48px; text-align: center; font: 400 40px var(--f-display); letter-spacing: .1em; color: var(--c-text); }
 /* cartes du tirage : dos bordeaux, face citron */
 .dcards { display: grid; gap: var(--dgap, 14px); grid-template-columns: repeat(var(--dcols, 4), var(--dw, 150px)); justify-content: center; perspective: 1400px; }
-.dcard { position: relative; width: var(--dw, 150px); height: var(--dh, 200px); cursor: pointer; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.2, .9, .25, 1.15); }
+.dcard { position: relative; width: var(--dw, 150px); height: var(--dh, 200px); cursor: pointer; transform-style: preserve-3d; transition: transform .35s cubic-bezier(.2, .8, .3, 1); will-change: transform; }
 .dcard.flipped { transform: rotateY(180deg); cursor: default; }
 .dcard .face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; backface-visibility: hidden; border-radius: var(--rad); }
 .dcard .front { background: var(--c-hero); border: var(--bw) solid var(--c-ink); box-shadow: var(--sh); }
@@ -1107,7 +1107,7 @@ button.ps-more .ic, .ps-ib .ic { width: 20px; height: 20px; }
 .agd-hours span { position: absolute; right: 6px; transform: translateY(-50%); font: 700 12px var(--f-label); color: var(--c-muted); font-variant-numeric: tabular-nums; }
 .agd-hours span:first-child { transform: none; }
 .agd-col { position: relative; border-left: 1px solid color-mix(in srgb, var(--c-muted) 25%, transparent);
-  background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--c-muted) 30%, transparent) 0 1px, transparent 1px 48px, color-mix(in srgb, var(--c-muted) 12%, transparent) 48px 49px, transparent 49px 96px); }
+  background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--c-muted) 30%, transparent) 0 1px, transparent 1px calc(var(--agd-h) / 2), color-mix(in srgb, var(--c-muted) 12%, transparent) calc(var(--agd-h) / 2) calc(var(--agd-h) / 2 + 1px), transparent calc(var(--agd-h) / 2 + 1px) var(--agd-h)); }
 .agd-col.over { background-color: color-mix(in srgb, var(--c-lime) 10%, transparent); }
 .agd-b { position: absolute; left: 4px; right: 4px; margin: 0; padding: 5px 8px; overflow: hidden; display: flex; flex-direction: column; gap: 1px; font-size: 12.5px; line-height: 1.25; border-left: 5px solid var(--c-lime); z-index: 1; }
 .agd-b.st-live { border-left-color: var(--c-pink); }
@@ -1786,3 +1786,36 @@ body.editor-page main > .top { margin-left: calc(-1 * var(--s6)); margin-right: 
 /* réglages d'un match (format, terrain) en haut de sa fenêtre ; menu des formats défilant s'il dépasse l'écran */
 .ps-regl { margin: var(--s2) 0; }
 .ps-pop { max-height: calc(100vh - 16px); overflow-y: auto; }
+
+/* Convocations (étape 1 du tirage) : un groupe par heure, en sous-boîtes */
+.cvg, .cvl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--s4, 16px); margin: 0 0 var(--s4, 16px); }
+.cvg-b, .cvc { border: var(--bw) solid var(--c-ink); background: var(--c-surface-2); padding: var(--s3, 12px) var(--s4, 16px); }
+.cvg-b b, .cvc-h b { display: block; font: 400 28px/1.1 var(--f-display); }
+.cvg-b span, .cvc-h div span { font-size: 13px; color: var(--c-muted); }
+.cvc { display: flex; flex-direction: column; gap: var(--s3, 12px); }
+.cvc-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.cvc ul { list-style: none; margin: 0; padding: 0; flex: 1; }
+.cvc li { padding: 6px 0; border-top: 1px solid color-mix(in srgb, var(--c-text) 20%, transparent); font-size: 15px; overflow-wrap: anywhere; }
+.cvc .btns { margin: 0; }
+.cv-av { width: min(100%, 240px); margin-bottom: 16px; } .cv-av input { width: 100%; }
+.cv-ff { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+
+/* agenda : niveau du match, équipes et score dans chaque boîte */
+.agd-lbl { font: 700 12.5px var(--f-label); letter-spacing: .04em; text-transform: uppercase; color: var(--c-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.agd-tm { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 24px; font-size: 14px; }
+.agd-tm > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agd-tm.win > span:first-child { font-weight: 800; }
+.agd-sets { flex: none; display: flex; gap: 2px; }
+.agd-sets i { font: 700 13px/20px var(--f-label); min-width: 20px; padding: 0 3px; text-align: center; border: 1px solid var(--c-ink); background: var(--c-surface-2); font-variant-numeric: tabular-nums; }
+.agd-sets i.w { background: var(--c-lime); color: #0E1104; }
+.agd-sets i.pts { background: var(--c-pink); color: var(--c-dark); }
+.agd-b { gap: 3px; }
+.agd-b.agd-xs .agd-lbl { display: none; }
+/* tout est programmé : l'agenda prend la largeur, « À programmer » devient une bande au-dessus */
+.agd-grid { grid-template-columns: 54px repeat(var(--n), minmax(212px, 1fr)); min-width: calc(54px + var(--n) * 212px); }
+.agd.agd-plein { grid-template-columns: minmax(0, 1fr); }
+.agd-plein .agd-side { position: static; order: -1; display: flex; align-items: stretch; width: 100%; }
+.agd-plein .agd-side .scol-h { flex: none; }
+.agd-plein .agd-side .scol-b { flex: 1; min-height: 0; padding: 4px 8px; justify-content: center; }
+.agd-plein .agd-side .drop-hint { min-height: 0; padding: 4px; }
+@media (max-width: 600px) { .agd-plein .agd-side { display: block; } }

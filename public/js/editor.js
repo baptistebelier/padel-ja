@@ -4,7 +4,7 @@
   const E = Engine, A = App, esc = A.esc;
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
-  const TABS = ['tournoi', 'inscriptions', 'tirage', 'tableaux', 'programmation', 'direct', 'diffusion'];
+  const TABS = ['tournoi', 'inscriptions', 'convocations', 'tirage', 'tableaux', 'programmation', 'direct', 'diffusion'];
   let S = null, R = {}, tab = 'tournoi', modal = null, templates = null, dragging = false;
   const send = (t, p) => A.send(t, p).catch(() => {});
 
@@ -279,7 +279,7 @@
     $('#sState').className = 'side-st' + (t.closed ? ' fin' : S.draw && nM && nD < nM ? ' live' : '');
     $('#hSub').textContent = [E.FORMULAS[t.formula || 'tf'], t.club, t.dateStart && new Date(t.dateStart).toLocaleDateString('fr-FR')].filter(Boolean).join(' · ');
     psTitles(t);
-    const etapes = { inscriptions: !!S.draw, tirage: !!(S.draw && S.draw.built), tableaux: !!(S.draw && S.draw.built && S.matches.length), programmation: S.matches.some(m => m.court) };
+    const etapes = { inscriptions: !!S.draw || !!S.convoc, convocations: !!S.convoc, tirage: !!(S.draw && S.draw.built), tableaux: !!(S.draw && S.draw.built && S.matches.length), programmation: S.matches.some(m => m.court) };
     Object.keys(etapes).forEach(k => { const b = $('#nav [data-tab="' + k + '"]'); if (!b) return; const coche = $('.ps-etape-faite', b); if (etapes[k] && !coche) b.insertAdjacentHTML('beforeend', '<svg class="ps-etape-faite" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-label="Étape faite"><path d="M5 12l4 4L19 6"/></svg>'); else if (!etapes[k] && coche) coche.remove(); });
     // pastille du nombre de paires sur Inscriptions ; point citron sur Direct quand un match se joue
     const nIns = $('#nav [data-tab="inscriptions"]'), nDir = $('#nav [data-tab="direct"]');
@@ -291,7 +291,7 @@
     document.body.classList.toggle('is-closed', !!t.closed);
     const ann = [`${t.name}`, `${t.category} ${t.gender}`, t.club, t.balls && 'Balles : ' + t.balls, t.prize].concat((t.sponsors || []).map(s => s.name)).concat('/RAM — Rise And Move').filter(Boolean).join('   ·   ');
     A.marquee($('#annonce'), `<span>${esc(ann)}</span>`, 60);
-    ({ tournoi: renderTournoi, inscriptions: renderInscriptions, tirage: renderTirage, tableaux: renderTableaux, programmation: renderSched,
+    ({ tournoi: renderTournoi, inscriptions: renderInscriptions, convocations: renderConvoc, tirage: renderTirage, tableaux: renderTableaux, programmation: renderSched,
        direct: renderDirect, diffusion: renderDiffusion })[tab]();
     if (modal) modal.render();
   }
@@ -783,18 +783,80 @@
   }
 
   /* =====================================================================
-     03 · TIRAGE AU SORT (cartes)
+     03 · CONVOCATIONS — étape 1 du tirage : qui vient à quelle heure, sans dévoiler les matchs
+     ===================================================================== */
+  const hFr = ts => A.hhmm(ts).replace(':', ' h ');
+  const nomsPaire = id => { const p = S.pairs.find(x => x.id === id); return p ? [p.p1, p.p2].map(j => [j.first, (j.last || '').toUpperCase()].filter(Boolean).join(' ')).join(' / ') : '—'; };
+  const triNoms = ids => ids.slice().sort((a, b) => nomsPaire(a).split(' ').slice(1).join(' ').localeCompare(nomsPaire(b).split(' ').slice(1).join(' '), 'fr'));
+  function texteConvoc(g) {
+    const t = S.tournament, jour = new Date(g.match).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    return `${t.name || 'Tournoi'}${t.club ? ', ' + t.club : ''}, ${jour}\nConvocation à ${hFr(g.convoc)}, premier match prévu à ${hFr(g.match)} :\n` + triNoms(g.ids).map(id => '- ' + nomsPaire(id)).join('\n');
+  }
+  function copier(txt, ok) {
+    const fin = () => A.toast(ok, 'ok');
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(txt).then(fin, () => prompt('Copiez le texte :', txt));
+    prompt('Copiez le texte :', txt);
+  }
+  function renderConvoc() {
+    const el = $('#convocPanel'), C = E.convocState(S), D = S.draw;
+    if (el.contains(document.activeElement) && /^(INPUT|SELECT)$/.test(document.activeElement.tagName)) return;
+    if (!C) {
+      const non = D ? 'Le tirage est déjà fait. Pour convoquer en deux étapes, annulez-le dans Tirage au sort.' : E.convocPossible(S);
+      if (non) { el.innerHTML = psVide('Pas de convocations à préparer', esc(non), D ? 'Aller au tirage' : 'Voir les inscriptions', D ? 'tirage' : 'inscriptions'); return; }
+      const a = E.apercuConvoc(S);
+      el.innerHTML = `<div class="card"><span class="eyebrow">Étape 1 du tirage</span><h3>Valider l’effectif</h3>
+        <div class="plan" style="margin-bottom:18px"><span><b>${a ? a.n : 0}</b>paires retenues</span><span><b>${S.courts.length}</b>terrain${S.courts.length > 1 ? 's' : ''}</span><span><b>${esc(S.tournament.formatMain || '')}</b>format</span></div>
+        <p class="muted small">${a && a.scenario ? `Scénario ${a.scenario.n} paires, ${a.scenario.terrains} terrains, format ${a.scenario.format}.` : 'Aucun scénario pour ce nombre de paires, de terrains et ce format : horaires de l’ordre standard.'}</p>
+        <div class="cvg">${(a ? a.groupes : []).map((g, i) => `<div class="cvg-b"><b>${hFr(g.match)}</b><span>${g.nb} paire${g.nb > 1 ? 's' : ''} · rotation ${i + 1}</span></div>`).join('')}</div>
+        <div class="alert info">Dans chaque chapeau, le hasard répartit les paires entre ces horaires. Personne ne sait encore qui joue contre qui : les paires seront placées dans le tableau à l’étape 2, dans Tirage au sort. Vérifiez avant l’effectif, les terrains, le format et la durée prévue des matchs.</div>
+        <div class="btns"><button class="accent big" id="cvGo">Valider l’effectif et tirer les horaires</button></div></div>`;
+      $('#cvGo').onclick = () => send('convoc/prepare', {});
+      return;
+    }
+    const att = E.selection(S).waiting;
+    const alertes = (C.perime ? '<div class="alert err">Le scénario, les terrains ou les formats ont changé depuis la validation : les horaires ne correspondent plus. Refaites les convocations.</div>' : '')
+      + (D ? '' : C.forfaits.map(id => `<div class="alert warn cv-ff"><span>${esc(nomsPaire(id))} : forfait.${att.length ? ' La remplaçante prend sa place et son horaire.' : ' Liste d’attente vide : sans remplaçante, refaites les convocations avec le nouvel effectif.'}</span>${att.length ? `<label>Remplacer par<select data-cvrep="${id}"><option value="">Choisir…</option>${att.map(p => `<option value="${p.id}">${esc(nomsPaire(p.id))}</option>`).join('')}</select></label>` : ''}</div>`).join(''));
+    el.innerHTML = `<div class="card"><div class="row-between"><div><span class="eyebrow">Étape 1 du tirage · effectif validé</span><h3>${C.n} paires, ${C.groupes.length} convocation${C.groupes.length > 1 ? 's' : ''}</h3></div>
+        <label class="cv-av">Arriver avant le match (min)<input type="number" min="0" max="180" step="5" id="cvAv" value="${C.avance}"></label></div>
+      ${alertes}
+      <div class="cvl">${C.groupes.map(g => {
+        const manque = g.envoye && g.envoye.manque || [];
+        return `<section class="cvc"><div class="cvc-h"><div><b>${hFr(g.convoc)}</b><span>premier match à ${hFr(g.match)} · rotation ${g.r + 1} · ${g.ids.length} paires</span></div>
+          ${g.envoye ? `<span class="tag ${g.change || manque.length ? '' : 'ps-valid'}">${g.change ? 'Heure changée : à renvoyer' : manque.length ? 'Remplaçante à convoquer' : 'Convoqués'}</span>` : ''}</div>
+          <ul>${triNoms(g.ids).map(id => `<li>${esc(nomsPaire(id))}${C.forfaits.includes(id) ? ' <span class="tag">Forfait</span>' : manque.includes(id) ? ' <span class="tag">À convoquer</span>' : ''}</li>`).join('')}</ul>
+          <div class="btns"><button type="button" data-cvcop="${g.r}">Copier le message</button><button type="button" class="ghost" data-cvok="${g.r}" data-v="${g.envoye && !g.change && !manque.length ? '' : '1'}">${g.envoye && !g.change && !manque.length ? 'Pas encore convoqués' : 'Marquer convoqués'}</button></div></section>`;
+      }).join('')}</div>
+      <div class="btns">${D ? '' : '<button class="accent" id="cvTir">Étape 2 : tirage au sort</button>'}<button type="button" id="cvTout">Copier toutes les convocations</button><button type="button" id="cvPdf">PDF</button>${D ? '' : '<button class="ghost" id="cvX">Refaire les convocations</button>'}</div></div>`;
+    $('#cvAv').onchange = e => { const v = +e.target.value; e.target.blur(); send('convoc/avance', { min: v }); };
+    $$('[data-cvrep]', el).forEach(s => s.onchange = () => { const v = s.value; s.blur(); if (v) send('convoc/replace', { oldId: s.dataset.cvrep, newId: v }); });
+    const gr = r => C.groupes.find(g => g.r === +r);
+    $$('[data-cvcop]', el).forEach(b => b.onclick = () => copier(texteConvoc(gr(b.dataset.cvcop)), 'Message copié'));
+    $$('[data-cvok]', el).forEach(b => b.onclick = () => send('convoc/envoye', { r: +b.dataset.cvok, value: !!b.dataset.v }));
+    $('#cvTout').onclick = () => copier(C.groupes.map(texteConvoc).join('\n\n'), 'Convocations copiées');
+    $('#cvPdf').onclick = () => window.open(A.page + '/print?doc=convocations', 'padelja-print', 'popup,width=1100,height=800');
+    if ($('#cvTir')) $('#cvTir').onclick = () => setTab('tirage');
+    if ($('#cvX')) $('#cvX').onclick = () => confirm('Annuler les convocations ? Les horaires seront tirés à nouveau : il faudra reconvoquer tout le monde.') && send('convoc/reset', {});
+  }
+
+  /* =====================================================================
+     04 · TIRAGE AU SORT (cartes)
      ===================================================================== */
   let drawBuf = '';
+  // la carte se retourne tout de suite, l'enregistrement suit derrière
+  const tirer = n => { const c = E.currentPot(S.draw), k = c && c.pot.cards.find(x => x.n === +n); if (k && k.pos == null) A.sendFast('draw/flip', { n: +n, pot: c.session.key + ':' + c.index }); };
   let psDrawSel = null;
   function renderTirage() {
     const P = E.plan(S), D = S.draw, el = $('#drawPanel');
     if (!D) {
       const seedOpts = []; for (let s = 1; s <= (P.tfSize || 2) / 2; s *= 2) seedOpts.push(s);
       const def = P.formula === 'qualif_tf' ? Math.min(E.defaultSeeds(P.tfEntrants), P.direct) : E.defaultSeeds(P.N);
-      const showSeeds = P.formula === 'tf' || P.formula === 'qualif_tf';
+      const cv = E.convocState(S);
+      const cvBloque = cv && (cv.perime ? 'Le scénario, les terrains ou les formats ont changé depuis les convocations : refaites-les.' : cv.forfaits.length ? 'Une paire convoquée est forfait : remplacez-la dans Convocations, ou refaites les convocations.' : '');
+      const showSeeds = !cv && (P.formula === 'tf' || P.formula === 'qualif_tf');
       el.innerHTML = `<div class="card">
-        <span class="eyebrow">${esc(E.FORMULAS[P.formula])}</span><h3>Préparer le tirage</h3>
+        <span class="eyebrow">${esc(E.FORMULAS[P.formula])}</span><h3>${cv ? 'Étape 2 : placer les paires dans le tableau' : 'Préparer le tirage'}</h3>
+        ${cv ? `<p class="muted small">Les horaires sont déjà tirés (Convocations). Ici, chaque paire est placée dans le tableau à l’intérieur de son chapeau et de sa rotation : son heure ne change pas.</p>` : P.formula === 'tf' ? '<p class="muted small">Pour convoquer les paires à l’avance sans dévoiler les matchs, passez d’abord par Convocations. Sinon, tout le tirage se fait ici.</p>' : ''}
+        ${cvBloque ? `<div class="alert warn">${esc(cvBloque)}</div>` : ''}
         <div class="plan" style="margin-bottom:18px">${planChips(P)}</div>
         <div class="form">
           <label>Méthode<select id="dMethod"><option value="physical">Tirage réel : cartes numérotées</option><option value="auto">Tirage par l'ordinateur</option></select></label>
@@ -805,7 +867,7 @@
           Tirez un numéro dans la vraie vie (papier, balle…), puis cliquez sur la carte ou tapez son numéro au pavé numérique : elle se retourne et la paire prend la place suivante du chapeau.
           ${P.formula.startsWith('poules') && S.tournament.pouleMethod === 'serpentin' ? '<br><b>Poules en serpentin :</b> le placement est imposé, il n\'y a pas de cartes.' : ''}
         </div>
-        <div class="btns"><button class="accent big" id="doDraw" ${P.N < 2 ? 'disabled' : ''}>Lancer le tirage</button></div>
+        <div class="btns"><button class="accent big" id="doDraw" ${P.N < 2 || cvBloque ? 'disabled' : ''}>Lancer le tirage</button></div>
       </div>`;
       $('#doDraw').onclick = () => {
         const method = $('#dMethod').value, seeds = $('#seeds') ? +$('#seeds').value : undefined;
@@ -853,7 +915,7 @@
           <div class="btns"><button class="ghost" id="tvDraw">Afficher sur la TV</button><button class="ghost danger" id="drawReset">Annuler le tirage</button></div>
         </div>
         <div class="card"><span class="eyebrow">Tirage au sort</span><h3>Progression</h3><ul class="pots" id="potList"></ul><div id="drawPrev" style="margin-top:16px"></div></div></div>`;
-      $('#flipRand').onclick = () => send('draw/flipRandom');
+      $('#flipRand').onclick = () => { const c = E.currentPot(S.draw); if (!c) return; const l = c.pot.cards.filter(x => x.pos == null); tirer(l[Math.floor(Math.random() * l.length)].n); };
       $('#drawAuto').onclick = () => confirm('Laisser l\'ordinateur tirer toutes les cartes restantes ?') && send('draw/auto');
       $('#tvDraw').onclick = () => send('display/set', { tv: 'draw', rotate: false });
       $('#drawReset').onclick = () => confirm('Annuler le tirage ?') && send('draw/reset');
@@ -862,7 +924,7 @@
     $('#potLabel').innerHTML = `<span class="band lime">${esc(pot.label)}</span>`;
     $('#potHint').textContent = `${pot.hint ? pot.hint + ' · ' : ''}${left} carte${left > 1 ? 's' : ''} à retourner`;
     const zone = $('#potZone');
-    A.renderPot(zone, { width: zone.clientWidth - 20 || 700, maxW: 150, onFlip: n => send('draw/flip', { n }), onRefresh: () => tab === 'tirage' && render() });
+    A.renderPot(zone, { width: zone.clientWidth - 20 || 700, maxW: 150, onFlip: n => tirer(n), onRefresh: () => tab === 'tirage' && render() });
     $('#dBuf').textContent = drawBuf ? 'Carte n° ' + drawBuf + '…' : '';
     $('#potList').innerHTML = D.sessions.map(s => s.pots.map(p => {
       const st = p.next >= p.cards.length ? 'done' : p === pot ? 'cur' : '';
@@ -887,7 +949,7 @@
   }
 
   const drawKeys = A.cardKeys(() => { const c = E.currentPot(S.draw); return c ? c.pot.cards.length : 0; },
-    n => send('draw/flip', { n }), b => { drawBuf = b; const d = $('#dBuf'); if (d) d.textContent = b ? 'Carte n° ' + b + '…' : ''; });
+    n => tirer(n), b => { drawBuf = b; const d = $('#dBuf'); if (d) d.textContent = b ? 'Carte n° ' + b + '…' : ''; });
 
   /* =====================================================================
      04 · TABLEAUX
@@ -1401,17 +1463,30 @@
   /* ---------- Programmation en agenda : une colonne par terrain, l'heure de haut en bas ----------
      Chaque match prend la hauteur de sa durée estimée (onglet Tournoi), à l'heure calculée par le moteur
      (file du terrain, matchs dont il dépend, heure posée). Une ligne marque l'heure actuelle. */
-  const AGD_PX = 1.6;                 // pixels par minute (96 px par heure)
+  /* pixels par minute : réglés pour que le match le plus court montre tout (niveau, équipes, score, fin prévue) */
+  const AGD_BOITE = 142;
+  let AGD_PX = 3.6;
   let agd = { lo: 0, hi: 0 }, agdGrab = 0, agdDay = null;
   const dayOf = ts => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  function agdBlock(m, t) {
-    const r = R[m.id], top = ((t.start - agd.lo) / 60000) * AGD_PX, h = Math.max(26, ((t.end - t.start) / 60000) * AGD_PX - 3);
-    const taille = h < 46 ? ' agd-xs' : h < 80 ? ' agd-s' : '';
-    const quand = r.state === 'live' ? 'En cours' : r.state === 'done' ? E.scoreText(r) : A.hhmm(t.start);
+  function agdBlock(m, t, suite, avant) {
+    const r = R[m.id]; let top = ((t.start - agd.lo) / 60000) * AGD_PX;
+    const base = Math.max(26, ((t.end - t.start) / 60000) * AGD_PX - 3);
+    // match joué plus vite que prévu : la boîte garde sa place jusqu'au match suivant du terrain
+    let h = Math.max(base, Math.min(AGD_BOITE, suite ? ((suite - t.start) / 60000) * AGD_PX - 3 : AGD_BOITE));
+    // score saisi d'un coup (durée inconnue) : la boîte remonte dans le temps libre avant elle
+    if (r.state === 'done' && h < AGD_BOITE) { const bas = top + h; top = Math.max(avant ? ((avant - agd.lo) / 60000) * AGD_PX + 3 : 0, bas - AGD_BOITE); top = Math.min(top, bas - h); h = bas - top; }
+    const taille = h < 46 ? ' agd-xs' : h < 112 ? ' agd-s' : '';
+    const sc = r.score, vif = sc && !sc.manual && !sc.winner && r.state === 'live';
+    const equipe = s => {
+      const sets = r.woTeam === s ? '<i>WO</i>' : (sc ? sc.sets.map(x => `<i class="${x.w === s ? 'w' : ''}">${x.stb ? x.stb[s] : x[s]}</i>`).join('') : '') + (vif ? `<i class="cur">${sc.mode === 'game' ? sc.games[s] : sc.points[s]}</i>` + (sc.mode === 'game' && sc.labels ? `<i class="pts">${sc.labels[s]}</i>` : '') : '');
+      return `<div class="agd-tm${r.winner && r.winner === r[s] ? ' win' : ''}"><span>${esc(A.sideName(m, s))}</span>${sets ? `<span class="agd-sets">${sets}</span>` : ''}</div>`;
+    };
+    const quand = r.state === 'live' ? 'En cours' : r.state === 'done' ? 'Joué' : A.hhmm(t.start);
     const menu = r.state !== 'done';
     return `<div class="scard agd-b st-${r.state}${taille}" style="top:${top}px;height:${h}px" draggable="${r.state === 'done' || m.status === 'live' ? 'false' : 'true'}" data-id="${m.id}" title="M${m.num} · ${esc(A.sideName(m, 'A'))} contre ${esc(A.sideName(m, 'B'))}">
-      <div class="agd-bh"><b>M${m.num}</b><span>${esc(quand)}</span>${m.notBefore && r.state !== 'done' && m.status !== 'live' ? `<i class="agd-pin" title="Heure posée à la souris : ${A.hhmm(m.notBefore)} (dès que le terrain et les joueurs sont libres)">${A.hhmm(m.notBefore)}</i>` : ''}<span class="agd-fk">${r.state === 'done' ? 'Joué' : 'Fin ~' + A.hhmm(t.end)} · ${r.fk} · ${esc(E.matchLabel(m))}</span></div>
-      <div class="agd-tm">${esc(A.sideName(m, 'A'))}</div><div class="agd-tm">${esc(A.sideName(m, 'B'))}</div>
+      <div class="agd-bh"><b>M${m.num}</b><span>${esc(quand)}</span>${m.notBefore && r.state !== 'done' && m.status !== 'live' ? `<i class="agd-pin" title="Heure posée à la souris : ${A.hhmm(m.notBefore)} (dès que le terrain et les joueurs sont libres)">${A.hhmm(m.notBefore)}</i>` : ''}<span class="agd-fk">${r.state === 'done' ? 'Fini à ' + A.hhmm(t.end) : 'Fin ~' + A.hhmm(t.end)} · ${r.fk}</span></div>
+      <div class="agd-lbl">${esc(E.matchLabel(m))}</div>
+      ${equipe('A')}${equipe('B')}
       <span class="sc-acts">${r.state === 'ready' ? `<button class="accent ps-ib" data-start aria-label="Lancer le match M${m.num}">${PSI.play}</button>` : ''}<button class="ps-ib" data-open aria-label="Score du match M${m.num}">${PSI.edit}</button>${menu ? `<button class="ps-more" data-more aria-label="Plus d'actions pour M${m.num}" aria-haspopup="menu">${PSI.more}</button>` : ''}</span>
     </div>`;
   }
@@ -1424,6 +1499,10 @@
     const inDay = m => dayOf(tl[m.id].start) === agdDay;
     const starts = S.courts.map(c => new Date(`${agdDay}T${c.start || S.tournament.startTime || '09:00'}:00`).getTime());
     const ts = placed.filter(inDay).map(m => tl[m.id]);
+    const durees = placed.filter(m => inDay(m) && R[m.id].state !== 'done' && m.status !== 'live').map(m => (tl[m.id].end - tl[m.id].start) / 60000);
+    AGD_PX = Math.max(1.8, Math.min(7.2, AGD_BOITE / (durees.length ? Math.min(...durees) : 35)));
+    const suites = {}, avants = {};
+    S.courts.forEach(c => placed.filter(m => m.court === c.id && inDay(m)).sort((a, b) => tl[a.id].start - tl[b.id].start).forEach((m, i, l) => { avants[m.id] = i ? tl[l[i - 1].id].end : 0; suites[m.id] = l[i + 1] ? tl[l[i + 1].id].start : 0; }));
     const H = 3600000;
     let lo = Math.min(...starts, ...ts.map(t => t.start)), hi = Math.max(...ts.map(t => t.end), lo + 4 * H);
     lo = Math.floor(lo / H) * H; hi = Math.ceil(hi / H) * H + H;   // une heure libre en bas pour poser un match à la suite
@@ -1433,12 +1512,12 @@
     const now = Date.now(), nowTop = now >= lo && now <= hi ? ((now - lo) / 60000) * AGD_PX : null;
     const dayTabs = days.length > 1 ? `<div class="agd-days" role="tablist">${days.map(d => `<button type="button" role="tab" data-agd-day="${d}" aria-selected="${d === agdDay}">${esc(new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }))}</button>`).join('')}</div>` : '';
     const keep = $('.agd-scroll'), sl = keep ? keep.scrollLeft : 0;
-    $('#sched').innerHTML = `${dayTabs}<div class="agd">
-      <div class="agd-scroll"><div class="agd-grid" style="--n:${S.courts.length}">
+    $('#sched').innerHTML = `${dayTabs}<div class="agd${unsched.length ? '' : ' agd-plein'}">
+      <div class="agd-scroll"><div class="agd-grid" style="--n:${S.courts.length};--agd-h:${60 * AGD_PX}px">
         <div class="agd-corner"></div>
         ${S.courts.map(c => { const items = placed.filter(m => m.court === c.id && inDay(m)); const last = items.length ? Math.max(...items.map(m => tl[m.id].end)) : 0; return `<div class="agd-h"><b>${esc(c.name)}</b><small>${items.length} match${items.length > 1 ? 's' : ''}${last ? ' · fin ~' + A.hhmm(last) : ''}</small></div>`; }).join('')}
         <div class="agd-hours" style="height:${height}px">${hours.map(t => `<span style="top:${((t - lo) / 60000) * AGD_PX}px">${A.hhmm(t)}</span>`).join('')}</div>
-        ${S.courts.map(c => `<div class="agd-col" data-court="${c.id}" style="height:${height}px">${placed.filter(m => m.court === c.id && inDay(m)).map(m => agdBlock(m, tl[m.id])).join('')}<div class="agd-drop" hidden></div></div>`).join('')}
+        ${S.courts.map(c => `<div class="agd-col" data-court="${c.id}" style="height:${height}px">${placed.filter(m => m.court === c.id && inDay(m)).map(m => agdBlock(m, tl[m.id], suites[m.id], avants[m.id])).join('')}<div class="agd-drop" hidden></div></div>`).join('')}
         ${nowTop != null ? `<div class="agd-now" style="top:calc(var(--agd-head) + ${nowTop}px)" data-lo="${lo}" aria-hidden="true"><i></i><span>${A.hhmm(now)}</span></div>` : ''}
       </div></div>
       <aside class="agd-side scol" data-court=""><div class="scol-h"><b>À programmer</b><small>${unsched.length} match(s) · glissez-les sur un terrain</small></div><div class="scol-b">${unsched.map(m => schedCard(m, tl, PS)).join('') || '<div class="drop-hint">Tout est programmé. Déposez ici un match à retirer de l’agenda.</div>'}</div></aside>
@@ -1568,6 +1647,7 @@
      IMPRESSIONS / EXPORTS
      ===================================================================== */
   const DOCS = [
+    ['convocations', 'Convocations', 'Heures de convocation, sans les matchs'],
     ['tableau', 'Tableau final', 'Arborescence du tableau, scores'],
     ['poules', 'Poules', 'Classements et résultats des poules'],
     ['qualifs', 'Qualifications', 'Tableau de qualification'],
@@ -1646,7 +1726,7 @@
   function showHelp() {
     openModal(() => `<span class="eyebrow">Aide</span><h3>Raccourcis clavier</h3>
       <table class="tbl"><tbody>
-      <tr><td><kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>7</kbd></td><td>Changer d'onglet</td></tr>
+      <tr><td><kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>8</kbd></td><td>Changer d'onglet</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Annuler la dernière action</td></tr>
       <tr><td><kbd>Entrée</kbd></td><td>Valider une inscription</td></tr>
       <tr><td><kbd>1</kbd>…<kbd>9</kbd> (pavé numérique)</td><td>Tirage au sort : retourner la carte portant ce numéro (plusieurs chiffres puis Entrée)</td></tr>
@@ -1662,7 +1742,7 @@
 
   document.addEventListener('keydown', e => {
     const inField = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-    if (e.altKey && /^[1-7]$/.test(e.key)) { e.preventDefault(); setTab(TABS[+e.key - 1]); return; }
+    if (e.altKey && /^[1-8]$/.test(e.key)) { e.preventDefault(); setTab(TABS[+e.key - 1]); return; }
     if (e.key === 'Escape' && modal) { closeModal(); return; }
     if (inField || !S) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); A.undo(); return; }

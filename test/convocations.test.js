@@ -1,0 +1,111 @@
+/* Convocations : tirage en deux étapes (03/12/2026). Étape 1 : heure du premier match, sans dévoiler les adversaires.
+   Étape 2 : placement dans le tableau, l'heure annoncée ne change jamais. */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const E = require('../public/js/engine.js');
+const { act, seeded, demoTournament } = require('./helpers.js');
+
+function tournoi(n, seed = 5, plus = 0) {
+  const T = demoTournament({ courts: 4, pairs: 16, draw: false, seed });
+  T.pairs = T.pairs.slice(0, n + plus);
+  act(T, 'tournament/update', { maxPairs: n, category: 'P100', formula: 'tf', drawMode: 'tmc', formatMain: 'D2', formatQuarter: '', formatSemi: '', formatFinal: '', formatClass: 'D2',
+    dateStart: '2030-06-01', startTime: '18:30', durations: Object.assign({}, E.DEFAULT_DUR, { D: 35 }) });
+  T.courts.forEach(c => { c.start = '18:30'; });
+  return T;
+}
+const premiers = T => {
+  const R = E.resolve(T), tl = E.timeline(T, R), h = {};
+  T.matches.forEach(m => { if (R[m.id].staticBye) return; [R[m.id].A, R[m.id].B].forEach(p => { if (p && (!h[p] || tl[m.id].start < h[p])) h[p] = tl[m.id].start; }); });
+  return h;
+};
+const heures = g => new Date(g.match).toTimeString().slice(0, 5) + '×' + g.ids.length;
+
+for (const [n, attendu] of [[8, ['18:30×8']], [10, ['18:30×8', '19:05×2']], [12, ['18:30×8', '19:05×4']], [14, ['18:30×8', '19:05×6']], [16, ['18:30×8', '19:05×8']]]) {
+  test(`${n} paires : ${attendu.length} convocation(s), l'heure annoncée est celle du premier match après le tirage`, () => {
+    for (let s = 1; s <= 20; s++) {
+      const T = tournoi(n, s), rand = seeded(s);
+      act(T, 'convoc/prepare', {}, rand);
+      const C = E.convocState(T);
+      assert.deepEqual(C.groupes.map(heures), attendu);
+      assert.equal(T.draw, null, 'le tableau n’est pas tiré');
+      act(T, s % 2 ? 'draw/create' : 'draw/prepare', { method: 'physical' }, rand);
+      if (!T.draw.built) act(T, 'draw/auto', {}, rand);
+      const h = premiers(T);
+      C.groupes.forEach(g => g.ids.forEach(id => assert.equal(h[id], g.match)));
+      // têtes de série respectées : TS1 en bas, TS2 en haut
+      const f = T.draw.sessions[0].fill, ids = T.convoc.entrants, S = T.draw.sessions[0].size;
+      assert.equal(f[S - 1], ids[0]); assert.equal(f[0], ids[1]);
+    }
+  });
+}
+
+test('étape 1 : le hasard répartit vraiment dans chaque chapeau, l’étape 2 garde des adversaires inconnus', () => {
+  const vus = new Set(), adv = new Set();
+  for (let s = 1; s <= 30; s++) {
+    const T = tournoi(16, 5), r = seeded(s);
+    act(T, 'convoc/prepare', {}, seeded(1));
+    vus.add(JSON.stringify(E.convocState((() => { const U = tournoi(16, 5); act(U, 'convoc/prepare', {}, r); return U; })()).groupes[0].ids));
+    act(T, 'draw/create', {}, seeded(s));
+    const R = E.resolve(T), m = T.matches.find(x => x.size === 16); adv.add(R[m.id].A + R[m.id].B);
+  }
+  assert.ok(vus.size > 10 && adv.size > 2);
+});
+
+test('forfait après convocation : remplaçante à la même place et à la même heure, tirage bloqué sinon', () => {
+  const T = tournoi(12, 5, 2);
+  act(T, 'convoc/prepare', {}, seeded(2));
+  const id = T.convoc.entrants[7], r = T.convoc.rot[id];
+  act(T, 'convoc/envoye', { r });
+  act(T, 'pair/withdraw', { id });
+  assert.deepEqual(E.convocState(T).forfaits, [id]);
+  assert.throws(() => act(T, 'draw/create', {}), /forfait/);
+  const neuf = E.selection(T).waiting[0].id;
+  act(T, 'convoc/replace', { oldId: id, newId: neuf });
+  const C = E.convocState(T);
+  assert.equal(T.convoc.entrants[7], neuf); assert.equal(T.convoc.rot[neuf], r);
+  assert.deepEqual(C.forfaits, []);
+  assert.deepEqual(C.groupes.find(g => g.r === r).envoye.manque, [neuf], 'à convoquer à part');
+  act(T, 'draw/create', {}, seeded(3));
+  assert.equal(premiers(T)[neuf], C.groupes.find(g => g.r === r).match);
+  assert.throws(() => act(T, 'convoc/reset'), /Annulez/);
+  // annuler le tirage garde les convocations
+  act(T, 'draw/reset');
+  assert.ok(T.convoc);
+  act(T, 'convoc/reset'); assert.equal(E.convocState(T), null);
+});
+
+test('tirage rapide : une carte renvoyée pour un chapeau fini ne retourne rien dans le suivant', () => {
+  const T = tournoi(16);
+  act(T, 'draw/prepare', { method: 'physical' }, seeded(1));
+  act(T, 'draw/flip', { n: 1, pot: 'tf:0' });
+  assert.throws(() => act(T, 'draw/flip', { n: 1, pot: 'tf:0' }), /déjà tiré/);
+  assert.equal(E.currentPot(T.draw).pot.next, 0);
+  act(T, 'draw/flip', { n: 1 });
+  assert.equal(E.currentPot(T.draw).index, 2, 'sans chapeau indiqué : comme avant');
+});
+
+test('effectif validé : une inscription de plus attend, une paire convoquée ne se supprime pas', () => {
+  const T = tournoi(12);
+  act(T, 'convoc/prepare', {}, seeded(2));
+  assert.throws(() => act(T, 'pair/remove', { id: T.convoc.entrants[0] }), /convoquée/);
+  assert.throws(() => act(T, 'convoc/replace', { oldId: T.convoc.entrants[0], newId: T.convoc.entrants[1] }), /attente/);
+  act(T, 'tournament/update', { maxPairs: 16 });
+  assert.equal(E.selection(T).main.length, 12);
+});
+
+test('terrains changés : convocations à refaire ; heure de début changée : heures suivies et signalées', () => {
+  const T = tournoi(14);
+  act(T, 'convoc/prepare', {}, seeded(2));
+  act(T, 'convoc/avance', { min: 20 });
+  act(T, 'convoc/envoye', { r: 0 });
+  let C = E.convocState(T);
+  assert.equal(C.groupes[0].match - C.groupes[0].convoc, 20 * 60000);
+  T.courts.forEach(c => { c.start = '19:00'; });
+  C = E.convocState(T);
+  assert.equal(C.perime, false); assert.equal(C.groupes[0].change, true);
+  act(T, 'court/remove', { id: T.courts[3].id });
+  C = E.convocState(T);
+  if (C.perime) assert.throws(() => act(T, 'draw/create', {}), /refaites/);
+  act(T, 'tournament/update', { formula: 'poules' });
+  assert.equal(E.convocState(T).perime, true);
+});

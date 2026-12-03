@@ -16,7 +16,7 @@
   const authQs = () => { const p = []; if (key) p.push('k=' + encodeURIComponent(key)); if (pin) p.push('pin=' + encodeURIComponent(pin)); return p.length ? '?' + p.join('&') : ''; };
   const authHeaders = () => ({ 'Content-Type': 'application/json', 'X-Pin': pin, 'X-Key': key });
 
-  App.LINGER = 4000;
+  App.LINGER = 800;
   App.key = key;
   App.setPin = v => { pin = v; try { localStorage.setItem(pinKey, v); } catch (e) {} };
   App.pin = () => pin;
@@ -31,10 +31,40 @@
   let queue = lsGet(qKey, []), serverState = null, statusFn = null;
   App.pending = () => queue.length;
   const notify = () => { statusFn && statusFn(App.connected); document.dispatchEvent(new CustomEvent('padelja-queue', { detail: queue.length })); };
+  /* Actions immédiates (cartes du tirage) : appliquées à l'écran au clic, envoyées au serveur derrière, dans l'ordre.
+     Chacune reste appliquée ici jusqu'à ce que l'état du serveur la contienne ; sans réseau, elle rejoint la file hors ligne. */
+  let rapides = [], envoi = null;
+  App.sendFast = function (type, payload) {
+    if (!serverState) return App.send(type, payload);
+    rapides.push({ action: { type, payload }, rev: 0 });
+    show(serverState);
+    if (!envoi) envoi = envoyerRapides().finally(() => { envoi = null; });
+    return Promise.resolve({ ok: true });
+  };
+  async function envoyerRapides() {
+    for (let x; (x = rapides.find(y => !y.rev));) {
+      let r = null;
+      try { r = await fetch(App.base + '/action', { method: 'POST', headers: authHeaders(), body: JSON.stringify(x.action) }); } catch (e) {}
+      if (!r || r.status >= 500) {          // réseau coupé : tout ce qui reste part dans la file hors ligne, dans l'ordre
+        const reste = rapides.filter(y => !y.rev);
+        rapides = rapides.filter(y => y.rev);
+        reste.forEach(y => queue.push(y.action)); lsSet(qKey, queue); notify();
+        App.toast && App.toast('Hors ligne : le tirage continue, envoi au retour du réseau', 'err');
+        return;
+      }
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) {                          // refusée : l'écran revient à l'état du serveur
+        rapides = rapides.filter(y => y !== x);
+        App.toast && App.toast(d.error || 'Erreur', 'err');
+        show(serverState);
+      } else { x.rev = d.rev || 1; rapides = rapides.filter(y => !y.rev || y.rev > (App.rev || 0)); }
+    }
+  }
   function show(state) {
     // état du serveur + actions encore en attente
     const s = JSON.parse(JSON.stringify(state));
     queue.forEach(a => { try { Engine.reduce(s, a); } catch (e) {} });
+    rapides.forEach(x => { try { Engine.reduce(s, x.action); } catch (e) {} });   // déjà reçue du serveur : refusée sans effet
     App.state = s;
     App.pairs = {}; s.pairs.forEach(p => { App.pairs[p.id] = p; });
     App.R = Engine.resolve(s);
@@ -81,6 +111,7 @@
         } else raw = { rev: d.rev, state: d.state };
         d.state = Engine.migrate(JSON.parse(JSON.stringify(raw.state)));
         serverState = d.state; App.rev = d.rev; App.canUndo = d.canUndo;
+        rapides = rapides.filter(x => !x.rev || x.rev > d.rev);
         lsSet(sKey, { rev: d.rev, state: d.state });
         App.connected = true; onStatus && onStatus(true);
         show(d.state);
@@ -92,6 +123,7 @@
   };
 
   App.send = async function (type, payload) {
+    if (envoi && type !== 'display/set') await envoi;   // les cartes déjà retournées passent d'abord
     const action = { type, payload };
     let r;
     try { r = await fetch(App.base + '/action', { method: 'POST', headers: authHeaders(), body: JSON.stringify(action) }); }
@@ -109,7 +141,7 @@
     return d;
   };
   App.check = () => fetch(App.base + '/action', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ type: 'noop' }) }).then(r => r.status);
-  App.undo = () => fetch(App.base + '/undo', { method: 'POST', headers: authHeaders() }).catch(() => { App.toast && App.toast('Hors ligne : « Annuler » sera possible au retour du réseau', 'err'); });
+  App.undo = async () => { if (envoi) await envoi; return fetch(App.base + '/undo', { method: 'POST', headers: authHeaders() }).catch(() => { App.toast && App.toast('Hors ligne : « Annuler » sera possible au retour du réseau', 'err'); }); };
   App.api = (url, opts) => fetch(url, Object.assign({ headers: authHeaders() }, opts || {})).then(r => r.json());
 
   /* ---------- noms ---------- */
@@ -206,11 +238,13 @@
   /* ---------- cartes du tirage au sort ---------- */
   App.potState = () => {
     const D = App.state && App.state.draw; if (!D) return null;
-    // la dernière carte d'un chapeau reste visible quelques secondes
-    if (D.last && Date.now() - D.last.at < App.LINGER) {
+    // la dernière carte d'un chapeau reste visible un instant (heure de cet appareil : celle du serveur peut différer)
+    const vue = D.last ? D.id + D.last.session + ':' + D.last.pos : '';
+    if (vue !== App._vue) { App._vue = vue; App._vueA = Date.now(); }
+    if (D.last && Date.now() - App._vueA < App.LINGER) {
       for (const s of D.sessions) for (let j = 0; j < s.pots.length; j++) {
         const p = s.pots[j];
-        if (p.cards.some(c => c.at === D.last.at && c.n === D.last.n) && p.next >= p.cards.length) return { session: s, pot: p, index: j, linger: D.last.at + App.LINGER - Date.now() };
+        if (p.cards.some(c => c.token === D.last.token) && p.next >= p.cards.length) return { session: s, pot: p, index: j, linger: App._vueA + App.LINGER - Date.now() };
       }
     }
     const cur = Engine.currentPot(D);
@@ -267,7 +301,7 @@
         buf += e.key; onBuffer && onBuffer(buf);
         clearTimeout(timer);
         const max = getMax();
-        if (+buf * 10 > max) commit(); else timer = setTimeout(commit, 900);
+        if (+buf * 10 > max) commit(); else timer = setTimeout(commit, 450);
         return true;
       }
       if (e.key === 'Enter' && buf) { e.preventDefault(); commit(); return true; }

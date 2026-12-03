@@ -211,6 +211,10 @@
       const inDraw = new Set(T.draw.entrants || []);
       main = T.pairs.filter(p => inDraw.has(p.id));
       waiting = active.filter(p => !inDraw.has(p.id));
+    } else if (T.convoc) {
+      const inC = new Set(T.convoc.entrants);
+      main = active.filter(p => inC.has(p.id));
+      waiting = active.filter(p => !inC.has(p.id));
     } else {
       const sorted = active.slice().sort(cat.selection === 'weight' ? byWeight : byDate);
       // les paires fictives ne prennent jamais la place d'une vraie : elles passent après toutes les vraies paires,
@@ -365,8 +369,11 @@
     opts = opts || {};
     const t = T.tournament;
     const sel = selection(T);
-    sel.main.forEach(p => { p.tie = rand(); });
-    const ordered = sel.main.slice().sort((a, b) => weightOf(a) - weightOf(b) || a.tie - b.tie);
+    if (!T.convoc) sel.main.forEach(p => { p.tie = rand(); });
+    const C = T.convoc || null;
+    if (C && sel.main.length !== C.entrants.length) throw new Error('Une paire convoquée a déclaré forfait : remplacez-la dans Convocations, ou refaites les convocations.');
+    // après les convocations, l'ordre des paires est celui de l'effectif validé (une remplaçante garde la place de la paire remplacée)
+    const ordered = C ? C.entrants.map(id => T.pairs.find(p => p.id === id)) : sel.main.slice().sort((a, b) => weightOf(a) - weightOf(b) || a.tie - b.tie);
     const N = ordered.length;
     if (N < 2) throw new Error('Il faut au moins 2 paires pour effectuer le tirage.');
     const ids = ordered.map(p => p.id);
@@ -375,7 +382,8 @@
     ids.forEach((id, i) => { D.seedNo[id] = i + 1; });
     if (P.formula === 'tf') {
       D.tee10 = N === 10 && !!scenarioPour(T, N);
-      D.sessions.push(bracketSession('tf', 'Tableau final', ids, D.tee10 ? 8 : opts.seeds, rand, null, D.tee10 ? 6 : 0));
+      D.sessions.push(bracketSession('tf', 'Tableau final', ids, D.tee10 ? 8 : C && C.seeds ? C.seeds : opts.seeds, rand, null, D.tee10 ? 6 : 0));
+      if (C) couperChapeaux(T, D.sessions[0], ids, rand);
     }
     if (P.formula === 'qualif_tf') {
       if (P.qualifPairs < P.Q + 1) throw new Error('Pas assez de paires pour les qualifications : réduisez le nombre d\'entrées directes.');
@@ -391,6 +399,106 @@
     return D;
   }
 
+  /* ---------------------------------------------------------------------
+     CONVOCATIONS — tirage en deux étapes (Baptiste, 03/12/2026), tableau direct seulement.
+     Étape 1 : l'effectif est validé ; dans chaque chapeau, le hasard répartit les paires entre les rotations où commence
+     leur premier match (le scénario, les terrains et les formats donnent ces rotations). On convoque sans dévoiler les matchs.
+     Étape 2 : le tirage place chaque paire dans le tableau, à l'intérieur de son chapeau et de sa rotation.
+     --------------------------------------------------------------------- */
+  // squelette du tableau pour n paires : heure du premier match de chaque place (places du 1er tour)
+  function squelette(T, n, seeds) {
+    if ((T.tournament.formula || 'tf') !== 'tf' || n < 2) return null;
+    const X = { tournament: JSON.parse(JSON.stringify(T.tournament)), courts: T.courts, draw: null, matches: [], poules: [], order: T.order || null,
+      pairs: Array.from({ length: n }, (_, i) => ({ id: 'px' + i, p1: { last: 'Paire', first: '', rank: String(i + 1) }, p2: { last: String(i + 1), first: '', rank: '0' }, registeredAt: '', withdrawn: false })) };
+    X.tournament.maxPairs = n;
+    let seed = 7; const rand = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    X.draw = prepareDraw(X, { seeds }, rand);
+    const pots = X.draw.sessions[0].pots.map(p => ({ label: p.label, hint: p.hint, positions: p.positions.slice() }));
+    while (currentPot(X.draw)) flipCard(X, null, rand);
+    if (!X.draw.built) buildAll(X);
+    autoSchedule(X);
+    const R = resolve(X), tl = timeline(X, R), tf = X.matches.filter(m => m.phase === 'TF');
+    const debut = {};
+    tf.filter(m => m.depth === 1).forEach(m => [0, 1].forEach(k => {
+      const pos = 2 * m.idx + k;
+      let x = m;
+      while (x && R[x.id].staticBye) { const y = x; x = tf.find(z => z.a === 1 && ((z.srcA && z.srcA.from === y.id && z.srcA.take === 'W') || (z.srcB && z.srcB.from === y.id && z.srcB.take === 'W'))); }
+      debut[pos] = x && tl[x.id] ? tl[x.id].start : null;
+    }));
+    const heures = [...new Set(Object.keys(debut).filter(k => X.draw.sessions[0].fill[k] !== 'BYE').map(k => debut[k]))].sort((a, b) => a - b);
+    const rot = {}; Object.keys(debut).forEach(k => { rot[k] = heures.indexOf(debut[k]); });
+    return { pots, rot, heures };
+  }
+  function convocPossible(T) {
+    if ((T.tournament.formula || 'tf') !== 'tf') return 'Les convocations en deux étapes concernent le tableau final direct.';
+    if (!T.courts.length) return 'Ajoutez au moins un terrain.';
+    if (!T.convoc && selection(T).main.length < 2) return 'Il faut au moins 2 paires.';
+    return '';
+  }
+  // avant validation : combien de paires à quelle heure
+  function apercuConvoc(T) {
+    const n = selection(T).main.length; if (n < 2) return null;
+    let sq = null; try { sq = squelette(T, n); } catch (e) {}
+    if (!sq) return null;
+    const pos = sq.pots.flatMap(p => p.positions);
+    return { n, groupes: sq.heures.map((h, r) => ({ match: h, nb: pos.filter(x => sq.rot[x] === r).length })), scenario: scenarioPour(T, n) };
+  }
+  function prepareConvoc(T, opts, rand) {
+    rand = rand || Math.random;
+    if (T.draw) throw new Error('Le tirage est déjà fait : annulez-le pour refaire les convocations.');
+    const non = convocPossible(T); if (non) throw new Error(non);
+    delete T.convoc;
+    const main = selection(T).main;
+    main.forEach(p => { p.tie = rand(); });
+    const ids = main.slice().sort((a, b) => weightOf(a) - weightOf(b) || a.tie - b.tie).map(p => p.id);
+    const seeds = opts && opts.seeds ? +opts.seeds : undefined;
+    const sq = squelette(T, ids.length, seeds);
+    const rot = {}; let i = 0;
+    sq.pots.forEach(p => { shuffle(ids.slice(i, i + p.positions.length), rand).forEach((id, k) => { rot[id] = sq.rot[p.positions[k]]; }); i += p.positions.length; });
+    T.convoc = { id: uid('v'), at: Date.now(), entrants: ids, seeds: seeds || null, rot, avance: T.tournament.convocAvance == null ? 15 : +T.tournament.convocAvance, envoye: {}, forme: formeConvoc(sq) };
+    return T.convoc;
+  }
+  // forme des convocations : combien de paires de chaque chapeau dans chaque rotation
+  const formeConvoc = sq => sq.pots.map(p => p.positions.map(x => sq.rot[x]).sort((a, b) => a - b).join('')).join('|');
+  /* état des convocations : groupes par heure, paires à remplacer, raisons de refaire */
+  function convocState(T) {
+    const C = T.convoc; if (!C) return null;
+    const vivants = new Set(T.pairs.filter(p => !p.withdrawn).map(p => p.id));
+    const forfaits = C.entrants.filter(id => !vivants.has(id));
+    let sq = null; try { sq = squelette(T, C.entrants.length, C.seeds || undefined); } catch (e) {}
+    const perime = !sq || formeConvoc(sq) !== C.forme;
+    const groupes = sq && !perime ? sq.heures.map((h, r) => ({ r, match: h, convoc: h - C.avance * MIN, ids: C.entrants.filter(id => C.rot[id] === r), envoye: C.envoye[r] || null,
+      change: !!(C.envoye[r] && C.envoye[r].heure !== h - C.avance * MIN) })) : [];
+    return { groupes, forfaits, perime, avance: C.avance, n: C.entrants.length };
+  }
+  function remplacerConvoc(T, oldId, newId) {
+    const C = T.convoc, neuf = T.pairs.find(x => x.id === newId);
+    if (!C || !C.entrants.includes(oldId)) throw new Error('Cette paire n\'est pas convoquée.');
+    if (!neuf || neuf.withdrawn || C.entrants.includes(newId)) throw new Error('Choisissez une paire de la liste d\'attente.');
+    C.entrants = C.entrants.map(x => (x === oldId ? newId : x));
+    C.rot[newId] = C.rot[oldId]; delete C.rot[oldId];
+    const old = T.pairs.find(x => x.id === oldId); if (old) { old.withdrawn = true; neuf.tie = old.tie; }
+    // la remplaçante n'a pas reçu la convocation de son groupe
+    if (T.convoc.envoye[C.rot[newId]]) (T.convoc.envoye[C.rot[newId]].manque = T.convoc.envoye[C.rot[newId]].manque || []).push(newId);
+  }
+  // coupe les chapeaux de l'étape 2 par rotation
+  function couperChapeaux(T, sess, ids, rand) {
+    const C = T.convoc, sq = squelette(T, ids.length, C.seeds || undefined);
+    if (!sq || formeConvoc(sq) !== C.forme) throw new Error('Le scénario, les terrains ou les formats ont changé depuis les convocations : refaites-les.');
+    const pots = []; let i = 0;
+    sess.pots.forEach(p => {
+      const tokens = ids.slice(i, i + p.positions.length); i += p.positions.length;
+      const rots = [...new Set(p.positions.map(x => sq.rot[x]))].sort((a, b) => a - b);
+      rots.forEach(r => {
+        const tk = tokens.filter(id => C.rot[id] === r), pos = p.positions.filter(x => sq.rot[x] === r);
+        if (tk.length !== pos.length) throw new Error('Les convocations ne correspondent plus au tableau : refaites-les.');
+        const q = makePot(p.label + (rots.length > 1 ? ' · rotation ' + (r + 1) : ''), pos, tk, rand, rots.length > 1 ? 'Places de la rotation ' + (r + 1) : p.hint);
+        pots.push(q);
+      });
+    });
+    sess.pots = pots;
+  }
+
   function currentPot(D) {
     if (!D) return null;
     for (const s of D.sessions) {
@@ -400,10 +508,12 @@
     return null;
   }
 
-  function flipCard(T, n, rand) {
+  function flipCard(T, n, rand, chapeau) {
     const D = T.draw; const cur = currentPot(D);
     if (!cur) throw new Error('Le tirage est terminé.');
     const { session, pot } = cur;
+    // carte envoyée pour un chapeau déjà fini (double clic, renvoi) : refusée, elle ne touche pas le chapeau suivant
+    if (chapeau && chapeau !== session.key + ':' + cur.index) throw new Error('Ce chapeau est déjà tiré.');
     let card;
     if (n == null) { const left = pot.cards.filter(c => !c.pos && c.pos !== 0); card = left[Math.floor((rand || Math.random)() * left.length)]; }
     else card = pot.cards.find(c => c.n === +n);
@@ -1334,6 +1444,7 @@
     (T.poules || []).forEach(p => { p.pairs = p.pairs.map(x => (x === oldId ? newId : x)); });
     T.matches.forEach(m => { ['srcA', 'srcB'].forEach(k => { if (m[k] && m[k].pair === oldId) m[k] = { pair: newId }; }); });
     const old = T.pairs.find(x => x.id === oldId); if (old) old.withdrawn = true;
+    if (T.convoc && T.convoc.entrants.includes(oldId)) { const C = T.convoc; C.entrants = C.entrants.map(x => (x === oldId ? newId : x)); C.rot[newId] = C.rot[oldId]; delete C.rot[oldId]; }
   }
 
   function reduce(T, action, rand) {
@@ -1364,10 +1475,22 @@
       case 'pairs/import': (p.list || []).forEach(x => T.pairs.push(Object.assign({ id: uid('p'), withdrawn: false, wc: false, note: '' }, x))); break;
       case 'pair/update': { const pr = T.pairs.find(x => x.id === p.id); if (pr) deepAssign(pr, p.fields); break; }
       case 'pair/remove':
+        if (T.convoc && !T.draw && T.convoc.entrants.includes(p.id)) throw new Error('Paire convoquée : déclarez-la forfait, puis remplacez-la dans Convocations.');
         if (T.draw && T.draw.entrants.includes(p.id)) throw new Error('Paire engagée dans le tirage : utilisez « Remplacer » ou un WO.');
         T.pairs = T.pairs.filter(x => x.id !== p.id); break;
       case 'pair/withdraw': { const pr = T.pairs.find(x => x.id === p.id); if (pr) pr.withdrawn = p.value !== false; break; }
 
+      case 'convoc/prepare': prepareConvoc(T, p, rand); break;
+      case 'convoc/reset': if (T.draw) throw new Error('Annulez d\'abord le tirage.'); T.convoc = null; break;
+      case 'convoc/replace': if (T.draw) throw new Error('Le tirage est fait : utilisez « Remplacer » dans le tableau.'); remplacerConvoc(T, p.oldId, p.newId); break;
+      case 'convoc/avance': { const v = Math.max(0, Math.min(180, Math.round(+p.min || 0))); T.tournament.convocAvance = v; if (T.convoc) T.convoc.avance = v; break; }
+      case 'convoc/envoye': {   // le juge-arbitre note qu'un groupe est convoqué (heure gardée : un changement se voit)
+        if (!T.convoc) break;
+        if (p.value === false) { delete T.convoc.envoye[p.r]; break; }
+        const g = convocState(T).groupes.find(x => x.r === +p.r);
+        if (g) T.convoc.envoye[g.r] = { at: now, heure: g.convoc };
+        break;
+      }
       case 'draw/prepare':
         T.draw = prepareDraw(T, p, rand); T.matches = []; T.poules = [];
         if (T.draw.sessions.every(s => s.done)) { buildAll(T); autoSchedule(T); }
@@ -1378,16 +1501,17 @@
         if (!T.draw.built) buildAll(T);
         autoSchedule(T);
         break;
-      case 'draw/flip': flipCard(T, p.n, rand); if (T.draw.built && !T.matches.some(m => m.court)) autoSchedule(T); break;
+      case 'draw/flip': flipCard(T, p.n, rand, p.pot); if (T.draw.built && !T.matches.some(m => m.court)) autoSchedule(T); break;
       case 'draw/flipRandom': flipCard(T, null, rand); if (T.draw.built && !T.matches.some(m => m.court)) autoSchedule(T); break;
       case 'draw/auto': while (currentPot(T.draw)) flipCard(T, null, rand); if (!T.draw.built) buildAll(T); if (!T.matches.some(m => m.court)) autoSchedule(T); break;
-      case 'draw/reset': T.draw = null; T.matches = []; T.poules = []; T.pairs.forEach(x => { delete x.tie; }); break;
+      case 'draw/reset': T.draw = null; T.matches = []; T.poules = []; if (!T.convoc) T.pairs.forEach(x => { delete x.tie; }); break;
       case 'tournament/reset':
         if (p.level === 'scores') T.matches.forEach(m => Object.assign(m, { points: [], manual: null, wo: null, status: 'pending', startedAt: null, endedAt: null }));
-        if (p.level === 'draw' || p.level === 'all') { T.draw = null; T.matches = []; T.poules = []; T.pairs.forEach(x => { delete x.tie; }); }
+        if (p.level === 'draw' || p.level === 'all') { T.draw = null; T.convoc = null; T.matches = []; T.poules = []; T.pairs.forEach(x => { delete x.tie; }); }
         if (p.level === 'all') T.pairs = [];
         break;
       case 'pairs/fictifs': {   // complète avec des paires fictives, sans toucher à aucune paire ni réglage
+        if (T.convoc) throw new Error('L\'effectif est validé : annulez les convocations avant de compléter les inscriptions.');
         if (T.draw) throw new Error('Le tirage est fait : annulez-le avant de compléter les inscriptions.');
         const n = fictifsMissing(T);
         if (!n) throw new Error('Le tableau est déjà complet.');
@@ -1402,6 +1526,7 @@
       }
       case 'pairs/fictifs/remove':   // retire seulement les paires fictives, avant le tirage
         if (T.draw && T.pairs.some(x => isFictif(x) && T.draw.entrants.includes(x.id))) throw new Error('Des paires fictives sont dans le tirage : annulez le tirage, retirez-les, puis refaites le tirage.');
+        if (T.convoc && T.pairs.some(x => isFictif(x) && T.convoc.entrants.includes(x.id))) throw new Error('Des paires fictives sont convoquées : annulez les convocations, puis retirez-les.');
         T.pairs = T.pairs.filter(x => !isFictif(x)); break;
       case 'tournament/setClosed':
         if (p.closed && hasFictifs(T)) throw new Error('Clôture impossible : des joueurs fictifs sont encore inscrits. Retirez-les (annulez d’abord le tirage s’il est fait).');
@@ -1541,7 +1666,7 @@
   return {
     FORMATS, FORMAT_KEYS, CATEGORIES, FORMULAS, PRESETS, TEMPLATE_FIELDS, templateFromState, PROFILE_FIELDS, profileFromState, applyProfile, pointsFor, liveStandings, REST, DEFAULT_DUR, ROUND_NAMES, ROUND_SHORT, RAM_COLORS, DEFAULT_LOOK, LOOK_FONTS,
     computeScore, pointFlags, pointLabels, setsText, scoreText, winnerScoreText, manualToSets,
-    weightOf, weightLabel, rankOf, isPair, isFictif, hasFictifs, fictifsMissing, tokenLabel, selection, plan, restChecks, SCENARIOS, scenarioOf, scenarioPour, pouleSizes, seedOrder, nextPow2, defaultSeeds,
+    weightOf, weightLabel, rankOf, isPair, isFictif, hasFictifs, fictifsMissing, tokenLabel, selection, plan, restChecks, convocState, convocPossible, apercuConvoc, SCENARIOS, scenarioOf, scenarioPour, pouleSizes, seedOrder, nextPow2, defaultSeeds,
     prepareDraw, currentPot, sessionSlots, posLabel, buildAll, matchLabel, formatOf,
     resolve, pouleStandings, standings, finalResults, matchKey, orderedMatches, orderIssues, previewStructure, timeline, autoSchedule, depsOf, pairsStatus, dayChecks, restMsAfter,
     checkRules, initialState, migrate, reduce, localNow, diffState, applyDiff

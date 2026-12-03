@@ -333,7 +333,8 @@ async function accessFor(u) {
   accessCache.set(u.id, { at: Date.now(), a });
   return a;
 }
-const accessOfOwner = async id => accessFor(await store.getUser(id));
+// droit du propriétaire gardé 60 s : sans cela, chaque point et chaque carte du tirage attendaient la base
+const accessOfOwner = async id => { const c = accessCache.get(id); return c && Date.now() - c.at < 60000 ? c.a : accessFor(await store.getUser(id)); };
 
 /* compte de la session : gardé 20 s en mémoire (chaque page et chaque appel n'interroge plus la base),
    oublié dès que le compte est enregistré ou supprimé */

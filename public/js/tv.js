@@ -57,7 +57,8 @@
   setInterval(() => { $('#clock').textContent = A.hhmm(Date.now()); }, 1000);
 
   // tirage au sort : clavier (pavé numérique) aussi depuis la fenêtre TV
-  const keys = A.cardKeys(() => { const c = S && E.currentPot(S.draw); return c ? c.pot.cards.length : 0; }, n => A.send('draw/flip', { n }).catch(() => {}),
+  const tirer = n => { const c = S && E.currentPot(S.draw), k = c && c.pot.cards.find(x => x.n === +n); if (k && k.pos == null) A.sendFast('draw/flip', { n: +n, pot: c.session.key + ':' + c.index }); };
+  const keys = A.cardKeys(() => { const c = S && E.currentPot(S.draw); return c ? c.pot.cards.length : 0; }, n => tirer(n),
     b => { const d = $('#dBufTv'); if (d) d.textContent = b ? 'Carte n° ' + b : ''; });
   document.addEventListener('keydown', e => { if (view === 'draw' && S && E.currentPot(S.draw)) keys(e); });
 
@@ -366,11 +367,12 @@
       const done = q.filter(m => R[m.id].state === 'done');
       return { c, last: done[done.length - 1], todo: q.filter(m => R[m.id].state !== 'done').slice(0, 5) };
     });
+    const unDernier = cols.some(x => x.last);   // ligne « Dernier » réservée partout : les matchs partent à la même hauteur
     const sig = 'sch:' + cols.map(x => x.c.id + x.c.name + (x.c.logo || '') + '|' + (x.last ? x.last.id : '') + '|' + x.todo.map(m => m.id + R[m.id].state).join(',')).join(';');
     keyed(el, sig, () => cols.map(({ c, last, todo }) => `
       <div class="scol">
         <div class="scol-h"><span>${esc(c.name)}</span>${c.logo ? `<img class="c-logo" src="${esc(c.logo)}" alt="">` : ''}</div>
-        ${last ? `<div class="sres"><span>Dernier :</span> <b data-k="${last.id}rw"></b> <i data-k="${last.id}rs"></i></div>` : ''}
+        ${last ? `<div class="sres"><span>Dernier :</span> <b data-k="${last.id}rw"></b> <i data-k="${last.id}rs"></i></div>` : unDernier ? '<div class="sres">&nbsp;</div>' : ''}
         ${todo.map((m, i) => `
           <div class="smatch ${i === 0 ? 'first' : ''}" data-c="${m.id}" data-base="smatch ${i === 0 ? 'first' : ''}">
             <div class="sm-top"><span class="sm-time" data-h="${m.id}tm"></span><span class="sm-round">${esc(E.matchLabel(m))} · ${R[m.id].fk}</span></div>
@@ -552,7 +554,7 @@
     if ($('#dPot').dataset.h !== potHtml) { $('#dPot').innerHTML = potHtml; $('#dPot').dataset.h = potHtml; $('#dPot').classList.remove('slide'); void $('#dPot').offsetWidth; $('#dPot').classList.add('slide'); }
     const left = pot.cards.length - pot.next;
     $('#dHint').textContent = `${pot.hint ? pot.hint + ' — ' : ''}${left} carte${left > 1 ? 's' : ''} face cachée`;
-    A.renderPot($('#potTv'), { width: 1180, height: 600, maxW: 250, gap: 26, onFlip: n => A.send('draw/flip', { n }).catch(() => {}), onRefresh: () => S && update() });
+    A.renderPot($('#potTv'), { width: 1180, height: 600, maxW: 250, gap: 26, onFlip: n => tirer(n), onRefresh: () => S && update() });
     const side = resultHtml(session, D);
     const sd = $('#dSide'); if (sd.dataset.h !== side) { sd.innerHTML = side; sd.dataset.h = side; }
   }

@@ -157,7 +157,7 @@ test('JA : démo, chaque onglet de l’éditeur, TV, overlay et impression sans 
   const { page, errors } = await openPage(ctx, JA + '/demo');
   const id = new URL(page.url()).pathname.split('/')[2];
   assert.ok(id, 'la démo n’a pas créé de tournoi');
-  for (const t of ['tournoi', 'inscriptions', 'tirage', 'tableaux', 'programmation', 'direct', 'diffusion']) {
+  for (const t of ['tournoi', 'inscriptions', 'convocations', 'tirage', 'tableaux', 'programmation', 'direct', 'diffusion']) {
     await page.locator(`[data-tab="${t}"]`).first().click();
     await page.waitForTimeout(300);
   }
@@ -2558,7 +2558,7 @@ test('Lisibilité : aucun texte sous 12 px dans /Buvette, /Dojo et /Pista (tél�
     // /Pista : chaque section de l'éditeur, puis les pages du compte
     await page.goto(JA + '/demo');
     await page.waitForSelector('#nav [data-tab]', { state: 'attached' });
-    for (const t of ['tournoi', 'inscriptions', 'tirage', 'tableaux', 'programmation', 'direct', 'diffusion']) {
+    for (const t of ['tournoi', 'inscriptions', 'convocations', 'tirage', 'tableaux', 'programmation', 'direct', 'diffusion']) {
       await page.evaluate(t => document.querySelector(`#nav [data-tab="${t}"]`).click(), t);
       await page.waitForTimeout(250);
       await note('JA ' + t);
@@ -2597,7 +2597,7 @@ test('JA : style du socle (ds.css + pista.css) sans erreur, sans débordement à
     for (const p of ['/dashboard', '/app', '/calendrier', '/joueurs', '/statistiques', '/profil', '/t/' + id]) {
       const o = await openPage(ctx, JA + p);
       await assertZoomAllowed(o.page);
-      const vues = p.startsWith('/t/') ? ['tournoi', 'inscriptions', 'tirage', 'tableaux', 'programmation', 'direct', 'diffusion'] : [''];
+      const vues = p.startsWith('/t/') ? ['tournoi', 'inscriptions', 'convocations', 'tirage', 'tableaux', 'programmation', 'direct', 'diffusion'] : [''];
       for (const v of vues) {
         if (v) { await o.page.evaluate(v => document.querySelector(`#nav [data-tab="${v}"]`).click(), v); await o.page.waitForTimeout(250); }
         const quoi = `${nom} ${p}${v ? ' › ' + v : ''}`;
@@ -2613,7 +2613,7 @@ test('JA : style du socle (ds.css + pista.css) sans erreur, sans débordement à
         if (p.startsWith('/t/')) {
           // sélecteur « Section ▾ » : il ouvre la fenêtre du bas, une ligne choisie change de section
           await o.page.click('#psSec');
-          assert.equal(await o.page.locator('#psSecs [data-sec-tab]').count(), 7, 'les 7 sections du tournoi');
+          assert.equal(await o.page.locator('#psSecs [data-sec-tab]').count(), 8, 'les 8 sections du tournoi');
           await o.page.click('#psSecs [data-sec-tab="tableaux"]');
           assert.ok(await o.page.evaluate(() => document.getElementById('psSecs').hidden && document.getElementById('tab-tableaux').classList.contains('on')), 'la section choisie s’ouvre');
           assert.match(await o.page.textContent('#psSec'), /Tableaux/);
