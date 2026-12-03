@@ -21,6 +21,7 @@ Dernière mise à jour : 03/12/2026.
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
 ## Fait le 03/12 (mis en ligne)
+- /Pista, suivi des convocations présenté comme l’appel de /Dojo : boutons Envoyée / Acceptée par paire, par groupe et pour toutes (cvBtns, cvLot) ; maintenir et glisser à la souris note plusieurs paires. Remplace la sélection par cases.
 - /Pista, Convocations : suivi par paire (T.convoc.suivi, action convoc/suivi : à envoyer, envoyée, acceptée) ; sélection au clic, en glissant la souris, avec Maj, par groupe ou toutes ; état repris dans Inscriptions. L’ancien suivi par groupe (T.convoc.envoye) reste lu.
 - /Pista, bouton « E-mails et contacts » (Inscriptions et Convocations) : copie des e-mails, fichier Google Contacts (E.contactsDe, E.googleCsv : numéros en +33, libellé au nom du tournoi) pour les paires retenues, la liste d’attente ou tous.
 - /Pista : le repos obligatoire n'entre plus dans les horaires (timeline, autoSchedule) et ne demande plus de confirmation au lancement ; il reste signalé (fenêtre du match, Direct & repos) et E.restChecks garde les heures réelles des repos écourtés.

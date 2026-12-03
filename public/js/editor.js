@@ -848,41 +848,48 @@
   /* suivi des convocations : à envoyer, envoyée, acceptée, paire par paire ou sur une sélection */
   const CV_NOMS = { '': 'À envoyer', envoyee: 'Envoyée', acceptee: 'Acceptée' };
   const cvTag = x => (x.change ? '<span class="tag pink">Heure changée</span>' : '') + `<span class="tag${x.etat ? ' cv-' + x.etat : ''}">${CV_NOMS[x.etat]}</span>`;
-  const cvSel = new Set();
-  let cvDrag = null, cvDernier = null;
-  function cvPeindre() {
-    const el = $('#convocPanel'), l = $$('[data-cvp]', el);
-    l.forEach(x => { const on = cvSel.has(x.dataset.cvp); x.classList.toggle('sel', on); $('.cv-chk', x).setAttribute('aria-checked', on); });
-    const n = cvSel.size, tout = $('#cvAll', el); if (!tout) return;
-    tout.textContent = n && n === l.length ? 'Tout désélectionner' : 'Tout sélectionner';
-    $('#cvNb', el).textContent = n ? `${n} paire${n > 1 ? 's' : ''} sélectionnée${n > 1 ? 's' : ''}` : 'Cliquez sur les paires, ou glissez la souris pour en prendre plusieurs';
-    $$('[data-cvetat]', el).forEach(b => b.disabled = !n);
-    $$('[data-cvgrp]', el).forEach(b => { const p = $$('[data-cvp]', b.closest('.cvc')); b.textContent = p.length && p.every(x => cvSel.has(x.dataset.cvp)) ? 'Désélectionner le groupe' : 'Sélectionner le groupe'; });
+  const CV_PIC = { envoyee: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>', get acceptee() { return PSI_COCHE; } };
+  /* deux boutons, comme l'appel d'une séance de /Dojo ; attr : la paire, le groupe ou toutes */
+  const cvBtns = (attr, etat, nom) => `<span class="cv-b" role="group" aria-label="Convocation : ${esc(nom)}">${['envoyee', 'acceptee'].map(k => `<button type="button" class="${etat === k ? 'on ' + k : ''}" ${attr} data-cvk="${k}" aria-pressed="${etat === k}" aria-label="${CV_NOMS[k]} : ${esc(nom)}">${CV_PIC[k]}<span>${CV_NOMS[k]}</span></button>`).join('')}</span>`;
+  /* état commun d'un ensemble de paires ('' si elles diffèrent) */
+  const cvCommun = (C, ids) => (ids.length && ids.every(id => C.suivi[id].etat === C.suivi[ids[0]].etat) ? C.suivi[ids[0]].etat : '');
+  /* plusieurs paires : « Envoyée » ne reprend pas celles qui ont accepté ; retoucher un bouton déjà plein revient en arrière */
+  function cvLot(ids, k) {
+    const x = E.convocState(S).suivi, l = ids.filter(id => x[id] && (k === 'envoyee' ? !x[id].etat || (x[id].etat === k && x[id].change) : x[id].etat !== k));
+    if (l.length) return send('convoc/suivi', { ids: l, etat: k });
+    const r = ids.filter(id => x[id] && x[id].etat === k);
+    if (r.length) send('convoc/suivi', { ids: r, etat: k === 'acceptee' ? 'envoyee' : '' });
   }
-  function cvNoter(ids, etat) { cvSel.clear(); cvPeindre(); if (ids.length) send('convoc/suivi', { ids, etat }); }
+  /* une paire : un second appui sur le bouton allumé revient à l'état d'avant (sauf heure changée : la paire est prévenue à nouveau) */
+  function cvSuivant(id, k) {
+    const x = E.convocState(S).suivi[id]; if (!x) return null;
+    return x.etat === k && !(k === 'envoyee' && x.change) ? (k === 'acceptee' ? 'envoyee' : '') : k;
+  }
+  let cvDrag = null;   // souris : maintenir un bouton et glisser sur les paires suivantes
+  function cvPeindre() { $$('[data-cvp]', $('#convocPanel')).forEach(x => x.classList.toggle('sel', !!cvDrag && cvDrag.ids.length > 1 && cvDrag.ids.includes(x.dataset.cvp))); }
   function cvBrancher(el) {
     const l = $$('[data-cvp]', el), ids = l.map(x => x.dataset.cvp);
-    [...cvSel].forEach(id => ids.includes(id) || cvSel.delete(id));
-    const mettre = (id, on) => { if (on) cvSel.add(id); else cvSel.delete(id); };
-    const basculer = (id, maj) => {
-      const a = ids.indexOf(cvDernier), b = ids.indexOf(id), on = !cvSel.has(id);
-      if (maj && a >= 0) ids.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(x => cvSel.add(x)); else mettre(id, on);
-      cvDernier = id; cvPeindre(); return on;
-    };
-    l.forEach(x => {
-      const id = x.dataset.cvp, libre = e => !e.target.closest('a, [data-cvtag]');
-      // souris : un clic choisit, glisser étend, Maj étend depuis la dernière ; doigt et clavier : un appui choisit
-      x.onpointerdown = e => { if (e.pointerType !== 'mouse' || e.button || !libre(e)) return; e.preventDefault(); cvDrag = { id, on: basculer(id, e.shiftKey) }; };
-      x.onpointerenter = e => { if (cvDrag && e.buttons & 1) { const a = ids.indexOf(cvDrag.id), b = ids.indexOf(id); ids.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(k => mettre(k, cvDrag.on)); cvDernier = id; cvPeindre(); } };
-      x.onclick = e => { if (!libre(e) || (e.pointerType === 'mouse' && e.detail)) return; basculer(id, e.shiftKey); };
+    l.forEach(x => { x.onpointerenter = e => {
+      if (!cvDrag || !(e.buttons & 1)) return;
+      const a = ids.indexOf(cvDrag.id), b = ids.indexOf(x.dataset.cvp); if (a < 0) return;
+      cvDrag.ids = ids.slice(Math.min(a, b), Math.max(a, b) + 1); cvPeindre();
+    }; });
+    $$('[data-cvone]', el).forEach(b => {
+      const id = b.dataset.cvone, k = b.dataset.cvk;
+      b.onpointerdown = e => { if (e.pointerType === 'mouse' && !e.button) cvDrag = { id, ids: [id], etat: cvSuivant(id, k) }; };
+      b.onclick = () => { const v = cvSuivant(id, k); if (v !== null) send('convoc/suivi', { ids: [id], etat: v }); };
     });
-    $$('[data-cvtag]', el).forEach(b => b.onclick = () => psMenu(b, Object.keys(CV_NOMS).map(k => [CV_NOMS[k], b.dataset.v === k ? PSI_COCHE : '', () => cvNoter([b.dataset.cvtag], k)])));
-    $$('[data-cvgrp]', el).forEach(b => b.onclick = () => { const p = $$('[data-cvp]', b.closest('.cvc')).map(x => x.dataset.cvp), tous = p.every(i => cvSel.has(i)); p.forEach(i => mettre(i, !tous)); cvPeindre(); });
-    $('#cvAll', el).onclick = () => { const tous = cvSel.size === ids.length; ids.forEach(i => mettre(i, !tous)); cvPeindre(); };
-    $$('[data-cvetat]', el).forEach(b => b.onclick = () => cvNoter([...cvSel], b.dataset.cvetat));
-    cvPeindre();
+    $$('[data-cvgrp]', el).forEach(b => b.onclick = () => cvLot($$('[data-cvp]', b.closest('.cvc')).map(x => x.dataset.cvp), b.dataset.cvk));
+    $$('[data-cvall]', el).forEach(b => b.onclick = () => cvLot(ids, b.dataset.cvk));
   }
-  addEventListener('pointerup', () => { cvDrag = null; });
+  addEventListener('pointerup', () => {
+    const d = cvDrag; cvDrag = null; if (!d) return;
+    cvPeindre();
+    if (d.ids.length < 2 || d.etat === null) return;   // une seule paire : le clic suffit
+    const x = E.convocState(S).suivi, l = d.ids.filter(id => x[id] && (id === d.id || d.etat !== 'envoyee' || x[id].etat !== 'acceptee'));
+    send('convoc/suivi', { ids: l, etat: d.etat });
+  });
+  addEventListener('pointercancel', () => { cvDrag = null; cvPeindre(); });
   function renderConvoc() {
     const el = $('#convocPanel'), C = E.convocState(S), D = S.draw;
     if (el.contains(document.activeElement) && /^(INPUT|SELECT)$/.test(document.activeElement.tagName)) return;
@@ -908,14 +915,15 @@
     el.innerHTML = `<div class="card"><div class="row-between"><div><span class="eyebrow">Étape 1 du tirage · effectif validé</span><h3>${C.n} paires, ${C.groupes.length} convocation${C.groupes.length > 1 ? 's' : ''}</h3></div>
         <label class="cv-av">Arriver avant le match (min)<input type="number" min="0" max="180" step="5" id="cvAv" value="${C.avance}"></label></div>
       ${alertes}
-      ${C.groupes.length ? `<div class="cv-bar"><div><b>${nbEtat('envoyee') + nbEtat('acceptee')} / ${vivantes.length}</b> envoyées · <b>${nbEtat('acceptee')} / ${vivantes.length}</b> acceptées<small id="cvNb"></small></div>
-        <div class="btns"><button type="button" class="ghost" id="cvAll">Tout sélectionner</button><button type="button" data-cvetat="envoyee">Convocation envoyée</button><button type="button" data-cvetat="acceptee">Convocation acceptée</button><button type="button" class="ghost" data-cvetat="">À envoyer</button></div></div>` : ''}
+      ${C.groupes.length ? `<div class="cv-bar"><div><b>${nbEtat('envoyee') + nbEtat('acceptee')} / ${vivantes.length}</b> envoyées · <b>${nbEtat('acceptee')} / ${vivantes.length}</b> acceptées<small class="cv-aide">Souris : maintenez un bouton et glissez pour noter plusieurs paires</small></div>
+        <div class="cv-tt"><b>Toutes</b>${cvBtns('data-cvall', cvCommun(C, vivantes), 'toutes les paires')}</div></div>` : ''}
       <div class="cvl">${C.groupes.map(g => {
         const viv = g.ids.filter(id => !C.forfaits.includes(id)), ok = viv.filter(id => C.suivi[id].etat === 'acceptee').length, env = viv.filter(id => C.suivi[id].etat).length;
         return `<section class="cvc"><div class="cvc-h"><div><b>${hFr(g.convoc)}</b><span>premier match à ${hFr(g.match)} · rotation ${g.r + 1} · ${g.ids.length} paires</span></div>
           <span class="tag${viv.length && ok === viv.length ? ' cv-acceptee' : ''}">${ok ? `${ok} / ${viv.length} acceptée${ok > 1 ? 's' : ''}` : `${env} / ${viv.length} envoyée${env > 1 ? 's' : ''}`}</span></div>
-          <ul>${triNoms(g.ids).map(id => (C.forfaits.includes(id) ? `<li>${esc(nomsPaire(id))} <span class="tag">Forfait</span></li>` : `<li class="cv-p" data-cvp="${id}"><button type="button" class="cv-chk" role="checkbox" aria-checked="false" aria-label="Choisir ${esc(nomsPaire(id))}">${PSI_COCHE}</button><div>${esc(nomsPaire(id))}${telsPaire(id, g)}</div><button type="button" class="cv-etat" data-cvtag="${id}" data-v="${C.suivi[id].etat}" aria-haspopup="menu" aria-label="Changer l’état de la convocation">${cvTag(C.suivi[id])}</button></li>`)).join('')}</ul>
-          <div class="btns"><button type="button" data-cvcop="${g.r}">Copier le message</button><button type="button" class="ghost" data-cvgrp="${g.r}">Sélectionner le groupe</button></div></section>`;
+          <div class="cv-tt"><b>Tout le groupe</b>${cvBtns('data-cvgrp', cvCommun(C, viv), 'groupe de ' + hFr(g.convoc))}</div>
+          <ul>${triNoms(g.ids).map(id => (C.forfaits.includes(id) ? `<li>${esc(nomsPaire(id))} <span class="tag">Forfait</span></li>` : `<li class="cv-p" data-cvp="${id}"><div class="cv-n">${esc(nomsPaire(id))}${C.suivi[id].change ? ' <span class="tag pink">Heure changée</span>' : ''}${telsPaire(id, g)}</div>${cvBtns(`data-cvone="${id}"`, C.suivi[id].etat, nomsPaire(id))}</li>`)).join('')}</ul>
+          <div class="btns"><button type="button" data-cvcop="${g.r}">Copier le message</button></div></section>`;
       }).join('')}</div>
       <div class="btns">${D ? '' : '<button class="accent" id="cvTir">Étape 2 : tirage au sort</button>'}<button type="button" id="cvTout">Copier toutes les convocations</button><button type="button" id="cvCoord">E-mails et contacts</button><button type="button" id="cvPdf">PDF</button>${D ? '' : '<button class="ghost" id="cvX">Refaire les convocations</button>'}</div></div>`;
     $('#cvAv').onchange = e => { const v = +e.target.value; e.target.blur(); send('convoc/avance', { min: v }); };
