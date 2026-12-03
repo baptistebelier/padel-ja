@@ -254,6 +254,10 @@ test('connecteur MCP /RAM : OAuth avec le compte /RAM, puis lecture des tournois
   const ip = await w('ja_inscrits', { id: tj.id });
   assert.equal(ip.paires.length, 1);
   await assert.rejects(w('ja_inscrire', { id: tj.id, joueur1: { nom: 'Seul' } }), /paire/);
+  // mise à jour des inscrits : classement, licence, téléphone, e-mail ; contacts privés, jamais dans la paire
+  const maj = await w('ja_modifier_inscrits', { id: tj.id, joueurs: [{ nom: 'UN', prenom: 'a', classement: '1234.0'.replace('.0', ''), licence: '12 34', telephone: '+33612345678', email: 'A@Ex.fr' }, { nom: 'Inconnu', classement: '1' }] });
+  const majP = maj.structuredContent || JSON.parse(maj.content ? maj.content[0].text : JSON.stringify(maj));
+  assert.equal(majP.mis_a_jour.length, 1); assert.deepEqual(majP.non_trouves, ['Inconnu']);
   await w('ja_retirer', { id: tj.id, inscrit_id: ip.paires[0].inscrit_id });
   assert.equal((await w('ja_inscrits', { id: tj.id })).paires.length, 0);
   assert.equal((await w('ja_matchs', { id: tj.id })).matchs.length, 0);

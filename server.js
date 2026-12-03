@@ -2165,7 +2165,7 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       // téléphones des participants : juge-arbitre (et adjoints) seulement
-      if (what === 'tels') return level === 'owner' ? json(res, 200, { tel: (room.row.state.prive || {}).tel || {} }) : json(res, 403, { error: 'Réservé au juge-arbitre' });
+      if (what === 'tels') return level === 'owner' ? json(res, 200, { tel: (room.row.state.prive || {}).tel || {}, mail: (room.row.state.prive || {}).mail || {} }) : json(res, 403, { error: 'Réservé au juge-arbitre' });
       // tournoi interne : les adhérents du club, pour choisir les participants (juge-arbitre)
       if (what === 'membres') {
         if (level !== 'owner') return json(res, 403, { error: 'Réservé au juge-arbitre' });

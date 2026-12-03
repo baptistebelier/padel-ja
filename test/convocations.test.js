@@ -110,6 +110,30 @@ test('terrains changés : convocations à refaire ; heure de début changée : h
   assert.equal(E.convocState(T).perime, true);
 });
 
+test('classements mis à jour après les convocations : les têtes de série suivent si chacun garde son heure', () => {
+  const T = tournoi(12);
+  act(T, 'convoc/prepare', {}, seeded(2));
+  const ids = T.convoc.entrants.slice(), groupe = id => T.convoc.rot[id];
+  // la 8e et la 9e échangent leur poids : même heure, l'ordre suit
+  const p8 = T.pairs.find(p => p.id === ids[7]), p9 = T.pairs.find(p => p.id === ids[8]);
+  const r8 = [p8.p1.rank, p8.p2.rank];
+  act(T, 'pair/update', { id: p8.id, fields: { p1: { rank: p9.p1.rank }, p2: { rank: p9.p2.rank } } });
+  act(T, 'pair/update', { id: p9.id, fields: { p1: { rank: r8[0] }, p2: { rank: r8[1] } } });
+  assert.equal(groupe(p8.id), groupe(p9.id));
+  const H = Object.fromEntries(E.convocState(T).groupes.flatMap(g => g.ids.map(id => [id, g.match])));
+  act(T, 'draw/create', {}, seeded(3));
+  assert.equal(T.draw.seedNo[p9.id], 8); assert.equal(T.draw.seedNo[p8.id], 9);
+  const h = premiers(T);
+  Object.keys(H).forEach(id => assert.equal(h[id], H[id]));
+  // une paire passerait devant une exempte convoquée plus tard : l'ordre validé est gardé, les heures aussi
+  const U = tournoi(12);
+  act(U, 'convoc/prepare', {}, seeded(2));
+  const der = U.convoc.entrants[11], prem = U.convoc.entrants[0];
+  act(U, 'pair/update', { id: der, fields: { p1: { rank: '1' }, p2: { rank: '1' } } });
+  act(U, 'draw/create', {}, seeded(3));
+  assert.equal(U.draw.seedNo[prem], 1);
+});
+
 test('téléphones : rangés à part des paires, nettoyés, retirés avec la paire', () => {
   const T = tournoi(8);
   act(T, 'pair/add', { id: 'pabcdef12', p1: { last: 'A' }, p2: { last: 'B' }, tels: ['06 12 34 56 78', '+33 (0)6.11'] });

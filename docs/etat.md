@@ -42,6 +42,7 @@ Dernière mise à jour : 03/12/2026.
 - /Pista stories : marges 240 / 300 px, logos sans fond posés sur l’arrière-plan, contenu réduit (--k) pour tenir dans une story ; convocations sur deux colonnes, une seule story, sinon une par heure entière.
 - /Pista téléphones des participants : T.prive.tel (action pair/tel, pair/add tels), jamais dans le direct (etatPublic, server.js), lus par GET /tels (juge-arbitre) ; formulaire, fiche de paire, Convocations (appel, SMS prérédigé). Stories : bandeaux pleins haut et bas (le bas passe en citron si un logo est sombre), coordonnées du juge-arbitre (jaMail, à défaut l’e-mail du compte propriétaire).
 - /Pista programmation : un match lâché sur un autre propose l’échange de place (schedule/swap), de le poser là, ou rien.
+- /Pista inscrits : e-mail (T.prive.mail, comme le téléphone) ; connecteur ja_modifier_inscrits (classement, licence, club, téléphone, e-mail, par licence ou nom), ja_inscrits détaille ; après les convocations, l’ordre au poids est repris si chacun garde son heure (convocCompatible).
 - Durée : les rotations sont de 35 min si la durée du format D est réglée à 35 (55 par défaut dans /Pista).
 - Éditeur de séance /Dojo : mis de côté par Baptiste le 03/12 ; les périodes administratives existent (créneaux hors cours).
 

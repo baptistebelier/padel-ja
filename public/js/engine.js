@@ -372,8 +372,10 @@
     if (!T.convoc) sel.main.forEach(p => { p.tie = rand(); });
     const C = T.convoc || null;
     if (C && sel.main.length !== C.entrants.length) throw new Error('Une paire convoquée a déclaré forfait : remplacez-la dans Convocations, ou refaites les convocations.');
-    // après les convocations, l'ordre des paires est celui de l'effectif validé (une remplaçante garde la place de la paire remplacée)
-    const ordered = C ? C.entrants.map(id => T.pairs.find(p => p.id === id)) : sel.main.slice().sort((a, b) => weightOf(a) - weightOf(b) || a.tie - b.tie);
+    // après les convocations : l'ordre au poids du jour s'il garde à chaque paire son heure, sinon celui de l'effectif validé
+    const auPoids = sel.main.slice().sort((a, b) => weightOf(a) - weightOf(b) || (a.tie || 0) - (b.tie || 0));
+    const ordered = C && !convocCompatible(T, auPoids.map(p => p.id)) ? C.entrants.map(id => T.pairs.find(p => p.id === id)) : auPoids;
+    if (C) C.entrants = ordered.map(p => p.id);
     const N = ordered.length;
     if (N < 2) throw new Error('Il faut au moins 2 paires pour effectuer le tirage.');
     const ids = ordered.map(p => p.id);
@@ -480,6 +482,17 @@
     const old = T.pairs.find(x => x.id === oldId); if (old) { old.withdrawn = true; neuf.tie = old.tie; }
     // la remplaçante n'a pas reçu la convocation de son groupe
     if (T.convoc.envoye[C.rot[newId]]) (T.convoc.envoye[C.rot[newId]].manque = T.convoc.envoye[C.rot[newId]].manque || []).push(newId);
+  }
+  // cet ordre de paires laisse-t-il à chacune la rotation annoncée ?
+  function convocCompatible(T, ids) {
+    const C = T.convoc, sq = squelette(T, ids.length, C.seeds || undefined);
+    if (!sq) return false;
+    let i = 0;
+    return sq.pots.every(p => {
+      const a = ids.slice(i, i + p.positions.length).map(id => C.rot[id]).sort().join(), b = p.positions.map(x => sq.rot[x]).sort().join();
+      i += p.positions.length;
+      return a === b;
+    });
   }
   // coupe les chapeaux de l'étape 2 par rotation
   function couperChapeaux(T, sess, ids, rand) {
@@ -1448,11 +1461,17 @@
   }
 
   const propreTel = x => String(x || '').replace(/[^\d+]/g, '').slice(0, 16);
-  function poserTels(T, id, tels, neuf) {
+  const propreMail = x => { const m = String(x || '').trim().toLowerCase().slice(0, 120); return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m) ? m : ''; };
+  // tels et mails : [joueur 1, joueur 2] ; une liste absente ne change rien
+  function poserTels(T, id, tels, neuf, mails) {
     if (!neuf && !T.pairs.some(x => x.id === id)) throw new Error('Paire introuvable.');
-    const l = [0, 1].map(i => propreTel((tels || [])[i]));
-    T.prive = T.prive || {}; T.prive.tel = T.prive.tel || {};
-    if (l[0] || l[1]) T.prive.tel[id] = l; else delete T.prive.tel[id];
+    T.prive = T.prive || {};
+    [['tel', tels, propreTel], ['mail', mails, propreMail]].forEach(([k, l, f]) => {
+      if (!Array.isArray(l)) return;
+      const v = [0, 1].map(i => f(l[i]));
+      T.prive[k] = T.prive[k] || {};
+      if (v[0] || v[1]) T.prive[k][id] = v; else delete T.prive[k][id];
+    });
   }
 
   function reduce(T, action, rand) {
@@ -1478,16 +1497,16 @@
         T.courts = T.courts.filter(c => c.id !== p.id);
         T.matches.forEach(m => { if (m.court === p.id) { m.court = null; m.order = null; } }); revoirScenario(T); break;
 
-      case 'pair/tel': poserTels(T, p.id, p.tels); break;   // téléphones : rangés à part (T.prive), jamais envoyés aux écrans ni aux spectateurs
+      case 'pair/tel': poserTels(T, p.id, p.tels, false, p.mails); break;   // téléphones et e-mails : rangés à part (T.prive), jamais envoyés aux écrans ni aux spectateurs
       case 'pair/add':
-        if (p.tels && /^p[a-z0-9]{6,12}$/.test(p.id || '') && !T.pairs.some(x => x.id === p.id)) poserTels(T, p.id, p.tels, true); else p.id = '';
+        if ((p.tels || p.mails) && /^p[a-z0-9]{6,12}$/.test(p.id || '') && !T.pairs.some(x => x.id === p.id)) poserTels(T, p.id, p.tels, true, p.mails); else p.id = '';
         T.pairs.push(Object.assign({ id: p.id || uid('p'), p1: p.p1, p2: p.p2, registeredAt: p.registeredAt || localNow(), withdrawn: false, wc: !!p.wc, note: p.note || '' }, p.src ? { src: p.src } : {})); break;   // src : inscription venue de /Buvette
       case 'pairs/import': (p.list || []).forEach(x => T.pairs.push(Object.assign({ id: uid('p'), withdrawn: false, wc: false, note: '' }, x))); break;
       case 'pair/update': { const pr = T.pairs.find(x => x.id === p.id); if (pr) deepAssign(pr, p.fields); break; }
       case 'pair/remove':
         if (T.convoc && !T.draw && T.convoc.entrants.includes(p.id)) throw new Error('Paire convoquée : déclarez-la forfait, puis remplacez-la dans Convocations.');
         if (T.draw && T.draw.entrants.includes(p.id)) throw new Error('Paire engagée dans le tirage : utilisez « Remplacer » ou un WO.');
-        T.pairs = T.pairs.filter(x => x.id !== p.id); if (T.prive && T.prive.tel) delete T.prive.tel[p.id]; break;
+        T.pairs = T.pairs.filter(x => x.id !== p.id); ['tel', 'mail'].forEach(k => { if (T.prive && T.prive[k]) delete T.prive[k][p.id]; }); break;
       case 'pair/withdraw': { const pr = T.pairs.find(x => x.id === p.id); if (pr) pr.withdrawn = p.value !== false; break; }
 
       case 'convoc/prepare': prepareConvoc(T, p, rand); break;
