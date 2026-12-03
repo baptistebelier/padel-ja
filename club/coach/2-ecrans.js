@@ -121,6 +121,17 @@ const coStack = (ks, n = 4) =>
         .map(k => coAv(k))
         .join('')}${ks.length > n ? `<span class="av sm">+${ks.length - n}</span>` : ''}</span>`
     : '';
+/* les élèves dans une boîte du planning : photo (ou initiales) et nom ; la boîte reste le seul bouton (l'avatar n'ouvre pas de
+   fiche). Autant d'élèves que la hauteur le permet, puis « +3 » ; large (vue Jour) : plusieurs par ligne */
+function coSesEleves(g, h, large) {
+  const l = coStu(g).slice().sort((a, b) => svName(a).localeCompare(svName(b), 'fr'));
+  if (!l.length) return '';
+  const lignes = Math.max(1, Math.floor((h - (large ? 34 : 44)) / 22)),
+    max = large ? lignes * 4 : lignes,
+    vus = l.slice(0, max),
+    plus = l.length - vus.length;
+  return `<span class="cogel${large ? ' large' : ''}">${vus.map((k, i) => `<span class="cogk">${coAv(k, 'xs').replace(/ data-pk="[^"]*"/, '')}<span class="cogn">${esc(svName(k))}</span>${plus && i === vus.length - 1 ? `<b class="cogplus">+${plus}</b>` : ''}</span>`).join('')}</span>`;
+}
 /* élèves d'une séance : les présents si l'appel est fait, sinon les inscrits */
 const coWho = x => {
   const p = x.s && x.s.pres ? Object.keys(x.s.pres).filter(k => x.s.pres[k] === 'P') : [];
@@ -505,7 +516,7 @@ const coTopClub = () =>
         .join('')}</select></label>`
     : '';
 /* ---------- vue jour : un quadrillage d'heures ; le libre en fond, les cours dessus ---------- */
-const CO_H = 56; // hauteur d'une heure, en pixels
+const CO_H = 76; // hauteur d'une heure, en pixels
 /* ligne de l'heure actuelle, comme dans un agenda : sur le jour d'aujourd'hui, elle descend en temps réel
    (data-lo : première heure de la grille, data-h : hauteur d'une heure en pixels) */
 const coMinNow = () => {
@@ -589,7 +600,7 @@ function coPlanJour() {
     .map(b => [b, b.x, b.du, b.au])
     .map(
       ([b, x, du, au]) =>
-        `<button class="cogb${isCx(x.g, x.d) ? ' cx' : ''}" data-a="open" data-v="seance" data-id="${sesKey(x.g, x.d)}" style="top:${y(du)}px;height:${y(au) - y(du)}px;${place(b)}"><b>${esc(hAt(x.g, x.d))}${isCx(x.g, x.d) ? ' · annulé' : ''}</b> ${coAboTagSes(x.g, x.d)} ${esc(x.g.name)}</button>`
+        `<button class="cogb${isCx(x.g, x.d) ? ' cx' : ''}" data-a="open" data-v="seance" data-id="${sesKey(x.g, x.d)}" style="top:${y(du)}px;height:${y(au) - y(du)}px;${place(b)}"><span class="cogt"><b>${esc(hAt(x.g, x.d))}${isCx(x.g, x.d) ? ' · annulé' : ''}</b> ${coAboTagSes(x.g, x.d)} ${esc(x.g.name)}</span>${coSesEleves(x.g, y(au) - y(du), 1)}</button>`
     )
     .join(
       ''
@@ -626,7 +637,7 @@ function coPlanMois() {
   return `<div class="pad covuem">${coPlanTools()}<div class="card coweek" style="display:flex"><button class="ib" data-a="coMois" data-n="-1" aria-label="Mois précédent">${ic('back')}</button><span class="grow" style="text-align:center"><b style="text-transform:capitalize">${titre}</b><br><span class="muted small">${plural(l.filter(s => s.d.slice(0, 7) === mois && !isCx(s.g, s.d)).length, 'séance')}</span></span><button class="ib flip" data-a="coMois" data-n="1" aria-label="Mois suivant">${ic('back')}</button></div><div class="cogm">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(j => `<span class="comj">${j}</span>`).join('')}${cases.join('')}</div></div>`;
 }
 /* ---------- vue semaine : 7 petites colonnes, comme un agenda ; toucher un jour l'ouvre ---------- */
-const CO_HW = 46; // hauteur d'une heure, en pixels
+const CO_HW = 92; // hauteur d'une heure, en pixels
 /* vacances à afficher : les miennes, et celles du club choisi (ou de tous mes clubs) */
 function coVacSemaine(from, to) {
   const clubs = S.coClub && S.coClub !== 'all' ? [S.coClub] : Object.keys(OFFRES.vacClubs || {}),
@@ -692,7 +703,7 @@ function coPlanning() {
           blocs
             .map(
               ({ x, du, au, lane, nb, span }) =>
-                `<button class="cogb cowb${isCx(x.g, x.d) ? ' cx' : ''}" data-a="open" data-v="seance" data-id="${sesKey(x.g, x.d)}" aria-label="${esc(x.g.name)}, ${DAYS[coDow(d)]} ${+d.slice(8)} à ${esc(hAt(x.g, x.d))}${isCx(x.g, x.d) ? ', annulé' : ''}" style="top:${y(du)}px;height:${y(au) - y(du) - 1}px;${pos(i, lane, nb, span)}"><b>${esc(hAt(x.g, x.d))}</b> ${coAboTagSes(x.g, x.d)} ${esc(x.g.name)}</button>`
+                `<button class="cogb cowb${isCx(x.g, x.d) ? ' cx' : ''}" data-a="open" data-v="seance" data-id="${sesKey(x.g, x.d)}" aria-label="${esc(x.g.name)}, ${DAYS[coDow(d)]} ${+d.slice(8)} à ${esc(hAt(x.g, x.d))}${isCx(x.g, x.d) ? ', annulé' : ''}" style="top:${y(du)}px;height:${y(au) - y(du) - 1}px;${pos(i, lane, nb, span)}"><span class="cogt"><b>${esc(hAt(x.g, x.d))}</b> ${coAboTagSes(x.g, x.d)} ${esc(x.g.name)}</span>${coSesEleves(x.g, y(au) - y(du))}</button>`
             )
             .join('') +
           crb

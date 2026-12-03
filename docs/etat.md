@@ -37,6 +37,7 @@ Dernière mise à jour : 03/12/2026.
 - /Pista arrière-plan de l’habillage TV visible aussi dans le style /Pista (tv.css), et repris en discret dans les documents et stories (Affiche.fond).
 - /Pista télécommande : onglet Tirage (lancer, retourner les cartes, terminer ; le code PIN y donne droit, l’annulation reste au juge-arbitre). TV : logo du club à gauche, /Pista discret à gauche de l’heure, tous les écrans.
 - /Dojo abonnés : historique mois par mois dans le cadre Abonné (REGLES.histoAbo, coAboHisto) : heures, séances sur dues, report ; abonnements passés gardés.
+- /Dojo planning : élèves (photo ou initiales, nom) dans chaque boîte, vues Jour et Semaine (coSesEleves) ; heures plus hautes (CO_H 76, CO_HW 92) ; au téléphone en Semaine, avatars seuls.
 - Durée : les rotations sont de 35 min si la durée du format D est réglée à 35 (55 par défaut dans /Pista).
 - Éditeur de séance /Dojo : mis de côté par Baptiste le 03/12 ; les périodes administratives existent (créneaux hors cours).
 
