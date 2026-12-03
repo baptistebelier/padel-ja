@@ -174,6 +174,13 @@
     return App.player(p.p1, style || 'last') + ' / ' + App.player(p.p2, style || 'last');
   };
   App.srcLabel = src => {
+    // match « exempt » (contre personne) : on dit d'où vient la paire qui passe, jamais « M0 »
+    for (let i = 0; src && src.from && i < 8; i++) {
+      const x = App.state.matches.find(y => y.id === src.from), rx = x && App.R[x.id];
+      if (!rx || !rx.staticBye || src.take !== 'W') break;
+      const bye = q => (q && (q.pair === 'BYE' || (q.from && App.R[q.from] && (q.take === 'W' ? App.R[q.from].sW : App.R[q.from].sL) === 'BYE')));
+      src = bye(x.srcA) ? x.srcB : x.srcA;
+    }
     if (!src) return 'À déterminer';
     if (src.poule) return (src.rank === 1 ? '1er' : src.rank + 'e') + ' poule ' + src.poule;
     if (src.from) {

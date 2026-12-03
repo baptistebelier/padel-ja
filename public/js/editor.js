@@ -1659,8 +1659,8 @@
     ['inscrits', 'Liste des inscrits', 'Paires, classements, poids, dates'],
     ['fiche', 'Fiche tournoi', 'Infos, formats, règlement']
   ];
-  $('#btnPrint').onclick = () => openModal(() => `<span class="eyebrow">Impression</span><h3>Imprimer ou enregistrer en PDF</h3>
-    <p class="muted">Le document s'ouvre dans une nouvelle fenêtre. Choisissez « Enregistrer au format PDF » ou « Microsoft Print to PDF » comme imprimante pour obtenir un PDF.</p>
+  $('#btnPrint').onclick = () => openModal(() => `<span class="eyebrow">Impression</span><h3>PDF, image ou story</h3>
+    <p class="muted">Le document s’ouvre dans une nouvelle fenêtre : PDF ou impression, image JPEG, ou story Instagram (1080 × 1920) à partager.</p>
     <div class="docs">${DOCS.map(d => `<button class="ghost" data-doc="${d[0]}">${d[1]}<small>${d[2]}</small></button>`).join('')}</div>
     <h4>Exports tableur</h4><div class="btns"><button class="ghost" id="csvRes">Résultats (.csv Excel)</button><button class="ghost" id="csvPairs">Inscrits (.csv Excel)</button><button class="ghost" data-close>Fermer</button></div>`, box => {
     $$('[data-doc]', box).forEach(b => b.onclick = () => window.open(A.page + '/print?doc=' + b.dataset.doc, 'padelja-print', 'popup,width=1100,height=800'));

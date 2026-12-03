@@ -5,79 +5,98 @@
 <link rel="icon" type="image/png" href="/img/favicon.png?v=ja3">
 <title>/Pista — Impression</title>
 <link rel="stylesheet" href="/css/ram.css">
+<style id="sens">@page { size: A4 landscape; margin: 0; }</style>
 <style>
-@page { size: A4 landscape; margin: 10mm; }
+/* Documents /Pista : bandeau bordeaux au logo /Pista, contenu noir sur blanc (lisible imprimé en noir et blanc) */
+:root { --bx: #2E0914; --bx2: #5A1630; --ci: #E0F50A; --ro: #FF3D6B; --nr: #1A0509; --gris: #F4EFF1; --trait: #D9CDD2; }
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { margin: 0; background: #ddd; color: var(--ink); font: 11.5px/1.4 var(--body); }
-.bar { position: sticky; top: 0; z-index: 3; display: flex; gap: 10px; align-items: center; padding: 10px 16px; background: var(--ink); color: #fff; }
-.bar button, .bar select { font-family: var(--label); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 8px 14px; border: 2px solid #fff; background: transparent; color: #fff; cursor: pointer; border-radius: 0; font-size: 13px; }
-.bar button.go { background: var(--lime); color: var(--ink); border-color: var(--lime); }
-.bar span { margin-left: auto; font-size: 12px; color: #aaa; }
-.page { width: 277mm; min-height: 190mm; margin: 14px auto; background: var(--paper); padding: 10mm 12mm; position: relative; }
-.page.portrait { width: 190mm; min-height: 277mm; }
-.head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid var(--ink); padding-bottom: 8px; margin-bottom: 14px; }
-.head h1 { font-family: var(--display); font-weight: 400; font-size: 30px; text-transform: uppercase; margin: 0; line-height: 1; transform: rotate(-1deg); transform-origin: left; }
-.head h1 .band { font-size: 26px; }
-.head .meta { font-family: var(--label); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 12px; color: #444; margin-top: 6px; }
-.head img { height: 46px; }
-.foot { position: absolute; bottom: 6mm; left: 12mm; right: 12mm; display: flex; justify-content: space-between; font-family: var(--label); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: 10px; color: #777; }
-h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 20px; margin: 14px 0 8px; }
-table { width: 100%; border-collapse: collapse; }
-th { background: var(--ink); color: #fff; font-family: var(--label); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 10.5px; text-align: left; padding: 4px 6px; }
-td { padding: 4px 6px; border-bottom: 1px solid #cfc9bf; vertical-align: top; }
-tr:nth-child(even) td { background: #ebe7e0; }
-td.n { font-family: var(--label); font-weight: 700; width: 40px; }
+body { margin: 0; background: #cfc6ca; color: var(--nr); font: 13px/1.4 var(--body); }
+.bar { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 16px; background: var(--nr); color: #fff; }
+.bar button, .bar select { min-height: 44px; font: 700 14px var(--label); text-transform: uppercase; letter-spacing: .06em; padding: 8px 14px; border: 2px solid #fff; background: var(--nr); color: #fff; cursor: pointer; border-radius: 0; }
+.bar button.go { background: var(--ci); color: var(--nr); border-color: var(--ci); }
+.bar button[disabled] { opacity: .5; }
+.bar span { margin-left: auto; font-size: 13px; color: #ddd; }
+#out { overflow-x: auto; padding: 14px; }
+.page { width: 1123px; min-height: 794px; margin: 0 auto 18px; background: #fff; position: relative; display: flex; flex-direction: column; }
+.page.portrait { width: 794px; min-height: 1123px; }
+.head { display: flex; align-items: center; gap: 22px; padding: 20px 36px; background: var(--bx); color: #fff; border-bottom: 8px solid var(--ci); }
+.head .lg { height: 54px; width: auto; flex: none; }
+.head .ti { flex: 1; min-width: 0; }
+.head .ey { font: 700 14px/1.2 var(--label); letter-spacing: .12em; text-transform: uppercase; color: var(--ro); }
+.head h1 { margin: 2px 0 4px; font: 400 36px/1.02 var(--display); text-transform: uppercase; color: #fff; }
+.head .meta { font: 600 15px/1.3 var(--label); letter-spacing: .03em; color: #fff; }
+.head .club { max-height: 58px; max-width: 160px; flex: none; object-fit: contain; }
+.corps { flex: 1; padding: 22px 36px 18px; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0 36px; padding: 10px 0 14px; border-top: 2px solid var(--nr); font: 600 13px var(--label); letter-spacing: .04em; }
+.foot .sp { display: flex; align-items: center; gap: 16px; } .foot .sp img { max-height: 30px; max-width: 100px; object-fit: contain; }
+h2 { display: inline-block; margin: 4px 0 8px; padding: 2px 12px; background: var(--bx2); color: #fff; font: 400 21px/1.3 var(--display); text-transform: uppercase; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+th { background: var(--nr); color: #fff; font: 700 13px var(--label); letter-spacing: .05em; text-transform: uppercase; text-align: left; padding: 6px 8px; }
+td { padding: 6px 8px; border-bottom: 1px solid var(--trait); vertical-align: top; }
+tr:nth-child(even) td { background: var(--gris); }
+td.n { font: 700 15px/1.3 var(--label); white-space: nowrap; width: 46px; }
 .w { font-weight: 700; }
-.brk { display: flex; gap: 10px; }
+tr.p1 td { background: var(--ci); font-weight: 700; } tr.p2 td { background: #FFD6E0; } tr.p3 td { background: #F3E3E8; }
+.brk { display: flex; gap: 12px; }
 .bcol { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.bcol h3 { font-family: var(--label); font-weight: 800; text-transform: uppercase; letter-spacing: .1em; font-size: 11px; margin: 0 0 6px; text-align: center; background: var(--ink); color: #fff; padding: 2px; }
-.bcol-in { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 4px; }
-.m { border: 1.5px solid var(--ink); background: #fff; font-size: 10.5px; break-inside: avoid; }
-.m .r { display: flex; justify-content: space-between; gap: 4px; padding: 2px 5px; }
-.m .r + .r { border-top: 1px solid #ccc; }
-.m .r span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.m .r.win { background: var(--lime); font-weight: 700; }
-.m .mh { font-family: var(--label); font-weight: 700; font-size: 9px; color: #666; padding: 0 5px; text-transform: uppercase; background: #f1eee8; display: flex; justify-content: space-between; }
-.m.bye { opacity: .45; }
-.ts { font-family: var(--label); font-weight: 800; background: var(--ink); color: var(--lime); padding: 0 3px; margin-right: 3px; font-size: 9px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80mm, 1fr)); gap: 10px; }
-.box { border: 2px solid var(--ink); padding: 6px 8px; background: #fff; break-inside: avoid; }
-.box h3 { margin: 0 0 4px; font-family: var(--display); font-weight: 400; font-size: 18px; text-transform: uppercase; }
-.court { break-inside: avoid; margin-bottom: 10px; }
-.kv { display: grid; grid-template-columns: 50mm 1fr; gap: 0; }
-.kv div { padding: 5px 0; border-bottom: 1px solid #cfc9bf; } .kv div:nth-child(odd) { font-family: var(--label); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #555; }
-@media print { body { background: none; } .bar { display: none; } .page { margin: 0; width: auto; min-height: 0; box-shadow: none; padding: 0 0 10mm; page-break-after: always; } .page.portrait { width: auto; } .foot { position: fixed; bottom: 0; left: 0; right: 0; } }
-/* Impressions A4 à l'encre seule (maquette /Pista, écran 19) : noir sur blanc, aucun aplat de couleur, titres droits.
-   La ligne gagnante est en gras avec un trait épais à gauche ; les en-têtes de tableau sont soulignés d'un trait noir. */
-.bar { background: #1A0509; }
-.bar button.go { background: #E0F50A; color: #1A0509; border-color: #E0F50A; }
-.page { color: #000; }
-.head { border-bottom: 3px solid #000; }
-.head h1 { transform: none; }
-.head h1 .band { background: none; color: inherit; padding: 0; transform: none; }
-.head .meta { color: #000; }
-th { background: none; color: #000; border-bottom: 2px solid #000; font-size: 11px; }
-td { border-bottom: 1px solid #000; }
-tr:nth-child(even) td { background: none; }
-.bcol h3 { background: none; color: #000; border-bottom: 2px solid #000; }
-.m { border: 1.5px solid #000; }
-.m .r + .r { border-top: 1px solid #000; }
-.m .r.win { background: none; font-weight: 800; box-shadow: inset 4px 0 0 #000; }
-.m .mh { background: none; color: #000; border-bottom: 1px solid #000; }
-.ts { background: none; color: #000; border: 1px solid #000; }
-.box { border: 2px solid #000; }
-.kv div { border-bottom: 1px solid #000; } .kv div:nth-child(odd) { color: #000; }
-/* aucun texte sous 12 px, à l'écran comme sur la feuille */
-body { font-size: 12px; }
-th, .m, .m .mh, .ts, .bcol h3, .foot, .head .meta, .bar span { font-size: 12px; }
+.bcol h3 { margin: 0 0 8px; padding: 4px; background: var(--bx2); color: #fff; text-align: center; font: 700 14px var(--label); letter-spacing: .08em; text-transform: uppercase; }
+.bcol-in { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 6px; }
+.m { border: 2px solid var(--nr); background: #fff; font-size: 12.5px; break-inside: avoid; }
+.m .r { display: flex; justify-content: space-between; gap: 6px; padding: 3px 7px; border-left: 5px solid #fff; }
+.m .r + .r { border-top: 1px solid var(--trait); }
+.m .r span:first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m .r > span:last-child { flex: none; font-weight: 700; }
+.m .r.win { background: #F7FCC2; font-weight: 800; border-left-color: var(--ci); }
+.m .mh { display: flex; justify-content: space-between; padding: 1px 7px; background: var(--gris); border-bottom: 1px solid var(--trait); font: 700 12px var(--label); text-transform: uppercase; }
+.m.bye { opacity: .55; }
+.ts { display: inline-block; margin-right: 5px; padding: 0 4px; background: var(--bx2); color: #fff; font: 800 12px var(--label); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.box { border: 2px solid var(--nr); padding: 10px; background: #fff; break-inside: avoid; }
+.box h3 { margin: 0 0 8px; font: 400 19px var(--display); text-transform: uppercase; color: var(--bx2); }
+.box .m { margin-bottom: 6px; } .box table { margin-bottom: 8px; }
+.court { break-inside: avoid; margin-bottom: 8px; }
+.kv { display: grid; grid-template-columns: 210px 1fr; }
+.kv div { padding: 9px 10px; border-bottom: 1px solid var(--trait); } .kv div:nth-child(odd) { background: var(--gris); font: 700 14px var(--label); letter-spacing: .05em; text-transform: uppercase; }
+.cvs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; align-items: start; }
+.cvs .box { padding: 0; }
+.cvs .h { padding: 10px 16px; background: var(--ci); border-bottom: 2px solid var(--nr); } .cvs .h b { display: block; font: 400 40px/1 var(--display); } .cvs .h span { font: 700 15px var(--label); }
+.cvs p { margin: 0; padding: 8px 16px; border-bottom: 1px solid var(--trait); font-size: 15px; font-weight: 600; }
+.vide { padding: 30px; text-align: center; font-size: 17px; font-weight: 600; }
+/* story : 1080 × 1920, zones hautes et basses libres pour les boutons d'Instagram */
+#out.st { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; }
+.stw { width: 378px; height: 672px; overflow: hidden; flex: none; border: 2px solid var(--nr); }
+.stw > .story { transform: scale(.35); transform-origin: 0 0; }
+.story { width: 1080px; height: 1920px; background: var(--bx); color: #fff; display: flex; flex-direction: column; padding: 150px 70px 170px; overflow: hidden; }
+.story .sh { display: flex; align-items: center; justify-content: space-between; gap: 30px; margin-bottom: 34px; }
+.story .sh .lg { height: 110px; width: auto; } .story .sh .club { max-height: 120px; max-width: 320px; object-fit: contain; }
+.story .ey { font: 700 38px/1.2 var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--ro); }
+.story h1 { margin: 6px 0 10px; font: 400 88px/1.02 var(--display); text-transform: uppercase; overflow-wrap: anywhere; }
+.story .meta { font: 600 36px/1.3 var(--label); }
+.story .tt { align-self: flex-start; margin: 34px 0 26px; padding: 6px 26px 4px; background: var(--ci); color: var(--nr); font: 400 58px/1.2 var(--display); text-transform: uppercase; }
+.story .sb { flex: 1; min-height: 0; overflow: hidden; }
+.story .sg { margin-bottom: 26px; background: #fff; color: var(--nr); border: 5px solid #000; }
+.story .sg h2 { display: block; margin: 0; padding: 10px 24px; background: var(--bx2); color: #fff; font: 400 46px/1.2 var(--display); }
+.story .sr { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 13px 24px; border-top: 2px solid var(--trait); font: 600 35px/1.2 var(--body); }
+.story .sr > span { min-width: 0; overflow-wrap: anywhere; } .story .sr b { flex: none; font: 700 38px/1.1 var(--label); }
+.story .sr i { flex: none; width: 78px; font: 400 44px/1 var(--display); font-style: normal; } .story .sr i + span { flex: 1; }
+.story .sr.or { background: var(--ci); } .story .sr.fort { font-weight: 800; }
+.story .sf { display: flex; align-items: center; justify-content: space-between; gap: 30px; padding-top: 26px; border-top: 5px solid var(--ci); font: 700 34px var(--label); }
+.story .sf .sp { display: flex; gap: 24px; } .story .sf .sp i { display: block; background: #fff; padding: 8px 14px; } .story .sf .sp img { display: block; max-height: 64px; max-width: 200px; object-fit: contain; }
+@media print {
+  body { background: none; } .bar { display: none; } #out { padding: 0; overflow: visible; }
+  .page, .page.portrait { width: 100%; min-height: 100vh; margin: 0; page-break-after: always; } .page:last-child { page-break-after: auto; }
+  tr, .m, .box { break-inside: avoid; } thead { display: table-header-group; }
+}
+@media (max-width: 700px) { .bar span { display: none; } }
 </style>
 <script src="/club/liste.js" defer></script>
 </head>
 <body>
-<div class="bar"><select id="doc"></select><button class="go" onclick="window.print()">Imprimer / Enregistrer en PDF</button><span>Astuce : imprimante « Enregistrer au format PDF » ou « Microsoft Print to PDF »</span></div>
+<div class="bar"><select id="doc" aria-label="Document"></select><select id="fmt" aria-label="Présentation"><option value="page">Feuille A4</option><option value="story">Story Instagram</option></select><button class="go" id="bPdf" type="button">PDF / Imprimer</button><button id="bImg" type="button">Image JPEG</button><span id="info">PDF : choisissez « Enregistrer au format PDF »</span></div>
 <div id="out"></div>
 <script src="/js/engine.js"></script>
 <script src="/js/client.js"></script>
+<script src="/js/affiche.js"></script>
 <script>
 (function () {
   const E = Engine, A = App, esc = A.esc;
@@ -86,17 +105,23 @@ th, .m, .m .mh, .ts, .bcol h3, .foot, .head .meta, .bar span { font-size: 12px; 
   const DOCS = { convocations: 'Convocations', tableau: 'Tableau final', poules: 'Poules', qualifs: 'Qualifications', programmation: 'Programmation', resultats: 'Résultats', classement: 'Classement final', inscrits: 'Liste des inscrits', fiche: 'Fiche tournoi' };
   const sel = document.getElementById('doc');
   sel.innerHTML = Object.keys(DOCS).map(k => `<option value="${k}" ${k === doc ? 'selected' : ''}>${DOCS[k]}</option>`).join('');
-  sel.onchange = () => { doc = sel.value; history.replaceState(null, '', '?doc=' + doc); render(); };
+  sel.onchange = () => { doc = sel.value; history.replaceState(null, '', '?doc=' + doc + (fmt.value === 'story' ? '&format=story' : '')); render(); };
+  const fmt = document.getElementById('fmt');
+  fmt.value = qs.get('format') === 'story' ? 'story' : 'page';
+  fmt.onchange = () => { history.replaceState(null, '', '?doc=' + doc + (fmt.value === 'story' ? '&format=story' : '')); render(); };
   let S, R, done = false;
   A.connect(st => { S = st; R = A.R; if (!done) { done = true; render(); } });
 
+  const dateLongue = () => (S.tournament.dateStart ? new Date(S.tournament.dateStart + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '');
+  const logoClub = clair => { const t = S.tournament; return clair ? t.logoLight || t.logo : t.logoDark || t.logo; };
+  const sponsors = n => (S.tournament.sponsors || []).filter(x => x.logo).slice(0, n);
+  let portraits = false;
   function page(title, body, portrait) {
-    const t = S.tournament;
-    const d = t.dateStart ? new Date(t.dateStart).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-    return `<div class="page ${portrait ? 'portrait' : ''}"><div class="head"><div><h1>${esc(t.name)} · <span class="band lime">${esc(title)}</span></h1>
-      <div class="meta">${esc([t.category + ' ' + t.gender, t.club, d, t.ja && 'JA : ' + t.ja].filter(Boolean).join(' · '))}</div></div>
-      <div>${(t.logoDark || t.logo) ? `<img src="${t.logoDark || t.logo}">` : ''} <img src="/img/ram-logo-rouge-noir.webp" style="height:34px"></div></div>${body}
-      <div class="foot"><span>/Pista · /RAM — Rise And Move</span><span>Édité le ${new Date().toLocaleString('fr-FR')}</span></div></div>`;
+    const t = S.tournament, club = logoClub(true);
+    portraits = !!portrait;
+    return `<div class="page ${portrait ? 'portrait' : ''}"><div class="head"><img class="lg" src="/img/pista-detoure-blanc.png" alt="/Pista"><div class="ti"><div class="ey">${esc(title)}</div><h1>${esc(t.name)}</h1>
+      <div class="meta">${esc([t.category + ' ' + t.gender, t.club, dateLongue()].filter(Boolean).join(' · '))}</div></div>${club ? `<img class="club" src="${club}" alt="">` : ''}</div><div class="corps">${body}</div>
+      <div class="foot"><span>${t.ja ? 'Juge-arbitre : ' + esc(t.ja) : 'Juge-arbitre'}</span><span class="sp">${sponsors(4).map(x => `<img src="${x.logo}" alt="">`).join('')}</span><span>/Pista · ${new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</span></div></div>`;
   }
   const mBox = m => {
     const r = R[m.id];
@@ -121,10 +146,10 @@ th, .m, .m .mh, .ts, .bcol h3, .foot, .head .meta, .bar span { font-size: 12px; 
     if (doc === 'convocations') {
       const C = E.convocState(S), hh = ts => A.hhmm(ts).replace(':', ' h ');
       const nom = id => { const p = S.pairs.find(x => x.id === id); return p ? [p.p1, p.p2].map(j => [(j.last || '').toUpperCase(), j.first].filter(Boolean).join(' ')).join(' / ') : ''; };
-      html = page('Convocations', C && C.groupes.length ? C.groupes.map(g => `<h3>Convocation à ${hh(g.convoc)} · premier match à ${hh(g.match)}</h3><table><tbody>${g.ids.map(nom).sort((a, b) => a.localeCompare(b, 'fr')).map(n => `<tr><td>${esc(n)}</td></tr>`).join('')}</tbody></table>`).join('') : '<p>Pas de convocations.</p>');
+      html = page('Convocations', C && C.groupes.length ? `<div class="cvs">${C.groupes.map(g => `<div class="box"><div class="h"><b>${hh(g.convoc)}</b><span>premier match à ${hh(g.match)} · ${g.ids.length} paires</span></div>${g.ids.map(nom).sort((a, b) => a.localeCompare(b, 'fr')).map(n => `<p>${esc(n)}</p>`).join('')}</div>`).join('')}</div>` : '<p class="vide">Pas de convocations : validez d’abord l’effectif dans l’onglet Convocations.</p>', true);
     } else if (doc === 'tableau') {
       const main = S.matches.filter(m => m.phase === 'TF' && m.a === 1);
-      html = page('Tableau final', main.length ? cols(main, m => E.ROUND_NAMES[m.size]) : '<p>Tirage non effectué.</p>');
+      html = page('Tableau final', main.length ? cols(main, m => E.ROUND_NAMES[m.size]) : '<p class="vide">Tirage non effectué.</p>');
       const cls = S.matches.filter(m => m.phase === 'TF' && m.a !== 1);
       if (cls.length) {
         const g = {}; cls.forEach(m => { const k = m.a + '-' + m.size; (g[k] = g[k] || []).push(m); });
@@ -133,7 +158,7 @@ th, .m, .m .mh, .ts, .bcol h3, .foot, .head .meta, .bar span { font-size: 12px; 
     }
     if (doc === 'qualifs') {
       const q = S.matches.filter(m => m.phase === 'Q');
-      html = page('Qualifications', q.length ? cols(q, m => (m.qfinal ? 'Tour décisif' : 'Tour ' + m.depth)) : '<p>Pas de qualifications.</p>');
+      html = page('Qualifications', q.length ? cols(q, m => (m.qfinal ? 'Tour décisif' : 'Tour ' + m.depth)) : '<p class="vide">Pas de qualifications.</p>');
     }
     if (doc === 'poules') {
       html = page('Poules', S.poules.length ? `<div class="grid">${S.poules.map(P => {
@@ -142,7 +167,7 @@ th, .m, .m .mh, .ts, .bcol h3, .foot, .head .meta, .bar span { font-size: 12px; 
         return `<div class="box"><h3>Poule ${P.id}</h3><table><tr><th>#</th><th>Paire</th><th>J</th><th>V</th><th>Pts</th><th>Sets</th><th>Jeux</th></tr>
           ${st.rows.map(x => `<tr><td class="n">${x.rank}</td><td>${esc(A.pairName(x.pair, 'initial'))}</td><td>${x.played}</td><td>${x.won}</td><td class="w">${x.pts}</td><td>${x.sw - x.sl}</td><td>${x.gw - x.gl}</td></tr>`).join('')}</table>
           <table style="margin-top:6px">${ms.map(m => { const r = R[m.id]; return `<tr><td class="n">M${m.num}</td><td class="${r.winner === r.A ? 'w' : ''}">${esc(A.sideName(m, 'A'))}</td><td class="${r.winner === r.B ? 'w' : ''}">${esc(A.sideName(m, 'B'))}</td><td>${esc(E.scoreText(r))}</td></tr>`; }).join('')}</table></div>`;
-      }).join('')}</div>` : '<p>Pas de poules.</p>');
+      }).join('')}</div>` : '<p class="vide">Pas de poules.</p>');
     }
     if (doc === 'programmation') {
       html = page('Programmation', S.courts.map(c => {
@@ -161,7 +186,7 @@ th, .m, .m .mh, .ts, .bcol h3, .foot, .head .meta, .bar span { font-size: 12px; 
     if (doc === 'classement') {
       const st = E.standings(S, R);
       html = page('Classement final', st.length ? `<table><tr><th>Place</th><th>Paire</th><th>Joueur 1</th><th>Joueur 2</th></tr>${st.map(x => { const p = A.pairs[x.pair];
-        return `<tr><td class="n">${x.place}</td><td class="w">${esc(A.pairName(x.pair))}</td><td>${esc(A.player(p.p1))} (${esc(p.p1.rank || 'NC')})</td><td>${esc(A.player(p.p2))} (${esc(p.p2.rank || 'NC')})</td></tr>`; }).join('')}</table>` : '<p>Classement disponible à l\'issue des matchs.</p>', true);
+        return `<tr class="${x.place <= 3 ? 'p' + x.place : ''}"><td class="n">${x.place}</td><td class="w">${esc(A.pairName(x.pair))}</td><td>${esc(A.player(p.p1))} (${esc(p.p1.rank || 'NC')})</td><td>${esc(A.player(p.p2))} (${esc(p.p2.rank || 'NC')})</td></tr>`; }).join('')}</table>` : '<p class="vide">Classement disponible à l\'issue des matchs.</p>', true);
     }
     if (doc === 'inscrits') {
       const s = E.selection(S);
@@ -180,8 +205,80 @@ th, .m, .m .mh, .ts, .bcol h3, .foot, .head .meta, .bar span { font-size: 12px; 
         ['Repos obligatoires', 'A : 1h30 · B : 1h · C / D : 30 min · F : 15 min · E : 15 min après 3 matchs consécutifs']].filter(r => r && r[1]);
       html = page('Fiche tournoi', `<div class="kv">${rows.map(r => `<div>${esc(r[0])}</div><div>${esc(r[1])}</div>`).join('')}</div>`, true);
     }
+    const story = fmt.value === 'story';
+    out.className = story ? 'st' : '';
+    document.getElementById('bPdf').hidden = story;
+    document.getElementById('bImg').textContent = story ? 'Story JPEG' : 'Image JPEG';
+    document.getElementById('info').textContent = story ? '1080 × 1920, prêt pour Instagram' : 'PDF : choisissez « Enregistrer au format PDF »';
+    if (story) return stories(out);
     out.innerHTML = html;
+    document.getElementById('sens').textContent = '@page { size: A4 ' + (portraits ? 'portrait' : 'landscape') + '; margin: 0; }';
   }
+
+  /* ---------- stories : le contenu utile du document, en grand ; autant de stories que nécessaire ---------- */
+  function blocs() {
+    const t = S.tournament, hh = ts => A.hhmm(ts).replace(':', ' h '), n = p => A.pairName(p, 'initial');
+    const reels = S.matches.filter(m => !R[m.id].staticBye);
+    const ligne = m => { const r = R[m.id], f = r.state === 'done'; return f
+      ? [{ l: n(r.winner), r: E.winnerScoreText(r), c: 'fort' }, { l: n(r.loser), r: '' }]
+      : [{ l: A.sideName(m, 'A', 'initial'), r: '' }, { l: A.sideName(m, 'B', 'initial'), r: r.state === 'live' ? E.scoreText(r) : '' }]; };
+    if (doc === 'convocations') { const C = E.convocState(S); return C ? C.groupes.map(g => ({ h: hh(g.convoc) + ' · match à ' + hh(g.match), rows: g.ids.map(id => ({ l: A.pairName(id, 'last') })).sort((a, b) => a.l.localeCompare(b.l, 'fr')) })) : []; }
+    if (doc === 'programmation') { const tl = E.timeline(S, R); return S.courts.map(c => ({ h: c.name, rows: reels.filter(m => m.court === c.id && R[m.id].state !== 'done').sort((a, b) => a.order - b.order).map(m => ({ l: A.sideName(m, 'A', 'last') + ' – ' + A.sideName(m, 'B', 'last'), r: tl[m.id] ? A.hhmm(tl[m.id].start) : '' })) })).filter(x => x.rows.length); }
+    if (doc === 'classement') { const st = E.standings(S, R); return st.length ? [{ h: 'Classement final', rows: st.map(x => ({ i: x.place, l: n(x.pair), c: x.place === 1 ? 'or fort' : '' })) }] : []; }
+    if (doc === 'inscrits') return [{ h: 'Paires retenues', rows: E.selection(S).main.map((p, k) => ({ i: k + 1, l: n(p.id) })) }];
+    if (doc === 'poules') return S.poules.map(P => ({ h: 'Poule ' + P.id, rows: E.pouleStandings(S, R, P.id).rows.map(x => ({ i: x.rank, l: n(x.pair), r: x.pts + ' pts' })) }));
+    if (doc === 'fiche') return [{ h: 'Le tournoi', rows: [['Catégorie', t.category + ' ' + t.gender], ['Date', dateLongue()], ['Début', t.startTime], ['Club', t.club], ['Format', E.FORMATS[t.formatMain] ? t.formatMain + ' · ' + E.FORMATS[t.formatMain].name : ''], ['Paires', t.maxPairs], ['Dotation', t.prize]].filter(x => x[1]).map(x => ({ l: x[1], r: x[0], c: 'fort' })) }];
+    const choix = doc === 'qualifs' ? reels.filter(m => m.phase === 'Q') : doc === 'tableau' ? reels.filter(m => m.phase === 'TF' && m.a === 1).sort((a, b) => a.size - b.size || a.idx - b.idx) : reels.filter(m => R[m.id].state === 'done').sort((a, b) => b.num - a.num);
+    return choix.map(m => ({ h: E.matchLabel(m), rows: ligne(m) }));
+  }
+  function cadre(i) {
+    const t = S.tournament, club = logoClub(true), sp = sponsors(2);
+    const w = document.createElement('div'); w.className = 'stw';
+    w.innerHTML = `<div class="story"><div class="sh"><img class="lg" src="/img/pista-detoure-blanc.png" alt="/Pista">${club ? `<img class="club" src="${club}" alt="">` : ''}</div>
+      <div class="ey">${esc(t.category + ' ' + t.gender)}</div><h1>${esc(t.name)}</h1><div class="meta">${esc([t.club, dateLongue()].filter(Boolean).join(' · '))}</div>
+      <div class="tt">${esc(DOCS[doc])}${i ? ' · ' + (i + 1) : ''}</div><div class="sb"></div>
+      <div class="sf"><span>Rise And Move</span><span class="sp">${sp.map(x => `<i><img src="${x.logo}" alt=""></i>`).join('')}</span></div></div>`;
+    return w;
+  }
+  function stories(out) {
+    out.innerHTML = '';
+    let i = 0, w, sb, g;
+    const neuf = () => { w = cadre(i++); out.appendChild(w); sb = w.querySelector('.sb'); };
+    const plein = () => sb.scrollHeight > sb.clientHeight + 1;
+    const groupe = h => { g = document.createElement('div'); g.className = 'sg'; g.innerHTML = '<h2>' + esc(h) + '</h2>'; sb.appendChild(g); };
+    neuf();
+    const l = blocs();
+    if (!l.length) { groupe('Rien à afficher pour l’instant'); return; }
+    l.forEach(b => {
+      groupe(b.h);
+      b.rows.forEach((x, k) => {
+        const d = document.createElement('div'); d.className = 'sr ' + (x.c || '');
+        d.innerHTML = (x.i ? '<i>' + x.i + '</i>' : '') + '<span>' + esc(x.l) + '</span>' + (x.r ? '<b>' + esc(x.r) + '</b>' : '');
+        g.appendChild(d);
+        // deux lignes d'un même match, ou un groupe qui commence : jamais coupés
+        if (plein() && (sb.children.length > 1 || g.children.length > 2)) {
+          const entier = g.children.length <= 3 && b.rows.length <= 2;
+          if (g.children.length <= 2 || entier) { const bouge = g; sb.removeChild(bouge); neuf(); g = bouge; sb.appendChild(g); }
+          else { g.removeChild(d); neuf(); groupe(b.h + ' (suite)'); g.appendChild(d); }
+        }
+      });
+    });
+    const tot = out.children.length;
+    if (tot > 1) [...out.querySelectorAll('.tt')].forEach((x, k) => { x.textContent = DOCS[doc] + ' ' + (k + 1) + '/' + tot; });
+  }
+  const propre = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '');
+  document.getElementById('bPdf').onclick = () => window.print();
+  document.getElementById('bImg').onclick = async e => {
+    const b = e.currentTarget, story = fmt.value === 'story', avant = b.textContent;
+    b.disabled = true; b.textContent = 'Préparation…';
+    // à l'écran la story est réduite : elle est peinte à sa vraie taille
+    const l = [...document.querySelectorAll(story ? '#out .story' : '#out .page')];
+    if (story) l.forEach(x => { x.style.transform = 'none'; });
+    try { await Affiche.exporter(l, propre((S.tournament.name || 'tournoi') + ' ' + DOCS[doc] + (story ? ' story' : '')), story ? 1 : 2); }
+    catch (err) { alert('L’image n’a pas pu être créée. Utilisez le PDF.'); }
+    if (story) l.forEach(x => { x.style.transform = ''; });
+    b.disabled = false; b.textContent = avant;
+  };
 })();
 </script>
 </body>
