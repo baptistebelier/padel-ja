@@ -298,7 +298,7 @@
     $('#pbox').innerHTML = `<span class="eyebrow">Mes préférences</span><h2>Modifier</h2>
       <p class="muted small">Reprises automatiquement dans chaque nouveau tournoi. Les tournois existants ne changent pas.</p>
       <h3 class="pf-h">Club &amp; juge-arbitre</h3>
-      <div class="form2">${txt('club', 'Club')}${txt('address', 'Adresse')}${txt('ja', 'Juge-arbitre')}${txt('jaNumber', 'Qualification JA', 'JAP1, JAP2…')}${txt('jaPhone', 'Téléphone JA')}${txt('balls', 'Balles', 'Marque / modèle')}
+      <div class="form2">${txt('club', 'Club')}${txt('address', 'Adresse')}${txt('ja', 'Juge-arbitre')}${txt('jaNumber', 'Qualification JA', 'JAP1, JAP2…')}${txt('jaPhone', 'Téléphone JA')}${txt('jaMail', 'E-mail JA')}${txt('balls', 'Balles', 'Marque / modèle')}
         <label>Heure de début<input type="time" data-p="startTime" value="${v(d.startTime)}"></label></div>
       <h3 class="pf-h">Terrains</h3>
       <div class="pf-rows">${d.courts.map((c, i) => `<div class="pf-row"><input data-court="${i}" data-k="name" value="${v(c.name)}"><input type="time" data-court="${i}" data-k="start" value="${v(c.start)}"><button type="button" class="btn sm danger" data-rmcourt="${i}" aria-label="Retirer ce terrain"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}</div>

@@ -1819,3 +1819,8 @@ body.editor-page main > .top { margin-left: calc(-1 * var(--s6)); margin-right: 
 .agd-plein .agd-side .scol-b { flex: 1; min-height: 0; padding: 4px 8px; justify-content: center; }
 .agd-plein .agd-side .drop-hint { min-height: 0; padding: 4px; }
 @media (max-width: 600px) { .agd-plein .agd-side { display: block; } }
+
+/* téléphones dans les convocations */
+.cv-tels { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; font-size: 14px; color: var(--c-muted); }
+.cv-tels a { display: inline-flex; align-items: center; min-height: 32px; color: var(--c-text); font-weight: 600; }
+.cv-tels .cv-sms { padding: 0 10px; border: var(--bw) solid var(--c-ink); background: var(--c-surface); text-decoration: none; }

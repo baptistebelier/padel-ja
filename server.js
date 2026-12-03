@@ -426,8 +426,10 @@ function restoreImages(v) {
 /* direct : état complet à l'ouverture d'un écran, puis seulement ce qui change pour les écrans qui le savent lire (diff=1).
    room.sent : dernier état diffusé, sans ses images, gardé pour calculer la différence suivante. */
 const sse = o => `data: ${JSON.stringify(o)}\n\n`;
+// prive (téléphones des participants) ne part jamais dans le direct : le juge-arbitre le lit par /tels
+const etatPublic = st => { const { prive, ...reste } = st; return stripImages(reste); };
 function fullMsg(room) {
-  if (!room.sent || room.sent.rev !== room.rev) room.sent = { rev: room.rev, state: stripImages(room.row.state), msg: null };
+  if (!room.sent || room.sent.rev !== room.rev) room.sent = { rev: room.rev, state: etatPublic(room.row.state), msg: null };
   return room.sent.msg || (room.sent.msg = sse({ rev: room.rev, state: room.sent.state, canUndo: room.history.length > 0, cid: room.cid }));
 }
 const stateMsg = fullMsg;
@@ -436,7 +438,7 @@ function broadcast(room) {
   const hasDiff = [...room.clients].some(c => c.diff);
   let patch = null;
   if (hasDiff && prev && prev.rev === room.rev - 1) {
-    const next = stripImages(room.row.state), ops = Engine.diffState(prev.state, next);
+    const next = etatPublic(room.row.state), ops = Engine.diffState(prev.state, next);
     room.sent = { rev: room.rev, state: next, msg: null };
     patch = sse({ rev: room.rev, base: prev.rev, patch: ops, canUndo, cid: room.cid });   // cid : l'action que cet état vient de recevoir
   }
@@ -1596,7 +1598,7 @@ const server = http.createServer(async (req, res) => {
         if (!acc.canCreate) return json(res, 402, { error: Access.message(acc), access: acc });
         accessCache.delete(u.id);
         const st = JSON.parse(JSON.stringify(room.row.state));
-        delete st.tournament.example;
+        delete st.tournament.example; delete st.prive; delete st.convoc;
         Object.assign(st, { pairs: [], draw: null, matches: [], poules: [] });
         if (Ani.isAnimation(st)) { Object.assign(st.ani, { players: [], rounds: [], status: 'setup', seed: Math.floor(Math.random() * 1e9) }); st.ani.timer.endsAt = null; st.tournament.closed = false; st.tournament.closedAt = null; }
         // tournoi interne : mêmes réglages (format, structure, règlement), sans participants ni tableaux
@@ -2124,7 +2126,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     /* ---------- API d'un tournoi ---------- */
-    m = p.match(/^\/api\/t\/([\w-]+)\/(events|action|undo|export|info|stats|mois|membres|adjoints)$/);
+    m = p.match(/^\/api\/t\/([\w-]+)\/(events|action|undo|export|info|stats|mois|membres|adjoints|tels)$/);
     if (m) {
       const room = await getRoom(m[1]);
       if (!room) return json(res, 404, { error: 'Tournoi introuvable' });
@@ -2162,6 +2164,8 @@ const server = http.createServer(async (req, res) => {
         req.on('close', () => { clearInterval(ka); room.clients.delete(c); room.seen = Date.now(); });
         return;
       }
+      // téléphones des participants : juge-arbitre (et adjoints) seulement
+      if (what === 'tels') return level === 'owner' ? json(res, 200, { tel: (room.row.state.prive || {}).tel || {} }) : json(res, 403, { error: 'Réservé au juge-arbitre' });
       // tournoi interne : les adhérents du club, pour choisir les participants (juge-arbitre)
       if (what === 'membres') {
         if (level !== 'owner') return json(res, 403, { error: 'Réservé au juge-arbitre' });

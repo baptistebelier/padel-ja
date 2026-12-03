@@ -1330,7 +1330,7 @@
      RÉGLAGES DU COMPTE (club, terrains, logo, partenaires…)
      --------------------------------------------------------------------- */
   // logo = version couleur ; logoLight = version claire (fonds sombres : TV, overlay) ; logoDark = version sombre (fonds clairs : PDF)
-  const PROFILE_FIELDS = ['club', 'address', 'ja', 'jaNumber', 'jaPhone', 'balls', 'startTime', 'durations', 'colors', 'look', 'logo', 'logoLight', 'logoDark', 'sponsors'];
+  const PROFILE_FIELDS = ['club', 'address', 'ja', 'jaNumber', 'jaPhone', 'jaMail', 'balls', 'startTime', 'durations', 'colors', 'look', 'logo', 'logoLight', 'logoDark', 'sponsors'];
   function profileFromState(T) {
     const p = { courts: T.courts.map(c => ({ name: c.name, start: c.start, logo: c.logo || '' })) };
     PROFILE_FIELDS.forEach(k => { p[k] = JSON.parse(JSON.stringify(T.tournament[k] == null ? '' : T.tournament[k])); });
@@ -1357,7 +1357,7 @@
       version: 2,
       tournament: {
         name: 'Open de padel', category: 'P100', gender: 'Messieurs', dateStart: today, dateEnd: today,
-        club: '', address: '', ja: '', jaNumber: '', jaPhone: '', balls: '', deadline: '', maxPairs: 16,
+        club: '', address: '', ja: '', jaNumber: '', jaPhone: '', jaMail: '', balls: '', deadline: '', maxPairs: 16,
         formula: 'tf', drawMode: 'tmc', scenario: 'auto', thirdPlace: true,
         pouleSize: 4, pouleQualif: 2, pouleMethod: 'serpentin', tfDirect: 12, qualifCount: 4,
         formatMain: 'C2', formatQuarter: '', formatSemi: '', formatFinal: 'B2', formatClass: 'C2', formatPoule: '', formatQualif: '',
@@ -1447,6 +1447,14 @@
     if (T.convoc && T.convoc.entrants.includes(oldId)) { const C = T.convoc; C.entrants = C.entrants.map(x => (x === oldId ? newId : x)); C.rot[newId] = C.rot[oldId]; delete C.rot[oldId]; }
   }
 
+  const propreTel = x => String(x || '').replace(/[^\d+]/g, '').slice(0, 16);
+  function poserTels(T, id, tels, neuf) {
+    if (!neuf && !T.pairs.some(x => x.id === id)) throw new Error('Paire introuvable.');
+    const l = [0, 1].map(i => propreTel((tels || [])[i]));
+    T.prive = T.prive || {}; T.prive.tel = T.prive.tel || {};
+    if (l[0] || l[1]) T.prive.tel[id] = l; else delete T.prive.tel[id];
+  }
+
   function reduce(T, action, rand) {
     const p = action.payload || {};
     const now = Date.now();
@@ -1462,7 +1470,7 @@
         break;
       }
       case 'tournament/new': { const fresh = initialState(); Object.keys(T).forEach(k => delete T[k]); Object.assign(T, fresh); break; }
-      case 'state/replace': { Object.keys(T).forEach(k => delete T[k]); Object.assign(T, migrate(p.state)); break; }
+      case 'state/replace': { const prive = T.prive; Object.keys(T).forEach(k => delete T[k]); Object.assign(T, migrate(p.state)); if (prive && !T.prive) T.prive = prive; break; }
 
       case 'court/add': T.courts.push({ id: uid('c'), name: p.name || `Terrain ${T.courts.length + 1}`, start: T.tournament.startTime || '09:00' }); revoirScenario(T); break;
       case 'court/update': Object.assign(T.courts.find(c => c.id === p.id) || {}, p.fields); break;
@@ -1470,14 +1478,16 @@
         T.courts = T.courts.filter(c => c.id !== p.id);
         T.matches.forEach(m => { if (m.court === p.id) { m.court = null; m.order = null; } }); revoirScenario(T); break;
 
+      case 'pair/tel': poserTels(T, p.id, p.tels); break;   // téléphones : rangés à part (T.prive), jamais envoyés aux écrans ni aux spectateurs
       case 'pair/add':
-        T.pairs.push(Object.assign({ id: uid('p'), p1: p.p1, p2: p.p2, registeredAt: p.registeredAt || localNow(), withdrawn: false, wc: !!p.wc, note: p.note || '' }, p.src ? { src: p.src } : {})); break;   // src : inscription venue de /Buvette
+        if (p.tels && /^p[a-z0-9]{6,12}$/.test(p.id || '') && !T.pairs.some(x => x.id === p.id)) poserTels(T, p.id, p.tels, true); else p.id = '';
+        T.pairs.push(Object.assign({ id: p.id || uid('p'), p1: p.p1, p2: p.p2, registeredAt: p.registeredAt || localNow(), withdrawn: false, wc: !!p.wc, note: p.note || '' }, p.src ? { src: p.src } : {})); break;   // src : inscription venue de /Buvette
       case 'pairs/import': (p.list || []).forEach(x => T.pairs.push(Object.assign({ id: uid('p'), withdrawn: false, wc: false, note: '' }, x))); break;
       case 'pair/update': { const pr = T.pairs.find(x => x.id === p.id); if (pr) deepAssign(pr, p.fields); break; }
       case 'pair/remove':
         if (T.convoc && !T.draw && T.convoc.entrants.includes(p.id)) throw new Error('Paire convoquée : déclarez-la forfait, puis remplacez-la dans Convocations.');
         if (T.draw && T.draw.entrants.includes(p.id)) throw new Error('Paire engagée dans le tirage : utilisez « Remplacer » ou un WO.');
-        T.pairs = T.pairs.filter(x => x.id !== p.id); break;
+        T.pairs = T.pairs.filter(x => x.id !== p.id); if (T.prive && T.prive.tel) delete T.prive.tel[p.id]; break;
       case 'pair/withdraw': { const pr = T.pairs.find(x => x.id === p.id); if (pr) pr.withdrawn = p.value !== false; break; }
 
       case 'convoc/prepare': prepareConvoc(T, p, rand); break;
@@ -1508,7 +1518,7 @@
       case 'tournament/reset':
         if (p.level === 'scores') T.matches.forEach(m => Object.assign(m, { points: [], manual: null, wo: null, status: 'pending', startedAt: null, endedAt: null }));
         if (p.level === 'draw' || p.level === 'all') { T.draw = null; T.convoc = null; T.matches = []; T.poules = []; T.pairs.forEach(x => { delete x.tie; }); }
-        if (p.level === 'all') T.pairs = [];
+        if (p.level === 'all') { T.pairs = []; delete T.prive; }
         break;
       case 'pairs/fictifs': {   // complète avec des paires fictives, sans toucher à aucune paire ni réglage
         if (T.convoc) throw new Error('L\'effectif est validé : annulez les convocations avant de compléter les inscriptions.');

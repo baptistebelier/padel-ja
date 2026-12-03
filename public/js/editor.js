@@ -565,6 +565,11 @@
   /* =====================================================================
      02 · INSCRIPTIONS
      ===================================================================== */
+  /* téléphones des participants : lus à part, par le juge-arbitre seul (jamais dans l'état envoyé aux écrans) */
+  let TELS = {};
+  const lireTels = () => fetch(A.base + '/tels', { credentials: 'same-origin' }).then(r => (r.ok ? r.json() : null)).then(d => { if (d) { TELS = d.tel || {}; if (S && tab === 'convocations') render(); } }).catch(() => {});
+  lireTels();
+  const telLisible = t => String(t || '').replace(/^\+33/, '0').replace(/^(0\d)(\d\d)(\d\d)(\d\d)(\d\d)$/, '$1 $2 $3 $4 $5');
   const form = $('#addPair');
   const resetDate = () => { form.date.value = E.localNow(); };
   resetDate();
@@ -572,7 +577,9 @@
     e.preventDefault();
     const pl = n => Object.assign({ last: form['l' + n].value.trim(), first: form['f' + n].value.trim(), rank: form['r' + n].value.trim(), licence: form['i' + n].value.trim(), club: form['k' + n].value.trim() },
       form['pid' + n].value ? { playerId: form['pid' + n].value } : {});
-    await send('pair/add', { p1: pl(1), p2: pl(2), registeredAt: form.date.value || E.localNow(), wc: form.wc.checked });
+    const tels = [form.t1.value.trim(), form.t2.value.trim()], id = 'p' + Math.random().toString(36).slice(2, 10).padEnd(7, '0');
+    await send('pair/add', Object.assign({ p1: pl(1), p2: pl(2), registeredAt: form.date.value || E.localNow(), wc: form.wc.checked }, tels[0] || tels[1] ? { id, tels } : {}));
+    if (tels[0] || tels[1]) TELS[id] = tels;
     form.reset(); resetDate(); setKnown(1, null); setKnown(2, null); form.l1.focus();
     A.toast('Paire ajoutée', 'ok');
   };
@@ -754,7 +761,7 @@
       <form id="pf" class="form">
         ${[1, 2].map(n => { const pl = p['p' + n]; return `
           <label>NOM ${n}<input name="l${n}" value="${esc(pl.last)}"></label><label>Prénom ${n}<input name="f${n}" value="${esc(pl.first)}"></label>
-          <label>Classement ${n}<input name="r${n}" value="${esc(pl.rank)}"></label><label>Licence ${n}<input name="i${n}" value="${esc(pl.licence)}"></label><label>Club ${n}<input name="k${n}" value="${esc(pl.club || '')}"></label>`; }).join('')}
+          <label>Classement ${n}<input name="r${n}" value="${esc(pl.rank)}"></label><label>Licence ${n}<input name="i${n}" value="${esc(pl.licence)}"></label><label>Club ${n}<input name="k${n}" value="${esc(pl.club || '')}"></label><label>Téléphone ${n}<input name="t${n}" type="tel" inputmode="tel" value="${esc(telLisible((TELS[id] || [])[n - 1]))}"></label>`; }).join('')}
         <label>Date d'inscription<input type="datetime-local" name="date" value="${esc(p.registeredAt)}"></label>
         <label class="chk"><input type="checkbox" name="wc" ${p.wc ? 'checked' : ''}> Wild-card</label>
         <label class="span2">Note<input name="note" value="${esc(p.note)}"></label>
@@ -764,6 +771,8 @@
         e.preventDefault(); const f = e.target;
         const pl = n => ({ last: f['l' + n].value.trim(), first: f['f' + n].value.trim(), rank: f['r' + n].value.trim(), licence: f['i' + n].value.trim(), club: f['k' + n].value.trim() });
         send('pair/update', { id, fields: { p1: pl(1), p2: pl(2), registeredAt: f.date.value, wc: f.wc.checked, note: f.note.value } });
+        const tels = [f.t1.value.trim(), f.t2.value.trim()];
+        if (tels.join('|') !== [0, 1].map(i => telLisible((TELS[id] || [])[i])).join('|')) { TELS[id] = tels.map(x => x.replace(/[^\d+]/g, '')); send('pair/tel', { id, tels }); }
         closeModal();
       };
     }, { static: true });
@@ -791,6 +800,13 @@
   function texteConvoc(g) {
     const t = S.tournament, jour = new Date(g.match).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
     return `${t.name || 'Tournoi'}${t.club ? ', ' + t.club : ''}, ${jour}\nConvocation à ${hFr(g.convoc)}, premier match prévu à ${hFr(g.match)} :\n` + triNoms(g.ids).map(id => '- ' + nomsPaire(id)).join('\n');
+  }
+  // téléphone connu : appeler, ou SMS déjà rédigé pour cette heure
+  function telsPaire(id, g) {
+    const p = S.pairs.find(x => x.id === id), l = TELS[id] || [], t = S.tournament;
+    if (!p || !l.some(Boolean)) return '';
+    const msg = `${t.name || 'Tournoi'} : vous êtes convoqués à ${hFr(g.convoc)} (premier match prévu à ${hFr(g.match)}), ${new Date(g.match).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}${t.club ? ', ' + t.club : ''}. Merci de confirmer votre présence.${t.ja ? ' ' + t.ja + ', juge-arbitre.' : ''}`;
+    return '<span class="cv-tels">' + [p.p1, p.p2].map((j, i) => (l[i] ? `<span>${esc(j.first || j.last)} <a href="tel:${esc(l[i])}">${esc(telLisible(l[i]))}</a> <a class="cv-sms" href="sms:${esc(l[i])}?&body=${encodeURIComponent(msg)}">SMS</a></span>` : '')).join('') + '</span>';
   }
   function copier(txt, ok) {
     const fin = () => A.toast(ok, 'ok');
@@ -825,7 +841,7 @@
         const manque = g.envoye && g.envoye.manque || [];
         return `<section class="cvc"><div class="cvc-h"><div><b>${hFr(g.convoc)}</b><span>premier match à ${hFr(g.match)} · rotation ${g.r + 1} · ${g.ids.length} paires</span></div>
           ${g.envoye ? `<span class="tag ${g.change || manque.length ? '' : 'ps-valid'}">${g.change ? 'Heure changée : à renvoyer' : manque.length ? 'Remplaçante à convoquer' : 'Convoqués'}</span>` : ''}</div>
-          <ul>${triNoms(g.ids).map(id => `<li>${esc(nomsPaire(id))}${C.forfaits.includes(id) ? ' <span class="tag">Forfait</span>' : manque.includes(id) ? ' <span class="tag">À convoquer</span>' : ''}</li>`).join('')}</ul>
+          <ul>${triNoms(g.ids).map(id => `<li>${esc(nomsPaire(id))}${telsPaire(id, g)}${C.forfaits.includes(id) ? ' <span class="tag">Forfait</span>' : manque.includes(id) ? ' <span class="tag">À convoquer</span>' : ''}</li>`).join('')}</ul>
           <div class="btns"><button type="button" data-cvcop="${g.r}">Copier le message</button><button type="button" class="ghost" data-cvok="${g.r}" data-v="${g.envoye && !g.change && !manque.length ? '' : '1'}">${g.envoye && !g.change && !manque.length ? 'Pas encore convoqués' : 'Marquer convoqués'}</button></div></section>`;
       }).join('')}</div>
       <div class="btns">${D ? '' : '<button class="accent" id="cvTir">Étape 2 : tirage au sort</button>'}<button type="button" id="cvTout">Copier toutes les convocations</button><button type="button" id="cvPdf">PDF</button>${D ? '' : '<button class="ghost" id="cvX">Refaire les convocations</button>'}</div></div>`;
@@ -1252,7 +1268,7 @@
 
   /* RGPD : texte prêt à afficher pour informer les joueurs */
   if ($('#rgpdCopy')) $('#rgpdCopy').onclick = () => {
-    const txt = 'Information : vos nom, prénom, numéro de licence, classement, club et résultats sont enregistrés par le juge-arbitre dans le logiciel /Pista '
+    const txt = 'Information : vos nom, prénom, numéro de licence, classement, club, numéro de téléphone (s’il est donné, vu du seul juge-arbitre) et résultats sont enregistrés par le juge-arbitre dans le logiciel /Pista '
       + 'pour organiser ce tournoi, puis conservés dans sa base de joueurs pendant 3 ans après votre dernier tournoi (historique, inscriptions plus rapides). '
       + 'Vous pouvez à tout moment demander à les consulter, les corriger ou les supprimer auprès du juge-arbitre ou de /Pista (' + (/riseandmove\.fr$/.test(location.hostname) ? location.hostname : 'pista.riseandmove.fr') + ').';
     (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => A.toast('Texte copié : collez-le sur la fiche ou l\'affiche du tournoi', 'ok'))

@@ -74,14 +74,17 @@ tr.p1 td { background: var(--ci); font-weight: 700; } tr.p2 td { background: #FF
 #out.st { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; }
 .stw { width: 378px; height: 672px; overflow: hidden; flex: none; border: 2px solid var(--nr); }
 .stw > .story { transform: scale(.35); transform-origin: 0 0; }
-.story { width: 1080px; height: 1920px; background: var(--bx); color: #fff; display: flex; flex-direction: column; padding: 240px 70px 300px; overflow: hidden; }
-.story .sh { display: flex; align-items: center; justify-content: flex-start; height: 120px; margin: 0 0 24px; }
-.story .sh img { display: block; max-width: 560px; max-height: 120px; object-fit: contain; object-position: left center; }
+.story { width: 1080px; height: 1920px; background: var(--bx); color: #fff; display: flex; flex-direction: column; overflow: hidden; }
+/* bandeaux pleins, bord à bord ; leur contenu reste dans la zone sûre d'Instagram (240 px en haut, 300 px en bas) */
+.story .si { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 30px 70px 26px; }
+.story .sh { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 30px; padding: 210px 70px 26px; background: #1A0509; border-bottom: 6px solid var(--ci); }
+.story .sh.clair { background: #fff; } .story .sh.clair b { color: var(--nr); }
+.story .sh img { display: block; max-width: 480px; max-height: 120px; object-fit: contain; object-position: left center; }
 .story .sh b { font: 400 64px/1 var(--display); text-transform: uppercase; color: #fff; overflow-wrap: anywhere; }
 .story .ey { font: 700 32px/1.2 var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--ro); }
 .story h1 { margin: 4px 0 6px; font: 400 62px/1.02 var(--display); text-transform: uppercase; overflow-wrap: anywhere; }
-.story .meta { font: 600 31px/1.3 var(--label); }
-.story .tt { align-self: flex-start; margin: 22px 0 20px; padding: 4px 22px 2px; background: var(--ci); color: var(--nr); font: 400 48px/1.2 var(--display); text-transform: uppercase; }
+.story .meta { margin-bottom: 22px; font: 600 31px/1.3 var(--label); }
+.story .tt { align-self: center; flex: none; margin: 0; padding: 4px 22px 2px; background: var(--ci); color: var(--nr); font: 400 48px/1.2 var(--display); text-transform: uppercase; }
 .story .sb { flex: 1; min-height: 0; overflow: hidden; }
 /* --k : réduction commune du contenu, pour tout faire tenir dans une seule story */
 .story { --k: 1; }
@@ -95,7 +98,10 @@ tr.p1 td { background: var(--ci); font-weight: 700; } tr.p2 td { background: #FF
 .story .sg.duo { display: grid; grid-template-columns: 1fr 1fr; } .story .sg.duo h2 { grid-column: 1 / 3; font-size: calc(56px * var(--k)); }
 .story .sg.duo .sr:nth-child(odd) { border-left: 2px solid var(--trait); }
 .story .sr.or { background: var(--ci); } .story .sr.fort { font-weight: 800; }
-.story .sf { display: flex; align-items: center; justify-content: space-between; gap: 30px; margin-top: 24px; padding-top: 20px; border-top: 4px solid var(--ci); font: 700 34px var(--label); }
+.story .sf { display: flex; align-items: center; justify-content: space-between; gap: 30px; flex: none; padding: 24px 70px 250px; background: #1A0509; border-top: 6px solid var(--ci); font: 700 34px var(--label); }
+.story .sf.clair { background: var(--ci); border-top-color: #1A0509; }
+.story .ja { flex: none; margin-top: 22px; padding: 16px 24px; background: #1A0509; border-left: 8px solid var(--ci); font: 600 30px/1.35 var(--body); }
+.story .ja b { display: block; font: 700 34px/1.25 var(--label); }
 .story .sf .pi { display: block; height: 44px; width: auto; opacity: .85; }
 .story .sf .sp { display: flex; gap: 24px; } .story .sf .sp { align-items: center; } .story .sf .sp img { display: block; max-height: 56px; max-width: 210px; object-fit: contain; }
 @media print {
@@ -228,7 +234,7 @@ tr.p1 td { background: var(--ci); font-weight: 700; } tr.p2 td { background: #FF
     document.getElementById('bPdf').hidden = story;
     document.getElementById('bImg').textContent = story ? 'Story JPEG' : 'Image JPEG';
     document.getElementById('info').textContent = story ? '1080 × 1920, prêt pour Instagram' : 'PDF : choisissez « Enregistrer au format PDF »';
-    if (story) { stories(out); fonds(); return; }
+    if (story) { stories(out); bandeaux(); fonds(); return; }
     out.innerHTML = html;
     fonds();
     document.getElementById('sens').textContent = '@page { size: A4 ' + (portraits ? 'portrait' : 'landscape') + '; margin: 0; }';
@@ -250,12 +256,37 @@ tr.p1 td { background: var(--ci); font-weight: 700; } tr.p2 td { background: #FF
     const choix = doc === 'qualifs' ? reels.filter(m => m.phase === 'Q') : doc === 'tableau' ? reels.filter(m => m.phase === 'TF' && m.a === 1).sort((a, b) => a.size - b.size || a.idx - b.idx) : reels.filter(m => R[m.id].state === 'done').sort((a, b) => b.num - a.num);
     return choix.map(m => ({ h: E.matchLabel(m), rows: ligne(m) }));
   }
+  /* coordonnées du juge-arbitre : celles du tournoi ; à défaut d'e-mail, celui du compte propriétaire qui exporte */
+  let mailCompte = '';
+  function contactJa() {
+    const t = S.tournament, tel = String(t.jaPhone || '').replace(/^\+33/, '0').replace(/[^\d]/g, '').replace(/^(0\d)(\d\d)(\d\d)(\d\d)(\d\d)$/, '$1 $2 $3 $4 $5') || t.jaPhone;
+    const l = [t.ja, tel, t.jaMail || mailCompte].filter(Boolean);
+    return `<div class="ja"><b>Merci de confirmer votre présence au juge-arbitre</b>${esc(l.join(' · '))}</div>`;
+  }
+  /* logo sombre (peu lisible sur le bandeau foncé) : le bandeau passe en clair ; le logo reste sans boîte */
+  function sombre(img) {
+    try {
+      const c = document.createElement('canvas'); c.width = c.height = 40;
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0, 40, 40);
+      const d = x.getImageData(0, 0, 40, 40).data; let s = 0, n = 0;
+      for (let k = 0; k < d.length; k += 4) if (d[k + 3] > 120) { s += 0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2]; n++; }
+      return n > 20 && s / n < 70;
+    } catch (e) { return false; }
+  }
+  function bandeaux() {
+    document.querySelectorAll('.story .sh, .story .sf').forEach(b => {
+      const imgs = [...b.querySelectorAll('img:not(.pi)')], pi = b.querySelector('.pi');
+      const voir = () => { if (!imgs.some(i => i.naturalWidth && sombre(i))) return; b.classList.add('clair'); if (pi) pi.src = '/img/pista-detoure-noir.png'; };
+      if (b.classList.contains('sh')) b.classList.remove('clair');   // une version claire du logo va sur le bandeau foncé
+      imgs.forEach(i => (i.complete ? voir() : i.addEventListener('load', voir)));
+    });
+  }
+  fetch(A.base + '/info').then(r => r.json()).then(d => (d && d.proprio ? fetch('/api/me').then(r => r.json()) : null)).then(d => { if (d && d.user && !d.user.guest) { mailCompte = d.user.email || ''; if (S && doc === 'convocations') render(); } }).catch(() => {});
   function cadre(i) {
     const t = S.tournament, sp = sponsors(2);
     const w = document.createElement('div'); w.className = 'stw';
-    w.innerHTML = `<div class="story">${club('sh')}
-      <div class="ey">${esc(t.category + ' ' + t.gender)}</div><h1>${esc(t.name)}</h1><div class="meta">${esc([t.club, dateLongue()].filter(Boolean).join(' · '))}</div>
-      <div class="tt">${esc(DOCS[doc])}${i ? ' · ' + (i + 1) : ''}</div><div class="sb"></div>
+    w.innerHTML = `<div class="story">${club('sh').replace(/<\/div>$/, `<div class="tt">${esc(DOCS[doc])}${i ? ' · ' + (i + 1) : ''}</div></div>`)}<div class="si">
+      <div class="ey">${esc(t.category + ' ' + t.gender)}</div><h1>${esc(t.name)}</h1><div class="meta">${esc([t.club, dateLongue()].filter(Boolean).join(' · '))}</div><div class="sb"></div>${doc === 'convocations' ? contactJa() : ''}</div>
       <div class="sf"><span class="sp">${sp.map(x => `<img src="${x.logo}" alt="">`).join('')}</span><img class="pi" src="/img/pista-detoure-blanc.png" alt="/Pista"></div></div>`;
     return w;
   }

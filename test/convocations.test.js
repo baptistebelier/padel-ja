@@ -109,3 +109,21 @@ test('terrains changés : convocations à refaire ; heure de début changée : h
   act(T, 'tournament/update', { formula: 'poules' });
   assert.equal(E.convocState(T).perime, true);
 });
+
+test('téléphones : rangés à part des paires, nettoyés, retirés avec la paire', () => {
+  const T = tournoi(8);
+  act(T, 'pair/add', { id: 'pabcdef12', p1: { last: 'A' }, p2: { last: 'B' }, tels: ['06 12 34 56 78', '+33 (0)6.11'] });
+  const n = T.pairs[T.pairs.length - 1];
+  assert.equal(n.id, 'pabcdef12');
+  assert.deepEqual(T.prive.tel[n.id], ['0612345678', '+3306 11'.replace(' ', '')]);
+  assert.ok(!JSON.stringify(T.pairs).includes('0612345678'), 'jamais dans la paire');
+  act(T, 'pair/tel', { id: n.id, tels: ['', ''] });
+  assert.equal(T.prive.tel[n.id], undefined);
+  act(T, 'pair/tel', { id: n.id, tels: ['0700000000'] });
+  act(T, 'pair/remove', { id: n.id });
+  assert.equal(T.prive.tel[n.id], undefined);
+  assert.throws(() => act(T, 'pair/tel', { id: 'inconnue', tels: ['1'] }), /introuvable/);
+  // identifiant déjà pris : un nouveau est créé
+  act(T, 'pair/add', { id: T.pairs[0].id, p1: { last: 'C' }, p2: { last: 'D' }, tels: ['1'] });
+  assert.equal(new Set(T.pairs.map(x => x.id)).size, T.pairs.length);
+});
