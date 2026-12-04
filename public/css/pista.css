@@ -1850,3 +1850,12 @@ body.editor-page main > .top { margin-left: calc(-1 * var(--s6)); margin-right: 
 .tag.cv-envoyee { background: #F6C945; }
 .cvl { grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); align-items: start; }
 .cvc .cv-b button:not(.on) { background: var(--c-surface); }
+/* Convocations : troisième état « Présent » (pointage le jour du tournoi), liste d'attente à ajouter, paires à relancer */
+.cv-b button.on.present, .cvc .cv-b button.on.present { background: #8FD3FF; }
+.tag.cv-present { background: #8FD3FF; color: var(--c-dark); }
+.cv-rel ul, .cv-att ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.cv-rel li, .cv-att li { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; padding: 6px 0; }
+.cv-rel li + li, .cv-att li + li { border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+.cv-att { margin: 0 0 16px; padding: 12px 14px; border: var(--bw) solid var(--c-ink); background: var(--c-surface-2); }
+.cv-att h4 { margin: 0; }
+@media (max-width: 420px) { .cv-b button span { display: none; } .cv-b button { padding: 0 10px; } }

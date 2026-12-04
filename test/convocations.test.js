@@ -179,3 +179,42 @@ test('suivi par paire : envoyée, acceptée, heure changée, ancien suivi par gr
   delete T.convoc.suivi; T.convoc.envoye = { [g.r]: { heure: g.convoc, manque: [g.ids[0]] } };
   assert.deepEqual(g.ids.slice(0, 2).map(etat), ['', 'envoyee']);
 });
+
+test('pointage : présente, retour à un autre état, l’heure changée ne compte plus pour une paire présente', () => {
+  const T = tournoi(12);
+  act(T, 'convoc/prepare', {}, seeded(3));
+  const [a] = T.convoc.entrants, s = () => E.convocState(T).suivi[a];
+  act(T, 'convoc/suivi', { ids: [a], etat: 'acceptee' });
+  act(T, 'convoc/suivi', { ids: [a], etat: 'envoyee' }); assert.equal(s().etat, 'envoyee');   // en bascule : on revient en arrière
+  act(T, 'convoc/suivi', { ids: [a], etat: 'present' }); assert.equal(s().etat, 'present');
+  T.courts.forEach(k => { k.start = '19:00'; });
+  assert.equal(s().change, false);
+});
+
+test('paires ajoutées après les convocations : les convoquées gardent leur heure si possible, sinon « à relancer »', () => {
+  for (let sd = 1; sd <= 15; sd++) {
+    const T = tournoi(10, sd, 2), r = seeded(sd);
+    act(T, 'convoc/prepare', {}, r);
+    const avant = {}; E.convocState(T).groupes.forEach(g => g.ids.forEach(id => { avant[id] = g.convoc; }));
+    Object.keys(avant).forEach(id => act(T, 'convoc/suivi', { ids: [id], etat: 'envoyee' }));
+    const att = E.selection(T).waiting.map(p => p.id);
+    assert.equal(att.length, 2);
+    assert.throws(() => act(T, 'convoc/ajouter', { ids: [T.convoc.entrants[0]] }), /attente/);
+    act(T, 'convoc/ajouter', { ids: att }, r);
+    const C = E.convocState(T);
+    assert.equal(C.n, 12); assert.equal(C.perime, false);
+    assert.deepEqual(C.groupes.map(heures), ['18:30×8', '19:05×4']);
+    att.forEach(id => assert.equal(C.suivi[id].etat, ''));
+    // 8 places à 18 h 15 au lieu de 8 avant, 4 à 18 h 50 au lieu de 2 : au moins 2 heures gardées par les anciennes du 2e groupe
+    const garde = Object.keys(avant).filter(id => !C.suivi[id].change);
+    Object.keys(avant).forEach(id => {
+      const g = C.groupes.find(x => x.ids.includes(id));
+      assert.equal(C.suivi[id].change, g.convoc !== avant[id], 'heure changée ⇔ relance');
+    });
+    assert.ok(garde.length >= 6, 'la plupart gardent leur heure (' + garde.length + ')');
+    act(T, 'draw/create', { method: 'physical' }, r);
+    if (!T.draw.built) act(T, 'draw/auto', {}, r);
+    const h = premiers(T);
+    C.groupes.forEach(g => g.ids.forEach(id => assert.equal(h[id], g.match)));
+  }
+});

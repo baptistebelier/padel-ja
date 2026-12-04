@@ -480,7 +480,8 @@
     const suivi = {};
     C.entrants.forEach(id => {
       const x = suiviDe(C, id), g = groupes.find(k => k.r === C.rot[id]);
-      suivi[id] = { etat: x.etat || '', change: !!(x.etat && g && x.heure !== g.convoc) };
+      // présente : la paire est là, l'heure ne compte plus
+      suivi[id] = { etat: x.etat || '', heure: x.heure || 0, change: !!(x.etat && x.etat !== 'present' && g && x.heure !== g.convoc) };
     });
     return { groupes, suivi, forfaits, perime, avance: C.avance, n: C.entrants.length };
   }
@@ -493,6 +494,49 @@
     const old = T.pairs.find(x => x.id === oldId); if (old) { old.withdrawn = true; neuf.tie = old.tie; }
     // la remplaçante n'a pas reçu la convocation de son groupe
     C.suivi = C.suivi || {}; delete C.suivi[oldId]; C.suivi[newId] = { etat: '' };
+  }
+  /* ajouter des paires (liste d'attente) après les convocations : les horaires sont recalculés pour le nouvel effectif ;
+     chaque paire déjà convoquée garde son heure de convocation quand c'est possible, sinon « Heure changée » dit qu'il faut la relancer.
+     Les forfaits non remplacés quittent l'effectif. */
+  function ajouterConvoc(T, addIds, rand) {
+    rand = rand || Math.random;
+    const C = T.convoc;
+    if (!C) throw new Error('Validez d\'abord l\'effectif.');
+    if (T.draw) throw new Error('Le tirage est fait : annulez-le pour ajouter des paires aux convocations.');
+    const att = new Set(selection(T).waiting.map(p => p.id)), add = [...new Set(addIds || [])].filter(id => att.has(id));
+    if (!add.length) throw new Error('Choisissez une paire de la liste d\'attente.');
+    const avant = convocState(T), heureDe = {};
+    avant.groupes.forEach(g => g.ids.forEach(id => { heureDe[id] = g.convoc; }));
+    const garde = C.entrants.filter(id => !avant.forfaits.includes(id));
+    add.forEach(id => { const p = T.pairs.find(x => x.id === id); if (p) p.tie = rand(); });
+    const byId = id => T.pairs.find(x => x.id === id);
+    const ids = garde.concat(add).map(byId).sort((a, b) => weightOf(a) - weightOf(b) || (a.tie || 0) - (b.tie || 0)).map(p => p.id);
+    let seeds = C.seeds || undefined, sq = null;
+    try { sq = squelette(T, ids.length, seeds); } catch (e) { seeds = undefined; }
+    if (!sq) sq = squelette(T, ids.length);
+    if (!sq) throw new Error('Impossible de calculer les horaires pour ' + ids.length + ' paires.');
+    const conv = r => sq.heures[r] - C.avance * MIN, rot = {};
+    let i = 0;
+    sq.pots.forEach(p => {
+      const lot = ids.slice(i, i + p.positions.length), libres = p.positions.map(x => sq.rot[x]);
+      i += p.positions.length;
+      // d'abord les paires déjà convoquées dont l'heure existe encore dans ce chapeau
+      const reste = [];
+      shuffle(lot.filter(id => heureDe[id] != null), rand).forEach(id => {
+        const k = libres.findIndex(r => conv(r) === heureDe[id]);
+        if (k >= 0) { rot[id] = libres[k]; libres.splice(k, 1); } else reste.push(id);
+      });
+      const autres = shuffle(reste.concat(lot.filter(id => heureDe[id] == null)), rand), places = shuffle(libres, rand);
+      autres.forEach((id, k) => { rot[id] = places[k]; });
+    });
+    C.suivi = C.suivi || {};
+    avant.forfaits.forEach(id => { delete C.suivi[id]; delete C.rot[id]; });
+    // une paire convoquée par groupe (ancien suivi) garde son heure envoyée
+    garde.forEach(id => { if (!C.suivi[id]) { const v = suiviDe(C, id); C.suivi[id] = v.etat ? { etat: v.etat, heure: v.heure } : { etat: '' }; } });
+    add.forEach(id => { C.suivi[id] = { etat: '' }; });
+    C.envoye = {};
+    C.entrants = ids; C.rot = rot; C.seeds = seeds || null; C.forme = formeConvoc(sq);
+    return add.length;
   }
   // cet ordre de paires laisse-t-il à chacune la rotation annoncée ?
   function convocCompatible(T, ids) {
@@ -1544,18 +1588,19 @@
 
       case 'convoc/prepare': prepareConvoc(T, p, rand); break;
       case 'convoc/reset': if (T.draw) throw new Error('Annulez d\'abord le tirage.'); T.convoc = null; break;
+      case 'convoc/ajouter': ajouterConvoc(T, p.ids, rand); break;
       case 'convoc/replace': if (T.draw) throw new Error('Le tirage est fait : utilisez « Remplacer » dans le tableau.'); remplacerConvoc(T, p.oldId, p.newId); break;
       case 'convoc/avance': { const v = Math.max(0, Math.min(180, Math.round(+p.min || 0))); T.tournament.convocAvance = v; if (T.convoc) T.convoc.avance = v; break; }
       case 'convoc/envoye': case 'convoc/suivi': {   // le juge-arbitre note où en est chaque paire (heure gardée : un changement se voit) ; envoye : un groupe entier
         const C = T.convoc; if (!C) break;
         const gs = convocState(T).groupes, grp = action.type === 'convoc/envoye' && gs.find(x => x.r === +p.r);
         const ids = action.type === 'convoc/suivi' ? p.ids || [] : grp ? grp.ids : [], etat = action.type === 'convoc/suivi' ? p.etat || '' : p.value === false ? '' : 'envoyee';
-        if (!['', 'envoyee', 'acceptee'].includes(etat)) throw new Error('État inconnu.');
+        if (!['', 'envoyee', 'acceptee', 'present'].includes(etat)) throw new Error('État inconnu.');
         C.suivi = C.suivi || {};
         ids.filter(id => C.entrants.includes(id)).forEach(id => {
           const g = gs.find(x => x.ids.includes(id)), v = suiviDe(C, id);
           // accepter garde l'heure envoyée à la paire ; envoyer note l'heure d'aujourd'hui
-          C.suivi[id] = etat ? { etat, at: now, heure: etat === 'acceptee' && v.heure ? v.heure : g ? g.convoc : v.heure || 0 } : { etat: '' };
+          C.suivi[id] = etat ? { etat, at: now, heure: etat !== 'envoyee' && v.heure ? v.heure : g ? g.convoc : v.heure || 0 } : { etat: '' };
         });
         break;
       }

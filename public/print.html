@@ -39,6 +39,9 @@ body { margin: 0; background: #cfc6ca; color: var(--nr); font: 13px/1.4 var(--bo
 .foot .sp { display: flex; align-items: center; gap: 16px; } .foot .sp img { max-height: 30px; max-width: 100px; object-fit: contain; }
 h2 { display: inline-block; margin: 4px 0 8px; padding: 2px 12px; background: var(--bx2); color: #fff; font: 400 21px/1.3 var(--display); text-transform: uppercase; }
 table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+/* feuille de pointage : une case à cocher par joueur, une colonne pour noter */
+table.pt td { height: 30px; } table.pt .pt-c { width: 34px; text-align: center; font-size: 18px; font-weight: 800; }
+table.pt td.pt-c { border: 2px solid currentColor; } table.pt .pt-r { width: 26%; }
 th { background: var(--nr); color: #fff; font: 700 13px var(--label); letter-spacing: .05em; text-transform: uppercase; text-align: left; padding: 6px 8px; }
 td { padding: 6px 8px; border-bottom: 1px solid var(--trait); vertical-align: top; }
 tr:nth-child(even) td { background: var(--gris); }
@@ -125,7 +128,7 @@ tr.p1 td { background: var(--ci); font-weight: 700; } tr.p2 td { background: #FF
   const E = Engine, A = App, esc = A.esc;
   const qs = new URLSearchParams(location.search);
   let doc = qs.get('doc') || 'tableau';
-  const DOCS = { convocations: 'Convocations', tableau: 'Tableau final', poules: 'Poules', qualifs: 'Qualifications', programmation: 'Programmation', resultats: 'Résultats', classement: 'Classement final', inscrits: 'Liste des inscrits', fiche: 'Fiche tournoi' };
+  const DOCS = { convocations: 'Convocations', pointage: 'Feuille de pointage', tableau: 'Tableau final', poules: 'Poules', qualifs: 'Qualifications', programmation: 'Programmation', resultats: 'Résultats', classement: 'Classement final', inscrits: 'Liste des inscrits', fiche: 'Fiche tournoi' };
   const sel = document.getElementById('doc');
   sel.innerHTML = Object.keys(DOCS).map(k => `<option value="${k}" ${k === doc ? 'selected' : ''}>${DOCS[k]}</option>`).join('');
   sel.onchange = () => { doc = sel.value; history.replaceState(null, '', '?doc=' + doc + (fmt.value === 'story' ? '&format=story' : '')); render(); };
@@ -171,6 +174,14 @@ tr.p1 td { background: var(--ci); font-weight: 700; } tr.p2 td { background: #FF
       const C = E.convocState(S), hh = ts => A.hhmm(ts).replace(':', ' h ');
       const nom = id => { const p = S.pairs.find(x => x.id === id); return p ? [p.p1, p.p2].map(j => [(j.last || '').toUpperCase(), j.first].filter(Boolean).join(' ')).join(' / ') : ''; };
       html = page('Convocations', C && C.groupes.length ? `<div class="cvs">${C.groupes.map(g => `<div class="box"><div class="h"><b>${hh(g.convoc)}</b><span>premier match à ${hh(g.match)} · ${g.ids.length} paires</span></div>${g.ids.map(nom).sort((a, b) => a.localeCompare(b, 'fr')).map(n => `<p>${esc(n)}</p>`).join('')}</div>`).join('')}</div>` : '<p class="vide">Pas de convocations : validez d’abord l’effectif dans l’onglet Convocations.</p>', true);
+    } else if (doc === 'pointage') {
+      /* feuille de pointage : par heure de convocation, une case par joueur ; les paires déjà pointées « Présent » sont cochées */
+      const C = E.convocState(S), hh = ts => A.hhmm(ts).replace(':', ' h ');
+      const jn = j => [(j.last || '').toUpperCase(), j.first].filter(Boolean).join(' ');
+      const ligne = id => { const p = S.pairs.find(x => x.id === id); if (!p) return ''; const ok = C.suivi[id] && C.suivi[id].etat === 'present' ? '✓' : '';
+        return `<tr><td class="pt-c">${ok}</td><td>${esc(jn(p.p1))}</td><td class="pt-c">${ok}</td><td>${esc(jn(p.p2))}</td><td class="pt-r"></td></tr>`; };
+      const tri = ids => ids.slice().sort((a, b) => A.pairName(a, 'last').localeCompare(A.pairName(b, 'last'), 'fr'));
+      html = page('Feuille de pointage', C && C.groupes.length ? C.groupes.map(g => `<h2>Convocation ${hh(g.convoc)} · premier match à ${hh(g.match)} · ${g.ids.length} paires</h2><table class="pt"><tr><th class="pt-c">Là</th><th>Joueur 1</th><th class="pt-c">Là</th><th>Joueur 2</th><th>Remarque</th></tr>${tri(g.ids.filter(id => !C.forfaits.includes(id))).map(ligne).join('')}</table>`).join('') : '<p class="vide">Pas de convocations : validez d’abord l’effectif dans l’onglet Convocations.</p>', true);
     } else if (doc === 'tableau') {
       const main = S.matches.filter(m => m.phase === 'TF' && m.a === 1);
       html = page('Tableau final', main.length ? cols(main, m => E.ROUND_NAMES[m.size]) : '<p class="vide">Tirage non effectué.</p>');
@@ -247,7 +258,7 @@ tr.p1 td { background: var(--ci); font-weight: 700; } tr.p2 td { background: #FF
     const ligne = m => { const r = R[m.id], f = r.state === 'done'; return f
       ? [{ l: n(r.winner), r: E.winnerScoreText(r), c: 'fort' }, { l: n(r.loser), r: '' }]
       : [{ l: A.sideName(m, 'A', 'initial'), r: '' }, { l: A.sideName(m, 'B', 'initial'), r: r.state === 'live' ? E.scoreText(r) : '' }]; };
-    if (doc === 'convocations') { const C = E.convocState(S); return C ? C.groupes.map(g => ({ h: hh(g.convoc) + ' · match à ' + hh(g.match), rows: g.ids.map(id => ({ l: A.pairName(id, 'last') })).sort((a, b) => a.l.localeCompare(b.l, 'fr')) })) : []; }
+    if (doc === 'convocations' || doc === 'pointage') { const C = E.convocState(S); return C ? C.groupes.map(g => ({ h: hh(g.convoc) + ' · match à ' + hh(g.match), rows: g.ids.map(id => ({ l: A.pairName(id, 'last') })).sort((a, b) => a.l.localeCompare(b.l, 'fr')) })) : []; }
     if (doc === 'programmation') { const tl = E.timeline(S, R); return S.courts.map(c => ({ h: c.name, rows: reels.filter(m => m.court === c.id && R[m.id].state !== 'done').sort((a, b) => a.order - b.order).map(m => ({ l: A.sideName(m, 'A', 'last') + ' – ' + A.sideName(m, 'B', 'last'), r: tl[m.id] ? A.hhmm(tl[m.id].start) : '' })) })).filter(x => x.rows.length); }
     if (doc === 'classement') { const st = E.standings(S, R); return st.length ? [{ h: 'Classement final', rows: st.map(x => ({ i: x.place, l: n(x.pair), c: x.place === 1 ? 'or fort' : '' })) }] : []; }
     if (doc === 'inscrits') return [{ h: 'Paires retenues', rows: E.selection(S).main.map((p, k) => ({ i: k + 1, l: n(p.id) })) }];
