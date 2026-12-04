@@ -1290,9 +1290,10 @@
       ...E.FORMAT_KEYS.map(k => [`${k} — ${E.FORMATS[k].name}`, m.format === k ? PSI_COCHE : '', () => changerFormat(id, k)])]);
   }
 
-  function startMatch(id) {
+  function startMatch(id, ouvrir = true) {
     // le repos ne bloque jamais le lancement : il reste signalé dans la fenêtre du match et dans Direct & repos
-    send('match/start', { id }).then(() => openMatchModal(id));
+    // depuis Direct & repos, la fenêtre du score ne s'ouvre pas : sur tablette elle cacherait les autres terrains à lancer
+    send('match/start', { id }).then(() => { if (ouvrir) openMatchModal(id); else A.toast('Match lancé', 'ok'); });
   }
 
   /* ---------------- modale générique ---------------- */
@@ -1689,7 +1690,7 @@
     }).join('');
     // la carte s'ouvre sur la saisie du score ; ▶ lance un match prêt
     $$('#liveList [data-o]').forEach(b => { b.onclick = e => { if (!e.target.closest('[data-st]')) openMatchModal(b.dataset.o); }; b.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === b) { e.preventDefault(); openMatchModal(b.dataset.o); } }; });
-    $$('#liveList [data-st]').forEach(b => b.onclick = e => { e.stopPropagation(); startMatch(b.dataset.st); });
+    $$('#liveList [data-st]').forEach(b => b.onclick = e => { e.stopPropagation(); startMatch(b.dataset.st, false); });
 
     const order = { playing: 0, rest: 1, ready: 2, fresh: 3, idle: 4 };
     const rows = Object.values(PS).sort((a, b) => order[a.state] - order[b.state] || (b.waiting || 0) - (a.waiting || 0));
