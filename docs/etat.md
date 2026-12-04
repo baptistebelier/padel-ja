@@ -22,6 +22,7 @@ Dernière mise à jour : 04/12/2026.
 
 ## Fait le 04/12 (mis en ligne)
 - /Dojo Réglages > Historique : 7 derniers jours d’abord, bouton « Séances plus anciennes » (+30 jours, S.hiJ) ; tout afficher ramait avec 185 séances. Le total et le nombre par mois restent calculés sur toute la saison. Plus d’en-têtes de jour : la date est dans la boîte de l’heure (coSesCard(x, 0, 1) → evCard dt) ; les étiquettes à picto tiennent sur une ligne (fin de dojo-ui2.css).
+- Écrans de chargement aux couleurs des applis (couleurs validées le 22/11) : /Dojo citron #E0F50A + logo noir, /Buvette bleu #2467D6, /Pista bordeaux #74102A (public/js/splash.js) ; background_color des 3 manifestes (lancement Android) et SplashScreen de natif/capacitor.config.json (au prochain build Codemagic).
 - /Dojo barre de navigation : picto du Tableau de bord identique à /Pista (I.bord, quatre tuiles) ; libellé centré au téléphone (fin de dojo-ui2.css).
 - Pictos trop gros : /Dojo Réglages > Historique (picto des en-têtes de jour sans taille, fixé à 20 px en fin de dojo-ui2.css) ; /Pista menu « E-mails et contacts » (pictos sans la classe ic, passent par psIc comme les autres menus).
 

@@ -18,7 +18,7 @@
   "plugins": {
     "SplashScreen": {
       "launchShowDuration": 600,
-      "backgroundColor": "#0B0B0B",
+      "backgroundColor": "#2467D6",
       "showSpinner": false
     },
     "PushNotifications": {

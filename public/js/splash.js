@@ -11,7 +11,7 @@
   } catch (e) { return; }
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var css = document.createElement('style');
-  css.textContent = '.ja-splash{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#0B0B0B;transition:opacity .35s ease,visibility .35s}' +
+  css.textContent = '.ja-splash{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#74102A;transition:opacity .35s ease,visibility .35s}' +
     '.ja-splash img{width:min(62%,280px);height:auto;transform:rotate(-2deg)' + (calm ? '' : ';animation:ja-in .5s cubic-bezier(.2,.9,.3,1.2) both') + '}' +
     '.ja-splash.out{opacity:0;visibility:hidden}' +
     '@keyframes ja-in{from{opacity:0;transform:rotate(-6deg) scale(.86)}to{opacity:1;transform:rotate(-2deg) scale(1)}}';
