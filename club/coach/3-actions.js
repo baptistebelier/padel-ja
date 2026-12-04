@@ -804,7 +804,13 @@ Object.assign(A, {
   },
   coHiF(d) {
     S.hiF = d.v;
+    S.hiJ = 7;
     render();
+  },
+  /* Historique : un mois de séances plus anciennes en plus, sans remonter en haut de la page */
+  coHiPlus() {
+    S.hiJ = (S.hiJ || 7) + 30;
+    render(true);
   },
   /* créer un groupe d'entraînement dans l'un de mes clubs (il apparaît aussitôt dans /Buvette, École et Groupes) */
   coNewGrp(d) {

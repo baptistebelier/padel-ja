@@ -21,6 +21,7 @@ Dernière mise à jour : 04/12/2026.
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
 ## Fait le 04/12 (mis en ligne)
+- /Dojo Réglages > Historique : 7 derniers jours d’abord, bouton « Séances plus anciennes » (+30 jours, S.hiJ) ; tout afficher ramait avec 185 séances. Le total et le nombre par mois restent calculés sur toute la saison.
 - Pictos trop gros : /Dojo Réglages > Historique (picto des en-têtes de jour sans taille, fixé à 20 px en fin de dojo-ui2.css) ; /Pista menu « E-mails et contacts » (pictos sans la classe ic, passent par psIc comme les autres menus).
 
 ## Fait le 03/12 (mis en ligne)

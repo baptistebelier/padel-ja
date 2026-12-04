@@ -124,7 +124,9 @@ const coStack = (ks, n = 4) =>
 /* les élèves dans une boîte du planning : photo (ou initiales) et nom ; la boîte reste le seul bouton (l'avatar n'ouvre pas de
    fiche). Autant d'élèves que la hauteur le permet, puis « +3 » ; large (vue Jour) : plusieurs par ligne */
 function coSesEleves(g, h, large) {
-  const l = coStu(g).slice().sort((a, b) => svName(a).localeCompare(svName(b), 'fr'));
+  const l = coStu(g)
+    .slice()
+    .sort((a, b) => svName(a).localeCompare(svName(b), 'fr'));
   if (!l.length) return '';
   const lignes = Math.max(1, Math.floor((h - (large ? 34 : 44)) / 22)),
     max = large ? lignes * 4 : lignes,
@@ -1450,8 +1452,15 @@ function coHisto() {
     l = coSessions(start && start < TODAY ? start : coSeasonStart(), TODAY, '', 1)
       .filter(x => !isCx(x.g, x.d) && (f === 'all' || (f === 'grp' ? coIsGrp(x.g) : !coIsGrp(x.g))))
       .reverse(),
-    months = [];
-  l.forEach(x => {
+    months = [],
+    /* 7 derniers jours d'abord, puis un mois de plus à chaque appui : tout afficher d'un coup ramait */
+    jours = S.hiJ || 7,
+    cut = new Date(Date.parse(TODAY + 'T12:00:00Z') - (jours - 1) * 864e5).toISOString().slice(0, 10),
+    vus = l.filter(x => x.d >= cut),
+    reste = l.length - vus.length,
+    parMois = {};
+  l.forEach(x => (parMois[x.d.slice(0, 7)] = (parMois[x.d.slice(0, 7)] || 0) + 1));
+  vus.forEach(x => {
     const k = x.d.slice(0, 7);
     if (!months.length || months[months.length - 1][0] !== k) months.push([k, []]);
     months[months.length - 1][1].push(x);
@@ -1463,7 +1472,7 @@ function coHisto() {
         ([k, xs]) =>
           hd(
             MOISL[+k.slice(5) - 1] + ' ' + k.slice(0, 4),
-            `<span class="muted small">${plural(xs.length, 'séance')}</span>`
+            `<span class="muted small">${plural(parMois[k], 'séance')}</span>`
           ) +
           evDays(
             xs,
@@ -1472,8 +1481,12 @@ function coHisto() {
           )
       )
       .join('') ||
-    none('cal', 'Aucune séance', 'Les séances faites apparaissent ici, de la plus récente à la plus ancienne.')
-  }</div>`;
+    none(
+      'cal',
+      reste ? 'Aucune séance ces 7 derniers jours' : 'Aucune séance',
+      'Les séances faites apparaissent ici, de la plus récente à la plus ancienne.'
+    )
+  }${reste ? `<button class="btn ghost full cohiplus" data-a="coHiPlus">${ic('clock')}Séances plus anciennes · ${plural(reste, 'séance')}</button>` : ''}</div>`;
 }
 /* ---------- page d'un groupe vue par l'enseignant ----------
    ses séances à venir (thème, date déplacée, séance ajoutée) et ses séances faites (appel, bilan), sa formule
