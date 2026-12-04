@@ -485,7 +485,9 @@
     C.entrants.forEach(id => {
       const x = suiviDe(C, id), g = groupes.find(k => k.r === C.rot[id]);
       // présente : la paire est là, l'heure ne compte plus
-      suivi[id] = { etat: x.etat || '', heure: x.heure ? duMur(x.heure) : 0, change: !!(x.etat && x.etat !== 'present' && g && x.heure !== auMur(g.convoc)) };
+      // j : pointage de chaque joueur (une paire présente a ses deux joueurs là)
+      const j = x.etat === 'present' ? [true, true] : [0, 1].map(k => !!(x.j && x.j[k]));
+      suivi[id] = { etat: x.etat || '', j, heure: x.heure ? duMur(x.heure) : 0, change: !!(x.etat && x.etat !== 'present' && g && x.heure !== auMur(g.convoc)) };
     });
     return { groupes, suivi, forfaits, perime, avance: C.avance, n: C.entrants.length };
   }
@@ -1606,6 +1608,16 @@
           // accepter garde l'heure envoyée à la paire ; envoyer note l'heure d'aujourd'hui
           C.suivi[id] = etat ? { etat, at: now, heure: etat !== 'envoyee' && v.heure ? v.heure : g ? auMur(g.convoc) : v.heure || 0 } : { etat: '' };
         });
+        break;
+      }
+      case 'convoc/joueur': {   // pointage d'un joueur : les deux là, la paire est présente ; l'un repart, elle reprend son état d'avant
+        const C = T.convoc; if (!C || !C.entrants.includes(p.id)) break;
+        const k = +p.j; if (k !== 0 && k !== 1) throw new Error('Joueur inconnu.');
+        const v = suiviDe(C, p.id), j = v.etat === 'present' ? [true, true] : [0, 1].map(i => !!(v.j && v.j[i]));
+        j[k] = !!p.v;
+        const avant = v.etat === 'present' ? v.avant || '' : v.etat || '';
+        C.suivi = C.suivi || {};
+        C.suivi[p.id] = j[0] && j[1] ? { etat: 'present', at: now, heure: v.heure || 0, avant } : { etat: avant, at: now, heure: v.heure || 0, j };
         break;
       }
       case 'draw/prepare':

@@ -852,6 +852,14 @@
   const CV_PIC = { envoyee: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>', get acceptee() { return PSI_COCHE; }, present: psIc('<circle cx="10" cy="7" r="4"/><path d="M3 21c0-4 3-6 7-6 1.5 0 2.8.3 3.9.8M15 19l2 2 4-4"/>') };
   /* trois boutons en bascule, comme l'appel d'une séance de /Dojo ; attr : la paire, le groupe ou toutes */
   const cvBtns = (attr, etat, nom) => `<span class="cv-b" role="group" aria-label="Convocation : ${esc(nom)}">${CV_K.map(k => `<button type="button" class="${etat === k ? 'on ' + k : ''}" ${attr} data-cvk="${k}" aria-pressed="${etat === k}" aria-label="${CV_NOMS[k]} : ${esc(nom)}">${CV_PIC[k]}<span>${CV_NOMS[k]}</span></button>`).join('')}</span>`;
+  /* pointage joueur par joueur : un bouton par joueur, en plus du « Présent » de la paire */
+  function cvJoueurs(id, x) {
+    const p = S.pairs.find(y => y.id === id); if (!p) return '';
+    return '<span class="cv-js" role="group" aria-label="Pointage des joueurs">' + [p.p1, p.p2].map((j, k) => {
+      const nom = [j.first, j.last].filter(Boolean).join(' ') || 'Joueur ' + (k + 1), on = x.j[k];
+      return `<button type="button" class="${on ? 'on' : ''}" data-cvj="${id}" data-j="${k}" aria-pressed="${on}" aria-label="${esc(nom)} : ${on ? 'présent' : 'pas encore là'}">${on ? PSI_COCHE : CV_PIC.present}<span>${esc(j.first || j.last || 'Joueur ' + (k + 1))}</span></button>`;
+    }).join('') + '</span>';
+  }
   /* état commun d'un ensemble de paires ('' si elles diffèrent) */
   const cvCommun = (C, ids) => (ids.length && ids.every(id => C.suivi[id].etat === C.suivi[ids[0]].etat) ? C.suivi[ids[0]].etat : '');
   /* en bascule : un appui met l'état du bouton, quel que soit l'état d'avant ; si toutes les paires l'ont déjà, il s'éteint
@@ -879,6 +887,7 @@
       b.onpointerdown = e => { if (e.pointerType === 'mouse' && !e.button) cvDrag = { id, ids: [id], etat: cvSuivant(id, k) }; };
       b.onclick = () => { const v = cvSuivant(id, k); if (v !== null) send('convoc/suivi', { ids: [id], etat: v }); };
     });
+    $$('[data-cvj]', el).forEach(b => b.onclick = () => { const x = E.convocState(S).suivi[b.dataset.cvj]; if (x) send('convoc/joueur', { id: b.dataset.cvj, j: +b.dataset.j, v: !x.j[+b.dataset.j] }); });
     $$('[data-cvgrp]', el).forEach(b => b.onclick = () => cvLot($$('[data-cvp]', b.closest('.cvc')).map(x => x.dataset.cvp), b.dataset.cvk));
     $$('[data-cvall]', el).forEach(b => b.onclick = () => cvLot(ids, b.dataset.cvk));
   }
@@ -923,7 +932,7 @@
     el.innerHTML = `<div class="card"><div class="row-between"><div><span class="eyebrow">Étape 1 du tirage · effectif validé</span><h3>${C.n} paires, ${C.groupes.length} convocation${C.groupes.length > 1 ? 's' : ''}</h3></div>
         <label class="cv-av">Arriver avant le match (min)<input type="number" min="0" max="180" step="5" id="cvAv" value="${C.avance}"></label></div>
       ${alertes}${relance}${ajout}
-      ${C.groupes.length ? `<div class="cv-bar"><div><b>${nbEtat('envoyee') + nbEtat('acceptee') + nbEtat('present')} / ${vivantes.length}</b> envoyées · <b>${nbEtat('acceptee') + nbEtat('present')} / ${vivantes.length}</b> acceptées · <b>${nbEtat('present')} / ${vivantes.length}</b> présentes<small class="cv-aide">Souris : maintenez un bouton et glissez pour noter plusieurs paires</small></div>
+      ${C.groupes.length ? `<div class="cv-bar"><div><b>${nbEtat('envoyee') + nbEtat('acceptee') + nbEtat('present')} / ${vivantes.length}</b> envoyées · <b>${nbEtat('acceptee') + nbEtat('present')} / ${vivantes.length}</b> acceptées · <b>${nbEtat('present')} / ${vivantes.length}</b> présentes · <b>${vivantes.reduce((n, id) => n + C.suivi[id].j.filter(Boolean).length, 0)} / ${2 * vivantes.length}</b> joueurs là<small class="cv-aide">Souris : maintenez un bouton et glissez pour noter plusieurs paires</small></div>
         <div class="cv-tt"><b>Toutes</b>${cvBtns('data-cvall', cvCommun(C, vivantes), 'toutes les paires')}</div></div>` : ''}
       <div class="cvl">${C.groupes.map(g => {
         const viv = g.ids.filter(id => !C.forfaits.includes(id)), pres = viv.filter(id => C.suivi[id].etat === 'present').length, ok = pres + viv.filter(id => C.suivi[id].etat === 'acceptee').length, env = viv.filter(id => C.suivi[id].etat).length;
@@ -931,7 +940,7 @@
         return `<section class="cvc"><div class="cvc-h"><div><b>${hFr(g.convoc)}</b><span>premier match à ${hFr(g.match)} · rotation ${g.r + 1} · ${g.ids.length} paires</span></div>
           <span class="tag${etiq[0]}">${etiq[1]}</span></div>
           <div class="cv-tt"><b>Tout le groupe</b>${cvBtns('data-cvgrp', cvCommun(C, viv), 'groupe de ' + hFr(g.convoc))}</div>
-          <ul>${triNoms(g.ids).map(id => (C.forfaits.includes(id) ? `<li>${esc(nomsPaire(id))} <span class="tag">Forfait</span></li>` : `<li class="cv-p" data-cvp="${id}"><div class="cv-n">${esc(nomsPaire(id))}${C.suivi[id].change ? ' <span class="tag pink">Heure changée</span>' : ''}${telsPaire(id, g)}</div>${cvBtns(`data-cvone="${id}"`, C.suivi[id].etat, nomsPaire(id))}</li>`)).join('')}</ul>
+          <ul>${triNoms(g.ids).map(id => (C.forfaits.includes(id) ? `<li>${esc(nomsPaire(id))} <span class="tag">Forfait</span></li>` : `<li class="cv-p" data-cvp="${id}"><div class="cv-n">${esc(nomsPaire(id))}${C.suivi[id].change ? ' <span class="tag pink">Heure changée</span>' : ''}${telsPaire(id, g)}${cvJoueurs(id, C.suivi[id])}</div>${cvBtns(`data-cvone="${id}"`, C.suivi[id].etat, nomsPaire(id))}</li>`)).join('')}</ul>
           <div class="btns"><button type="button" data-cvcop="${g.r}">Copier le message</button></div></section>`;
       }).join('')}</div>
       <div class="btns">${D ? '' : '<button class="accent" id="cvTir">Étape 2 : tirage au sort</button>'}<button type="button" id="cvTout">Copier toutes les convocations</button><button type="button" id="cvCoord">E-mails et contacts</button><button type="button" id="cvPdf">PDF</button><button type="button" id="cvPoint">Feuille de pointage</button>${D ? '' : '<button class="ghost" id="cvX">Refaire les convocations</button>'}</div></div>`;

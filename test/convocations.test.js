@@ -235,3 +235,20 @@ test('serveur en UTC, tablette à Paris : « Envoyée » efface bien « Heure ch
     assert.equal(C.suivi[ids[0]].heure, g.convoc, 'ancienne heure affichée à l’heure de Paris');
   } finally { if (avant === undefined) delete process.env.TZ; else process.env.TZ = avant; }
 });
+
+test('pointage joueur par joueur : les deux là, la paire est présente ; l’un repart, elle reprend son état', () => {
+  const T = tournoi(12);
+  act(T, 'convoc/prepare', {}, seeded(5));
+  const [a, b] = T.convoc.entrants, s = id => E.convocState(T).suivi[id];
+  act(T, 'convoc/suivi', { ids: [a], etat: 'acceptee' });
+  act(T, 'convoc/joueur', { id: a, j: 0, v: true });
+  assert.equal(s(a).etat, 'acceptee'); assert.deepEqual(s(a).j, [true, false]);
+  act(T, 'convoc/joueur', { id: a, j: 1, v: true });
+  assert.equal(s(a).etat, 'present'); assert.deepEqual(s(a).j, [true, true]);
+  act(T, 'convoc/joueur', { id: a, j: 0, v: false });
+  assert.equal(s(a).etat, 'acceptee'); assert.deepEqual(s(a).j, [false, true]);
+  // « Présent » de la paire : les deux joueurs pointés ; un autre état efface le pointage
+  act(T, 'convoc/suivi', { ids: [b], etat: 'present' }); assert.deepEqual(s(b).j, [true, true]);
+  act(T, 'convoc/suivi', { ids: [b], etat: 'envoyee' }); assert.deepEqual(s(b).j, [false, false]);
+  assert.throws(() => act(T, 'convoc/joueur', { id: a, j: 2, v: true }), /inconnu/);
+});

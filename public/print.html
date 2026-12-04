@@ -178,8 +178,8 @@ tr.p1 td { background: var(--ci); font-weight: 700; } tr.p2 td { background: #FF
       /* feuille de pointage : par heure de convocation, une case par joueur ; les paires déjà pointées « Présent » sont cochées */
       const C = E.convocState(S), hh = ts => A.hhmm(ts).replace(':', ' h ');
       const jn = j => [(j.last || '').toUpperCase(), j.first].filter(Boolean).join(' ');
-      const ligne = id => { const p = S.pairs.find(x => x.id === id); if (!p) return ''; const ok = C.suivi[id] && C.suivi[id].etat === 'present' ? '✓' : '';
-        return `<tr><td class="pt-c">${ok}</td><td>${esc(jn(p.p1))}</td><td class="pt-c">${ok}</td><td>${esc(jn(p.p2))}</td><td class="pt-r"></td></tr>`; };
+      const ligne = id => { const p = S.pairs.find(x => x.id === id); if (!p) return ''; const j = C.suivi[id] ? C.suivi[id].j : [], ok = k => (j[k] ? '✓' : '');
+        return `<tr><td class="pt-c">${ok(0)}</td><td>${esc(jn(p.p1))}</td><td class="pt-c">${ok(1)}</td><td>${esc(jn(p.p2))}</td><td class="pt-r"></td></tr>`; };
       const tri = ids => ids.slice().sort((a, b) => A.pairName(a, 'last').localeCompare(A.pairName(b, 'last'), 'fr'));
       html = page('Feuille de pointage', C && C.groupes.length ? C.groupes.map(g => `<h2>Convocation ${hh(g.convoc)} · premier match à ${hh(g.match)} · ${g.ids.length} paires</h2><table class="pt"><tr><th class="pt-c">Là</th><th>Joueur 1</th><th class="pt-c">Là</th><th>Joueur 2</th><th>Remarque</th></tr>${tri(g.ids.filter(id => !C.forfaits.includes(id))).map(ligne).join('')}</table>`).join('') : '<p class="vide">Pas de convocations : validez d’abord l’effectif dans l’onglet Convocations.</p>', true);
     } else if (doc === 'tableau') {

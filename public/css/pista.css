@@ -1859,3 +1859,8 @@ body.editor-page main > .top { margin-left: calc(-1 * var(--s6)); margin-right: 
 .cv-att { margin: 0 0 16px; padding: 12px 14px; border: var(--bw) solid var(--c-ink); background: var(--c-surface-2); }
 .cv-att h4 { margin: 0; }
 @media (max-width: 420px) { .cv-b button span { display: none; } .cv-b button { padding: 0 10px; } }
+/* pointage joueur par joueur, sous les coordonnées de la paire */
+.cv-js { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.cvc .cv-js button { display: inline-flex; align-items: center; gap: 6px; min-width: 0; min-height: 36px; padding: 0 10px; border: var(--bw) solid var(--c-ink); background: var(--c-surface); color: var(--c-text); box-shadow: none; font: 600 14px var(--f-body, inherit); text-transform: none; letter-spacing: 0; cursor: pointer; }
+.cvc .cv-js button svg { width: 16px; height: 16px; flex: none; }
+.cvc .cv-js button.on { background: #8FD3FF; color: var(--c-dark); }

@@ -21,6 +21,7 @@ Dernière mise à jour : 04/12/2026.
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
 ## Fait le 04/12 (mis en ligne)
+- /Pista Convocations : pointage joueur par joueur (un bouton par joueur sous la paire, action convoc/joueur, suivi[id].j). Les deux là : la paire passe Présent ; l’un repart : elle reprend son état d’avant (avant). Compteur « joueurs là », feuille de pointage cochée par joueur.
 - /Pista Convocations : « Heure changée » ne s’effaçait jamais en ligne (serveur en UTC, tablette à Paris : une heure d’écart). L’heure envoyée est gardée « au mur » (auMur / duMur dans engine.js) ; test dans convocations.test.js.
 - /Pista Convocations : trois boutons en bascule Envoyée / Acceptée / Présent (pointage), par paire, groupe ou toutes ; un appui met l’état quel qu’il soit, rappuyer l’éteint (le bouton « Envoyée » de Toutes ne faisait rien quand toutes avaient accepté). État « present » dans convoc/suivi (l’heure changée ne compte plus).
 - /Pista Convocations : ajouter des paires de la liste d’attente après validation (convoc/ajouter, ajouterConvoc dans engine.js) : horaires recalculés, les convoquées gardent leur heure si elle existe encore dans leur chapeau, sinon bloc « à relancer » (ancienne → nouvelle heure) ; forfaits non remplacés retirés. Tests dans test/convocations.test.js.
