@@ -479,3 +479,6 @@ html.tbglisse, html.tbglisse * { cursor: grabbing !important; }
 :root #main :is(.cocycb, .cocycl) i.next { background: color-mix(in srgb, var(--c-lime, #e0f50a) 42%, #000) !important; }
 :root #main :is(.cocycb, .cocycl) i.done { background: var(--c-lime, #e0f50a) !important; border-color: #0b0b0b !important; }
 :root #main :is(.cocycb, .cocycl) i.vide { background: transparent !important; border-color: var(--hot, #ff3d6b) !important; }
+/* Réglages > Historique (et toute liste par jours) : le picto de l'en-tête de jour n'avait pas de taille et prenait toute la place */
+#main .evday span { display: inline-flex; align-items: center; gap: 8px; }
+#main .evday span > svg { width: 20px; height: 20px; flex: none; }

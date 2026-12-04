@@ -2,7 +2,7 @@
 
 À lire au début de chaque session (Claude ou Codex), puis à tenir à jour à la fin : ce qui est fait, ce qui reste,
 les décisions prises. Court et factuel ; le détail est dans le code et l'historique git.
-Dernière mise à jour : 03/12/2026.
+Dernière mise à jour : 04/12/2026.
 
 ## Comment on travaille
 - Applis : /Pista (juges-arbitres, `public/`), /Buvette (club, `club/index.html`), /Dojo (enseignants, `club/coach.html`).
@@ -19,6 +19,9 @@ Dernière mise à jour : 03/12/2026.
 - Économie de jetons (décision du 27/11) : sessions courtes (une par sujet) ; Codex fait le travail mécanique
   (chercher, modifier, tester) sur une consigne précise de Claude, Claude relit, vérifie et met en ligne ;
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
+
+## Fait le 04/12 (mis en ligne)
+- Pictos trop gros : /Dojo Réglages > Historique (picto des en-têtes de jour sans taille, fixé à 20 px en fin de dojo-ui2.css) ; /Pista menu « E-mails et contacts » (pictos sans la classe ic, passent par psIc comme les autres menus).
 
 ## Fait le 03/12 (mis en ligne)
 - /Pista, suivi des convocations présenté comme l’appel de /Dojo : boutons Envoyée / Acceptée par paire, par groupe et pour toutes (cvBtns, cvLot) ; maintenir et glisser à la souris note plusieurs paires. Remplace la sélection par cases.

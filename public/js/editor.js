@@ -812,7 +812,7 @@
     return '<span class="cv-tels">' + [p.p1, p.p2].map((j, i) => (l[i] || em[i] ? `<span>${esc(j.first || j.last)} ${l[i] ? `<a href="tel:${esc(l[i])}">${esc(telLisible(l[i]))}</a> <a class="cv-sms" href="sms:${esc(l[i])}?&body=${encodeURIComponent(msg)}">SMS</a>` : ''} ${em[i] ? `<a class="cv-sms" title="${esc(em[i])}" href="mailto:${esc(em[i])}?subject=${encodeURIComponent('Convocation · ' + (t.name || 'Tournoi'))}&body=${encodeURIComponent(msg)}">E-mail</a>` : ''}</span>` : '')).join('') + '</span>';
   }
   /* coordonnées : e-mails à coller dans un message, fichier pour Google Contacts (puis WhatsApp) */
-  const COORD_PIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg>', GOOGLE_PIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg>';
+  const COORD_PIC = psIc('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/>'), GOOGLE_PIC = psIc('<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>');
   function menuCoord(btn) {
     lireTels();   // au plus frais : le connecteur a pu les compléter depuis l'ouverture de la page
     const sel = E.selection(S), noms = { main: ['retenues', sel.main], wait: ['en attente', sel.waiting], tout: ['retenues et en attente', sel.main.concat(sel.waiting)] };
