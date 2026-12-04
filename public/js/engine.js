@@ -464,6 +464,10 @@
   const formeConvoc = sq => sq.pots.map(p => p.positions.map(x => sq.rot[x]).sort((a, b) => a - b).join('')).join('|');
   /* état des convocations : groupes par heure, paires à remplacer, raisons de refaire */
   // avant le suivi par paire, un groupe entier était noté convoqué (C.envoye) : encore lu
+  /* heure « au mur » : 18 h 15 reste 18 h 15 quel que soit le fuseau. Le serveur (UTC) et la tablette (Paris) calculent la même
+     heure de convocation à une heure d'écart : l'heure envoyée est donc gardée au mur, sinon « Heure changée » ne s'efface jamais. */
+  const auMur = ts => ts - new Date(ts).getTimezoneOffset() * 60000;
+  const duMur = w => w + new Date(w).getTimezoneOffset() * 60000;
   function suiviDe(C, id) {
     if (C.suivi && C.suivi[id]) return C.suivi[id];
     const v = C.envoye && C.envoye[C.rot[id]];
@@ -481,7 +485,7 @@
     C.entrants.forEach(id => {
       const x = suiviDe(C, id), g = groupes.find(k => k.r === C.rot[id]);
       // présente : la paire est là, l'heure ne compte plus
-      suivi[id] = { etat: x.etat || '', heure: x.heure || 0, change: !!(x.etat && x.etat !== 'present' && g && x.heure !== g.convoc) };
+      suivi[id] = { etat: x.etat || '', heure: x.heure ? duMur(x.heure) : 0, change: !!(x.etat && x.etat !== 'present' && g && x.heure !== auMur(g.convoc)) };
     });
     return { groupes, suivi, forfaits, perime, avance: C.avance, n: C.entrants.length };
   }
@@ -1600,7 +1604,7 @@
         ids.filter(id => C.entrants.includes(id)).forEach(id => {
           const g = gs.find(x => x.ids.includes(id)), v = suiviDe(C, id);
           // accepter garde l'heure envoyée à la paire ; envoyer note l'heure d'aujourd'hui
-          C.suivi[id] = etat ? { etat, at: now, heure: etat !== 'envoyee' && v.heure ? v.heure : g ? g.convoc : v.heure || 0 } : { etat: '' };
+          C.suivi[id] = etat ? { etat, at: now, heure: etat !== 'envoyee' && v.heure ? v.heure : g ? auMur(g.convoc) : v.heure || 0 } : { etat: '' };
         });
         break;
       }

@@ -176,7 +176,7 @@ test('suivi par paire : envoyée, acceptée, heure changée, ancien suivi par gr
   act(T, 'convoc/suivi', { ids: [b], etat: '' }); assert.equal(etat(b), '');
   assert.throws(() => act(T, 'convoc/suivi', { ids: [b], etat: 'x' }), /inconnu/);
   const g = E.convocState(T).groupes[0];
-  delete T.convoc.suivi; T.convoc.envoye = { [g.r]: { heure: g.convoc, manque: [g.ids[0]] } };
+  delete T.convoc.suivi; T.convoc.envoye = { [g.r]: { heure: g.convoc - new Date(g.convoc).getTimezoneOffset() * 60000, manque: [g.ids[0]] } };
   assert.deepEqual(g.ids.slice(0, 2).map(etat), ['', 'envoyee']);
 });
 
@@ -217,4 +217,21 @@ test('paires ajoutées après les convocations : les convoquées gardent leur he
     const h = premiers(T);
     C.groupes.forEach(g => g.ids.forEach(id => assert.equal(h[id], g.match)));
   }
+});
+
+test('serveur en UTC, tablette à Paris : « Envoyée » efface bien « Heure changée »', () => {
+  const avant = process.env.TZ;
+  try {
+    const T = tournoi(12);
+    act(T, 'convoc/prepare', {}, seeded(4));
+    const ids = T.convoc.entrants.slice();
+    process.env.TZ = 'UTC';                    // l'action est appliquée par le serveur Render
+    act(T, 'convoc/suivi', { ids, etat: 'envoyee' });
+    act(T, 'convoc/suivi', { ids: [ids[0]], etat: 'acceptee' });
+    process.env.TZ = 'Europe/Paris';           // l'écran du juge-arbitre la relit
+    const C = E.convocState(T);
+    ids.forEach(id => assert.equal(C.suivi[id].change, false));
+    const g = C.groupes.find(x => x.ids.includes(ids[0]));
+    assert.equal(C.suivi[ids[0]].heure, g.convoc, 'ancienne heure affichée à l’heure de Paris');
+  } finally { if (avant === undefined) delete process.env.TZ; else process.env.TZ = avant; }
 });
