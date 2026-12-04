@@ -1531,7 +1531,7 @@
     });
   }
 
-  const eteindre = () => $$('#sched .agd-b.echange').forEach(x => x.classList.remove('echange'));
+  const eteindre = () => $$('#sched .agd-b.echange, #sched .agd-b.avant, #sched .agd-b.apres').forEach(x => x.classList.remove('echange', 'avant', 'apres'));
   function renderSched() {
     renderOrder();
     if (!S.draw || !S.draw.built) { $('#sched').innerHTML = psVide('Rien à programmer pour l’instant', 'Les matchs se placent sur les terrains une fois le tirage au sort fait.', 'Aller au tirage', 'tirage'); $('#schedWarn').innerHTML = ''; return; }
@@ -1573,6 +1573,8 @@
       const m = S.matches.find(x => x.id === b.dataset.id);
       return m && m.status === 'pending' && R[m.id].state !== 'done' ? b : null;
     };
+    // la zone de la boîte visée : 15 % du haut = juste avant, 15 % du bas = juste après, le reste = échange
+    const zoneDe = (b, y) => { const r = b.getBoundingClientRect(), k = (y - r.top) / (r.height || 1); return k < 0.15 ? 'avant' : k > 0.85 ? 'apres' : 'echange'; };
     const atOf = (colEl, y) => agd.lo + Math.max(0, Math.round((y - colEl.getBoundingClientRect().top - (agdGrab || 0)) / AGD_PX / 5) * 5) * 60000;
     // survol d'une colonne : la ligne de l'heure de dépôt, ou le match à échanger qui s'allume
     const survoler = (colEl, el, y, id) => {
@@ -1580,7 +1582,7 @@
       colEl.classList.add('over');
       guide.style.top = ((at - agd.lo) / 60000) * AGD_PX + 'px'; guide.dataset.h = A.hhmm(at);
       const b = cible(el, id);
-      eteindre(); if (b) b.classList.add('echange');
+      eteindre(); if (b) b.classList.add(zoneDe(b, y));
       guide.hidden = !!b;
     };
     const quitter = colEl => { colEl.classList.remove('over'); $('.agd-drop', colEl).hidden = true; };
@@ -1591,7 +1593,14 @@
       const poser = () => send('schedule/move', { id, court, index, at }), b = cible(el, id);
       eteindre();
       if (!b) return poser();
-      const n = x => 'M' + S.matches.find(y => y.id === x).num, autre = b.dataset.id;
+      const n = x => 'M' + S.matches.find(y => y.id === x).num, autre = b.dataset.id, z = zoneDe(b, y);
+      if (z !== 'echange') {
+        // juste avant ou juste après l'autre match, sur son terrain, sans heure fixe : il s'enchaîne dans la file
+        const mb = S.matches.find(x => x.id === autre), file = S.matches.filter(x => x.court === mb.court && x.id !== id).sort((a, c) => a.order - c.order);
+        const i = file.indexOf(mb) + (z === 'apres' ? 1 : 0);
+        return psMenu(b, [[(z === 'avant' ? 'Placer ' + n(id) + ' juste avant ' : 'Placer ' + n(id) + ' juste après ') + n(autre), PSI.down, () => send('schedule/move', { id, court: mb.court, index: i, at: null })],
+          ['Échanger ' + n(id) + ' et ' + n(autre), PSI.swap, () => send('schedule/swap', { a: id, b: autre })], ['Ne rien changer', PSI.x, () => {}]]);
+      }
       psMenu(b, [['Échanger ' + n(id) + ' et ' + n(autre), PSI.swap, () => send('schedule/swap', { a: id, b: autre })],
         ['Poser ' + n(id) + ' à ' + A.hhmm(at), PSI.down, poser], ['Ne rien changer', PSI.x, () => {}]]);
     };

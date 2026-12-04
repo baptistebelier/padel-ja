@@ -1827,6 +1827,9 @@ body.editor-page main > .top { margin-left: calc(-1 * var(--s6)); margin-right: 
 
 /* programmation : match survolé pendant un déplacement, prêt à échanger sa place */
 .agd-b.echange { outline: 4px solid var(--c-accent); outline-offset: -2px; }
+/* haut ou bas de la boîte : un trait épais dit où le match viendra se placer (juste avant / juste après) */
+.agd-b.avant { box-shadow: inset 0 6px 0 var(--c-accent); }
+.agd-b.apres { box-shadow: inset 0 -6px 0 var(--c-accent); }
 
 .ins-coord { display: flex; justify-content: flex-end; margin-bottom: 12px; }
 
