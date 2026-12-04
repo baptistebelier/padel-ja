@@ -1864,3 +1864,6 @@ body.editor-page main > .top { margin-left: calc(-1 * var(--s6)); margin-right: 
 .cvc .cv-js button { display: inline-flex; align-items: center; gap: 6px; min-width: 0; min-height: 36px; padding: 0 10px; border: var(--bw) solid var(--c-ink); background: var(--c-surface); color: var(--c-text); box-shadow: none; font: 600 14px var(--f-body, inherit); text-transform: none; letter-spacing: 0; cursor: pointer; }
 .cvc .cv-js button svg { width: 16px; height: 16px; flex: none; }
 .cvc .cv-js button.on { background: #8FD3FF; color: var(--c-dark); }
+/* programmation au doigt : appui long sans menu ni sélection, la copie du match suit le doigt */
+#sched .scard[draggable="true"] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.agd-copie { position: fixed !important; right: auto !important; margin: 0; z-index: 9999; pointer-events: none; opacity: .92; transform: rotate(-1.5deg) scale(1.03); box-shadow: 6px 6px 0 var(--c-ink); }

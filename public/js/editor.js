@@ -261,7 +261,10 @@
     offPill.hidden = ok && !n;
     offPill.textContent = ok ? `Envoi de ${n} action(s) en attente…` : `Hors ligne${n ? ` · ${n} action${n > 1 ? 's' : ''} en attente` : ''} — tout est gardé sur cet appareil`;
   };
-  A.connect(() => { S = A.state; R = A.R; render(); }, showConn);
+  // pendant un glisser-déposer, l'écran ne se redessine pas (sinon le match tenu disparaît) : il se met à jour au lâcher
+  let aRedessiner = false;
+  function finDrag() { dragging = false; if (aRedessiner) { aRedessiner = false; render(); } }
+  A.connect(() => { S = A.state; R = A.R; if (dragging) { aRedessiner = true; return; } render(); }, showConn);
   document.addEventListener('padelja-queue', () => showConn(A.connected));
   // rafraîchit les chronos de repos
   setInterval(() => { if (S && !dragging && !modal && (tab === 'direct' || tab === 'programmation')) render(); }, 15000);
@@ -1541,7 +1544,7 @@
     $$('#sched .scard').forEach(card => {
       const id = card.dataset.id, m = S.matches.find(x => x.id === id);
       card.ondragstart = e => { dragging = true; e.dataTransfer.setData('text/plain', id); card.classList.add('drag'); };
-      card.ondragend = () => { dragging = false; card.classList.remove('drag'); eteindre(); };
+      card.ondragend = () => { card.classList.remove('drag'); eteindre(); finDrag(); };
       const b = (s, fn) => { const el = $(s, card); if (el) el.onclick = e => { e.stopPropagation(); fn(); }; };
       b('[data-start]', () => startMatch(id));
       b('[data-open]', () => openMatchModal(id));
@@ -1560,44 +1563,99 @@
     $$('#sched .agd-side').forEach(side => {
       side.ondragover = e => { e.preventDefault(); side.classList.add('over'); };
       side.ondragleave = () => side.classList.remove('over');
-      side.ondrop = e => { e.preventDefault(); side.classList.remove('over'); dragging = false; const id = e.dataTransfer.getData('text/plain'); if (id) send('schedule/move', { id, court: null }); };
+      side.ondrop = e => { e.preventDefault(); side.classList.remove('over'); const id = e.dataTransfer.getData('text/plain'); if (id) send('schedule/move', { id, court: null }); finDrag(); };
     });
     // une colonne de terrain : le match est posé à l'heure du dépôt (pas de 5 min), et rangé à sa place dans la file du terrain
-    // le match sous le curseur avec lequel un échange est possible (ni lui-même, ni un match en cours ou joué)
-    const cible = (e, id) => {
-      const b = e.target.closest && e.target.closest('.agd-b');
+    // le match sous le curseur (ou le doigt) avec lequel un échange est possible (ni lui-même, ni un match en cours ou joué)
+    const cible = (el, id) => {
+      const b = el && el.closest && el.closest('.agd-b');
       if (!b || b.dataset.id === id) return null;
       const m = S.matches.find(x => x.id === b.dataset.id);
       return m && m.status === 'pending' && R[m.id].state !== 'done' ? b : null;
     };
+    const atOf = (colEl, y) => agd.lo + Math.max(0, Math.round((y - colEl.getBoundingClientRect().top - (agdGrab || 0)) / AGD_PX / 5) * 5) * 60000;
+    // survol d'une colonne : la ligne de l'heure de dépôt, ou le match à échanger qui s'allume
+    const survoler = (colEl, el, y, id) => {
+      const guide = $('.agd-drop', colEl), at = atOf(colEl, y);
+      colEl.classList.add('over');
+      guide.style.top = ((at - agd.lo) / 60000) * AGD_PX + 'px'; guide.dataset.h = A.hhmm(at);
+      const b = cible(el, id);
+      eteindre(); if (b) b.classList.add('echange');
+      guide.hidden = !!b;
+    };
+    const quitter = colEl => { colEl.classList.remove('over'); $('.agd-drop', colEl).hidden = true; };
+    const deposer = (colEl, el, y, id) => {
+      quitter(colEl);
+      const court = colEl.dataset.court, at = atOf(colEl, y);
+      const index = list.filter(x => x.court === court && x.id !== id && tl[x.id] && tl[x.id].start < at).length;
+      const poser = () => send('schedule/move', { id, court, index, at }), b = cible(el, id);
+      eteindre();
+      if (!b) return poser();
+      const n = x => 'M' + S.matches.find(y => y.id === x).num, autre = b.dataset.id;
+      psMenu(b, [['Échanger ' + n(id) + ' et ' + n(autre), PSI.swap, () => send('schedule/swap', { a: id, b: autre })],
+        ['Poser ' + n(id) + ' à ' + A.hhmm(at), PSI.down, poser], ['Ne rien changer', PSI.x, () => {}]]);
+    };
     $$('#sched .agd-col').forEach(colEl => {
-      const atOf = e => {
-        const y = e.clientY - colEl.getBoundingClientRect().top - (agdGrab || 0);
-        return agd.lo + Math.max(0, Math.round(y / AGD_PX / 5) * 5) * 60000;
-      };
-      const guide = $('.agd-drop', colEl);
-      colEl.ondragover = e => {
-        e.preventDefault(); colEl.classList.add('over');
-        const at = atOf(e);
-        guide.style.top = ((at - agd.lo) / 60000) * AGD_PX + 'px'; guide.dataset.h = A.hhmm(at);
-        // par-dessus un autre match : il s'allume, l'échange de place est proposé au lâcher
-        const b = cible(e, agdId);
-        eteindre(); if (b) b.classList.add('echange');
-        guide.hidden = !!b;
-      };
-      colEl.ondragleave = e => { if (!colEl.contains(e.relatedTarget)) { colEl.classList.remove('over'); guide.hidden = true; eteindre(); } };
+      colEl.ondragover = e => { e.preventDefault(); survoler(colEl, e.target, e.clientY, agdId); };
+      colEl.ondragleave = e => { if (!colEl.contains(e.relatedTarget)) { quitter(colEl); eteindre(); } };
       colEl.ondrop = e => {
-        e.preventDefault(); colEl.classList.remove('over'); guide.hidden = true; dragging = false;
-        const id = e.dataTransfer.getData('text/plain'); if (!id) return;
-        const court = colEl.dataset.court, at = atOf(e);
-        const index = list.filter(x => x.court === court && x.id !== id && tl[x.id] && tl[x.id].start < at).length;
-        const poser = () => send('schedule/move', { id, court, index, at }), b = cible(e, id);
-        eteindre();
-        if (!b) return poser();
-        const n = x => 'M' + S.matches.find(y => y.id === x).num, autre = b.dataset.id;
-        psMenu(b, [['Échanger ' + n(id) + ' et ' + n(autre), PSI.swap, () => send('schedule/swap', { a: id, b: autre })],
-          ['Poser ' + n(id) + ' à ' + A.hhmm(at), PSI.down, poser], ['Ne rien changer', PSI.x, () => {}]]);
+        e.preventDefault();
+        const id = e.dataTransfer.getData('text/plain'); if (id) deposer(colEl, e.target, e.clientY, id); else quitter(colEl);
+        finDrag();
       };
+    });
+    /* au doigt (iPad, téléphone) : le glisser-déposer du navigateur y marche mal. Appui long sur un match (0,35 s), puis on le
+       promène : une copie suit le doigt, l'agenda défile près des bords, et le lâcher suit les mêmes règles qu'à la souris. */
+    $$('#sched .agd-b[draggable="true"], #sched .agd-side .scard[draggable="true"]').forEach(card => {
+      card.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1 || e.target.closest('button')) return;
+        const t0 = e.touches[0], x0 = t0.clientX, y0 = t0.clientY;
+        card.draggable = false;   // pas de glisser natif en même temps
+        let pret = false, copie = null, x = x0, y = y0, sous = null, col = null, side = null, defil = 0;
+        const timer = setTimeout(() => {
+          pret = true; dragging = true; agdId = card.dataset.id;
+          const r = card.getBoundingClientRect();
+          agdGrab = card.classList.contains('agd-b') ? y0 - r.top : 0;
+          copie = card.cloneNode(true); copie.classList.add('agd-copie');
+          Object.assign(copie.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+          copie.dataset.dx = x0 - r.left; copie.dataset.dy = y0 - r.top;
+          document.body.appendChild(copie); card.classList.add('drag');
+          if (navigator.vibrate) navigator.vibrate(15);
+        }, 350);
+        const bouger = ev => {
+          const t = ev.touches[0]; x = t.clientX; y = t.clientY;
+          if (!pret) { if (Math.hypot(x - x0, y - y0) > 10) fin(); return; }   // le doigt glisse avant l'appui long : on fait défiler
+          ev.preventDefault();
+          copie.style.left = x - copie.dataset.dx + 'px'; copie.style.top = y - copie.dataset.dy + 'px';
+          sous = document.elementFromPoint(x, y);
+          const c = sous && sous.closest('.agd-col'), s = sous && sous.closest('.agd-side');
+          if (col && col !== c) quitter(col);
+          if (side && side !== s) side.classList.remove('over');
+          col = c; side = s;
+          if (col) survoler(col, sous, y, agdId); else eteindre();
+          if (side) side.classList.add('over');
+          // près du haut ou du bas de l'écran, l'agenda défile
+          const h = innerHeight; defil = y < 90 ? -12 : y > h - 70 ? 12 : 0;
+        };
+        const zone = (() => { for (let z = card.parentElement; z && z !== document.body; z = z.parentElement) if (/auto|scroll/.test(getComputedStyle(z).overflowY) && z.scrollHeight > z.clientHeight) return z; return window; })();
+        const tic = setInterval(() => { if (pret && defil) zone.scrollBy(0, defil); }, 30);
+        const fin = ev => {
+          clearTimeout(timer); clearInterval(tic);
+          document.removeEventListener('touchmove', bouger); document.removeEventListener('touchend', fin); document.removeEventListener('touchcancel', fin);
+          card.draggable = true;
+          if (!pret) return;
+          if (ev && ev.cancelable) ev.preventDefault();   // pas de clic fantôme après le lâcher
+          copie.remove(); card.classList.remove('drag');
+          const id = card.dataset.id, lache = ev && ev.type === 'touchend';
+          if (side) side.classList.remove('over');
+          if (lache && col) deposer(col, sous, y, id);
+          else if (lache && side) send('schedule/move', { id, court: null });
+          else { if (col) quitter(col); eteindre(); }
+          finDrag();
+        };
+        document.addEventListener('touchmove', bouger, { passive: false });
+        document.addEventListener('touchend', fin); document.addEventListener('touchcancel', fin);
+      }, { passive: true });
     });
   }
 
