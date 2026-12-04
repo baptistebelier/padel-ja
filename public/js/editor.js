@@ -276,7 +276,9 @@
     $('#hTag').textContent = `${t.category} · ${t.gender}`;
     $('#abTitle').textContent = t.name || 'Tournoi';
     $('#abSub').textContent = `${t.category} ${t.gender}${t.closed ? ' · clôturé' : ''}`;
-    const nM = S.matches.length, nD = S.matches.filter(m => m.status === 'done').length;
+    // seuls les vrais matchs comptent : un exempt (tableau de 16 pour 12 paires…) n'est pas un match à jouer
+    const vrais = S.matches.filter(m => { const r = R && R[m.id]; return !r || (!r.staticBye && r.state !== 'bye'); });
+    const nM = vrais.length, nD = vrais.filter(m => m.status === 'done').length;
     $('#sName').textContent = t.name || 'Tournoi';
     $('#sSub').textContent = [t.category, t.gender, t.dateStart && new Date(t.dateStart).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })].filter(Boolean).join(' · ');
     $('#sState').textContent = t.closed ? 'Clôturé' : S.draw && nM ? (nD < nM ? `${nD}/${nM} matchs joués` : 'Matchs terminés') : `${S.pairs.filter(p => !p.withdrawn).length} paires inscrites`;

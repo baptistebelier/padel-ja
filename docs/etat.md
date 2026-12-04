@@ -21,6 +21,7 @@ Dernière mise à jour : 04/12/2026.
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
 ## Fait le 04/12 (mis en ligne)
+- /Pista : le compteur « N/M matchs joués » ne compte plus les exempts (12 paires en tableau de 16 : 20 matchs, plus 32).
 - Programmation /Pista : en glissant un match sur un autre, le haut de la boîte (15 %) propose « juste avant », le bas (15 %) « juste après », le centre (70 %) l’échange ; un trait ou un cadre montre la zone pendant le survol.
 - /Pista Programmation : glisser-déposer au doigt (iPad) : appui long 0,35 s, copie qui suit le doigt, défilement près des bords, mêmes règles de dépôt qu’à la souris (survoler / deposer partagés). Plus de redessin pendant un glisser (finDrag, aRedessiner) : une sauvegarde reçue en cours de route ne fait plus lâcher le match.
 - /Pista Direct & repos : « Lancer » ne fait que lancer le match (message « Match lancé ») ; la fenêtre du score ne s’ouvre plus, elle cachait sur iPad la colonne de droite des terrains et empêchait d’en lancer plusieurs. Toucher la carte ouvre toujours le score.
