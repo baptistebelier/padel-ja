@@ -184,7 +184,8 @@ const list = rows => `<div class="card colist">${rows}</div>`;
 const none = (i, t, s) => `<div class="card">${empty(i, t, s)}</div>`;
 const fr = n => String(Math.round(n * 10) / 10).replace('.', ',');
 /* carte d'une séance du planning : la carte commune (ui/1-briques.js) */
-function coSesCard(x, big) {
+/* avecDate : la date en grand dans la boîte de l'heure (Historique, sans en-tête de jour) */
+function coSesCard(x, big, avecDate) {
   const { g, d, s } = x,
     cx = isCx(g, d),
     st = coStu(g),
@@ -196,6 +197,7 @@ function coSesCard(x, big) {
   return evCard({
     cat: 'ens',
     t: hAt(g, d),
+    dt: avecDate ? d : undefined,
     cx,
     go: `data-a="open" data-v="seance" data-id="${sesKey(g, d)}"`,
     title: esc(g.name),
@@ -1473,12 +1475,7 @@ function coHisto() {
           hd(
             MOISL[+k.slice(5) - 1] + ' ' + k.slice(0, 4),
             `<span class="muted small">${plural(parMois[k], 'séance')}</span>`
-          ) +
-          evDays(
-            xs,
-            x => x.d,
-            x => coSesCard(x)
-          )
+          ) + `<section class="plc cohij">${xs.map(x => coSesCard(x, 0, 1)).join('')}</section>`
       )
       .join('') ||
     none(

@@ -487,3 +487,5 @@ html.tbglisse, html.tbglisse * { cursor: grabbing !important; }
 #main .u2me-histo .evday { position: static; background: none !important; padding: 12px 0 8px; }
 #main .u2me-histo .tag { display: inline-flex; align-items: center; gap: 6px; }
 #main .u2me-histo .tag > svg { flex: none; }
+/* barre du bas au téléphone : le libellé sur deux lignes (« Tableau de bord ») centré sous son picto */
+:root .tabs > button[data-a="tab"] { text-align: center; }

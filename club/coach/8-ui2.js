@@ -7,8 +7,11 @@
 const UI2 = document.documentElement.dataset.ui === '2';
 if (UI2) {
   /* ---------- le menu : 5 rubriques ; Statistiques, Suivi et Réglages restent des pages, sans entrée dans le menu ---------- */
+  /* picto du tableau de bord : le même que /Pista (quatre tuiles) */
+  I.bord =
+    '<rect x="3" y="3" width="7.5" height="9" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="5" rx="1.5"/><rect x="13.5" y="11" width="7.5" height="10" rx="1.5"/><rect x="3" y="15" width="7.5" height="6" rx="1.5"/>';
   const U2_MENU = [
-    ['today', 'home', 'Tableau de bord'], // comme /Pista (Baptiste, 30/11/2026) ; intercalaires Aujourd’hui, Statistiques, Tableau
+    ['today', 'bord', 'Tableau de bord'], // comme /Pista (Baptiste, 30/11/2026) ; intercalaires Aujourd’hui, Statistiques, Tableau
     ['planning', 'cal', 'Planning'],
     ['eleves', 'users', 'Élèves'],
     ['clubs', 'club', 'Groupes'],
@@ -986,8 +989,8 @@ if (UI2) {
       etat = E
         ? reste <= 1
           ? REGLES.cycleOuvert(g)
-          ? '<span class="tag ac">Dates à poser</span>'
-          : '<span class="tag hot">À renouveler</span>'
+            ? '<span class="tag ac">Dates à poser</span>'
+            : '<span class="tag hot">À renouveler</span>'
           : reste <= 3
             ? '<span class="tag ac">Fin proche</span>'
             : '<span class="tag ok">En cours</span>'
