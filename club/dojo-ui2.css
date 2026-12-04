@@ -482,3 +482,8 @@ html.tbglisse, html.tbglisse * { cursor: grabbing !important; }
 /* Réglages > Historique (et toute liste par jours) : le picto de l'en-tête de jour n'avait pas de taille et prenait toute la place */
 #main .evday span { display: inline-flex; align-items: center; gap: 8px; }
 #main .evday span > svg { width: 20px; height: 20px; flex: none; }
+/* Réglages > Historique au téléphone : les en-têtes de jour ne collent plus en haut (ils passaient sur les cartes, dans une boîte qui défile),
+   sans bande de fond ; étiquettes avec picto sur une seule ligne */
+#main .u2me-histo .evday { position: static; background: none !important; padding: 12px 0 8px; }
+#main .u2me-histo .tag { display: inline-flex; align-items: center; gap: 6px; }
+#main .u2me-histo .tag > svg { flex: none; }
