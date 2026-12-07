@@ -55,25 +55,171 @@ function trLigne(t, avecMur) {
       .map(esc)
       .join(' · '),
     etat = TR_STATUT[t.statut] || '',
-    mur =
-      avecMur && isAdmin()
-        ? `<button class="btn sm ${p.promo ? 'on' : 'ghost'} trmur" data-a="trMur" data-id="${p.id}" aria-pressed="${!!p.promo}">${ic(p.promo ? 'check' : 'plus')}${p.promo ? 'Sur le mur' : 'Mettre sur le mur'}</button>`
-        : '';
+    mur = avecMur && isAdmin() ? trBoutons(t) : '';
   return `<div class="card trl"><button class="item trrow" data-a="open" data-v="post" data-id="${p.id}"><span class="u2d trd"><b>${esc(jour)}</b><span>${esc(mois)}</span></span><span class="grow"><span class="nm">${esc(p.title || 'Tournoi')}</span><br><span class="muted small">${infos}</span>${etat ? `<br><span class="tag${t.statut === 'live' ? ' hot' : ''}">${etat}</span>` : ''}</span>${ic('back')}</button>${mur}</div>`;
 }
-A.trMur = d => {
-  if (!isAdmin()) return;
+
+/* ---------- le tournoi sur le mur : deux publications à part, figées une fois publiées (demande du 07/12/2026) ----------
+   « Promouvoir » : une publication du club (kind « trpromo ») avec l'affiche du tournoi telle qu'elle est ce jour-là,
+   un message et une photo ; seule l'inscription y reste vivante (lue dans le tournoi tenu à jour par /Pista).
+   « Publier le résultat » (tournoi terminé) : une publication « trres » avec le podium, le reste du classement
+   repliable, un message et une photo. Ni l'une ni l'autre ne change ensuite avec le tournoi. */
+const trPubs = (tid, kind) => posts.filter(x => x.kind === kind && x.tid === tid && !x.arch);
+const trJour = at =>
+  at ? new Date(at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '') : '';
+function trBoutons(t) {
+  const p = t.p,
+    fini = t.statut === 'done' && p.kind === 'jatour' && ((p.ja && p.ja.results) || []).length,
+    res = trPubs(p.id, 'trres')[0],
+    promos = trPubs(p.id, 'trpromo');
+  if (fini)
+    return res
+      ? `<button class="btn sm on trmur" data-a="open" data-v="post" data-id="${res.id}">${ic('check')}Résultat publié</button>`
+      : `<button class="btn sm trmur" data-a="trPubRes" data-id="${p.id}">${ic('medal')}Publier le résultat</button>`;
+  if (t.statut === 'done') return '';
+  return `<button class="btn sm ghost trmur" data-a="trPromo" data-id="${p.id}">${ic('news')}${promos.length ? 'Promouvoir à nouveau' : 'Promouvoir'}</button>${promos.length ? `<span class="muted small trpromu">Promu le ${esc(trJour(promos[0].at))}</span>` : ''}`;
+}
+/* ce qu'on fige du tournoi au moment de publier : l'affiche, sans les inscrits ni le direct */
+function trFige(p) {
+  const ja = Object.assign({}, p.ja || {});
+  ['list', 'direct', 'results', 'tv', 'open'].forEach(k => delete ja[k]);
+  return {
+    title: p.title || 'Tournoi',
+    d: p.d || '',
+    d2: p.d2 || '',
+    place: p.place || '',
+    sport: p.sport || '',
+    kind: p.kind,
+    ja
+  };
+}
+function trFenetre(titre, intro, bouton, action, id) {
+  S.img = null;
+  sheet(
+    titre,
+    `<form class="body" id="trpub-form" data-a2="${action}" data-id="${esc(id)}"><p class="muted small">${intro}</p><div class="fld"><label for="trpub-m">Message (facultatif)</label><textarea id="trpub-m" rows="3" maxlength="600" placeholder="${action === 'res' ? 'Bravo à tous les joueurs !' : 'Venez nombreux !'}"></textarea></div>${IMG}<button class="btn full">${bouton}</button></form>`
+  );
+}
+A.trPromo = d => {
   const p = posts.find(x => x.id === d.id);
-  if (!p) return;
-  p.promo = p.promo ? null : Date.now();
-  if (p.promo) {
-    // en tête du mur, comme une publication neuve
-    posts.splice(posts.indexOf(p), 1);
-    posts.unshift(p);
-  }
-  render(true);
-  toast(p.promo ? 'Tournoi mis sur le mur : les adhérents le voient sur l’Accueil' : 'Tournoi retiré du mur');
+  if (!p || !isAdmin()) return;
+  trFenetre(
+    'Promouvoir le tournoi',
+    `« ${esc(p.title || 'Tournoi')} » part en haut du mur, au nom du club, avec la date du jour, et les adhérents sont prévenus. La publication ne change plus ensuite ; le bouton d'inscription y reste tant que les inscriptions sont ouvertes.`,
+    'Publier sur le mur',
+    'promo',
+    p.id
+  );
 };
+A.trPubRes = d => {
+  const p = posts.find(x => x.id === d.id);
+  if (!p || !isAdmin()) return;
+  trFenetre(
+    'Publier le résultat',
+    `Le podium de « ${esc(p.title || 'Tournoi')} » part en haut du mur, avec le reste du classement à déplier. Les adhérents sont prévenus.`,
+    'Publier le résultat',
+    'res',
+    p.id
+  );
+};
+document.addEventListener(
+  'submit',
+  e => {
+    const f = e.target;
+    if (!f || f.id !== 'trpub-form') return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const p = posts.find(x => x.id === f.dataset.id);
+    if (!p || !isAdmin()) return closeSheet();
+    const res = f.dataset.a2 === 'res',
+      fige = trFige(p),
+      msg = (($('trpub-m') || {}).value || '').trim(),
+      pub = {
+        id: 'p' + Date.now(),
+        by: 'club',
+        t: "À l'instant",
+        at: Date.now(),
+        likes: 0,
+        com: [],
+        kind: 'trpromo',
+        tid: p.id,
+        title: esc((res ? 'Résultats · ' : '') + fige.title),
+        body: esc(msg),
+        tr: fige
+      };
+    if (res) {
+      pub.kind = 'trres';
+      pub.res = ((p.ja && p.ja.results) || []).map(r => ({ place: r.place, lo: r.lo || null, n: r.n, k: r.k || [] }));
+    }
+    if (S.img) pub.img = S.img;
+    S.img = null;
+    posts.unshift(pub);
+    closeSheet();
+    S.tab = 'home';
+    S.stack = [];
+    render();
+    toast(res ? 'Résultat publié sur le mur' : 'Tournoi promu sur le mur');
+  },
+  true
+);
+
+/* l'affiche figée : photo (sinon couleur du club), catégorie, nom, date */
+function trAffiche(p, kicker) {
+  const tr = p.tr || {};
+  return `<div class="poster ${p.img ? 'photo' : ''}" ${p.img ? `style="background-image:url(${p.img})" data-a="photo" role="button" tabindex="0" aria-label="Agrandir la photo"` : ''}><span class="kicker" style="color:var(--fg)">${kicker}</span><span class="big">${esc(tr.title || 'Tournoi')}</span>${tr.d ? `<span class="datepill">${ic('cal')}${shortDate(tr)}</span>` : ''}</div>`;
+}
+const trKicker = (tr, debut) => {
+  const ja = tr.ja || {};
+  if (tr.kind === 'jaint') return debut + 'Tournoi interne';
+  return (
+    debut +
+    (ja.ani
+      ? 'Animation · ' + esc(ja.fmt || '')
+      : 'Tournoi · ' + esc(ja.cat || '') + (ja.gender ? ' · ' + esc(ja.gender) : ''))
+  );
+};
+function trPromoPost(p) {
+  const tr = p.tr || {},
+    ja = tr.ja || {},
+    vivant = posts.find(x => x.id === p.tid && !x.arch),
+    dates = tr.d
+      ? (tr.d2 ? `Du ${fmtD(tr.d)} au ${fmtD(tr.d2)}` : fmtD(tr.d)) + (ja.time ? ' · ' + esc(ja.time) : '')
+      : '',
+    meta = `<div class="meta">${dates ? `<span>${ic('cal')}${dates}</span>` : ''}${tr.place || ja.address ? `<span>${ic('pin')}${esc([tr.place, ja.address].filter(Boolean).join(' · '))}</span>` : ''}${ja.jaName ? `<span>${ic('user')}JA : ${esc(ja.jaName)}</span>` : ''}</div>`,
+    infos = [
+      ja.max && !ja.ani ? ja.max + ' paires maximum' : '',
+      ja.prize ? 'Dotation : ' + esc(ja.prize) : '',
+      ja.deadline ? 'Inscriptions jusqu’au ' + fmtD(String(ja.deadline).slice(0, 10)) : ''
+    ]
+      .filter(Boolean)
+      .join(' · '),
+    reg = vivant && vivant.kind === 'jatour' && vivant.ja && typeof jaReg === 'function' ? jaReg(vivant) : '';
+  return `${trAffiche(p, trKicker(tr, ''))}<div class="ev">${meta}${p.body ? `<p>${p.body}</p>` : ''}${infos ? `<p class="muted small">${infos}</p>` : ''}${reg}${vivant ? `<button class="btn ghost full" data-a="open" data-v="post" data-id="${vivant.id}">Voir le tournoi</button>` : ''}</div>`;
+}
+/* une place du classement : noms (un par ligne), adhérents du club repérés */
+const trNoms = r =>
+  String(r.n || '')
+    .split(/ \/ | & /)
+    .map(esc)
+    .join('<br>');
+function trResPost(p) {
+  const tr = p.tr || {},
+    l = p.res || [],
+    moi = [ME(), ...((M[ME()] && M[ME()].kids) || [])],
+    club = r => ((r.k || []).length ? ' club' : '') + ((r.k || []).some(k => moi.includes(k)) ? ' me' : ''),
+    marche = n => {
+      const ce = l.filter(r => r.place === n);
+      return ce.length
+        ? `<div class="trpd trp${n}"><div class="trpn">${ce.map(r => `<span class="trpj${club(r)}">${trNoms(r)}</span>`).join('')}</div><div class="trpb">${n === 1 ? ic('medal') : ''}<b>${n === 1 ? '1er' : n + 'e'}</b></div></div>`
+        : '';
+    },
+    reste = l.filter(r => r.place > 3),
+    vivant = posts.find(x => x.id === p.tid && !x.arch);
+  return `${trAffiche(p, trKicker(tr, 'Résultats · '))}<div class="ev"><div class="trpod" role="list" aria-label="Podium">${marche(2)}${marche(1)}${marche(3)}</div>${p.body ? `<p>${p.body}</p>` : ''}${reste.length ? `<details class="more"><summary>Tout le classement (${l.length})</summary><div class="in ja-res">${reste.map(r => `<div class="price${moi.some(k => (r.k || []).includes(k)) ? ' me' : ''}"><span><b>${jaPlace(r.place, r.lo)}</b> ${esc(r.n)}</span>${(r.k || []).length ? '<span class="tag lime">Club</span>' : ''}</div>`).join('')}</div></details>` : ''}${vivant ? `<button class="btn ghost full" data-a="open" data-v="post" data-id="${vivant.id}">Voir le tournoi</button>` : ''}</div>`;
+}
+const trPostBody = postBody;
+postBody = p =>
+  p.kind === 'trpromo' && p.tr ? trPromoPost(p) : p.kind === 'trres' && p.tr ? trResPost(p) : trPostBody(p);
 
 /* ---------- Jouer > Tournois : ce qui arrive, le plus proche d'abord ---------- */
 function trJouer() {

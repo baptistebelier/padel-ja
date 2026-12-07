@@ -133,11 +133,33 @@ function leagueCard() {
   return `<div class="card"><span class="kicker">Ligue des animations · saison ${esc(S.season)}</span>${leagueRows(L.rows.slice(0, 5))}<button class="btn ghost full" data-a="league">Toute la ligue (${L.rows.length} joueur${L.rows.length > 1 ? 's' : ''})</button></div>`;
 }
 
+/* l'inscription au tournoi (moi et mes enfants), lue dans la publication tenue à jour par /Pista ;
+   reprise telle quelle par la publication « Promouvoir » (app/26-tournois.js) */
+function jaReg(p) {
+  const ja = p.ja,
+    entries = jaFamily().map(k => [k, jaEntry(ja, k)]),
+    mine = jaMine(ja);
+  if (ja.status === 'done') return '';
+  if (ja.reg === 'ext')
+    return `<div class="note">${ic('info')}Inscriptions : ${/^https?:\/\//.test(ja.where) ? `<a href="${esc(ja.where)}" target="_blank" rel="noopener">${esc(ja.where.replace(/^https?:\/\//, '').slice(0, 40))}</a>` : esc(ja.where || 'auprès du juge-arbitre')}</div>`;
+  // une ligne par personne : moi, puis chacun de mes enfants
+  const reg = entries
+    .map(([k, e]) => {
+      const me = k === ME(),
+        kd = me ? '' : ` data-k="${k}"`,
+        nm = esc(first(k));
+      if (e)
+        return `<div class="note ok">${ic('check')}${me ? 'Tu es inscrit' : nm + ' est inscrit'}${!ja.ani && e.mate ? ' avec ' + esc(e.mate) : ''}.</div>${ja.open ? `<div class="ctl"><button class="btn ghost grow" data-a="jaOut" data-id="${p.id}"${kd}>${me ? 'Me désinscrire' : 'Désinscrire ' + nm}</button></div>` : ''}`;
+      if (!ja.open) return '';
+      return `<div class="ctl"><button class="btn ${me ? '' : 'ghost '}grow" data-a="jaIn" data-id="${p.id}"${kd}>${me ? (ja.ani ? 'Je m’inscris' : 'Inscrire ma paire') : 'Inscrire ' + nm}</button></div>`;
+    })
+    .join('');
+  return !ja.open && !mine && ja.status === 'open' ? '<p class="muted small">Inscriptions closes.</p>' : reg;
+}
 function jaBody(p) {
   const ja = p.ja,
     fam = jaFamily(),
     entries = fam.map(k => [k, jaEntry(ja, k)]),
-    mine = jaMine(ja),
     dates = p.d ? (p.d2 ? `Du ${fmtD(p.d)} au ${fmtD(p.d2)}` : fmtD(p.d)) + (ja.time ? ' · ' + esc(ja.time) : '') : '';
   const kicker = ja.ani
     ? `Animation /Pista · ${esc(ja.fmt || '')}`
@@ -153,30 +175,19 @@ function jaBody(p) {
         `<div class="note ok">${ic('clock')}<span>${k === ME() ? (e.row.next.live ? 'Ton match' : 'Ton prochain match') : (e.row.next.live ? 'Match de ' : 'Prochain match de ') + esc(first(k))} : ${jaNext(e.row.next)}</span></div>`
     )
     .join('');
-  let reg = '';
-  if (ja.reg === 'ext')
-    reg = `<div class="note">${ic('info')}Inscriptions : ${/^https?:\/\//.test(ja.where) ? `<a href="${esc(ja.where)}" target="_blank" rel="noopener">${esc(ja.where.replace(/^https?:\/\//, '').slice(0, 40))}</a>` : esc(ja.where || 'auprès du juge-arbitre')}</div>`;
-  else {
-    // une ligne par personne : moi, puis chacun de mes enfants
-    reg = entries
-      .map(([k, e]) => {
-        const me = k === ME(),
-          kd = me ? '' : ` data-k="${k}"`,
-          nm = esc(first(k));
-        if (e)
-          return `<div class="note ok">${ic('check')}${me ? 'Tu es inscrit' : nm + ' est inscrit'}${!ja.ani && e.mate ? ' avec ' + esc(e.mate) : ''}.</div>${ja.open ? `<div class="ctl"><button class="btn ghost grow" data-a="jaOut" data-id="${p.id}"${kd}>${me ? 'Me désinscrire' : 'Désinscrire ' + nm}</button></div>` : ''}`;
-        if (!ja.open) return '';
-        return `<div class="ctl"><button class="btn ${me ? '' : 'ghost '}grow" data-a="jaIn" data-id="${p.id}"${kd}>${me ? (ja.ani ? 'Je m’inscris' : 'Inscrire ma paire') : 'Inscrire ' + nm}</button></div>`;
-      })
-      .join('');
-    if (!ja.open && !mine && ja.status === 'open') reg = '<p class="muted small">Inscriptions closes.</p>';
-  }
+  const reg = jaReg(p);
   const list = (ja.list || []).length
     ? `<details class="more"><summary>Voir les inscrits (${ja.list.length})</summary><div class="in">${ja.list.map(x => `<div class="price"><span>${esc(x.n1)}${x.n2 ? ' / ' + esc(x.n2) : ''}</span>${x.k1 || x.k2 ? '<span class="tag ghost">Club</span>' : ''}</div>`).join('')}</div></details>`
     : '';
   const me = [ME(), ...((M[ME()] && M[ME()].kids) || [])];
   const res = (ja.results || []).length
-    ? `<div class="ja-res"><span class="kicker">Résultats</span>${ja.results.map(r => `<div class="price ${(r.k || []).some(k => me.includes(k)) ? 'me' : ''}"><span><b>${jaPlace(r.place, r.lo)}</b> ${esc(r.n)}</span>${(r.k || []).length ? '<span class="tag lime">Club</span>' : ''}</div>`).join('')}</div>`
+    ? `<div class="ja-res"><span class="kicker">Résultats</span>${ja.results
+        .slice(0, 8)
+        .map(
+          r =>
+            `<div class="price ${(r.k || []).some(k => me.includes(k)) ? 'me' : ''}"><span><b>${jaPlace(r.place, r.lo)}</b> ${esc(r.n)}</span>${(r.k || []).length ? '<span class="tag lime">Club</span>' : ''}</div>`
+        )
+        .join('')}</div>`
     : '';
-  return `<div class="poster"><span class="kicker" style="color:var(--fg)">${kicker}</span><span class="big">${esc(p.title || 'Tournoi')}</span>${p.d ? `<span class="datepill">${ic('cal')}${shortDate(p)}</span>` : ''}</div><div class="ev">${meta}${status}${ja.prize ? `<p class="muted small">Dotation : ${esc(ja.prize)}</p>` : ''}${res}${next}${ja.status !== 'done' ? reg : ''}${jaDirect(ja)}${list}</div>`;
+  return `<div class="poster"><span class="kicker" style="color:var(--fg)">${kicker}</span><span class="big">${esc(p.title || 'Tournoi')}</span>${p.d ? `<span class="datepill">${ic('cal')}${shortDate(p)}</span>` : ''}</div><div class="ev">${meta}${status}${ja.prize ? `<p class="muted small">Dotation : ${esc(ja.prize)}</p>` : ''}${res}${next}${reg}${jaDirect(ja)}${list}</div>`;
 }

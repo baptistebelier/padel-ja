@@ -2141,6 +2141,20 @@ select option { background: var(--c-surface); color: var(--c-text); }
   .trmur { margin-left: 70px; }
 }
 
+/* tournoi promu (« Promu le 3 déc ») et publication des résultats : podium 2-1-3, marches de hauteurs différentes */
+.trpromu { flex: none; }
+.trpod { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 6px; margin: 4px 0 2px; }
+.trpd { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
+.trpn { display: flex; flex-direction: column; gap: 6px; padding: 0 2px 8px; text-align: center; font: 600 13px/1.25 var(--f-body); overflow-wrap: anywhere; }
+.trpj.club { font-weight: 800; }
+.trpj.me { color: var(--c-kick, var(--accent)); }
+.trpb { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: var(--bw, 2px) solid var(--c-ink); background: var(--card2, var(--c-surface)); font: 700 18px var(--f-label); }
+.trpb svg { width: 22px; height: 22px; }
+.trp1 .trpb { height: 92px; background: var(--accent); color: var(--on-accent, var(--c-dark)); font-size: 22px; }
+.trp2 .trpb { height: 68px; }
+.trp3 .trpb { height: 50px; }
+@media (max-width: 600px) { .trpromu { margin-left: 70px; } }
+
 /* Revue design (26/11) : pictogrammes décoratifs des tuiles de Club en contour, l'accent reste pour l'action et l'état */
 .bvtile > .tile, .bvsc > .tile { background: transparent !important; color: var(--c-kick, var(--accent)) !important; box-shadow: none !important; }
 .bvtile > .tile svg, .bvsc > .tile svg { color: inherit !important; }

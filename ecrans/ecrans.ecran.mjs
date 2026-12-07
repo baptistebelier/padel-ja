@@ -2742,6 +2742,35 @@ test('Club : le bureau promeut plusieurs événements de l’agenda sur le mur ;
   await ctx.close();
 });
 
+/* ---------- Tournois /Pista sur le mur : Promouvoir (publication figée, inscription vivante), Publier le résultat (podium) ---------- */
+test('Club : le bureau promeut un tournoi puis publie son résultat (podium, classement repliable) ; un adhérent n’a pas les boutons', async () => {
+  const ctx = await phone();
+  const { page, errors } = await openPage(ctx, DEMO + '/index.html');
+  await page.evaluate(() => { document.querySelector('.ram-splash')?.remove(); S.role = 'admin'; S.trf.quand = 'tout'; S.tab = 'club'; S.stack = [{ v: 'tournois' }]; render(); });
+  await page.waitForSelector('[data-a="trPromo"]');
+  await page.locator('[data-a="trPromo"]').first().click();
+  await page.fill('#trpub-m', 'Venez nombreux');
+  await page.click('#trpub-form button.btn.full');
+  await page.waitForFunction(() => posts[0] && posts[0].kind === 'trpromo');
+  assert.ok(await page.evaluate(() => posts[0].tr && !posts[0].tr.ja.list), 'affiche figée, sans les inscrits');
+  assert.ok(await page.locator('.ev [data-a="jaIn"]').count(), 'l’inscription reste possible depuis la publication');
+  await page.evaluate(() => { S.tab = 'club'; S.stack = [{ v: 'tournois' }]; render(); });
+  assert.match(await page.textContent('.trpromu'), /Promu le/);
+  await page.click('[data-a="trPubRes"]');
+  await page.click('#trpub-form button.btn.full');
+  await page.waitForFunction(() => posts[0] && posts[0].kind === 'trres');
+  await page.evaluate(() => { posts[0].res = Array.from({ length: 6 }, (_, i) => ({ place: i + 1, n: 'JOUEUR ' + i + ' / PARTENAIRE ' + i, k: [] })); render(true); });
+  assert.equal(await page.locator('.trpod .trpd').count(), 3, 'podium : trois marches');
+  assert.ok(await page.locator('details summary', { hasText: 'Tout le classement (6)' }).count(), 'le reste du classement à déplier');
+  assert.ok(await overflow(page) <= 1, 'rien ne déborde');
+  await page.evaluate(() => { S.tab = 'club'; S.stack = [{ v: 'tournois' }]; render(); });
+  assert.ok(await page.locator('.trmur', { hasText: 'Résultat publié' }).count(), 'résultat déjà publié : on ouvre la publication');
+  await page.evaluate(() => { S.role = 'mem'; render(); });
+  assert.equal(await page.locator('.trmur').count(), 0, 'pas pour un adhérent');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 /* ---------- Stage : tarif, intervenant extérieur, déroulé dépliable sur le mur et dans l'agenda ---------- */
 test('Club : un stage avec tarif, intervenant et déroulé ; le déroulé se déplie sur sa carte', async () => {
   const ctx = await phone();
