@@ -2290,6 +2290,8 @@ server.listen(PORT, '0.0.0.0', () => {
   // une personne = une fiche : fusions sûres des doublons après la remise à plat, puis toutes les 6 h (et à chaque clôture)
   setTimeout(fusionsAuto, +process.env.FUSIONS_DELAI_MS || 75000).unref();
   const fus = setInterval(fusionsAuto, 6 * 3600e3); fus.unref();
+  // publications /Buvette des tournois récents réécrites d'après /Pista (une publication effacée ou ancienne se refait)
+  setTimeout(() => jaClub.rattraper(() => store.listAllTournaments(), msg => console.error('  ' + msg)).then(n => n && console.log('  /Buvette : ' + n + ' tournoi(s) relu(s)')).catch(e => console.error('  Rattrapage /Buvette :', e.message)), +process.env.RATTRAPAGE_DELAI_MS || 100000).unref();
   setTimeout(() => googleAgenda.tous().catch(e => console.error('  Google Agenda :', e.message)), 90000).unref();
   const gag = setInterval(() => googleAgenda.tous().catch(e => console.error('  Google Agenda :', e.message)), 6 * 3600e3); gag.unref();
   // agendas reliés de chaque enseignant relus toutes les 2 h : alerte s'ils restent illisibles

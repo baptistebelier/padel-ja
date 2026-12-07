@@ -717,7 +717,8 @@ const A = {
         !p.arch && ['edit', 'Modifier', 'pedit', at],
       mine && ['perf', 'padel'].includes(p.kind) && !p.arch && ['edit', 'Modifier', 'pedit', at],
       // un enseignant ne supprime que ses publications ; le bureau et l'animateur modèrent tout le mur
-      (mine || canModerate()) && ['trash', 'Supprimer', 'pdel', at, 1],
+      // un tournoi /Pista se retire depuis /Pista : supprimé ici, il disparaissait pour de bon une fois clôturé
+      (mine || canModerate()) && !estTournoi(p) && ['trash', 'Supprimer', 'pdel', at, 1],
       !mine && ['flag', 'Signaler cette publication', 'preport', at],
       !mine && p.by !== 'club' && ['block', 'Bloquer ' + first(p.by), 'block', `data-id="${p.by}"`, 1]
     ]);
