@@ -20,7 +20,7 @@ const Formules = require('./lib/formules.js');   // /Dojo : formules, packs et a
 const Echelles = require('./lib/echelles.js');   // /Dojo : échelles de niveaux de chaque enseignant   // animations : americano, mexicano, par équipes, montée-descente
 const reducerOf = T => (Int.isInterne(T) ? Int : Ani.isAnimation(T) ? Ani : Engine);
 const autreMoteur = T => Ani.isAnimation(T) || Int.isInterne(T);   // pas un tournoi FFT : son propre état
-const { createStore, norm } = require('./lib/store.js');
+const { createStore, norm, nameKey } = require('./lib/store.js');
 const Backup = require('./lib/backup.js');
 const Retention = require('./lib/retention.js');
 const Mail = require('./lib/mail.js');
@@ -555,17 +555,14 @@ const publicPlayer = pl => ({ id: pl.id, last: pl.last, first: pl.first, licence
 async function upsertPlayerFrom(pl, owner) {
   const licence = String(pl.licence || '').replace(/\s+/g, '').toUpperCase();   // chiffres et une lettre : même numéro quelle que soit la casse
   const last = String(pl.last || '').trim().toUpperCase(), first = String(pl.first || '').trim();
-  const nameKey = norm(last) + '|' + norm(first);
-  let p = (pl.playerId && await store.getPlayer(pl.playerId)) || await store.findPlayer(licence, nameKey);
+  let p = (pl.playerId && await store.getPlayer(pl.playerId)) || await store.findPlayer(licence, nameKey(last, first));
   const now = Date.now();
   if (!p) p = { id: 'j' + Auth.randomId(12), created_at: now, created_by: owner };
   Object.assign(p, { last: last || p.last, first: first || p.first, licence: licence || p.licence || '', rank: pl.rank || p.rank || '', updated_at: now });
   // club du joueur saisi par le juge-arbitre ; la fiche d'un compte garde le club choisi par son titulaire
   const withClub = !p.user_id && String(pl.club || '').trim();
   if (withClub) p.club_id = await clubs.idOf(pl.club, { by: owner }).catch(() => p.club_id || null);
-  p.name_key = norm(p.last) + '|' + norm(p.first);
-  p.search = norm(`${p.last} ${p.first} ${p.licence}`);
-  await store.savePlayer(p);
+  await store.savePlayer(p);   // clé du nom et recherche recalculées par le stockage
   if (withClub) await adhesions.addTournamentPlayer(p).catch(e => console.error('Adhésion du joueur :', e.message));
   return p;
 }
@@ -575,7 +572,7 @@ async function upsertPlayerFrom(pl, owner) {
    qui suit le compte : nom, prénom, licence et classement padel sont recopiés à chaque modification du profil.
    Seule exception : une fiche saisie par un juge-arbitre qui porte la même licence est la même personne :
    le compte la reprend, avec son historique. Une fiche n'appartient qu'à un seul compte. */
-const playerKeys = pl => Object.assign(pl, { name_key: norm(pl.last) + '|' + norm(pl.first), search: norm(`${pl.last} ${pl.first} ${pl.licence || ''}`) });
+const playerKeys = pl => pl;   // clé du nom et recherche : recalculées par store.savePlayer (lib/store.js)
 // fiche créée pour le compte et jamais jouée : on peut la supprimer quand le compte en reprend une autre
 async function emptyAccountPlayer(pl) {
   if (!pl || pl.created_by !== 'compte') return false;
@@ -624,6 +621,26 @@ async function ensureAllAccountPlayers(log) {
   if (n) log(`Base de joueurs : ${n} fiche(s) créée(s) ou rattachée(s) pour les comptes /RAM`);
 }
 
+/* une personne = une fiche (07/12/2026) : clés de nom recalculées une fois avec la règle des traits d'union,
+   puis fusions sûres des fiches en double (lib/reconciliation.js), pour que les tournois /Pista suivent le compte
+   dans /Buvette et /Dojo */
+let fusionsEnCours = null;
+function fusionsAuto() {
+  if (fusionsEnCours) return fusionsEnCours;
+  fusionsEnCours = (async () => {
+    const fait = (await store.getSetting('nameKeys2').catch(() => null)) || {};
+    if (!fait.at) {
+      let n = 0;
+      for (const pl of await store.listAllPlayers()) { const k = nameKey(pl.last, pl.first); if (pl.name_key !== k || !String(pl.search || '').includes(k.split('|')[0])) { await store.savePlayer(pl); n++; } }
+      await store.saveSetting('nameKeys2', { at: Date.now(), n });
+      if (n) console.log(`  Fiches joueurs : ${n} clé(s) de nom recalculée(s)`);
+    }
+    const r = await reconciliation.fusionsSures(m => console.log('  ' + m));
+    if (r.fait) console.log(`  Fiches joueurs : ${r.fait} fusion(s) sûre(s), sauvegarde ${r.sauvegarde}`);
+    return r;
+  })().catch(e => { console.error('  Fusions des fiches :', e.message); return { fait: 0 }; }).finally(() => { fusionsEnCours = null; });
+  return fusionsEnCours;
+}
 async function weeklyReconcile() {
   const last = (await store.getSetting('reconciliation')) || {};
   if (Date.now() - (+last.at || 0) < 7 * 864e5) return;
@@ -823,6 +840,8 @@ async function cloturer(room, u) {
     if (club) { room.row.club_id = club.id; rows.forEach(r => { r.club_id = club.id; }); }
     await store.addParticipations(rows);
     saved = rows.length;
+    // un joueur saisi à la main est peut-être un adhérent qui a déjà sa fiche (compte) : réunies tout de suite
+    if (rows.length) setTimeout(fusionsAuto, 2000).unref();
   }
   applyServerAction(room, { type: 'tournament/setClosed', payload: { closed: true } });
   return { ok: true, saved, skipped, unfinished: left, guest: !!u.guest };
@@ -851,7 +870,7 @@ async function accountStats(owner) {
       const won = played.filter(m => R[m.id].winner === pair.id).length;
       for (const pl of [pair.p1, pair.p2]) {
         if (!pl || !String(pl.last || '').trim()) continue;
-        const key = pl.licence ? 'l:' + pl.licence : 'n:' + norm(pl.last) + '|' + norm(pl.first);
+        const key = pl.licence ? 'l:' + pl.licence : 'n:' + nameKey(pl.last, pl.first);
         const a = agg[key] = agg[key] || { last: '', first: '', club: '', tournaments: 0, matches: 0, wins: 0, points: 0, titles: 0, lastAt: 0 };
         const at = Date.parse(T.tournament.dateStart || '') || meta.updated_at || 0;
         if (at >= a.lastAt) { a.last = String(pl.last).toUpperCase(); a.first = pl.first || ''; if (pl.club) a.club = pl.club; a.lastAt = at; } else if (!a.club && pl.club) a.club = pl.club;
@@ -1648,7 +1667,7 @@ const server = http.createServer(async (req, res) => {
       try {
         const mine = id.player ? await store.getPlayer(id.player).catch(() => null) : null;
         // homonymes : fiches au même nom (ou à la même licence) qui ne sont à personne, à proposer par « Est-ce toi ? »
-        const nm = splitName(Object.assign({}, u, id)), key = norm(String(nm.last).toUpperCase()) + '|' + norm(nm.first);
+        const nm = splitName(Object.assign({}, u, id)), key = nameKey(nm.last, nm.first);
         const found = new Map();
         if (id.licence) { const pl = await store.findPlayer(id.licence, '\u0000').catch(() => null); if (pl && pl.licence === id.licence) found.set(pl.id, pl); }
         if (nm.last && nm.first) (await store.searchPlayers(`${nm.last} ${nm.first}`, 10).catch(() => [])).filter(pl => pl.name_key === key).forEach(pl => found.set(pl.id, pl));
@@ -1773,7 +1792,7 @@ const server = http.createServer(async (req, res) => {
           players.forEach((pl, i) => [pl.id, pl.licence && 'l:' + pl.licence, pl.name_key && 'n:' + pl.name_key].filter(Boolean).forEach(c => deCle.set(c, list[i])));
           (await ram.searchMembers(q, 6).catch(() => [])).forEach(m => {
             const w = m.name.trim().split(/\s+/), first = w.shift() || '', last = w.join(' ').toUpperCase();
-            const cles = [m.ja, m.licence && 'l:' + m.licence, 'n:' + norm(last) + '|' + norm(first)].filter(Boolean), deja = cles.map(c => deCle.get(c)).find(Boolean);
+            const cles = [m.ja, m.licence && 'l:' + m.licence, 'n:' + nameKey(last, first)].filter(Boolean), deja = cles.map(c => deCle.get(c)).find(Boolean);
             if (deja) { (deja.membres = deja.membres || []).push({ c: m.clubId, k: m.key }); if (!deja.photo && m.photo) deja.photo = m.photo; if (!deja.mail && m.mail) deja.mail = m.mail; return; }
             list.push({ id: 'rc-' + m.clubId + '-' + m.key, last, first, licence: m.licence, rank: m.rank, club: m.club, source: 'club', tournaments: 0, photo: m.photo, mail: m.mail });
           });
@@ -2268,6 +2287,9 @@ server.listen(PORT, '0.0.0.0', () => {
   // (chaque changement est déjà suivi en continu : adhésions, progression, groupes, fiches)
   setTimeout(() => weeklyReconcile().catch(e => console.error('  Remise à plat :', e.message)), 60000).unref();
   const rec = setInterval(() => weeklyReconcile().catch(e => console.error('  Remise à plat :', e.message)), 6 * 3600e3); rec.unref();
+  // une personne = une fiche : fusions sûres des doublons après la remise à plat, puis toutes les 6 h (et à chaque clôture)
+  setTimeout(fusionsAuto, +process.env.FUSIONS_DELAI_MS || 75000).unref();
+  const fus = setInterval(fusionsAuto, 6 * 3600e3); fus.unref();
   setTimeout(() => googleAgenda.tous().catch(e => console.error('  Google Agenda :', e.message)), 90000).unref();
   const gag = setInterval(() => googleAgenda.tous().catch(e => console.error('  Google Agenda :', e.message)), 6 * 3600e3); gag.unref();
   // agendas reliés de chaque enseignant relus toutes les 2 h : alerte s'ils restent illisibles
