@@ -4,7 +4,7 @@
   const E = Engine, A = App, esc = A.esc;
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
-  const TABS = ['tournoi', 'inscriptions', 'convocations', 'tirage', 'tableaux', 'programmation', 'direct', 'diffusion'];
+  const TABS = ['tournoi', 'inscriptions', 'convocations', 'tirage', 'tableaux', 'programmation', 'direct', 'stats', 'diffusion'];
   let S = null, R = {}, tab = 'tournoi', modal = null, templates = null, dragging = false;
   const send = (t, p) => A.send(t, p).catch(() => {});
 
@@ -267,7 +267,7 @@
   A.connect(() => { S = A.state; R = A.R; if (dragging) { aRedessiner = true; return; } render(); }, showConn);
   document.addEventListener('padelja-queue', () => showConn(A.connected));
   // rafraîchit les chronos de repos
-  setInterval(() => { if (S && !dragging && !modal && (tab === 'direct' || tab === 'programmation')) render(); }, 15000);
+  setInterval(() => { if (S && !dragging && !modal && (tab === 'direct' || tab === 'programmation' || tab === 'stats')) render(); }, 15000);
 
   function render() {
     if (!S) return;
@@ -298,7 +298,7 @@
     const ann = [`${t.name}`, `${t.category} ${t.gender}`, t.club, t.balls && 'Balles : ' + t.balls, t.prize].concat((t.sponsors || []).map(s => s.name)).concat('/RAM — Rise And Move').filter(Boolean).join('   ·   ');
     A.marquee($('#annonce'), `<span>${esc(ann)}</span>`, 60);
     ({ tournoi: renderTournoi, inscriptions: renderInscriptions, convocations: renderConvoc, tirage: renderTirage, tableaux: renderTableaux, programmation: renderSched,
-       direct: renderDirect, diffusion: renderDiffusion })[tab]();
+       direct: renderDirect, stats: renderStats, diffusion: renderDiffusion })[tab]();
     if (modal) modal.render();
   }
 
@@ -1793,6 +1793,72 @@
         <td><span class="pill st-${r.state}">${({ waiting: 'Attente', ready: 'Prêt', live: 'En cours', done: 'Terminé' })[r.state] || ''}</span></td></tr>`; }).join('') + '</tbody>';
     $$('#allMatches [data-m]').forEach(tr => tr.onclick = () => openMatchModal(tr.dataset.m));
     psDirect(tl, PS);
+  }
+
+  /* =====================================================================
+     08 · STATISTIQUES EN DIRECT (07/12/2026) : recalculées à chaque action et toutes les 15 s
+     ===================================================================== */
+  const dMin = v => { const n = Math.round(v); return n < 60 ? n + ' min' : Math.floor(n / 60) + ' h ' + String(n % 60).padStart(2, '0'); };
+  function renderStats() {
+    const box = $('#statsBox');
+    if (!S.draw || !S.draw.built) { box.innerHTML = psVide('Pas encore de statistiques', 'Elles se remplissent pendant le tournoi, dès le premier match lancé avec le bouton lecture.', 'Aller au tirage', 'tirage'); return; }
+    const X = E.liveStats(S, R), cn = id => esc(A.courtName(id) || '');
+    const pn = id => esc(A.pairName(id, 'initial'));
+    const rien = !X.mesures.length && !X.enCours.length;
+    // 1 · avance ou retard
+    const ecart = X.ecartFin == null ? '' : X.ecartFin > 0 ? `<span class="st-mal">${dMin(X.ecartFin)} de retard</span>` : X.ecartFin < 0 ? `<span class="st-bien">${dMin(-X.ecartFin)} d’avance</span>` : '<span class="st-bien">pile à l’heure</span>';
+    const kpis = `<div class="kpis st-kpis">
+      <div><span>Fin estimée</span><b>${X.finEstimee ? A.hhmm(X.finEstimee) : '-'}</b><small>${X.finPrevue ? 'prévue ' + A.hhmm(X.finPrevue) + (ecart ? ' · ' + ecart : '') : 'heure de fin non réglée'}</small></div>
+      <div><span>Matchs joués</span><b>${X.faits}/${X.total}</b><small>${X.enJeu ? X.enJeu + ' en cours' : 'aucun en cours'}${X.parHeure ? ' · ' + X.parHeure.toFixed(1).replace('.', ',') + ' par heure' : ''}</small></div>
+      <div><span>Entre deux matchs</span><b>${X.battement != null ? dMin(X.battement) : '-'}</b><small>battement moyen sur un terrain</small></div>
+      <div><span>Occupation</span><b>${X.occupation != null ? Math.round(X.occupation * 100) + ' %' : '-'}</b><small>des terrains depuis le premier match</small></div>
+    </div>`;
+    const terrains = `<div class="rd-list">${X.terrains.map(t => `<div class="rd"><b>${esc(t.nom)}</b>
+      <span>${t.fin ? 'Fin ~<strong>' + A.hhmm(t.fin) + '</strong>' : 'Aucun match'}${X.finPrevue && t.fin ? ` <small class="${t.fin > X.finPrevue ? 'st-mal' : 'muted'}">(${t.fin > X.finPrevue ? '+' : '−'}${dMin(Math.abs(t.fin - X.finPrevue) / 60000)})</small>` : ''}</span>
+      <small class="muted">${t.matchs} match${t.matchs > 1 ? 's' : ''} lancé${t.matchs > 1 ? 's' : ''}${t.battement != null ? ' · battement ' + dMin(t.battement) : ''}${t.occupation != null ? ' · occupé ' + Math.round(t.occupation * 100) + ' %' : ''}</small></div>`).join('')}</div>`;
+    // 2 · matchs en cours
+    const live = X.enCours.length ? `<div class="st-rows">${X.enCours.map(x => `<button type="button" class="st-row${x.deborde ? ' st-alerte' : ''}" data-m="${x.id}">
+      <b>M${x.num}</b><span>${cn(x.court)} · ${esc(x.fk)}</span>
+      <span><strong>${dMin(x.min)}</strong> de jeu${x.deborde ? ` · <em>dépasse de ${dMin(x.depasse)}</em>` : ` · moyenne ${dMin(x.ref)}`}</span>
+      <span class="muted">fin estimée ~${A.hhmm(x.finEst)}${x.jeux != null ? ' · ' + x.jeux + ' jeux joués' : ''}</span></button>`).join('')}</div>`
+      : '<p class="muted small">Aucun match en cours.</p>';
+    // 4 · repos, 5 · attente
+    const repos = X.repos.length ? `<p class="st-lead">Repos moyen <strong>${dMin(X.reposMoy)}</strong> · plus court <strong>${dMin(X.repos[0].min)}</strong></p>
+      ${X.courts.length ? `<ul class="sx-list">${X.courts.slice(0, 8).map(r => `<li class="st-mal"><b>${pn(r.pair)}</b> ${dMin(r.min)} entre M${r.de} et M${r.vers}, lancé à ${A.hhmm(r.at)}</li>`).join('')}</ul>` : '<p class="muted small">Aucune paire relancée avec moins de 10 min de repos.</p>'}`
+      : '<p class="muted small">Le repos se mesure dès qu’une paire enchaîne deux matchs lancés avec le bouton lecture.</p>';
+    const attente = X.attente.length ? `<table class="tbl"><thead><tr><th>Paire</th><th>Attend depuis</th><th>Prochain</th></tr></thead><tbody>${X.attente.slice(0, 8).map(x => `<tr><td>${pn(x.pair)}</td><td>${dMin(x.min)} <span class="muted small">(${A.hhmm(x.depuis)})</span></td><td>${x.prochain ? 'M' + x.prochain.num + (x.prochain.court ? ' · ' + cn(x.prochain.court) : '') : '-'}</td></tr>`).join('')}</tbody></table>`
+      : '<p class="muted small">Aucune paire n’attend son prochain match.</p>';
+    // 7 · durées par format, 10 · durée conseillée
+    const cur = S.tournament.durations || {};
+    const fks = Object.keys(X.formats).sort();
+    const formats = fks.length ? `<div class="rd-list">${fks.map(k => { const f = X.formats[k], g = k[0], est = cur[g] || E.DEFAULT_DUR[g]; return `<div class="rd"><b>${esc(k)}</b>
+      <span><strong>${dMin(f.moy)}</strong> en moyenne · ${f.n} match${f.n > 1 ? 's' : ''}</span>
+      <small class="muted">De ${dMin(f.court.min)} (M${f.court.num}) à ${dMin(f.long.min)} (M${f.long.num})</small>
+      ${f.serres != null && f.autres != null ? `<small>Serrés <strong>${dMin(f.serres)}</strong> · autres <strong>${dMin(f.autres)}</strong></small>` : ''}
+      <small class="muted">Prévu ${est} min · conseillé ${f.conseil} min</small>${f.conseil !== est ? `<button class="ghost sm" data-rd="${g}" data-v="${f.conseil}">Prévoir ${f.conseil} min</button>` : ''}</div>`; }).join('')}</div>`
+      : '<p class="muted small">La durée moyenne de chaque format s’affiche dès le premier match terminé.</p>';
+    // 3 et 8 · scores
+    const pc = n => X.nScores ? Math.round(n / X.nScores * 100) + ' %' : '-';
+    const scores = `<div class="kpis st-kpis">
+      <div><span>Minutes par jeu</span><b>${X.minJeu ? X.minJeu.toFixed(1).replace('.', ',') : '-'}</b><small>sert à estimer la fin des matchs en cours</small></div>
+      <div><span>Jeux par match</span><b>${X.jeuxParMatch ? X.jeuxParMatch.toFixed(1).replace('.', ',') : '-'}</b><small>en moyenne</small></div>
+      <div><span>Matchs serrés</span><b>${pc(X.serres)}</b><small>2 jeux d’écart ou moins</small></div>
+      <div><span>Jeu décisif</span><b>${pc(X.decisifs)}</b><small>tie-break ou super tie-break</small></div>
+    </div>`;
+    const changes = X.changes.length ? `<ul class="sx-list">${X.changes.map(c => `<li class="${c.plus > 0 ? 'st-mal' : ''}"><b>M${c.num}</b> en ${esc(c.fk)} au lieu de ${esc(c.de)} : ${c.plus > 0 ? '+' : c.plus < 0 ? '−' : ''}${Math.abs(c.plus)} min prévues</li>`).join('')}</ul>` : '';
+    box.innerHTML = `
+      <div class="card"><span class="eyebrow">En direct</span><h3>Avance ou retard</h3>${kpis}${terrains}
+        ${changes ? `<h4>Formats changés à la main</h4>${changes}` : ''}</div>
+      <div class="card"><span class="eyebrow">Sur les terrains</span><h3>Matchs en cours</h3>${live}</div>
+      <div class="grid2">
+        <div class="card"><span class="eyebrow">Paires</span><h3>Repos entre deux matchs</h3>${repos}</div>
+        <div class="card"><span class="eyebrow">Paires</span><h3>Qui attend le plus</h3>${attente}</div>
+      </div>
+      <div class="card"><span class="eyebrow">Durées</span><h3>Durée réelle par format</h3>${formats}</div>
+      <div class="card"><span class="eyebrow">Scores</span><h3>Rythme et scores</h3>${scores}</div>
+      ${rien ? '<p class="muted small">Les durées, repos et scores se mesurent sur les matchs lancés avec le bouton lecture, puis terminés. Un score saisi sans lancement compte dans les matchs joués, pas dans les durées.</p>' : ''}`;
+    $$('#statsBox [data-m]').forEach(b => b.onclick = () => openMatchModal(b.dataset.m));
+    $$('#statsBox [data-rd]').forEach(b => b.onclick = () => send('tournament/update', { durations: Object.assign({}, S.tournament.durations, { [b.dataset.rd]: +b.dataset.v }) }));
   }
 
   /* =====================================================================

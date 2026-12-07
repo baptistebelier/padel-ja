@@ -1226,6 +1226,111 @@
   }
 
   /* ---------------------------------------------------------------------
+     STATISTIQUES EN DIRECT (onglet Statistiques, 07/12/2026) : aux heures réelles (lancement → fin du match).
+     Un score saisi d'un coup (moins d'une minute entre lancement et fin) n'a pas de durée et n'est pas mesuré.
+     --------------------------------------------------------------------- */
+  function liveStats(T, R, now) {
+    R = R || resolve(T); now = now || Date.now();
+    const tl = timeline(T, R, now), ps = pairsStatus(T, R, tl, now);
+    const reels = T.matches.filter(m => R[m.id] && !R[m.id].staticBye && R[m.id].state !== 'bye');
+    const prevu = fk => durOf(T, fk) / MIN;
+    const jeux = sets => (sets || []).reduce((n, s) => n + (s.stb ? 1 : (+s.A || 0) + (+s.B || 0)), 0);
+    const ecart = sets => Math.abs((sets || []).reduce((n, s) => n + (s.stb ? (s.w === 'A' ? 1 : -1) : (+s.A || 0) - (+s.B || 0)), 0));
+    const serre = sets => (sets || []).some(s => s.stb || s.tb || Math.abs((+s.A || 0) - (+s.B || 0)) === 1) || ecart(sets) <= 2;
+    const moy = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+    // matchs terminés et mesurés
+    const mesures = [];
+    reels.forEach(m => {
+      const r = R[m.id];
+      if (r.state !== 'done' || m.wo || r.woTeam || !m.startedAt || !m.endedAt) return;
+      const min = (m.endedAt - m.startedAt) / MIN;
+      if (min < 1 || min > 300) return;
+      const sets = r.score && r.score.sets, g = jeux(sets);
+      mesures.push({ id: m.id, num: m.num, court: m.court, fk: r.fk, start: m.startedAt, end: m.endedAt, min, jeux: g, ecart: ecart(sets), serre: !!sets && serre(sets) });
+    });
+    // 7 · durées par format
+    const formats = {};
+    mesures.forEach(x => { const f = formats[x.fk] = formats[x.fk] || { fk: x.fk, prevu: prevu(x.fk), l: [] }; f.l.push(x); });
+    Object.values(formats).forEach(f => {
+      const d = f.l.map(x => x.min); f.n = d.length; f.moy = moy(d);
+      const tri = f.l.slice().sort((a, b) => a.min - b.min); f.court = tri[0]; f.long = tri[tri.length - 1];
+      const s = f.l.filter(x => x.serre), a = f.l.filter(x => !x.serre);
+      f.serres = s.length ? moy(s.map(x => x.min)) : null; f.autres = a.length ? moy(a.map(x => x.min)) : null; f.nSerres = s.length;
+      // 10 · durée conseillée : la moyenne, arrondie à 5 min
+      f.conseil = Math.max(5, Math.round(f.moy / 5) * 5);
+      delete f.l;
+    });
+    const moyFk = fk => formats[fk] && formats[fk].n >= 2 ? formats[fk].moy : prevu(fk);
+    // 3 · minutes par jeu, et jeux par match selon le format
+    const avecJeux = mesures.filter(x => x.jeux > 0), totJeux = avecJeux.reduce((n, x) => n + x.jeux, 0);
+    const minJeu = totJeux ? avecJeux.reduce((n, x) => n + x.min, 0) / totJeux : null;
+    const jeuxFk = fk => { const l = avecJeux.filter(x => x.fk === fk); return l.length ? moy(l.map(x => x.jeux)) : null; };
+    // 2 · matchs en cours : durée, débordement, fin estimée au rythme du tournoi
+    const enCours = reels.filter(m => R[m.id].state === 'live' && m.startedAt).map(m => {
+      const r = R[m.id], min = (now - m.startedAt) / MIN, ref = moyFk(r.fk), sc = r.score;
+      // jeux joués : seulement si le score est suivi point par point pendant le match
+      const joues = sc && !sc.manual && (m.points || []).length ?jeux(sc.sets) + ((sc.games && (+sc.games.A || 0) + (+sc.games.B || 0)) || 0) : null;
+      let finEst = m.startedAt + ref * MIN;
+      const jf = jeuxFk(r.fk);
+      if (joues != null && minJeu && jf) finEst = now + Math.max(0, jf - joues) * minJeu * MIN;
+      return { id: m.id, num: m.num, court: m.court, fk: r.fk, start: m.startedAt, min, ref, deborde: min > ref, depasse: Math.max(0, min - ref), jeux: joues, finEst };
+    }).sort((a, b) => b.depasse - a.depasse || b.min - a.min);
+    // 1 · avance ou retard : fin estimée du tournoi (planning recalculé) contre l'heure de fin réglée
+    const finTerrain = {};
+    reels.forEach(m => { const t = tl[m.id]; if (m.court && t) finTerrain[m.court] = Math.max(finTerrain[m.court] || 0, t.end); });
+    const finEstimee = Object.values(finTerrain).length ? Math.max(...Object.values(finTerrain)) : null;
+    const jour = T.tournament.dateEnd || T.tournament.dateStart;
+    const finPrevue = T.tournament.endTime && jour ? new Date(`${jour}T${T.tournament.endTime}:00`).getTime() : null;
+    const ecartFin = finEstimee && finPrevue ? Math.round((finEstimee - finPrevue) / MIN) : null;
+    // 6 · battement entre deux matchs d'un terrain, occupation des terrains
+    const terrains = T.courts.map(c => {
+      const l = reels.filter(m => m.court === c.id && m.startedAt && (R[m.id].state === 'live' || mesures.some(x => x.id === m.id)))
+        .map(m => ({ s: m.startedAt, e: R[m.id].state === 'live' ? now : m.endedAt })).sort((a, b) => a.s - b.s);
+      const gaps = [];
+      for (let i = 1; i < l.length; i++) gaps.push(Math.max(0, (l[i].s - l[i - 1].e) / MIN));
+      const debut = l.length ? l[0].s : null, fin = l.length ? Math.max(...l.map(x => x.e)) : null;
+      const occupe = l.reduce((n, x) => n + (x.e - x.s), 0);
+      return { id: c.id, nom: c.name, matchs: l.length, battement: moy(gaps), gaps: gaps.length, occupation: debut && fin > debut ? Math.min(1, occupe / (fin - debut)) : null, fin: finTerrain[c.id] || null };
+    });
+    const tousGaps = []; terrains.forEach(t => { if (t.battement != null) for (let i = 0; i < t.gaps; i++) tousGaps.push(t.battement); });
+    const occ = terrains.filter(t => t.occupation != null);
+    // 4 · repos des paires (heures réelles), 5 · paires qui attendent leur prochain match
+    const parPaire = {};
+    reels.forEach(m => { const r = R[m.id]; if (!m.startedAt || m.wo) return; [r.A, r.B].forEach(p => { if (p && p !== 'BYE') (parPaire[p] = parPaire[p] || []).push(m); }); });
+    const repos = [];
+    Object.keys(parPaire).forEach(p => {
+      const l = parPaire[p].sort((a, b) => a.startedAt - b.startedAt);
+      for (let i = 1; i < l.length; i++) {
+        const a = l[i - 1], b = l[i];
+        if (!a.endedAt || (b.endedAt && b.endedAt - b.startedAt < MIN) || a.endedAt - a.startedAt < MIN) continue;
+        repos.push({ pair: p, de: a.num, vers: b.num, min: Math.max(0, (b.startedAt - a.endedAt) / MIN), at: b.startedAt });
+      }
+    });
+    repos.sort((a, b) => a.min - b.min);
+    const attente = Object.values(ps).filter(x => x.alive && !x.live && x.next)
+      .map(x => ({ pair: x.pair, depuis: x.lastEnd || null, min: x.lastEnd ? (now - x.lastEnd) / MIN : null, joues: x.played, next: x.next, prochain: T.matches.find(m => m.id === x.next) }))
+      .filter(x => x.min != null).sort((a, b) => b.min - a.min);
+    // 9 · rythme
+    const faits = reels.filter(m => R[m.id].state === 'done').length;
+    const premier = mesures.length || enCours.length ? Math.min(...mesures.map(x => x.start).concat(enCours.map(x => x.start))) : null;
+    const dernier = enCours.length ? now : Math.max(premier || 0, ...mesures.map(x => x.end));
+    const heures = premier ? (dernier - premier) / 3600000 : 0;
+    // 10 · formats changés à la main sur un match à jouer : minutes prévues en plus ou en moins
+    const changes = reels.filter(m => m.format && R[m.id].state !== 'done').map(m => {
+      const avant = formatOf(T, Object.assign({}, m, { format: '' }));
+      return { id: m.id, num: m.num, fk: m.format, de: avant, plus: Math.round(prevu(m.format) - prevu(avant)) };
+    }).filter(x => x.de && x.de !== x.fk);
+    return {
+      now, mesures, formats, enCours, minJeu, jeuxParMatch: avecJeux.length ? totJeux / avecJeux.length : null,
+      serres: mesures.filter(x => x.serre).length, nScores: mesures.filter(x => x.jeux > 0).length,
+      decisifs: mesures.filter(x => { const r = R[x.id]; return r.score && (r.score.sets || []).some(s => s.stb || s.tb || Math.abs((+s.A || 0) - (+s.B || 0)) === 1); }).length,
+      finEstimee, finPrevue, ecartFin, terrains, battement: moy(tousGaps), occupation: occ.length ? moy(occ.map(t => t.occupation)) : null,
+      repos, reposMoy: moy(repos.map(x => x.min)), courts: repos.filter(x => x.min < 10),
+      attente, faits, total: reels.length, enJeu: enCours.length, parHeure: heures > 0.25 ? faits / heures : null, premier, changes
+    };
+  }
+
+  /* ---------------------------------------------------------------------
      CONTRÔLE DES RÈGLES (avertissements pour le JA)
      --------------------------------------------------------------------- */
   function checkRules(T) {
@@ -1804,7 +1909,7 @@
     computeScore, pointFlags, pointLabels, setsText, scoreText, winnerScoreText, manualToSets,
     contactsDe, googleCsv, weightOf, weightLabel, rankOf, isPair, isFictif, hasFictifs, fictifsMissing, tokenLabel, selection, plan, restChecks, convocState, convocPossible, apercuConvoc, SCENARIOS, scenarioOf, scenarioPour, pouleSizes, seedOrder, nextPow2, defaultSeeds,
     prepareDraw, currentPot, sessionSlots, posLabel, buildAll, matchLabel, formatOf,
-    resolve, pouleStandings, standings, finalResults, matchKey, orderedMatches, orderIssues, previewStructure, timeline, autoSchedule, depsOf, pairsStatus, dayChecks, restMsAfter,
+    resolve, pouleStandings, standings, finalResults, matchKey, orderedMatches, orderIssues, previewStructure, timeline, autoSchedule, depsOf, pairsStatus, dayChecks, restMsAfter, liveStats,
     checkRules, initialState, migrate, reduce, localNow, diffState, applyDiff
   };
 });
