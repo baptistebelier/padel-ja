@@ -1334,13 +1334,23 @@
   $('#schedClear').onclick = () => confirm('Retirer des terrains tous les matchs non commencés ?') && send('schedule/clear');
 
   /* carte de match (maquette, point 4) : ▶ et ✎ visibles en 44 px, Monter / Descendre / Retirer du créneau dans « … » */
+  /* heures réelles d'un match : lancé (startedAt) et fini (endedAt) ; rien si le score a été saisi d'un coup
+     (début et fin à la même minute) */
+  function chrono(m, r) {
+    if (!m.startedAt || m.wo || (r.state !== 'live' && r.state !== 'done')) return null;
+    const fin = r.state === 'done' ? m.endedAt : Date.now();
+    if (!fin) return null;
+    const min = Math.max(0, Math.round((fin - m.startedAt) / 60000));
+    if (r.state === 'done' && min < 1) return null;
+    return { min, txt: min < 60 ? min + ' min' : Math.floor(min / 60) + ' h ' + String(min % 60).padStart(2, '0') };
+  }
   function schedCard(m, tl, PS) {
-    const r = R[m.id], t = tl[m.id];
+    const r = R[m.id], t = tl[m.id], ch = chrono(m, r);
     const team = (s, pre) => `<div class="sc-t"><span>${pre}${esc(A.sideName(m, s))}</span>${r.state === 'ready' || r.state === 'waiting' ? A.restBadge(PS[r[s]]) : ''}</div>`;
     const etat = r.state === 'live' ? '<span class="tag ps-st-live">En cours</span>' : r.state === 'done' ? '<span class="tag ps-st-done">Joué · ' + esc(E.scoreText(r)) + '</span>' : '';
     const menu = r.state !== 'done';
     return `<div class="scard st-${r.state}" draggable="${r.state === 'done' ? 'false' : 'true'}" data-id="${m.id}">
-      <div class="sc-top"><span>${t ? (r.state === 'live' ? 'Depuis ' + A.hhmm(m.startedAt) : r.state === 'done' ? '' : A.hhmm(t.start)) : ''}${t && r.state !== 'done' ? ' · ' : ''}M${m.num} · ${r.fk}</span><span class="tag ps-sc-lbl">${esc(E.matchLabel(m))}</span></div>
+      <div class="sc-top"><span>${ch ? (r.state === 'live' ? 'Depuis ' + A.hhmm(m.startedAt) + ' · ' + ch.txt : A.hhmm(m.startedAt) + ' → ' + A.hhmm(m.endedAt) + ' · ' + ch.txt) + ' · ' : t && r.state !== 'done' ? (r.state === 'live' ? 'En cours' : A.hhmm(t.start)) + ' · ' : ''}M${m.num} · ${r.fk}</span><span class="tag ps-sc-lbl">${esc(E.matchLabel(m))}</span></div>
       ${team('A', '')}${team('B', 'contre ')}
       <div class="sc-bot">${etat}
         <span class="sc-acts">
@@ -1691,10 +1701,12 @@
       const sets = r.woTeam === s ? '<i>WO</i>' : (sc ? sc.sets.map(x => `<i class="${x.w === s ? 'w' : ''}">${x.stb ? x.stb[s] : x[s]}</i>`).join('') : '') + (vif ? `<i class="cur">${sc.mode === 'game' ? sc.games[s] : sc.points[s]}</i>` + (sc.mode === 'game' && sc.labels ? `<i class="pts">${sc.labels[s]}</i>` : '') : '');
       return `<div class="agd-tm${r.winner && r.winner === r[s] ? ' win' : ''}"><span>${esc(A.sideName(m, s))}</span>${sets ? `<span class="agd-sets">${sets}</span>` : ''}</div>`;
     };
-    const quand = r.state === 'live' ? 'En cours' : r.state === 'done' ? 'Joué' : A.hhmm(t.start);
+    const ch = chrono(m, r);
+    const quand = r.state === 'live' ? (ch ? 'Depuis ' + A.hhmm(m.startedAt) : 'En cours') : r.state === 'done' ? 'Joué' : A.hhmm(t.start);
+    const fin = r.state === 'done' ? (ch ? A.hhmm(m.startedAt) + ' → ' + A.hhmm(m.endedAt) + ' · ' + ch.txt : 'Fini à ' + A.hhmm(t.end)) : (ch ? ch.txt + ' de jeu · fin ~' : 'Fin ~') + A.hhmm(t.end);
     const menu = r.state !== 'done';
     return `<div class="scard agd-b st-${r.state}${taille}" style="top:${top}px;height:${h}px" draggable="${r.state === 'done' || m.status === 'live' ? 'false' : 'true'}" data-id="${m.id}" title="M${m.num} · ${esc(A.sideName(m, 'A'))} contre ${esc(A.sideName(m, 'B'))}">
-      <div class="agd-bh"><b>M${m.num}</b><span>${esc(quand)}</span>${m.notBefore && r.state !== 'done' && m.status !== 'live' ? `<i class="agd-pin" title="Heure posée à la souris : ${A.hhmm(m.notBefore)} (dès que le terrain et les joueurs sont libres)">${A.hhmm(m.notBefore)}</i>` : ''}<span class="agd-fk">${r.state === 'done' ? 'Fini à ' + A.hhmm(t.end) : 'Fin ~' + A.hhmm(t.end)} · ${r.fk}</span></div>
+      <div class="agd-bh"><b>M${m.num}</b><span>${esc(quand)}</span>${m.notBefore && r.state !== 'done' && m.status !== 'live' ? `<i class="agd-pin" title="Heure posée à la souris : ${A.hhmm(m.notBefore)} (dès que le terrain et les joueurs sont libres)">${A.hhmm(m.notBefore)}</i>` : ''}<span class="agd-fk">${fin} · ${r.fk}</span></div>
       <div class="agd-lbl">${esc(E.matchLabel(m))}</div>
       ${equipe('A')}${equipe('B')}
       <span class="sc-acts">${r.state === 'ready' ? `<button class="accent ps-ib" data-start aria-label="Lancer le match M${m.num}">${PSI.play}</button>` : ''}<button class="ps-ib" data-open aria-label="Score du match M${m.num}">${PSI.edit}</button>${menu ? `<button class="ps-more" data-more aria-label="Plus d'actions pour M${m.num}" aria-haspopup="menu">${PSI.more}</button>` : ''}</span>
