@@ -137,7 +137,7 @@ function coFoSeance(sel) {
         x = p.prix / p.seances,
         r = u > 0 ? Math.round((1 - x / u) * 100) : 0,
         n = (p.ech || []).length;
-      return `<tr${p.masque ? ' class="fooff"' : ''}><td><b>${nom}</b></td><td>${p.seances}</td><td>${eur(p.prix)}</td><td class="foacc">${eur(x)}</td><td>${r > 0 ? `<span class="tag">−${r} %</span>` : '—'}</td><td class="muted">${n > 1 ? 'en ' + n + ' fois' : 'en 1 fois'}</td><td>${ofVisBtn('packs', p)}</td><td><button class="ib" data-a="coPkEdit" data-id="${p.id}" aria-label="Modifier ${nom}">${ic('edit')}</button></td></tr>`;
+      return `<tr${p.masque ? ' class="fooff"' : ''}><td><b>${nom}</b>${p.stage ? ' <span class="tag">Stage 7 jours</span>' : ''}${p.validite ? ` <span class="muted small">valable ${p.validite} mois</span>` : ''}</td><td>${p.seances}</td><td>${eur(p.prix)}</td><td class="foacc">${eur(x)}</td><td>${r > 0 ? `<span class="tag">−${r} %</span>` : '—'}</td><td class="muted">${n > 1 ? 'en ' + n + ' fois' : 'en 1 fois'}</td><td>${ofVisBtn('packs', p)}</td><td><button class="ib" data-a="coPkEdit" data-id="${p.id}" aria-label="Modifier ${nom}">${ic('edit')}</button></td></tr>`;
     });
   return `<div class="fod"><div class="fodh"><span class="tile">${ic(sel.joueurs > 1 ? 'users' : 'user')}</span><div class="grow"><h2 class="foh">${esc(sel.nom)}</h2>${ofMasqueTag(sel)}<span class="muted small">${sel.sport} · ${plural(sel.joueurs, 'joueur')} · ${minTxt(sel.duree)}</span></div><div class="fobig"><b>${eur(sel.prix)}</b><span class="muted small">${foParTxt(sel)}${sel.par === 'personne' && sel.joueurs > 1 ? ' · ' + eur(sel.prix * sel.joueurs) + ' la séance' : ''}</span></div>${ofVisBtn('formules', sel)}<button class="ib" data-a="coFoEdit" data-id="${sel.id}" aria-label="Modifier la formule">${ic('edit')}</button></div>${
     rows.length
@@ -827,7 +827,7 @@ Object.assign(A, {
       f = foOf(p.formule);
     sheet(
       p.id ? 'Pack de séances' : 'Nouveau pack',
-      `<form class="body" id="co-pk" data-id="${p.id || 'new'}" data-f="${p.formule}"><p class="muted small">${f ? esc(f.nom) + ' · ' + foKind(f) + ' · ' + minTxt(f.duree) + ' · à l’unité : ' + foPrice(f) : ''}</p>${O('co-kn', 'Nom du pack (facultatif)', 'Pack Découverte, Perfectionnement…', p.nom)}${ofNum('co-ks', 'Nombre de séances', p.seances, 1)}${ofNum('co-kp', 'Prix du pack en euros', p.prix)}<p class="muted small" id="co-kx"></p><span class="kicker">Paiement en plusieurs fois</span><div id="co-kr" class="stack">${(p.ech || []).map((s, i) => coKeRow(s, (p.echm || [])[i])).join('')}</div><button type="button" class="btn sm ghost full" data-a="coKeAdd">${ic('plus')}Ajouter un paiement</button><p class="muted small">À quelle séance chaque paiement est dû, et son montant. Vaut pour tous les élèves qui prennent ce pack. Sans montant : à parts égales. Sans ligne : tout d’un coup.</p>${ofVente('co-kv', p)}${ofVisChk('co-kvis', p)}<div class="cotools"><button class="btn">Enregistrer</button>${p.id ? ofDel('coPkDel', p.id) : ''}</div></form>`
+      `<form class="body" id="co-pk" data-id="${p.id || 'new'}" data-f="${p.formule}"><p class="muted small">${f ? esc(f.nom) + ' · ' + foKind(f) + ' · ' + minTxt(f.duree) + ' · à l’unité : ' + foPrice(f) : ''}</p>${O('co-kn', 'Nom du pack (facultatif)', 'Pack Découverte, Perfectionnement…', p.nom)}${ofNum('co-ks', 'Nombre de séances', p.seances, 1)}<label class="chk" for="co-kst"><input type="checkbox" id="co-kst"${p.stage ? ' checked' : ''}>Stage intensif : 3, 4 ou 5 séances, toutes dans les 7 jours qui suivent la première</label>${ofNum('co-kva', 'Validité en mois (0 : sans limite)', p.validite || 0, 1)}${ofNum('co-kp', 'Prix du pack en euros', p.prix)}<p class="muted small" id="co-kx"></p><span class="kicker">Paiement en plusieurs fois</span><div id="co-kr" class="stack">${(p.ech || []).map((s, i) => coKeRow(s, (p.echm || [])[i])).join('')}</div><button type="button" class="btn sm ghost full" data-a="coKeAdd">${ic('plus')}Ajouter un paiement</button><p class="muted small">À quelle séance chaque paiement est dû, et son montant. Vaut pour tous les élèves qui prennent ce pack. Sans montant : à parts égales. Sans ligne : tout d’un coup.</p>${ofVente('co-kv', p)}${ofVisChk('co-kvis', p)}<div class="cotools"><button class="btn">Enregistrer</button>${p.id ? ofDel('coPkDel', p.id) : ''}</div></form>`
     );
     const upd = () => {
       const n = +$('co-ks').value,
@@ -957,7 +957,9 @@ Object.assign(A, {
         { length: Math.max(0, Math.min(n, 4) - 1) },
         (_, i) =>
           `<div class="fld"><label for="co-pgs${i}">Élève ${i + 2}</label><select id="co-pgs${i}"><option value="">Aucun pour l’instant</option>${autres.map(k => `<option value="${k}" ${meme[i] === k && meme.length <= n - 1 ? 'selected' : ''}>${esc(svName(k))}</option>`).join('')}</select></div>`
-      ).join('')}${Sel('co-pgh', 'Heure habituelle', HOURS, '18 h')}${Sel('co-pgd', 'Durée', ['45 min', '1 h', '1 h 30', '2 h'], dur)}<button class="btn full">Valider</button></form>`
+      ).join(
+        ''
+      )}${Sel('co-pgh', 'Heure habituelle', HOURS, '18 h')}${Sel('co-pgd', 'Durée', ['45 min', '1 h', '1 h 30', '2 h'], dur)}<button class="btn full">Valider</button></form>`
     );
   },
   coAchatDel(d) {
@@ -995,6 +997,8 @@ document.addEventListener('submit', e => {
         formule: f.dataset.f,
         nom: v('co-kn'),
         seances: Math.max(2, Math.round(n('co-ks'))),
+        stage: $('co-kst').checked,
+        validite: Math.max(0, Math.round(n('co-kva')) || 0),
         prix: n('co-kp'),
         masque: !$('co-kvis').checked,
         ...ofVenteLue('co-kv')
@@ -1006,14 +1010,18 @@ document.addEventListener('submit', e => {
       montants = lignes.every(l => l[1] !== '') ? lignes.map(l => +l[1]) : [];
     if (montants.length && Math.abs(montants.reduce((a, b) => a + b, 0) - x.prix) >= 0.01)
       return toast('Les paiements doivent faire ' + eur(x.prix) + ' au total');
+    if (x.stage && (x.seances < 3 || x.seances > 5)) return toast('Un stage intensif compte 3, 4 ou 5 séances');
+    if (!x.stage) delete x.stage;
+    if (!x.validite) delete x.validite;
     x.ech = lignes.map(l => l[0]);
     x.echm = montants;
     if (f.dataset.id === 'new') OFFRES.packs.push(Object.assign({ id: nid('p') }, x));
-    else
-      Object.assign(
-        OFFRES.packs.find(p => p.id === f.dataset.id),
-        x
-      );
+    else {
+      const pk = OFFRES.packs.find(p => p.id === f.dataset.id);
+      delete pk.stage;
+      delete pk.validite;
+      Object.assign(pk, x);
+    }
     closeSheet();
     ofSave('Pack enregistré');
   }
@@ -1179,7 +1187,13 @@ document.addEventListener('submit', e => {
   g.cycles = g.cycles || [];
   let c = g.cycles.find(x => x.offre === 'pack:' + a.ref && REGLES.cycleOuvert(g) === x);
   if (!c) {
-    c = { id: 'c' + Date.now().toString(36), nom: a.nom || ofLabel('pack', a.ref), offre: 'pack:' + a.ref, n: +a.n || 0, dates: [] };
+    c = {
+      id: 'c' + Date.now().toString(36),
+      nom: a.nom || ofLabel('pack', a.ref),
+      offre: 'pack:' + a.ref,
+      n: +a.n || 0,
+      dates: []
+    };
     g.cycles.push(c);
   }
   const lier = x => ((x.cycle = g.id + ':' + c.id), (x.groupe = g.id));

@@ -2002,6 +2002,24 @@ const server = http.createServer(async (req, res) => {
           ResaMails.reservation({ clubId: String(b.c || ''), key: String(b.k || ''), r, eleve: [r.prenom, String(b.nom || '').trim().slice(0, 40)].filter(Boolean).join(' '), tel: String(b.tel || '').trim().slice(0, 30), lieu, lienPlanning: coachUrl(req) });
           return json(res, 200, { id: r.id, d: r.d, h: r.h, dur: r.dur, nom: r.nom, mail: r.mail, coach: r.coach, couvert: r.couvert, prix: r.prix, annuler: r.annuler });
         }
+        /* plusieurs séances d'une même formule (pack, stage intensif, abonnement) ; un créneau pris entre-temps est renvoyé dans « pris » */
+        if (p === '/api/public/resa/reserver-plusieurs' && req.method === 'POST') {
+          if (Auth.tooManyAttempts('resa-pub|' + clientIp(req))) return json(res, 429, { error: 'Trop de demandes : réessaie dans 15 minutes.' });
+          const b = await readBody(req), cu = await currentUser(req);
+          if (cu && !cu.guest && cu.email && (await AccesResa.adresseVerifiee(store, cu))) b.verifie = String(cu.email).toLowerCase(); else delete b.verifie;
+          let r;
+          try { r = await reservation.pubReserverPlusieurs(String(b.c || ''), String(b.k || ''), b); }
+          catch (e) { if (e instanceof reservation.Refus) return json(res, 400, { error: e.message, ...(e.pris ? { pris: e.pris } : {}) }); throw e; }
+          const lieu = 'En salle', page = appUrl(req) + '/r/' + encodeURIComponent(String(b.c || '')) + '/' + encodeURIComponent(String(b.k || ''));
+          // un e-mail par séance (chacune avec son lien d'annulation et son entrée d'agenda), et l'avis à l'enseignant pour chacune
+          r.cours.forEach(x => {
+            const lien = appUrl(req) + x.annuler, jour = new Date(x.d + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+            taches.enqueue('mail', Object.assign({ to: r.mail }, Mail.resaMail({ first: r.prenom, nom: r.nom, jour, heure: x.h, duree: r.dur, lieu, coach: r.coach, prix: r.prix, couvert: r.couvert, lien, page,
+              cal: { titre: `${r.nom} avec ${r.coach}`, d: x.d, h: x.h, dur: r.dur, lieu, details: 'Annuler ce cours : ' + lien, uid: 'resa-' + x.id } })));
+            ResaMails.reservation({ clubId: String(b.c || ''), key: String(b.k || ''), r: Object.assign({}, r, { id: x.id, d: x.d, h: x.h }), eleve: [r.prenom, String(b.nom || '').trim().slice(0, 40)].filter(Boolean).join(' '), tel: String(b.tel || '').trim().slice(0, 30), lieu, lienPlanning: coachUrl(req) });
+          });
+          return json(res, 200, { cours: r.cours, nom: r.nom, dur: r.dur, duree: r.duree, mail: r.mail, coach: r.coach, couvert: r.couvert, prix: r.prix });
+        }
         /* inscription sans compte à une séance collective ou une partie dirigée, par son lien (jeton propre à la publication) */
         if (p === '/api/public/resa/collectif' && req.method === 'GET') return json(res, 200, await reservation.pubNv(q('c'), q('p'), q('t')));
         if (p === '/api/public/resa/inscrire' && req.method === 'POST') {
