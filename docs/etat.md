@@ -2,7 +2,7 @@
 
 À lire au début de chaque session (Claude ou Codex), puis à tenir à jour à la fin : ce qui est fait, ce qui reste,
 les décisions prises. Court et factuel ; le détail est dans le code et l'historique git.
-Dernière mise à jour : 04/12/2026.
+Dernière mise à jour : 07/12/2026.
 
 ## Comment on travaille
 - Applis : /Pista (juges-arbitres, `public/`), /Buvette (club, `club/index.html`), /Dojo (enseignants, `club/coach.html`).
@@ -19,6 +19,10 @@ Dernière mise à jour : 04/12/2026.
 - Économie de jetons (décision du 27/11) : sessions courtes (une par sujet) ; Codex fait le travail mécanique
   (chercher, modifier, tester) sur une consigne précise de Claude, Claude relit, vérifie et met en ligne ;
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
+
+## Fait le 07/12 (mis en ligne)
+- /Pista Programmation : chaque match montre ses heures réelles (chrono dans editor.js, agdBlock et schedCard) : en cours « Depuis 18:26 » et « 34 min de jeu · fin ~19:16 » ; joué « 18:26 → 19:17 · 51 min ». Rien si le score a été saisi d'un coup (début = fin). Mis à jour toutes les 15 s.
+- Analyse du P100 Soirée du 04/12 (12 paires, 4 terrains, scénario 12-4-D) : 19 matchs en D2, 50 min en moyenne (31 à 71) ; finale passée en B2 (92 min) → fin 23:52 au lieu de 23:30 ; terrains occupés à 90 % ; trois matchs relancés avec 2 min de repos (M9, M10, M19).
 
 ## Fait le 04/12 (mis en ligne)
 - /Pista : le compteur « N/M matchs joués » ne compte plus les exempts (12 paires en tableau de 16 : 20 matchs, plus 32).
