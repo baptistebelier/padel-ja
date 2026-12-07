@@ -1100,6 +1100,8 @@ const server = http.createServer(async (req, res) => {
       await store.saveUser(u);
       if (first || last) await store.saveIdentity(u.id, { first, last });
       await ensureAccountPlayer(u).catch(e => console.error('Fiche joueur du compte :', e.message));   // sa fiche joueur /Pista
+      // fiches saisies avant par un juge-arbitre à son nom : réunies tout de suite (sinon au prochain passage, jusqu'à 6 h)
+      setTimeout(() => fusionsAuto().catch(e => console.error('Fusions :', e.message)), 2000).unref();
       // compte créé depuis /Buvette ou /Dojo : ni offre ni essai /Pista tant qu'il n'y est pas venu
       if (/^(club|coach)\./.test(host) || /\/club\//.test(String(req.headers.referer || ''))) await store.saveBilling(u.id, { noTrial: true });
       // sur /Pista : l'essai commence, avec un premier tournoi d'exemple pour bien démarrer
