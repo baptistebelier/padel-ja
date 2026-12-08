@@ -1614,9 +1614,25 @@ if (UI2) {
     let st = null,
       ouvert = null,
       vu = 0;
+    /* la carte peut être transparente (règle des boîtes imbriquées) : pendant le glissement elle prend le fond opaque de sa boîte,
+       sinon la corbeille se voit à travers ; la corbeille ne se montre que carte décalée (Baptiste, 08/12/2026) */
+    const opaque = w => {
+      const c = w.querySelector('.u2hs');
+      if (!c || c.dataset.opaque) return;
+      let p = w.parentElement,
+        bg = '';
+      while (p && !bg) {
+        const b = getComputedStyle(p).backgroundColor;
+        if (b && b !== 'transparent' && b.replace(/\s/g, '') !== 'rgba(0,0,0,0)') bg = b;
+        p = p.parentElement;
+      }
+      if (bg) c.style.setProperty('background-color', bg, 'important');
+      c.dataset.opaque = '1';
+    };
+    window.u2SwOpaque = opaque;
     const ferme = w => {
       if (!w) return;
-      w.classList.remove('open');
+      w.classList.remove('open', 'tire');
       const c = w.querySelector('.u2hs');
       if (c) c.style.transform = '';
     };
@@ -1643,8 +1659,11 @@ if (UI2) {
           dy = t.clientY - st.y;
         if (!st.lock) {
           if (Math.abs(dy) > 8 && Math.abs(dy) >= Math.abs(dx) * 0.6) return (st = null); // défilement vertical : on laisse faire
-          if (Math.abs(dx) > 10 && Math.abs(dx) > 1.6 * Math.abs(dy)) st.lock = true;
-          else return;
+          if (Math.abs(dx) > 10 && Math.abs(dx) > 1.6 * Math.abs(dy)) {
+            st.lock = true;
+            opaque(st.w);
+            st.w.classList.add('tire');
+          } else return;
         }
         if (e.cancelable) e.preventDefault();
         st.dx = dx;
@@ -1661,6 +1680,7 @@ if (UI2) {
         total = st.base + st.dx;
       c.style.transition = '';
       c.style.transform = '';
+      w.classList.remove('tire');
       vu = Date.now();
       if (-total > w.offsetWidth * 0.6) {
         w.classList.remove('open');
@@ -1715,6 +1735,7 @@ if (UI2 && !matchMedia('(hover: hover) and (pointer: fine)').matches) {
     const w = e.target.closest && e.target.closest('.u2sw');
     if (w && !w.classList.contains('souris')) {
       document.querySelectorAll('.u2sw.souris').forEach(x => x !== w && x.classList.remove('souris'));
+      if (window.u2SwOpaque) window.u2SwOpaque(w);
       w.classList.add('souris');
     }
   });

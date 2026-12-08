@@ -20,6 +20,9 @@ Dernière mise à jour : 08/12/2026.
   (chercher, modifier, tester) sur une consigne précise de Claude, Claude relit, vérifie et met en ligne ;
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
+## Fait le 08/12 (soir) — /Dojo : corbeille des séances cachée jusqu’au glissement
+- Dans la fiche groupe, la règle des boîtes imbriquées rend la carte d’une séance transparente : la corbeille rangée dessous se voyait d’emblée. Elle est maintenant cachée tant que la carte n’est pas glissée (ou survolée à la souris), et la carte prend le fond opaque de sa boîte pendant le glissement (`club/coach/8-ui2.js`, `club/dojo-ui2.css`).
+
 ## Fait le 08/12 (soir) — /Dojo : intercalaires des fiches groupe et élève sur téléphone
 - `club/dojo-ui2.css` cachait les pictos des intercalaires (.u2itabs) sous 700 px et étirait l’actif : désormais chaque inactif garde son picto, l’actif (picto + titre) ne prend que la place qu’il lui faut.
 
