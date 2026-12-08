@@ -1259,20 +1259,20 @@ test('Coach : mes outils de réservation ; élève : chercher des partenaires ; 
   // ordinateur : formules (durée visible), calendrier du mois, horaires et récapitulatif côte à côte
   await pp.setViewportSize({ width: 1280, height: 900 });
   await pp.waitForSelector('.fo', { timeout: 8000 });
-  assert.ok(await pp.locator('.fo').count() >= 1 && /durée\s*\d+ (h|min)/i.test((await pp.locator('.fo').first().innerText()).replace(/\n/g, ' ')), 'la durée de chaque formule est visible');
+  assert.ok(await pp.locator('.fo').count() >= 1 && /\d+ (h|min)/i.test((await pp.locator('.fo').first().innerText()).replace(/\n/g, ' ')), 'la durée de chaque formule est visible');
   await pp.locator('.fo').first().click();   // rien n'est présélectionné : formule (validée), puis jour, puis horaire
   await pp.locator('[data-a=suite]:visible').first().click();
   await pp.click('#nx');   // le mois suivant : forcément à venir
   await pp.locator('button.dj:visible').first().click();
   await pp.waitForSelector('.slot', { timeout: 8000 });
   assert.ok(await pp.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'page publique sans débordement (ordinateur)');
-  assert.ok(await pp.evaluate(() => { const a = document.querySelector('.cn-fond').getBoundingClientRect(), b = document.querySelector('.cn-corps').getBoundingClientRect(); return b.left >= a.right && Math.abs(a.top - b.top) < 4; }), 'carnet d’étapes à gauche, étape ouverte à droite');
+  assert.ok(await pp.evaluate(() => { const a = document.querySelector('.carnet').getBoundingClientRect(), b = document.querySelector('.etape').getBoundingClientRect(); return b.left >= a.right && Math.abs(a.top - b.top) < 4; }), 'carnet d’étapes à gauche, étape ouverte à droite');
   await pp.locator('.slot').first().click();
   assert.equal(await pp.locator('.slot[aria-pressed=true]').count(), 1);
   // téléphone : bande de jours, barre du bas fixe, pas de débordement
   await pp.setViewportSize({ width: 360, height: 780 });
   assert.ok(await pp.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'page publique sans débordement (téléphone)');
-  assert.ok(await pp.locator('.cn-pied').isVisible() && await pp.evaluate(() => getComputedStyle(document.querySelector('.cn-pied')).position === 'fixed' && !document.querySelector('.cn-fond').offsetWidth), 'téléphone : barre de validation fixe en bas, frise verticale');
+  assert.ok(await pp.locator('.cn-pied').isVisible() && await pp.evaluate(() => getComputedStyle(document.querySelector('.cn-pied')).position === 'fixed' && !document.querySelector('.etape') && !!document.querySelector('.cn.on .cn-in .slot')), 'téléphone : barre de validation fixe en bas, étape ouverte dans le carnet');
   await pp.click('.cn-pied [data-a=suite]');
   await pp.waitForSelector('#f', { timeout: 8000 });
   assert.ok(await pp.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'formulaire sans débordement (téléphone)');
@@ -1390,7 +1390,18 @@ const enteteOk = async (p, w) => {
   assert.ok(r.ok, 'pas de débordement horizontal');
   await p.evaluate(() => window.scrollTo(0, 0));
 };
-test('Page publique : filtres de formules combinés, compteur, effacement, état vide, intercalaires collés, parcours simulé (360, 390 et 1280 px)', async () => {
+/* page de réservation (maquette B « carnet de route ») : carte de l'enseignant en tête, carnet aligné dessous, fond uni de la maquette */
+const carteOk = async (p, w) => {
+  const r = await p.evaluate(() => {
+    const h = document.querySelector('.coach').getBoundingClientRect(), c = document.querySelector('.carnet').getBoundingClientRect();
+    return { h: h.left, c: c.left, fond: getComputedStyle(document.body).backgroundColor, ok: document.documentElement.scrollWidth <= innerWidth + 1 };
+  });
+  assert.ok(Math.abs(r.h - r.c) < 1.5, 'carte de l’enseignant alignée sur le carnet à ' + w);
+  assert.equal(Math.round(r.h), w < 900 ? 14 : 40, 'marge latérale de la maquette à ' + w);
+  assert.equal(r.fond, 'rgb(25, 26, 23)', 'fond de la maquette');
+  assert.ok(r.ok, 'pas de débordement horizontal');
+};
+test('Page publique : filtres de formules combinés, compteur, effacement, état vide, parcours simulé (360, 390 et 1280 px)', async () => {
   // l'API publique est simulée : aucune réservation réelle, des formules de tous les types
   const FO = [{ id: 'f1', nom: 'Cours individuel', sport: 'Padel', joueurs: 1, duree: 60, prix: 35, par: 'seance' }, { id: 'f2', nom: 'Cours individuel 1 h 30', sport: 'Padel', joueurs: 1, duree: 90, prix: 50, par: 'seance' },
     { id: 'f3', nom: 'Cours duo', sport: 'Padel', joueurs: 2, duree: 60, prix: 30, par: 'personne' }, { id: 'f4', nom: 'Collectif à 4', sport: 'Padel', joueurs: 4, duree: 90, prix: 25, par: 'personne' },
@@ -1418,44 +1429,40 @@ test('Page publique : filtres de formules combinés, compteur, effacement, état
   for (const vp of [{ width: 360, height: 780 }, { width: 390, height: 844 }, { width: 1280, height: 900 }]) {
     const { ctx, p, errs } = await ouvre(vp), w = vp.width;
     assert.ok(await sans(p), 'pas de débordement à ' + w);
-    await enteteOk(p, w);
+    await carteOk(p, w);
     assert.equal(await p.locator('.crest').innerText(), 'ST', 'photo illisible : les initiales');
-    // la maquette Dojo : fond à motifs, marges latérales de 10 px sur téléphone
-    assert.ok(await p.evaluate(() => getComputedStyle(document.querySelector('.motif'), '::before').maskImage !== 'none'), 'fond à motifs du Dojo');
-    if (w < 700) assert.equal(await p.evaluate(() => Math.round(document.querySelector('.r-card').getBoundingClientRect().left)), 10, 'marge latérale de 10 px');
-    // intercalaires de type : collés à la carte du dessous (écart 0), un seul actif
-    assert.deepEqual(await p.locator('.seg > button').evaluateAll(l => l.map(x => x.firstChild.textContent)), ['Tout', 'À la séance', 'Pack', 'Abonnement']);
-    const ecart = await p.evaluate(() => document.querySelector('.r-card[aria-label="Formules"]').getBoundingClientRect().top - document.querySelector('.seg').getBoundingClientRect().bottom);
-    assert.ok(ecart <= 0 && ecart >= -3, 'intercalaires collés à la carte : ' + ecart);
+    // plus de 6 formules : des filtres en pastilles, seulement ceux qui ont deux valeurs réelles au moins
+    assert.deepEqual(await p.locator('.flt').evaluateAll(l => l.map(x => x.getAttribute('aria-label'))), ['Type', 'Personnes', 'Durée', 'Séances', 'Sport']);
+    assert.deepEqual(await p.locator('.flt[aria-label=Type] button').evaluateAll(l => l.map(x => x.textContent.replace(/ \(\d+\)$/, ''))), ['Tout', 'À la séance', 'Pack', 'Abonnement']);
     assert.match(await compte(p), /^9 sur 9 formules$/i, 'à l’ouverture : « Tout », 9 formules');
-    // seuls les filtres utiles (deux valeurs réelles au moins) : personnes, durée, séances, sport
-    assert.deepEqual(await p.locator('select[data-fl]').evaluateAll(l => l.map(x => x.id)), ['fl-j', 'fl-d', 'fl-s', 'fl-sp']);
     assert.equal(await p.locator('[data-fl-clear]').count(), 0, 'état neutre : rien à effacer');
-    assert.equal(await p.locator('.seg button[aria-selected=true]').evaluate(x => x.firstChild.textContent), 'Tout', 'l’intercalaire démarre sur « Tout »');
+    assert.equal(await p.locator('.flt[aria-label=Type] button[aria-pressed=true]').textContent(), 'Tout (9)', 'le type démarre sur « Tout »');
     assert.deepEqual(errs, []);
     await ctx.close();
   }
   const { ctx, p, errs } = await ouvre({ width: 390, height: 844 });
-  await p.locator('.seg button[data-v=""]').click();
+  const fl = (k, v) => p.locator(`[data-fl=${k}][data-v="${v}"]`);
+  await fl('t', '').click();
   assert.match(await compte(p), /^9 sur 9 formules$/i);
   assert.equal(await p.locator('[data-fl-clear]').count(), 0);
-  await p.selectOption('#fl-j', '2');
+  await fl('j', '2').click();
   assert.match(await compte(p), /^2 sur 9/i);
   assert.equal(await p.locator('.fo').count(), 2, 'duo : la formule et le pack');
-  assert.equal(await p.locator('#fl-d option[value="90"]').isDisabled(), true, 'une valeur sans résultat est signalée (0) et refusée');
-  assert.match(await p.locator('#fl-d option[value="90"]').innerText(), /\(0\)/);
-  assert.ok(await p.locator('.seg button[data-v=a]').isDisabled(), 'type sans résultat désactivé, son compteur à 0');
-  await p.selectOption('#fl-s', '10');
+  assert.equal(await fl('d', '90').isDisabled(), true, 'une valeur sans résultat est signalée (0) et refusée');
+  assert.match(await fl('d', '90').innerText(), /\(0\)/);
+  assert.ok(await fl('t', 'a').isDisabled(), 'type sans résultat désactivé, son compteur à 0');
+  await fl('s', '10').click();
   assert.match(await compte(p), /^1 sur 9/i);
-  await p.selectOption('#fl-s', '');
-  await p.selectOption('#fl-j', '');
-  await p.selectOption('#fl-sp', 'Tennis');
+  await fl('s', '').click();
+  await fl('j', '').click();
+  await fl('sp', 'Tennis').click();
   assert.match(await compte(p), /^1 sur 9/i);
   await p.click('[data-fl-clear]');
   assert.match(await compte(p), /^9 sur 9/i);
   assert.equal(await p.locator('[data-fl-clear]').count(), 0, 'effacé : plus de bouton');
   // état vide : combinaison sans résultat (forcée, l'appli ne la propose pas)
-  await p.evaluate(() => { const s = document.getElementById('fl-d'), o = new Option('9 h', '540'); s.add(o); s.value = '540'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+  await fl('j', '2').click();
+  await p.evaluate(() => { const b = document.querySelector('[data-fl=d][data-v="90"]'); b.disabled = false; b.click(); });
   await p.waitForSelector('.vide');
   assert.match(await p.locator('.vide').innerText(), /Aucune formule ne correspond/);
   await p.click('.vide [data-fl-clear]');
@@ -1463,7 +1470,7 @@ test('Page publique : filtres de formules combinés, compteur, effacement, état
   assert.match(await compte(p), /^9 sur 9/i);
   // choix masqué par un filtre : signalé
   await p.locator('.fo').first().click();
-  await p.locator('.seg button[data-v=p]').click();
+  await fl('t', 'p').click();
   assert.match(await p.locator('.info').innerText(), /masqué/);
   assert.ok(await sans(p), 'sans débordement avec filtres');
   await ctx.close();
@@ -1506,12 +1513,12 @@ test('Page de réservation : rien de présélectionné, puis formule, jour, hora
     const continuer = () => p.locator('[data-a=suite]:visible').first();
     // état initial : étape « Formule » seule ouverte, les suivantes en attente ; aucune formule, aucun jour, aucun horaire ; « Tout »
     assert.equal(await p.locator('.cn.on').count(), 1);
-    assert.match(await p.locator('.cn.on .cn-tx').innerText(), /Formule/i);
+    assert.match(await p.locator('.cn.on .cn-h').innerText(), /Formule/i);
     assert.ok(await p.locator('.cn.avenir').count() >= 3, 'les étapes suivantes attendent');
     assert.equal(await p.locator('.fo[aria-pressed=true]').count(), 0, 'aucune formule choisie à ' + w);
     assert.equal(await p.locator('button.dj').count(), 0, 'aucun jour proposé sans formule');
     assert.equal(await p.locator('.slot').count(), 0);
-    assert.equal(await p.locator('.seg button[aria-selected=true]').evaluate(x => x.firstChild.textContent), 'Tout');
+    assert.equal(await p.locator('.flt').count(), 0, 'peu de formules : pas de filtres');
     assert.equal(await continuer().isDisabled(), true);
     assert.match(await bas(), /Choisis une formule/);
     // formule choisie puis validée : les jours apparaissent sur l'étape suivante, sans qu'aucun soit choisi
