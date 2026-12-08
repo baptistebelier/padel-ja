@@ -201,6 +201,50 @@
   .fo .etat{font:700 15px/1.3 var(--f-label)}
   .fo-incl .pp{justify-content:flex-start}
 
+  /* carnet de route : frise verticale des étapes (téléphone) ; carnet à gauche et étape en grand à droite (ordinateur).
+     Olive = étape faite, citron = étape en cours, gris = à venir (pointillés : étape qui dépend de la formule) */
+  .carnet{display:flex;flex-direction:column;margin:0;padding:0;list-style:none}
+  .cn-fond{display:none}
+  .cn{position:relative;padding-bottom:16px;scroll-margin-top:84px}
+  .cn:not(:last-child)::before{content:'';position:absolute;left:21px;top:46px;bottom:2px;width:2px;background:var(--c-muted);opacity:.5}
+  .cn.fait:not(:last-child)::before{background:#4F6200;opacity:1}
+  .cn.avenir:not(:last-child)::before{background:none;border-left:2px dashed var(--c-muted)}
+  .cn.on::before{display:none}
+  .cn-ligne{position:relative;display:flex;align-items:center;gap:12px;min-height:44px}
+  .cn-pt{display:grid;place-items:center;flex:none;width:44px;height:44px;border:var(--bw) solid var(--c-ink);background:var(--c-surface-2);color:var(--c-text)}
+  .cn.fait .cn-pt,.cn.on.fin-cn .cn-pt{background:#4F6200;color:var(--c-lime)}
+  .cn.on .cn-pt{background:var(--c-lime);color:var(--c-dark)}
+  .cn.avenir .cn-pt{border-color:var(--c-muted);color:var(--c-muted);background:var(--c-surface)}
+  .cn.avenir.opt .cn-pt{border-style:dashed}
+  .cn-tx{display:flex;flex-direction:column;flex:1;min-width:0}
+  .cn-et{color:var(--c-muted);font:700 12px/1.2 var(--f-label);letter-spacing:.08em;text-transform:uppercase}
+  .cn-tx b{font:700 18px/1.15 var(--f-label)}
+  .cn.avenir .cn-tx b{color:var(--c-muted)}
+  .cn.on .cn-tx b{font:400 24px/1.05 var(--f-display);letter-spacing:.01em;text-transform:uppercase}
+  .cn-tx small{color:var(--c-muted);font-size:13px;overflow-wrap:anywhere}
+  .cn .lien{flex:none}
+  .cn-corps{position:relative;z-index:1;display:flex;flex-direction:column;gap:18px;margin-top:14px;min-width:0}
+  .cn-tete{display:none}
+  .cn-2{display:flex;flex-direction:column;gap:18px}
+  .cn-corps .fin{margin:0;max-width:640px}
+  .cn-jg{margin:0 0 12px}
+  .jg{display:block;height:10px;border:var(--bw) solid var(--c-ink);background:var(--c-bg)}
+  .jg i{display:block;height:100%;background:var(--c-kick)}
+  .cn-pied{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px var(--gut) calc(12px + env(safe-area-inset-bottom));background:var(--c-surface);border-top:var(--bw) solid var(--c-ink)}
+  .cn-pied>div{min-width:0}
+  .cn-pied b{display:block;font:700 17px/1.2 var(--f-label)}
+  .cn-pied small{display:block;color:var(--c-muted);font-size:13px}
+  .cn-pied .r-btn{flex:none}
+  /* téléphone : un champ atteint au clavier ne passe ni sous l’en-tête ni sous la barre de validation */
+  @media (max-width:899px){html{scroll-padding-top:96px;scroll-padding-bottom:100px}}
+  .choix{display:grid;gap:12px}
+  .ch{display:flex;align-items:center;gap:12px;padding:14px;background:var(--c-surface);border:var(--bw) solid var(--c-ink);box-shadow:var(--sh-sm);color:var(--c-text)}
+  .ch>span:nth-child(2){flex:1;min-width:0}
+  .ch b{display:block;font:700 17px/1.2 var(--f-label)}
+  .ch small{display:block;margin-top:2px;color:var(--c-muted);font-size:13px}
+  .ch .cn-pt{width:40px;height:40px}
+  .ch:active{transform:translate(2px,2px);box-shadow:none}
+
   .dk{display:none!important}
   @media (min-width:700px){.fos{grid-template-columns:repeat(2,minmax(0,1fr))}.flt{grid-template-columns:repeat(4,minmax(0,1fr))}}
   @media (min-width:900px){
@@ -218,7 +262,27 @@
     .fm{gap:14px 16px}
     .dj{min-height:62px}
     .cal{gap:8px}
+    .carnet{display:grid;grid-template-columns:340px minmax(0,1fr);grid-template-rows:repeat(var(--n),auto) 1fr;column-gap:24px;align-items:start}
+    .cn{display:contents}
+    .cn:not(:last-child)::before{content:none}
+    .cn-fond{display:block;grid-column:1;align-self:stretch;background:var(--c-surface);border:var(--bw) solid var(--c-ink);box-shadow:var(--sh)}
+    .cn-ligne{grid-column:1;margin:0 var(--bw);padding:14px 16px}
+    .cn-fond+.cn .cn-ligne{margin-top:var(--bw)}
+    .cn:not(:last-child) .cn-ligne::after{content:'';position:absolute;left:37px;top:58px;bottom:-14px;width:2px;background:var(--c-muted);opacity:.5}
+    .cn.fait:not(:last-child) .cn-ligne::after{background:#4F6200;opacity:1}
+    .cn.avenir:not(:last-child) .cn-ligne::after{background:none;border-left:2px dashed var(--c-muted)}
+    .cn.on .cn-ligne{background:var(--c-surface-2)}
+    .cn.on .cn-tx b{font:700 18px/1.15 var(--f-label);text-transform:none;letter-spacing:0}
+    .cn-corps{grid-column:2;margin-top:0;align-self:start}
+    .cn-tete{display:flex;align-items:center;gap:16px}
+    .cn-tete .cn-pt{width:64px;height:64px;background:var(--c-lime);color:var(--c-dark)}
+    .cn.fin-cn .cn-tete .cn-pt{background:#4F6200;color:var(--c-lime)}
+    .cn-tete h2{margin:4px 0 0;font:400 40px/1 var(--f-display);letter-spacing:.01em;text-transform:uppercase}
+    .cn-pied{position:static;padding:16px 20px;border:var(--bw) solid var(--c-ink);box-shadow:var(--sh)}
+    .choix{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .pad.bas-p{padding-bottom:60px}
   }
+  @media (min-width:1100px){.cn-2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}}
   @media (min-width:1200px){.fos{grid-template-columns:repeat(3,minmax(0,1fr))}.grille{grid-template-columns:minmax(0,1fr) 440px}}
   @media (max-width:899px){.grille{display:flex;flex-direction:column;gap:18px}}
 </style>
@@ -240,6 +304,10 @@
   <symbol id="i-ball" viewBox="0 0 18 18"><path d="M9 2.25A6.75 6.75 0 1 0 9 15.75A6.75 6.75 0 1 0 9 2.25ZM3.2 6C6 6.2 7.2 8 7.2 9S6 11.8 3.2 12M14.8 6C12 6.2 10.8 8 10.8 9S12 11.8 14.8 12" stroke-width="1.5" stroke-linecap="square"/></symbol>
   <symbol id="i-mail" viewBox="0 0 18 18"><path d="M2.25 4.5H15.75V13.5H2.25ZM2.25 4.5L9 10.5L15.75 4.5" stroke-width="1.5" stroke-linecap="square"/></symbol>
   <symbol id="i-user" viewBox="0 0 18 18"><path d="M9 8.25A2.75 2.75 0 1 0 9 2.75A2.75 2.75 0 1 0 9 8.25ZM3.5 15.5C3.5 12.5 6 10.75 9 10.75S14.5 12.5 14.5 15.5" stroke-width="1.5" stroke-linecap="square"/></symbol>
+  <symbol id="i-formule" viewBox="0 0 24 24"><path d="M3 6H21V10A2 2 0 0 0 21 14V18H3V14A2 2 0 0 0 3 10ZM15 6V8.5M15 10.75V13.25M15 15.5V18" stroke-width="2" stroke-linecap="square"/></symbol>
+  <symbol id="i-creneau" viewBox="0 0 24 24"><path d="M8 3V6M16 3V6M11 20H3V6H21V11M3 10H21M17 13A4 4 0 1 0 17 21A4 4 0 1 0 17 13ZM17 15.5V17L18.5 18" stroke-width="2" stroke-linecap="square"/></symbol>
+  <symbol id="i-dates" viewBox="0 0 24 24"><path d="M8 6H21V19H8ZM8 10H21M11 3V6M18 3V6M5 9V22H18M14.5 12.5V16.5M12.5 14.5H16.5" stroke-width="2" stroke-linecap="square"/></symbol>
+  <symbol id="i-fin" viewBox="0 0 24 24"><path d="M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3ZM8 12L11 15L16.5 9" stroke-width="2" stroke-linecap="square"/></symbol>
 </svg>
 <div class="motif" aria-hidden="true"></div>
 <div id="m"><main class="pad"><p>Chargement…</p></main></div>
@@ -259,7 +327,7 @@
   var ic = function (n, s, c) { return '<svg class="ic ' + (c || '') + '" width="' + s + '" height="' + s + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; };
   var initiales = function (n) { return String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (x) { return x[0]; }).join('') || '·'; };
   var c = parts[1], k = parts[2];
-  var S = { w: 0, data: null, f: null, pick: null, picks: [], ajout: false, edit: null, droitK: '', msg: '', jour: null, etape: 'choisir', mois: false, conf: null, compteLu: false, fiche: '', prefill: '', fl: { t: '', j: '', d: '', s: '', sp: '' }, v: { p: '', n: '', t: '', em: '', o: '', niv: '', cv: '', pa: '' } };
+  var S = { w: 0, data: null, f: null, pick: null, picks: [], ajout: false, edit: null, droitK: '', msg: '', jour: null, etape: 'formule', mois: false, conf: null, compteLu: false, fiche: '', prefill: '', fl: { t: '', j: '', d: '', s: '', sp: '' }, v: { p: '', n: '', t: '', em: '', o: '', niv: '', cv: '', pa: '' } };
   var top = function (nom, sous) {
     var ph = S.data && S.data.photo && nom === S.data.coach ? '/api/public/resa/photo?c=' + encodeURIComponent(c) + '&k=' + encodeURIComponent(k) : '';
     return '<header class="top"><div class="top-in"><span class="crest">' + (ph ? '<img src="' + e(ph) + '" alt="" data-i="' + e(initiales(nom)) + '">' : e(initiales(nom))) + '</span><div><h1>' + e(nom) + '</h1><p class="sub">' + e(sous) + '</p></div><div id="cp-zone">' + (window.ComptePublic ? window.ComptePublic.entete() : '') + '</div></div></header>';
@@ -465,29 +533,6 @@
   var heures = function (j, f) { var l = []; j.libres.forEach(function (p) { for (var t = p.du; t + f.duree <= p.au; t += 30) l.push(t); }); return l; };
   function garde() { ['p', 'n', 't', 'em', 'o', 'pa'].forEach(function (i) { var x = document.getElementById(i); if (x) S.v[i] = x.value; }); }
 
-  function entete(kick, t) {
-    var l = ['Formule', 'Jour', 'Horaire', 'Vos infos'], cur = S.etape === 'infos' ? 3 : !S.f ? 0 : S.picks.length ? 3 : !S.jour ? 1 : 2;
-    return titre(kick, t) + '<ol class="steps" aria-label="Étapes">' + l.map(function (x, i) {
-      return '<li class="' + (i < cur ? 'ok' : i === cur ? 'on' : '') + '"' + (i === cur ? ' aria-current="step"' : '') + '>' + (i < cur ? ic('check', 14) : (i + 1) + ' ·') + ' ' + x + '</li>';
-    }).join('') + '</ol>';
-  }
-
-  /* les dates choisies, pour le récapitulatif et l'étape « Vos infos » */
-  var lignePick = function (p, f) { return e(court(p.d)) + ' · ' + H(p.t) + ' – ' + H(p.t + f.duree); };
-  function recap(f, mode) {
-    var p = S.pick, d = S.data, R = regle(), ok = R ? S.picks.length > 0 : !!p;
-    if (!f) return '<section class="r-card" aria-label="Votre cours">' + head('clock', 'Votre cours') + '<p class="rc2" style="color:var(--c-muted)">Choisissez d’abord une formule.</p><p class="rc3">' + ic('pin', 16) + '<span>' + e(d.club) + '</span></p><hr class="hr"><button type="button" class="r-btn r-btn--full" data-a="suite" disabled>' + ic('chev', 18) + 'Continuer</button><p class="note">' + ic('shield', 16) + '<span>Annulation gratuite jusqu’à 24 h avant.</span></p></section>';
-    var quand = R ? (S.picks.length ? '<ul class="ach" aria-label="Dates choisies">' + S.picks.map(function (x) { return '<li>' + lignePick(x, f) + '</li>'; }).join('') + '</ul>' : '<p class="rc2" style="color:var(--c-muted)">Choisissez un jour, puis un horaire.</p>')
-      : p ? '<p class="rc2">' + e(court(p.d)) + ' · ' + H(p.t) + ' – ' + H(p.t + f.duree) + '</p>' : '<p class="rc2" style="color:var(--c-muted)">' + (S.jour ? 'Choisissez un horaire.' : 'Choisissez un jour, puis un horaire.') + '</p>';
-    return '<section class="r-card" aria-label="Votre cours">' + head('clock', R && S.picks.length > 1 ? 'Vos ' + S.picks.length + ' séances' : 'Votre cours') +
-      '<p class="rc1">' + e(couvChoisie() ? couvChoisie().nom : f.nom) + (f.dOk ? ' · ' + DUR(f.duree) : '') + '</p>' + quand +
-      '<p class="rc3">' + ic('pin', 16) + '<span>' + e(d.club) + '</span></p><hr class="hr">' +
-      '<p class="tot"><b>Total</b><b>' + e(prixTxt(f)) + '</b></p>' +
-      (couvChoisie() ? '<p class="note">' + ic('check', 16) + '<span>' + e(couvChoisie().conso) + (couvChoisie().apres ? '. Avec ces dates : ' + e(couvChoisie().apres) : '') + '.</span></p>' : '') +
-      (mode === 'continuer' ? '<button type="button" class="r-btn r-btn--full" data-a="suite"' + (ok ? '' : ' disabled') + '>' + ic('chev', 18) + 'Continuer</button><p class="note">' + ic('shield', 16) + '<span>Annulation gratuite jusqu’à 24 h avant.</span></p>' :
-        '<button type="button" class="r-btn r-btn--sec r-btn--full" data-a="change">' + ic('edit', 18) + (R ? 'Changer mes dates' : 'Changer de créneau') + '</button>') + '</section>';
-  }
-
   /* le bloc des formules : intercalaires de type collés à la carte, filtres, compteur, cartes */
   function blocFormules() {
     var all = offres(), fl = filtres(all), res = all.filter(function (o) { return passe(o, null); }), n = actifs(), onglets = '', sel = '';
@@ -512,46 +557,51 @@
     return blocInclus() + '<div class="bf">' + onglets + '<section class="r-card" aria-label="Formules">' + head('ball', 'Formule', fl.length || all.length > 1 ? cmpt : '') + sel + masque + cartes + plus + '</section></div>';
   }
 
-  function mesDates(R, f) {
-    var n = S.picks.length, full = plein(R), reste = R.t === 'abo' ? 0 : Math.max(0, R.reste - n);
-    var cpt = R.t === 'abo' ? plur(n, 'semaine') + ' posée' + (n > 1 ? 's' : '') + ', une séance par semaine' : n + ' sur ' + R.reste + ' séance' + (R.reste > 1 ? 's' : '') + ' posée' + (n > 1 ? 's' : '') + (reste ? ' · ' + reste + ' à programmer plus tard si tu veux' : '');
-    var fen = R.t === 'stage' ? (function () { var d0 = R.fenetre ? R.fenetre.du : S.picks.map(function (p) { return p.d; }).sort()[0]; return d0 ? '<p class="dg">Fenêtre du stage : du ' + e(court(d0)) + ' au ' + e(court(plusJ(d0, 6))) + ', premier jour compris.</p>' : ''; })() : '';
-    return head('cal', n > 1 ? 'Mes ' + n + ' dates' : 'Ma date') + (S.msg ? '<p class="info" role="alert">' + e(S.msg) + '</p>' : '') +
-      '<ul class="chx" aria-label="Dates choisies">' + S.picks.map(function (p, i) {
-        return '<li><span><b>' + e(court(p.d)) + '</b><small>' + H(p.t) + ' – ' + H(p.t + f.duree) + '</small></span><span class="cha"><button type="button" class="r-btn r-btn--sec r-btn--sm" data-ed="' + i + '" aria-label="Modifier la date du ' + e(jour(p.d)) + '">' + ic('edit', 16) + 'Modifier</button><button type="button" class="r-ib" data-rm="' + i + '" aria-label="Retirer la date du ' + e(jour(p.d)) + '">' + ic('x', 18) + '</button></span></li>';
-      }).join('') + '</ul><p class="cmpt" style="margin:12px 0 0">' + e(cpt) + '</p>' + fen +
-      '<div class="btn-b" style="margin-top:14px">' + (full ? '' : '<button type="button" class="r-btn r-btn--sec r-btn--full" data-a="ajout">' + ic('plus', 18) + 'Ajouter une autre date</button>') +
-      '<button type="button" class="r-btn r-btn--full" data-a="suite">' + ic('chev', 18) + (full ? 'Continuer' : 'Je poserai les autres dates plus tard') + '</button></div>';
+  /* ---------- le carnet de route : une étape ouverte à la fois, les faites repliées en résumé (avec « Modifier »), les suivantes en gris ----------
+     Formule → Jour et créneau → Autres dates (pack, stage, abonnement de plus d'une séance) → Tes infos → C'est réservé */
+  var lignePick = function (p, f) { return e(court(p.d)) + ' · ' + H(p.t) + ' – ' + H(p.t + f.duree); };
+  var multi = function (R) { return !!R && R.reste > 1; };
+  var premier = function (R) { return R ? S.picks[0] : S.pick; };
+  function etapes() {
+    return [{ k: 'formule', t: 'Formule', i: 'formule' }, { k: 'creneau', t: 'Jour et créneau', i: 'creneau' }]
+      .concat(multi(regle()) ? [{ k: 'dates', t: 'Autres dates', i: 'dates' }] : [])
+      .concat([{ k: 'infos', t: 'Tes infos', i: 'user' }, { k: 'fait', t: 'C’est réservé', i: 'fin' }]);
   }
+  /* le résumé d'une étape faite, déjà échappé */
+  function resume(k, f, R) {
+    if (k === 'formule') return f ? e(couvChoisie() ? couvChoisie().nom + ' · inclus' : f.nom + ' · ' + prixTxt(f)) : '';
+    if (k === 'creneau') { var p = premier(R); return p && f ? lignePick(p, f) : ''; }
+    if (k === 'dates') {
+      var n = S.picks.length - 1, reste = R.t === 'abo' ? 0 : Math.max(0, R.reste - S.picks.length);
+      return (n ? '+ ' + n + (n > 1 ? ' autres dates' : ' autre date') : 'Aucune autre date') + (reste ? ' · ' + reste + ' à poser plus tard' : '');
+    }
+    if (k === 'infos') return e([S.v.p + ' ' + S.v.n, S.v.em].filter(function (x) { return x.trim(); }).join(' · '));
+    return '';
+  }
+  /* la barre de validation : fixe en bas sur téléphone, sous l'étape sur ordinateur */
+  var pied = function (b, s, btn) { return '<div class="cn-pied"><div><b>' + b + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</div>' + btn + '</div>'; };
+  var valider = function (txt, ok, plus) { return '<button type="button" class="r-btn" data-a="suite"' + (ok ? '' : ' disabled') + (plus || '') + '>' + ic('chev', 18) + txt + '</button>'; };
 
-  function dessine() {
-    var d = S.data;
-    if (S.etape === 'fait') return fait();
-    var f = formule();
-    if (!offres().length) { page(d.coach, 'Réserver un cours', '<div class="r-card"><p>Aucun cours n’est réservable pour l’instant.</p></div>'); return; }
-    var R = regle(), refus = function (dj) { return refusJour(R, dj); };
-    var dispo = f ? d.jours.filter(function (j) { return heures(j, f).length && !refus(j.d); }) : [];
-    /* aucun jour ni horaire choisi d'office ; un jour ou un horaire devenu incohérent est retiré */
+  /* le choix d'un jour puis d'un horaire : bande de jours ou mois (téléphone), calendrier du mois (ordinateur) */
+  function choixDate(f, R) {
+    var d = S.data, refus = function (dj) { return refusJour(R, dj); }, today = iso(new Date());
+    var dispo = d.jours.filter(function (j) { return heures(j, f).length && !refus(j.d); });
     if (S.jour && !dispo.some(function (j) { return j.d === S.jour; })) S.jour = null;
     if (!R && S.pick && S.pick.d !== S.jour) S.pick = null;
-    var sport = (d.formules[0] && d.formules[0].sport) || '';
-    var sous = 'Coach' + (sport ? ' ' + String(sport).toLowerCase() : '') + ' · ' + d.club;
-    if (S.etape === 'infos' && (R ? S.picks.length : S.pick)) { garde(); return infos(f, sous); }
-    S.etape = 'choisir';
-    var avant = root.querySelector('.bande'), sx = avant ? avant.scrollLeft : 0, sy = window.pageYOffset;
     var de = moisDe(S.w), moisTxt = at(de).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-    var vide = (at(de).getDay() + 6) % 7, cases = '', today = iso(new Date());
+    var vide = (at(de).getDay() + 6) % 7, cases = '';
     for (var v = 0; v < vide; v++) cases += '<span class="dj vide0" aria-hidden="true"></span>';
-    if (f) d.jours.forEach(function (j) {
-      var n = +j.d.slice(8), h = heures(j, f).length, rf = h ? refus(j.d) : '', pk = R && S.picks.some(function (p) { return p.d === j.d; });
-      if (h && !rf) cases += '<button type="button" class="dj' + (pk ? ' pk' : '') + '" data-j="' + j.d + '" aria-pressed="' + (j.d === S.jour) + '" aria-label="' + e(jour(j.d)) + ', ' + h + ' créneaux libres' + (pk ? ', date choisie' : '') + '"><span class="nb">' + n + '</span>' + (pk ? ic('check', 14) : '<span class="pt"></span>') + '</button>';
+    var pris = function (dj) { return R && S.picks.some(function (p, i) { return p.d === dj && i !== S.edit; }); };
+    d.jours.forEach(function (j) {
+      var n = +j.d.slice(8), h = heures(j, f).length, rf = h ? refus(j.d) : '', pk = pris(j.d);
+      if (h && !rf) cases += '<button type="button" class="dj' + (pk ? ' pk' : '') + '" data-j="' + j.d + '" aria-pressed="' + (j.d === S.jour) + '" aria-label="' + e(jour(j.d)) + ', ' + h + ' créneaux libres' + (pk ? ', date déjà choisie' : '') + '"><span class="nb">' + n + '</span>' + (pk ? ic('check', 14) : '<span class="pt"></span>') + '</button>';
       else cases += '<span class="dj off"><span class="nb">' + n + '</span>' + (rf && j.d >= today ? '<small>' + e(rf) + '</small>' : j.libres.length && j.d >= today ? '<small>complet</small>' : '') + '</span>';
     });
-    var strip = !f ? '' : dispo.slice(0, 14).map(function (j) {
-      var n = heures(j, f).length, pk = R && S.picks.some(function (p) { return p.d === j.d; });
+    var strip = dispo.slice(0, 14).map(function (j) {
+      var n = heures(j, f).length, pk = pris(j.d);
       return '<button type="button" class="dj' + (pk ? ' pk' : '') + '" data-j="' + j.d + '" aria-pressed="' + (j.d === S.jour) + '"><span class="dw">' + e(jour(j.d, { weekday: 'short' }).replace('.', '')) + '</span><span class="nb">' + +j.d.slice(8) + '</span><small>' + (pk ? 'choisi' : n + ' libre' + (n > 1 ? 's' : '')) + '</small></button>';
     }).join('');
-    var ouvert = f ? d.jours.filter(function (j) { return j.d === S.jour; })[0] : null, hs = ouvert ? heures(ouvert, f) : [];
+    var ouvert = d.jours.filter(function (j) { return j.d === S.jour; })[0], hs = ouvert ? heures(ouvert, f) : [];
     var grp = [{ l: 'Matin', i: 'sun', s: hs.filter(function (t) { return t < 720; }) }, { l: 'Après-midi', i: 'moon', s: hs.filter(function (t) { return t >= 720; }) }].filter(function (g) { return g.s.length; });
     var slots = grp.map(function (g) {
       return '<p class="gl r-etiquette">' + ic(g.i, 18) + '<span>' + g.l + '</span></p><div class="slots">' + g.s.map(function (t) {
@@ -562,57 +612,36 @@
     }).join('');
     var nav = '<span class="nav"><button type="button" class="r-ib" id="pv" aria-label="Mois précédent"' + (S.w ? '' : ' disabled') + '>' + ic('left', 18) + '</button><button type="button" class="r-ib" id="nx" aria-label="Mois suivant"' + (S.w < 3 ? '' : ' disabled') + '>' + ic('chev', 18) + '</button></span>';
     var cal = '<div class="cal">' + ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'].map(function (x) { return '<span class="dow">' + x + '</span>'; }).join('') + cases + '</div><p class="leg"><span><i></i>créneaux libres</span><span><i class="p"></i>passé ou complet</span></p>';
-    /* la barre du bas guide l'étape : formule, jour, horaire */
-    var nP = S.picks.length, okSuite = R ? nP > 0 : !!S.pick;
-    var bas = R && nP ? '<b>' + plur(nP, 'date') + ' choisie' + (nP > 1 ? 's' : '') + (R.t === 'abo' ? '' : ' sur ' + R.reste) + '</b><small>' + S.picks.slice(0, 3).map(function (p) { return e(court(p.d)) + ' ' + H(p.t); }).join(', ') + (nP > 3 ? '…' : '') + '</small>' : (S.pick && !R ? '<b>' + e(court(S.pick.d)) + ' · ' + H(S.pick.t) + '</b>' : '<b>' + (!f ? 'Choisissez une formule' : !S.jour ? 'Choisissez un jour' : 'Choisissez un horaire') + '</b>') + (f ? '<small>' + (f.dOk ? DUR(f.duree) + ' · ' : '') + e(prixTxt(f)) + '</small>' : '');
-    var choisirF = '<p class="vide-m" role="status">Choisissez d’abord une formule : les jours libres dépendent de sa durée.</p>';
-    var jourCarte = '<section class="r-card" aria-label="Jour">' + head('cal', cap(moisTxt), f ? '<button type="button" class="lien mb" id="tm">' + (S.mois ? 'Prochains jours' : 'Tout le mois') + '</button>' + nav : nav) +
-      (!f ? choisirF : '<div class="mb">' + (S.mois ? cal : (strip ? '<div class="bande" role="group" aria-label="Jours disponibles">' + strip + '</div>' : '<p class="vide-m">Aucun jour libre ce mois-ci.</p>')) + '</div><div class="dk">' + cal + '</div>') + '</section>';
-    var html = entete('Réserver un cours', 'Choisissez votre créneau') + accesBloc() +
-      '<div class="grille' + (filtres(offres()).some(function (x) { return x.m.k === 't'; }) ? ' tabs-on' : '') + '"><div class="col">' + blocFormules() + jourCarte + '</div>' +
-      '<div class="col"><section class="r-card" aria-label="Horaires">' + (R && nP && !S.ajout && S.edit === null ? mesDates(R, f) : head('clock', R && S.edit !== null ? 'Modifier la séance du ' + court(S.picks[S.edit].d) : ouvert ? cap(jour(ouvert.d)) : 'Horaire') + (S.msg ? '<p class="info" role="alert">' + e(S.msg) + '</p>' : '') + (R && (S.ajout || S.edit !== null) ? '<p class="dg" style="margin:0 0 12px">' + (S.edit !== null ? 'Choisis le nouvel horaire. ' : 'Choisis la date suivante. ') + '<button type="button" class="lien" data-a="voir">Revenir à mes dates</button></p>' : '') + (ouvert ? slots : '<p class="vide-m" role="status">' + (!f ? 'Choisissez d’abord une formule, puis un jour.' : !S.jour ? (dispo.length ? 'Choisissez un jour pour voir les horaires.' : 'Aucun créneau libre ce mois-ci : essayez le mois suivant.') : 'Aucun horaire.') + '</p>')) + '</section>' +
-      '<div class="dk">' + recap(f, 'continuer') + '</div></div></div>' +
-      '<div class="bas mb"><div>' + bas + '</div><button type="button" class="r-btn" data-a="suite"' + (okSuite ? '' : ' disabled') + '>' + ic('chev', 18) + 'Continuer</button></div>';
-    page(d.coach, sous, html, true);
-    var nvb = root.querySelector('.bande'); if (nvb) nvb.scrollLeft = sx;
-    window.scrollTo(0, sy);
-    branche(dessine);
-    root.querySelectorAll('.fo[data-f]').forEach(function (b) { b.onclick = function () { if (S.f !== b.dataset.f || S.droitK) { S.f = b.dataset.f; S.jour = null; S.pick = null; S.picks = []; S.ajout = false; S.edit = null; S.msg = ''; } if (S.droitK) { S.droitK = ''; S.v.cv = ''; } dessine(); }; });
-    root.querySelectorAll('[data-incl]').forEach(function (b) { b.onclick = function () { choisitInclus(b.dataset.incl); dessine(); var j = root.querySelector('[aria-label=Jour]'); if (j) j.scrollIntoView({ block: 'start' }); }; });
-    root.querySelectorAll('button[data-fl]').forEach(function (b) { b.onclick = function () { S.fl[b.dataset.fl] = b.dataset.v; S.tout = false; dessine(); }; });
-    root.querySelectorAll('[data-fl-plus]').forEach(function (b) { b.onclick = function () { S.tout = true; dessine(); }; });
-    root.querySelectorAll('select[data-fl]').forEach(function (s) { s.onchange = function () { S.fl[s.dataset.fl] = s.value; S.tout = false; dessine(); var n = document.getElementById(s.id); if (n && n.focus && !matchMedia('(pointer:coarse)').matches) n.focus(); }; });
-    root.querySelectorAll('[data-fl-clear]').forEach(function (b) { b.onclick = function () { S.fl = { t: '', j: '', d: '', s: '', sp: '' }; S.tout = false; dessine(); }; });
-    ['pv'].forEach(function (i) { var x = document.getElementById(i); if (x) x.onclick = function () { S.w--; charge(); }; });
-    var nx = document.getElementById('nx'); if (nx) nx.onclick = function () { S.w++; charge(); };
-    var tm = document.getElementById('tm'); if (tm) tm.onclick = function () { S.mois = !S.mois; dessine(); };
-    root.querySelectorAll('button.dj').forEach(function (b) { b.onclick = function () { S.jour = b.dataset.j; if (!R) S.pick = null; dessine(); }; });
-    root.querySelectorAll('.slot').forEach(function (b) { b.onclick = function () {
-      var np = { d: b.dataset.d, t: +b.dataset.t };
-      if (!R) { S.pick = np; dessine(); return; }
-      /* sélection multiple : remplacer la date en cours de modification, sinon ajouter (ou retirer si on retouche la même) */
-      var deja = S.picks.findIndex(function (p) { return p.d === np.d && p.t === np.t; });
-      if (S.edit !== null) S.picks[S.edit] = np;
-      else if (deja >= 0) S.picks.splice(deja, 1);
-      else if (!plein(R)) S.picks.push(np);
-      S.edit = null; S.ajout = false; S.msg = ''; triPicks(); dessine();
-      var h = root.querySelector('[aria-label=Horaires]'); if (h && matchMedia('(max-width:899px)').matches) h.scrollIntoView({ block: 'start' });
-    }; });
-    root.querySelectorAll('[data-a=ajout]').forEach(function (b) { b.onclick = function () { S.ajout = true; S.edit = null; S.jour = null; dessine(); var j = root.querySelector('[aria-label=Jour]'); if (j) j.scrollIntoView({ block: 'start' }); }; });
-    root.querySelectorAll('[data-a=voir]').forEach(function (b) { b.onclick = function () { S.ajout = false; S.edit = null; dessine(); }; });
-    root.querySelectorAll('[data-ed]').forEach(function (b) { b.onclick = function () { S.edit = +b.dataset.ed; S.ajout = false; S.jour = S.picks[S.edit].d; dessine(); }; });
-    root.querySelectorAll('[data-rm]').forEach(function (b) { b.onclick = function () { S.picks.splice(+b.dataset.rm, 1); S.edit = null; S.msg = ''; dessine(); }; });
-    root.querySelectorAll('[data-a=suite]').forEach(function (b) { b.onclick = function () { if (R ? !S.picks.length : !S.pick) return; S.etape = 'infos'; S.msg = ''; dessine(); window.scrollTo(0, 0); }; });
+    var jourCarte = '<section class="r-card" aria-label="Jour">' + head('cal', cap(moisTxt), '<button type="button" class="lien mb" id="tm">' + (S.mois ? 'Prochains jours' : 'Tout le mois') + '</button>' + nav) +
+      '<div class="mb">' + (S.mois ? cal : strip ? '<div class="bande" role="group" aria-label="Jours disponibles">' + strip + '</div>' : '<p class="vide-m">Aucun jour libre ce mois-ci.</p>') + '</div><div class="dk">' + cal + '</div></section>';
+    var enDates = S.etape === 'dates', titreH = enDates && S.edit !== null ? 'Modifier la séance du ' + court(S.picks[S.edit].d) : ouvert ? cap(jour(ouvert.d)) : 'Horaire';
+    var retour = enDates ? '<p class="dg" style="margin:0 0 12px">' + (S.edit !== null ? 'Choisis le nouveau jour et le nouvel horaire. ' : 'Choisis la date suivante. ') + '<button type="button" class="lien" data-a="voir">Revenir à mes dates</button></p>' : '';
+    return '<div class="cn-2">' + jourCarte + '<section class="r-card" aria-label="Horaires">' + head('clock', titreH) + (S.msg ? '<p class="info" role="alert">' + e(S.msg) + '</p>' : '') + retour +
+      (ouvert ? slots : '<p class="vide-m" role="status">' + (dispo.length ? 'Choisis un jour pour voir les horaires.' : 'Aucun créneau libre ce mois-ci : essaie le mois suivant.') + '</p>') + '</section></div>';
   }
 
-  function infos(f, sous) {
-    var d = S.data, R = regle(), p = R ? S.picks[0] : S.pick, v = S.v, fc = ficheChoisie(), nP = S.picks.length;
+  /* l'étape « Autres dates » : la jauge, la liste (modifier, retirer), puis ajouter une date ou la poser plus tard */
+  function mesDates(R, f) {
+    var n = S.picks.length, reste = R.t === 'abo' ? 0 : Math.max(0, R.reste - n);
+    var cpt = R.t === 'abo' ? plur(n, 'semaine') + ' posée' + (n > 1 ? 's' : '') + ', une séance par semaine' : n + ' sur ' + R.reste + ' séance' + (R.reste > 1 ? 's' : '') + ' posée' + (n > 1 ? 's' : '') + (reste ? ' · ' + reste + ' à programmer plus tard si tu veux' : '');
+    var fen = R.t === 'stage' ? (function () { var d0 = R.fenetre ? R.fenetre.du : S.picks.map(function (p) { return p.d; }).sort()[0]; return d0 ? '<p class="dg">Fenêtre du stage : du ' + e(court(d0)) + ' au ' + e(court(plusJ(d0, 6))) + ', premier jour compris.</p>' : ''; })() : '';
+    var jg = R.t === 'abo' ? '' : '<span class="jg cn-jg" aria-hidden="true"><i style="width:' + Math.round(Math.min(1, n / R.reste) * 100) + '%"></i></span>';
+    return '<section class="r-card" aria-label="Mes dates">' + head('cal', n > 1 ? 'Mes ' + n + ' dates' : 'Ma date') + (S.msg ? '<p class="info" role="alert">' + e(S.msg) + '</p>' : '') + jg +
+      '<ul class="chx" aria-label="Dates choisies">' + S.picks.map(function (p, i) {
+        return '<li><span><b>' + e(court(p.d)) + '</b><small>' + H(p.t) + ' – ' + H(p.t + f.duree) + '</small></span><span class="cha"><button type="button" class="r-btn r-btn--sec r-btn--sm" data-ed="' + i + '" aria-label="Modifier la date du ' + e(jour(p.d)) + '">' + ic('edit', 16) + 'Modifier</button><button type="button" class="r-ib" data-rm="' + i + '" aria-label="Retirer la date du ' + e(jour(p.d)) + '">' + ic('x', 18) + '</button></span></li>';
+      }).join('') + '</ul><p class="cmpt" style="margin:12px 0 0">' + e(cpt) + '</p>' + fen + '</section>' +
+      (plein(R) ? '' : '<div class="choix">' +
+        '<button type="button" class="ch" data-a="ajout"><span class="cn-pt">' + ic('plus', 22) + '</span><span><b>Ajouter une autre date</b><small>' + (reste ? 'Encore ' + reste + ' séance' + (reste > 1 ? 's' : '') + ' à poser' : 'Une séance par semaine, au jour de ton choix') + '</small></span>' + ic('chev', 18) + '</button>' +
+        '<button type="button" class="ch" data-a="suite"><span class="cn-pt">' + ic('clock', 22) + '</span><span><b>Je poserai les autres dates plus tard</b><small>Tu les poseras en revenant sur cette page, connecté(e) à ton compte</small></span>' + ic('chev', 18) + '</button></div>');
+  }
+
+  /* l'étape « Tes infos » : le formulaire ; le bouton « Réserver » est dans la barre de validation (form="f") */
+  function formulaire(f, R) {
+    var d = S.data, v = S.v, fc = ficheChoisie(), nP = S.picks.length;
     /* élève connecté : nom, téléphone et e-mail préremplis depuis sa fiche et son compte (adresse vérifiée, non modifiable ici) */
     if (moiOk()) { if (fc && S.prefill !== fc.id) { var np = fc.nom.split(' '); v.p = np[0] || ''; v.n = np.slice(1).join(' '); if (fc.tel) v.t = fc.tel; S.prefill = fc.id; } v.em = CPm().email; }
     var seg = function (id, lab, data, opts, cur) { return '<div class="r-field w"><span class="lbl" id="' + id + '">' + lab + '<small>facultatif</small></span><div class="r-tabs r-tabs--full" role="group" aria-labelledby="' + id + '">' + opts.map(function (x) { return '<button type="button" data-' + data + '="' + x[0] + '" aria-pressed="' + (cur === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>'; };
-    var rm = R ? '<div class="r-card mb" aria-label="Dates choisies"><div class="rcm" style="padding:0 0 10px"><div><b>' + (nP > 1 ? nP + ' séances' : '1 séance') + '</b><small>' + e(couvChoisie() ? couvChoisie().nom : f.nom) + (f.dOk ? ' · ' + DUR(f.duree) : '') + ' · ' + e(prixTxt(f)) + '</small></div><button type="button" class="r-btn r-btn--sec r-btn--sm" data-a="change">' + ic('edit', 18) + 'Changer</button></div><ul class="ach" style="margin:0">' + S.picks.map(function (x) { return '<li>' + lignePick(x, f) + '</li>'; }).join('') + '</ul></div>'
-      : '<div class="r-card rcm mb"><div><b>' + e(court(p.d)) + ' · ' + H(p.t) + '</b><small>' + e(f.nom) + (f.dOk ? ' · ' + DUR(f.duree) : '') + ' · ' + e(prixTxt(f)) + '</small></div><button type="button" class="r-btn r-btn--sec r-btn--sm" data-a="change">' + ic('edit', 18) + 'Changer</button></div>';
-    var form = '<form class="r-card" id="f" novalidate>' + head('user', 'Vos informations', '', 'dk') + '<div class="fm">' +
+    return accesBloc() + '<form class="r-card" id="f" novalidate aria-label="Tes informations"><div class="fm">' +
       '<div class="r-field"><label for="p">Prénom</label><input class="r-input" id="p" required autocomplete="given-name" value="' + e(v.p) + '"></div>' +
       '<div class="r-field"><label for="n">Nom</label><input class="r-input" id="n" required autocomplete="family-name" value="' + e(v.n) + '"></div>' +
       '<div class="r-field w"><label for="t">Téléphone</label><input class="r-input" id="t" required type="tel" autocomplete="tel" value="' + e(v.t) + '"></div>' +
@@ -624,79 +653,162 @@
       seg('cvl', 'Déjà client ?', 'cv', [['abo', 'Je suis abonné(e)'], ['pack', 'J’ai un pack en cours']], v.cv).replace('</div></div>', '</div>' + (v.cv ? '<p class="dg">' + (v.cv === 'abo' ? 'La séance est rattachée à ton abonnement : rien à régler en plus.' : 'La séance est décomptée de ton pack : rien à régler en plus.') + ' ' + e(d.coach) + ' le vérifie.</p>' : '<p class="dg">Connecte-toi avec ton compte client : ton abonnement ou ton pack est reconnu et proposé directement.</p>') + '</div>')) +
       '<div class="pot" aria-hidden="true"><label for="site">Site</label><input id="site" tabindex="-1" autocomplete="off"></div>' +
       '<label class="chk w"><input type="checkbox" class="r-check" id="ac" required><span>J’accepte que ' + e(d.coach) + ' conserve ces informations pour organiser mes cours. Je peux demander leur suppression à tout moment.</span></label>' +
-      '<div class="w"><button class="r-btn r-btn--full" id="go" type="submit">' + ic('check', 18) + (R && nP > 1 ? 'Réserver mes ' + nP + ' séances' : 'Réserver mon cours') + '</button></div><p class="err w" id="er" role="alert"></p></div></form>';
-    var corps = titre('Étape 4 sur 4', 'Vos informations') + '<ol class="steps" aria-label="Étapes">' + ['Formule', 'Jour', 'Horaire', 'Vos infos'].map(function (x, i) { return '<li class="' + (i < 3 ? 'ok' : 'on') + '"' + (i === 3 ? ' aria-current="step"' : '') + '>' + (i < 3 ? ic('check', 14) : '4 ·') + ' ' + x + '</li>'; }).join('') + '</ol>' +
-      '<div class="grille"><div class="col">' + accesBloc() + rm + form + '</div><div class="col dk">' + recap(f, 'infos') + '</div></div>';
-    page(d.coach, sous, corps);
-    branche(function () { garde(); infos(f, sous); });
-    root.querySelectorAll('[data-a=change]').forEach(function (b) { b.onclick = function () { garde(); S.etape = 'choisir'; dessine(); window.scrollTo(0, 0); }; });
-    root.querySelectorAll('[data-cv]').forEach(function (b) { b.onclick = function () { garde(); S.v.cv = S.v.cv === b.dataset.cv ? '' : b.dataset.cv; infos(f, sous); }; });
-    root.querySelectorAll('[data-niv]').forEach(function (b) { b.onclick = function () { garde(); S.v.niv = S.v.niv === b.dataset.niv ? '' : b.dataset.niv; infos(f, sous); }; });
+      '<p class="note w" style="margin:0">' + ic('shield', 16) + '<span>Annulation gratuite jusqu’à 24 h avant' + (nP > 1 ? ' chaque séance' : '') + '.</span></p>' +
+      '<p class="err w" id="er" role="alert"></p></div></form>';
+  }
+
+  function dessine() {
+    var d = S.data;
+    if (!offres().length) { page(d.coach, 'Réserver un cours', '<div class="r-card"><p>Aucun cours n’est réservable pour l’instant.</p></div>'); return; }
+    if (document.getElementById('f')) garde();
+    var f = formule(), R = regle(), L = etapes(), ks = L.map(function (x) { return x.k; });
+    /* une étape n'est ouverte que si les précédentes sont faites */
+    if (S.etape === 'fait' && !S.conf) S.etape = 'formule';
+    if (S.etape !== 'fait') {
+      if (ks.indexOf(S.etape) < 0) S.etape = S.etape === 'dates' ? 'infos' : 'formule';
+      if (S.etape !== 'formule' && !f) S.etape = 'formule';
+      if ((S.etape === 'dates' || S.etape === 'infos') && !premier(R)) S.etape = 'creneau';
+    }
+    var cur = ks.indexOf(S.etape), M = L.length, et = S.etape, html = '', nP = S.picks.length;
+    var sport = (d.formules[0] && d.formules[0].sport) || '', sous = 'Coach' + (sport ? ' ' + String(sport).toLowerCase() : '') + ' · ' + d.club;
+    var avant = root.querySelector('.bande'), sx = avant ? avant.scrollLeft : 0, sy = window.pageYOffset, change = S.vu !== et;
+    if (et === 'formule') {
+      html = accesBloc() + blocFormules() + pied(f ? e(f.nom) : 'Choisis une formule', f ? (f.dOk ? DUR(f.duree) + ' · ' : '') + e(prixTxt(f)) : 'Elle fixe la durée et le prix', valider('Valider', !!f));
+    } else if (et === 'creneau') {
+      /* la première date : on la remplace (index 0) tant qu'on reste sur cette étape */
+      if (R) { S.edit = nP ? 0 : null; S.ajout = false; if (!S.jour && nP) S.jour = S.picks[0].d; } else if (!S.jour && S.pick) S.jour = S.pick.d;
+      html = choixDate(f, R);
+      var p0 = premier(R);
+      html += pied(p0 ? lignePick(p0, f) : S.jour ? 'Choisis un horaire' : 'Choisis un jour', e(f.nom) + (f.dOk ? ' · ' + DUR(f.duree) : ''), valider('Valider', !!p0));
+    } else if (et === 'dates') {
+      if (S.edit === null && !S.ajout) S.jour = null;
+      html = (S.ajout || S.edit !== null ? choixDate(f, R) : mesDates(R, f)) +
+        pied(plur(nP, 'date') + ' choisie' + (nP > 1 ? 's' : '') + (R.t === 'abo' ? '' : ' sur ' + R.reste), e(couvChoisie() ? couvChoisie().nom : f.nom), valider('Continuer', true));
+    } else if (et === 'infos') {
+      html = formulaire(f, R) + pied(R && nP > 1 ? nP + ' séances' : lignePick(premier(R), f), e(couvChoisie() ? couvChoisie().nom : f.nom) + ' · ' + e(prixTxt(f)),
+        '<button class="r-btn" id="go" type="submit" form="f">' + ic('check', 18) + (R && nP > 1 ? 'Réserver mes ' + nP + ' séances' : 'Réserver') + '</button>');
+    } else html = faitCorps();
+    var fond = '<li class="cn-fond" aria-hidden="true" style="grid-row:1/' + (M + 2) + '"></li>';
+    var lis = L.map(function (x, i) {
+      var st = i < cur ? 'fait' : i === cur ? 'on' : 'avenir', rs = st === 'fait' ? resume(x.k, f, R) : '';
+      return '<li class="cn ' + st + (x.k === 'dates' ? ' opt' : '') + (x.k === 'fait' ? ' fin-cn' : '') + '"' + (st === 'on' ? ' aria-current="step"' : '') + '>' +
+        '<div class="cn-ligne" style="grid-row:' + (i + 1) + '"><span class="cn-pt">' + ic(st === 'fait' ? 'check' : x.i, 22) + '</span><span class="cn-tx"><span class="cn-et">Étape ' + (i + 1) + (st === 'on' ? ' sur ' + M : st === 'fait' ? ' · faite' : '') + '</span><b>' + x.t + '</b>' + (rs ? '<small>' + rs + '</small>' : '') + '</span>' +
+        (st === 'fait' && et !== 'fait' ? '<button type="button" class="lien" data-go="' + x.k + '" aria-label="Modifier : ' + x.t + '">Modifier</button>' : '') + '</div>' +
+        (st === 'on' ? '<div class="cn-corps" style="grid-row:1/' + (M + 2) + '"><div class="cn-tete"><span class="cn-pt">' + ic(x.i, 30) + '</span><span><span class="r-surtitre">Étape ' + (i + 1) + ' sur ' + M + '</span><h2>' + x.t + '</h2></span></div>' + html + '</div>' : '') + '</li>';
+    }).join('');
+    page(d.coach, sous, titre('Réserver un cours', et === 'fait' ? 'Tout est prêt' : 'En ' + M + ' étapes') + '<ol class="carnet" style="--n:' + M + '" aria-label="Étapes de la réservation">' + fond + lis + '</ol>', et !== 'fait');
+    S.vu = et;
+    var nvb = root.querySelector('.bande'); if (nvb && !change) nvb.scrollLeft = sx;
+    if (!change) window.scrollTo(0, sy);
+    else { var a = root.querySelector('.cn.on'); if (a && cur > 0 && matchMedia('(max-width:899px)').matches) { var hd = root.querySelector('.top'); window.scrollTo(0, a.getBoundingClientRect().top + window.pageYOffset - (hd ? hd.offsetHeight : 0) - 12); } else window.scrollTo(0, 0); }
+    lie(f, R);
+  }
+
+  /* les réactions de l'étape ouverte (les éléments absents sont simplement ignorés) */
+  function lie(f, R) {
+    var tous = function (s, fn) { root.querySelectorAll(s).forEach(fn); };
+    branche(dessine);
+    tous('[data-go]', function (b) { b.onclick = function () { S.etape = b.dataset.go; S.msg = ''; S.edit = null; S.ajout = false; dessine(); }; });
+    /* formule */
+    tous('.fo[data-f]', function (b) { b.onclick = function () { if (S.f !== b.dataset.f || S.droitK) { S.f = b.dataset.f; S.jour = null; S.pick = null; S.picks = []; S.ajout = false; S.edit = null; S.msg = ''; } if (S.droitK) { S.droitK = ''; S.v.cv = ''; } dessine(); }; });
+    tous('[data-incl]', function (b) { b.onclick = function () { choisitInclus(b.dataset.incl); S.etape = 'creneau'; dessine(); }; });
+    tous('button[data-fl]', function (b) { b.onclick = function () { S.fl[b.dataset.fl] = b.dataset.v; S.tout = false; dessine(); }; });
+    tous('[data-fl-plus]', function (b) { b.onclick = function () { S.tout = true; dessine(); }; });
+    tous('select[data-fl]', function (s) { s.onchange = function () { S.fl[s.dataset.fl] = s.value; S.tout = false; dessine(); var n = document.getElementById(s.id); if (n && n.focus && !matchMedia('(pointer:coarse)').matches) n.focus(); }; });
+    tous('[data-fl-clear]', function (b) { b.onclick = function () { S.fl = { t: '', j: '', d: '', s: '', sp: '' }; S.tout = false; dessine(); }; });
+    /* jour et horaire */
+    var pv = document.getElementById('pv'); if (pv) pv.onclick = function () { S.w--; charge(); };
+    var nx = document.getElementById('nx'); if (nx) nx.onclick = function () { S.w++; charge(); };
+    var tm = document.getElementById('tm'); if (tm) tm.onclick = function () { S.mois = !S.mois; dessine(); };
+    tous('button.dj', function (b) { b.onclick = function () { S.jour = b.dataset.j; if (!R) S.pick = null; dessine(); }; });
+    tous('.slot', function (b) { b.onclick = function () {
+      var np = { d: b.dataset.d, t: +b.dataset.t };
+      S.msg = '';
+      if (!R) { S.pick = np; dessine(); return; }
+      if (S.etape === 'creneau') { if (S.picks.length) S.picks[0] = np; else S.picks.push(np); dessine(); return; }
+      /* autres dates : remplacer la date en cours de modification, sinon ajouter (ou retirer si on retouche la même) */
+      var deja = S.picks.findIndex(function (p) { return p.d === np.d && p.t === np.t; });
+      if (S.edit !== null) S.picks[S.edit] = np;
+      else if (deja >= 0) S.picks.splice(deja, 1);
+      else if (!plein(R)) S.picks.push(np);
+      S.edit = null; S.ajout = false; triPicks(); dessine();
+    }; });
+    /* autres dates */
+    tous('[data-a=ajout]', function (b) { b.onclick = function () { S.ajout = true; S.edit = null; S.jour = null; S.msg = ''; dessine(); }; });
+    tous('[data-a=voir]', function (b) { b.onclick = function () { S.ajout = false; S.edit = null; dessine(); }; });
+    tous('[data-ed]', function (b) { b.onclick = function () { S.edit = +b.dataset.ed; S.ajout = false; S.msg = ''; S.jour = S.picks[S.edit].d; dessine(); }; });
+    tous('[data-rm]', function (b) { b.onclick = function () { S.picks.splice(+b.dataset.rm, 1); S.edit = null; S.msg = ''; if (!S.picks.length) S.etape = 'creneau'; dessine(); }; });
+    /* valider l'étape */
+    tous('[data-a=suite]', function (b) { b.onclick = function () {
+      S.msg = '';
+      if (S.etape === 'formule') { if (!f) return; S.etape = 'creneau'; }
+      else if (S.etape === 'creneau') { if (!premier(R)) return; S.edit = null; if (R) triPicks(); S.etape = multi(R) ? 'dates' : 'infos'; }
+      else if (S.etape === 'dates') { S.edit = null; S.ajout = false; S.etape = 'infos'; }
+      dessine();
+    }; });
+    /* tes infos */
+    tous('[data-cv]', function (b) { b.onclick = function () { garde(); S.v.cv = S.v.cv === b.dataset.cv ? '' : b.dataset.cv; dessine(); }; });
+    tous('[data-niv]', function (b) { b.onclick = function () { garde(); S.v.niv = S.v.niv === b.dataset.niv ? '' : b.dataset.niv; dessine(); }; });
     var fm = document.getElementById('f');
-    fm.onsubmit = function (x) {
+    if (fm) fm.onsubmit = function (x) {
       x.preventDefault();
       garde();
-      if (fichesMoi().length > 1 && !S.fiche) { document.getElementById('er').textContent = 'Choisis pour qui tu réserves.'; return; }
+      var er = document.getElementById('er');
+      if (fichesMoi().length > 1 && !S.fiche) { er.textContent = 'Choisis pour qui tu réserves.'; return; }
       if (!fm.checkValidity()) { fm.reportValidity(); return; }
-      var bt = document.getElementById('go'), val = function (i) { return document.getElementById(i).value; };
+      var bt = document.getElementById('go'), val = function (i) { return document.getElementById(i).value; }, p = premier(R);
       bt.disabled = true;
       if (R) return post('/api/public/resa/reserver-plusieurs', { c: c, k: k, fiche: moiOk() ? S.fiche : '', creneaux: S.picks, droit: S.droitK, formule: f.id, type: f.t, prenom: val('p'), nom: val('n'), tel: val('t'), email: val('em'), objectif: val('o'), niveau: S.v.niv, site: val('site'), accord: document.getElementById('ac').checked })
-        .then(function (r) { S.conf = { r: r, f: f, multi: true }; S.etape = 'fait'; dessine(); window.scrollTo(0, 0); })
+        .then(function (r) { S.conf = { r: r, f: f, multi: true }; S.etape = 'fait'; dessine(); })
         .catch(function (z) {
           bt.disabled = false;
-          /* un créneau vient d'être pris : on le dit, on le retire, les autres choix restent à l'écran */
-          if (z.pris && z.pris.length) { S.picks = S.picks.filter(function (x) { return !z.pris.some(function (y) { return y.d === x.d && +y.t === +x.t; }); }); S.msg = z.message; S.etape = 'choisir'; S.ajout = !!S.picks.length; S.jour = null; charge(); window.scrollTo(0, 0); return; }
-          document.getElementById('er').textContent = z.message;
+          /* un créneau vient d'être pris : on le dit, on le retire, les autres choix restent */
+          if (z.pris && z.pris.length) { S.picks = S.picks.filter(function (y) { return !z.pris.some(function (w) { return w.d === y.d && +w.t === +y.t; }); }); S.msg = z.message; S.edit = null; S.ajout = false; S.jour = null; S.etape = S.picks.length && multi(R) ? 'dates' : 'creneau'; charge(); return; }
+          er.textContent = z.message;
         });
       post('/api/public/resa/reserver', { c: c, k: k, fiche: moiOk() ? S.fiche : '', d: p.d, t: p.t, formule: f.id, type: f.t, couvert: S.v.cv, partenaires: S.v.pa, prenom: val('p'), nom: val('n'), tel: val('t'), email: val('em'), objectif: val('o'), niveau: S.v.niv, site: val('site'), accord: document.getElementById('ac').checked })
-        .then(function (r) { S.conf = { r: r, f: f, p: p }; S.etape = 'fait'; dessine(); window.scrollTo(0, 0); })
-        .catch(function (z) { bt.disabled = false; document.getElementById('er').textContent = z.message; });
+        .then(function (r) { S.conf = { r: r, f: f, p: p }; S.etape = 'fait'; dessine(); })
+        .catch(function (z) { bt.disabled = false; er.textContent = z.message; });
     };
+    /* c'est réservé */
+    var ag = document.getElementById('ag'); if (ag) ag.onclick = function () { this.href = URL.createObjectURL(new Blob([S.conf.multi ? icsPlus(S.conf) : ics(S.conf)], { type: 'text/calendar' })); };
+    var enc = document.getElementById('enc'); if (enc) enc.onclick = function () { S.etape = 'formule'; S.pick = null; S.picks = []; S.droitK = ''; S.v.cv = ''; S.f = null; S.jour = null; S.conf = null; S.v.o = ''; if (window.ComptePublic && window.ComptePublic.recharge) window.ComptePublic.recharge(); charge(); };
   }
 
   function icsPlus(co) {
-    var f = co.f, dt = function (d, t) { return d.replace(/-/g, '') + 'T' + String(Math.floor(t / 60)).padStart(2, '0') + String(t % 60).padStart(2, '0') + '00'; }, l = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Dojo//reservation//FR'];
+    var dt = function (d, t) { return d.replace(/-/g, '') + 'T' + String(Math.floor(t / 60)).padStart(2, '0') + String(t % 60).padStart(2, '0') + '00'; }, l = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Dojo//reservation//FR'];
     co.r.cours.forEach(function (x) { l.push('BEGIN:VEVENT', 'UID:' + x.id + '@dojo', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART:' + dt(x.d, x.t), 'DTEND:' + dt(x.d, x.t + co.r.duree), 'SUMMARY:' + (co.r.nom + ' avec ' + co.r.coach).replace(/[,;\n]/g, ' '), 'LOCATION:' + String(S.data.club).replace(/[,;\n]/g, ' '), 'END:VEVENT'); });
     return l.concat('END:VCALENDAR').join('\r\n');
-  }
-  function faitPlus() {
-    var d = S.data, co = S.conf, r = co.r, l = r.cours, n = l.length, sport = (d.formules[0] && d.formules[0].sport) || '';
-    page(d.coach, 'Coach' + (sport ? ' ' + String(sport).toLowerCase() : '') + ' · ' + d.club,
-      '<div class="fin"><div class="ok">' + ic('check', 40) + '</div>' +
-      '<div><h2 style="margin:0;font:400 32px/1.05 var(--f-display);text-transform:uppercase">' + (n > 1 ? n + ' séances réservées' : 'C’est réservé') + '</h2><p class="tx">Un e-mail de confirmation par séance est parti à ' + e(r.mail) + '. ' + e(d.coach) + ' est prévenu.</p></div>' +
-      '<section class="r-card cc"><p class="r-etiquette" style="color:var(--c-muted)">' + e(r.nom) + ' · ' + e(r.dur) + '</p><ul class="chx" aria-label="Séances réservées">' + l.map(function (x) {
-        return '<li><span><b>' + e(cap(jour(x.d))) + '</b><small>' + H(x.t) + ' – ' + H(x.t + r.duree) + '</small></span><span class="cha"><a class="r-btn r-btn--sec r-btn--sm" href="' + e(x.annuler) + '" aria-label="Annuler la séance du ' + e(jour(x.d)) + '">' + ic('x', 16) + 'Annuler</a></span></li>';
-      }).join('') + '</ul>' +
-      '<p class="li">' + ic('pin', 18) + '<span>' + e(d.club) + '</span></p><hr class="hr" style="margin:4px 0">' +
-      '<p class="tot"><span>' + (r.couvert ? (r.couvert === 'abo' ? 'Rattaché à ton abonnement' : 'Décompté de ton pack') : 'À régler avec ' + e(d.coach)) + '</span><b>' + e(r.couvert ? 'Inclus' : co.f.pn + (co.f.un ? ' ' + co.f.un : '')) + '</b></p></section>' +
-      '<div class="btn-b"><a class="r-btn r-btn--full" id="ag" download="cours.ics" href="#">' + ic('cal', 18) + (n > 1 ? 'Ajouter les ' + n + ' séances à mon agenda' : 'Ajouter à mon agenda') + '</a>' +
-      '<button type="button" class="r-btn r-btn--sec r-btn--full" id="enc">' + ic('plus', 18) + 'Réserver un autre cours</button><p class="ann">Annulation gratuite jusqu’à 24 h avant chaque séance.</p></div></div>');
-    document.getElementById('ag').onclick = function () { this.href = URL.createObjectURL(new Blob([icsPlus(co)], { type: 'text/calendar' })); };
-    document.getElementById('enc').onclick = function () { S.etape = 'choisir'; S.pick = null; S.picks = []; S.droitK = ''; S.v.cv = ''; S.f = null; S.conf = null; S.v.o = ''; if (window.ComptePublic && window.ComptePublic.recharge) window.ComptePublic.recharge(); charge(); window.scrollTo(0, 0); };
   }
   function ics(co) {
     var p = co.p, f = co.f, dt = function (t) { return p.d.replace(/-/g, '') + 'T' + String(Math.floor(t / 60)).padStart(2, '0') + String(t % 60).padStart(2, '0') + '00'; };
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Dojo//reservation//FR', 'BEGIN:VEVENT', 'UID:' + co.r.id + '@dojo', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART:' + dt(p.t), 'DTEND:' + dt(p.t + f.duree),
       'SUMMARY:' + (f.nom + ' avec ' + co.r.coach).replace(/[,;\n]/g, ' '), 'LOCATION:' + String(S.data.club).replace(/[,;\n]/g, ' '), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   }
-
-  function fait() {
-    if (S.conf && S.conf.multi) return faitPlus();
-    var d = S.data, co = S.conf, r = co.r, f = co.f, p = co.p, lim = new Date(at(p.d).setHours(0, p.t, 0, 0) - 864e5);
+  /* la dernière étape du carnet : la confirmation, l'agenda, l'annulation */
+  function faitCorps() {
+    var d = S.data, co = S.conf, r = co.r, f = co.f;
+    if (co.multi) {
+      var l = r.cours, n = l.length;
+      return '<div class="fin"><p class="tx">' + (n > 1 ? '<b>' + n + ' séances réservées.</b> Un e-mail de confirmation par séance est parti à ' : 'Un e-mail de confirmation est parti à ') + e(r.mail) + '. ' + e(d.coach) + ' est prévenu.</p>' +
+        '<section class="r-card cc"><p class="r-etiquette" style="color:var(--c-muted)">' + e(r.nom) + ' · ' + e(r.dur) + '</p><ul class="chx" aria-label="Séances réservées">' + l.map(function (x) {
+          return '<li><span><b>' + e(cap(jour(x.d))) + '</b><small>' + H(x.t) + ' – ' + H(x.t + r.duree) + '</small></span><span class="cha"><a class="r-btn r-btn--sec r-btn--sm" href="' + e(x.annuler) + '" aria-label="Annuler la séance du ' + e(jour(x.d)) + '">' + ic('x', 16) + 'Annuler</a></span></li>';
+        }).join('') + '</ul>' +
+        '<p class="li">' + ic('pin', 18) + '<span>' + e(d.club) + '</span></p><hr class="hr" style="margin:4px 0">' +
+        '<p class="tot"><span>' + (r.couvert ? (r.couvert === 'abo' ? 'Rattaché à ton abonnement' : 'Décompté de ton pack') : 'À régler avec ' + e(d.coach)) + '</span><b>' + e(r.couvert ? 'Inclus' : f.pn + (f.un ? ' ' + f.un : '')) + '</b></p></section>' +
+        '<div class="btn-b"><a class="r-btn r-btn--full" id="ag" download="cours.ics" href="#">' + ic('cal', 18) + (n > 1 ? 'Ajouter les ' + n + ' séances à mon agenda' : 'Ajouter à mon agenda') + '</a>' +
+        '<button type="button" class="r-btn r-btn--sec r-btn--full" id="enc">' + ic('plus', 18) + 'Réserver un autre cours</button><p class="ann">Annulation gratuite jusqu’à 24 h avant chaque séance.</p></div></div>';
+    }
+    var p = co.p, lim = new Date(at(p.d).setHours(0, p.t, 0, 0) - 864e5);
     var limTxt = lim.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }) + ' à ' + H(lim.getHours() * 60 + lim.getMinutes());
-    var sport = (d.formules[0] && d.formules[0].sport) || '';
-    page(d.coach, 'Coach' + (sport ? ' ' + String(sport).toLowerCase() : '') + ' · ' + d.club,
-      '<div class="fin"><div class="ok">' + ic('check', 40) + '</div>' +
-      '<div><h2 style="margin:0;font:400 32px/1.05 var(--f-display);text-transform:uppercase">C’est réservé</h2><p class="tx">Un e-mail de confirmation est parti à ' + e(r.mail) + '. ' + e(d.coach) + ' est prévenu.</p></div>' +
-      '<section class="r-card cc"><p class="r-etiquette" style="color:var(--c-muted)">Votre cours</p><p class="jr">' + e(jour(r.d)) + '</p>' +
+    return '<div class="fin"><p class="tx">Un e-mail de confirmation est parti à ' + e(r.mail) + '. ' + e(d.coach) + ' est prévenu.</p>' +
+      '<section class="r-card cc"><p class="r-etiquette" style="color:var(--c-muted)">Ton cours</p><p class="jr">' + e(jour(r.d)) + '</p>' +
       '<p class="li">' + ic('clock', 18) + '<span>' + H(p.t) + ' – ' + H(p.t + f.duree) + ' · ' + e(String(f.nom).toLowerCase()) + '</span></p>' +
       '<p class="li">' + ic('pin', 18) + '<span>' + e(d.club) + '</span></p><hr class="hr" style="margin:4px 0">' +
       '<p class="tot"><span>' + (r.couvert ? (r.couvert === 'abo' ? 'Rattaché à ton abonnement' : 'Décompté de ton pack') : 'À régler sur place') + '</span><b>' + e(r.couvert ? 'Inclus' : f.pn + (f.un ? ' ' + f.un : '')) + '</b></p></section>' +
       '<div class="btn-b"><a class="r-btn r-btn--full" id="ag" download="cours.ics" href="#">' + ic('cal', 18) + 'Ajouter à mon agenda</a>' +
       '<button type="button" class="r-btn r-btn--sec r-btn--full" id="enc">' + ic('plus', 18) + 'Réserver un autre cours</button>' +
-      '<div><a class="r-btn r-btn--sec r-btn--full" href="' + e(r.annuler) + '">' + ic('x', 18) + 'Annuler mon cours</a><p class="ann">Annulation gratuite jusqu’au ' + e(limTxt) + '.</p></div></div></div>');
-    document.getElementById('ag').onclick = function () { this.href = URL.createObjectURL(new Blob([ics(co)], { type: 'text/calendar' })); };
-    document.getElementById('enc').onclick = function () { S.etape = 'choisir'; S.pick = null; S.conf = null; S.v.o = ''; charge(); window.scrollTo(0, 0); };
+      '<div><a class="r-btn r-btn--sec r-btn--full" href="' + e(r.annuler) + '">' + ic('x', 18) + 'Annuler mon cours</a><p class="ann">Annulation gratuite jusqu’au ' + e(limTxt) + '.</p></div></div></div>';
   }
   /* /r/<club>/<clé> : l'adresse d'origine, qui marche toujours. /reservation/<nom>[/<club>] : le nom est résolu par le serveur
      (un ancien nom renvoie vers le nouveau, une page fermée reste fermée, un nom inconnu donne une page propre) */

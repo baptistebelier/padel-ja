@@ -1258,28 +1258,29 @@ test('Coach : mes outils de réservation ; élève : chercher des partenaires ; 
   await pp.goto(JA + '/r/' + club.id + '/' + club.key);
   // ordinateur : formules (durée visible), calendrier du mois, horaires et récapitulatif côte à côte
   await pp.setViewportSize({ width: 1280, height: 900 });
-  await pp.waitForSelector('#nx', { timeout: 8000 });
+  await pp.waitForSelector('.fo', { timeout: 8000 });
   assert.ok(await pp.locator('.fo').count() >= 1 && /durée\s*\d+ (h|min)/i.test((await pp.locator('.fo').first().innerText()).replace(/\n/g, ' ')), 'la durée de chaque formule est visible');
+  await pp.locator('.fo').first().click();   // rien n'est présélectionné : formule (validée), puis jour, puis horaire
+  await pp.locator('[data-a=suite]:visible').first().click();
   await pp.click('#nx');   // le mois suivant : forcément à venir
-  await pp.locator('.fo').first().click();   // rien n'est présélectionné : formule, puis jour, puis horaire
   await pp.locator('button.dj:visible').first().click();
   await pp.waitForSelector('.slot', { timeout: 8000 });
   assert.ok(await pp.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'page publique sans débordement (ordinateur)');
-  assert.ok(await pp.evaluate(() => { const a = document.querySelector('section[aria-label="Horaires"]').getBoundingClientRect(), b = document.querySelector('.r-card[aria-label="Votre cours"]').getBoundingClientRect(); return b.top >= a.bottom - 1 && Math.abs(a.left - b.left) < 4; }), 'récapitulatif sous les horaires, dans la colonne de droite');
+  assert.ok(await pp.evaluate(() => { const a = document.querySelector('.cn-fond').getBoundingClientRect(), b = document.querySelector('.cn-corps').getBoundingClientRect(); return b.left >= a.right && Math.abs(a.top - b.top) < 4; }), 'carnet d’étapes à gauche, étape ouverte à droite');
   await pp.locator('.slot').first().click();
   assert.equal(await pp.locator('.slot[aria-pressed=true]').count(), 1);
   // téléphone : bande de jours, barre du bas fixe, pas de débordement
   await pp.setViewportSize({ width: 360, height: 780 });
   assert.ok(await pp.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'page publique sans débordement (téléphone)');
-  assert.ok(await pp.locator('.bas').isVisible() && !(await pp.locator('.steps').isVisible()), 'téléphone : barre du bas, pas de pastilles d’étapes');
-  await pp.click('.bas [data-a=suite]');
+  assert.ok(await pp.locator('.cn-pied').isVisible() && await pp.evaluate(() => getComputedStyle(document.querySelector('.cn-pied')).position === 'fixed' && !document.querySelector('.cn-fond').offsetWidth), 'téléphone : barre de validation fixe en bas, frise verticale');
+  await pp.click('.cn-pied [data-a=suite]');
   await pp.waitForSelector('#f', { timeout: 8000 });
   assert.ok(await pp.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'formulaire sans débordement (téléphone)');
   await pp.fill('#p', 'Léa'); await pp.fill('#n', 'Roy'); await pp.fill('#t', '0600000000'); await pp.fill('#em', `lea-${t}@exemple.test`); await pp.fill('#o', 'Volée');
   await pp.click('[data-niv=Loisir]');
   await pp.check('#ac', { force: true });
   await pp.click('#go');
-  await pp.waitForFunction(() => /réservé/i.test(document.querySelector('main h2').textContent), null, { timeout: 8000 });
+  await pp.waitForFunction(() => !!document.querySelector('.cn.on.fin-cn'), null, { timeout: 8000 });
   assert.ok(await pp.locator('#ag').isVisible() && /annuler/.test(await pp.locator('a[href*="annuler"]').getAttribute('href')), 'agenda et lien d’annulation');
 
   // adresse personnalisée /reservation/<nom> : nom validé, unique, ancien nom redirigé, page fermée, nom inconnu, parcours depuis la nouvelle adresse
@@ -1325,6 +1326,7 @@ test('Coach : mes outils de réservation ; élève : chercher des partenaires ; 
   await pp.waitForSelector('section[aria-label="Mon compte"]');
   assert.match(await pp.locator('section[aria-label="Mon compte"]').innerText(), /Ines Eleve/);
   await pp.locator('.fo').first().click();
+  await pp.locator('[data-a=suite]:visible').first().click();
   await pp.locator('button.dj:visible').first().click();
   await pp.locator('.slot').first().click();
   await pp.locator('[data-a=suite]:visible').first().click();
@@ -1332,7 +1334,7 @@ test('Coach : mes outils de réservation ; élève : chercher des partenaires ; 
   assert.equal(await pp.inputValue('#p'), 'Ines'); assert.equal(await pp.inputValue('#t'), '06 22 22 22 22');
   await pp.fill('#o', 'Volée'); await pp.check('#ac', { force: true });
   await pp.click('#go');
-  await pp.waitForFunction(() => /réservé/i.test(document.querySelector('main h2').textContent), null, { timeout: 8000 });
+  await pp.waitForFunction(() => !!document.querySelector('.cn.on.fin-cn'), null, { timeout: 8000 });
   // page fermée par l'enseignant : fermée aussi sur la nouvelle adresse ; le nom reste à lui
   const offres = (await (await cc.request.get(JA + '/api/coach/formules')).json()).formules, ouverte = offres.page;
   delete offres.page;
@@ -1469,6 +1471,7 @@ test('Page publique : filtres de formules combinés, compteur, effacement, état
   for (const vp of [{ width: 360, height: 780 }, { width: 1280, height: 900 }]) {
     const o = await ouvre(vp);
     await o.p.locator('.fo').first().click();
+    await o.p.locator('[data-a=suite]:visible').first().click();
     await o.p.locator('button.dj:visible').first().click();
     await o.p.locator('.slot').first().click();
     await o.p.locator('[data-a=suite]:visible').first().click();
@@ -1477,7 +1480,7 @@ test('Page publique : filtres de formules combinés, compteur, effacement, état
     await o.p.fill('#p', 'Camille'); await o.p.fill('#n', 'Durand'); await o.p.fill('#t', '0612345678'); await o.p.fill('#em', 'camille@exemple.test'); await o.p.fill('#o', 'Bandeja');
     await o.p.check('#ac', { force: true });
     await o.p.click('#go');
-    await o.p.waitForFunction(() => /réservé/i.test(document.querySelector('main h2').textContent), null, { timeout: 8000 });
+    await o.p.waitForFunction(() => !!document.querySelector('.cn.on.fin-cn'), null, { timeout: 8000 });
     assert.ok(await o.p.locator('#ag').isVisible() && await sans(o.p), 'confirmation à ' + vp.width);
     assert.equal(requetes.at(-1).formule, 'f1');
     assert.deepEqual(o.errs, []);
@@ -1499,35 +1502,42 @@ test('Page de réservation : rien de présélectionné, puis formule, jour, hora
     });
     await p.goto(JA + '/r/club-essai/cle-essai');
     await p.waitForSelector('.fo');
-    const bas = async () => (await p.locator(w < 700 ? '.bas b' : '.r-card[aria-label="Votre cours"] .rc2').innerText()).trim();
+    const bas = async () => (await p.locator('.cn-pied b').innerText()).trim();
     const continuer = () => p.locator('[data-a=suite]:visible').first();
-    // état initial : aucune formule, aucun jour, aucun horaire ; « Tout » ; le calendrier dit de choisir la formule
+    // état initial : étape « Formule » seule ouverte, les suivantes en attente ; aucune formule, aucun jour, aucun horaire ; « Tout »
+    assert.equal(await p.locator('.cn.on').count(), 1);
+    assert.match(await p.locator('.cn.on .cn-tx').innerText(), /Formule/i);
+    assert.ok(await p.locator('.cn.avenir').count() >= 3, 'les étapes suivantes attendent');
     assert.equal(await p.locator('.fo[aria-pressed=true]').count(), 0, 'aucune formule choisie à ' + w);
     assert.equal(await p.locator('button.dj').count(), 0, 'aucun jour proposé sans formule');
     assert.equal(await p.locator('.slot').count(), 0);
     assert.equal(await p.locator('.seg button[aria-selected=true]').evaluate(x => x.firstChild.textContent), 'Tout');
-    assert.match(await p.locator('section[aria-label="Jour"]').innerText(), /d’abord une formule/);
     assert.equal(await continuer().isDisabled(), true);
-    if (w < 700) assert.match(await bas(), /Choisissez une formule/);
-    // formule choisie : les jours apparaissent, sans qu'aucun soit choisi
+    assert.match(await bas(), /Choisis une formule/);
+    // formule choisie puis validée : les jours apparaissent sur l'étape suivante, sans qu'aucun soit choisi
     await p.locator('.fo').first().click();
     assert.equal(await p.locator('.fo[aria-pressed=true]').count(), 1);
+    assert.equal(await continuer().isDisabled(), false);
+    await continuer().click();
+    assert.match(await p.locator('.cn.fait').first().innerText(), /Formule[\s\S]*Cours individuel/, 'étape faite repliée en résumé');
     assert.ok(await p.locator('button.dj:visible').count() > 0, 'jours proposés');
     assert.equal(await p.locator('button.dj[aria-pressed=true]').count(), 0, 'aucun jour choisi d’office');
     assert.equal(await p.locator('.slot').count(), 0, 'pas d’horaires avant le jour');
-    assert.match(await p.locator('section[aria-label="Horaires"]').innerText(), /Choisissez un jour/);
-    if (w < 700) assert.match(await bas(), /Choisissez un jour/);
+    assert.match(await p.locator('section[aria-label="Horaires"]').innerText(), /Choisis un jour/);
+    assert.match(await bas(), /Choisis un jour/);
     assert.equal(await continuer().isDisabled(), true);
     // jour choisi : les horaires apparaissent, sans qu'aucun soit choisi
     await p.locator('button.dj:visible').first().click();
     assert.ok(await p.locator('.slot').count() > 0);
     assert.equal(await p.locator('.slot[aria-pressed=true]').count(), 0, 'aucun horaire choisi d’office');
-    if (w < 700) assert.match(await bas(), /Choisissez un horaire/);
+    assert.match(await bas(), /Choisis un horaire/);
     assert.equal(await continuer().isDisabled(), true);
     await p.locator('.slot').first().click();
-    assert.equal(await continuer().isDisabled(), false, '« Continuer » s’active avec l’horaire');
-    // changer de formule efface le jour et l'horaire devenus incohérents
+    assert.equal(await continuer().isDisabled(), false, '« Valider » s’active avec l’horaire');
+    // changer de formule (« Modifier ») efface le jour et l'horaire devenus incohérents
+    await p.locator('[data-go=formule]').click();
     await p.locator('.fo').nth(1).click();
+    await continuer().click();
     assert.equal(await p.locator('button.dj[aria-pressed=true]').count(), 0);
     assert.equal(await p.locator('.slot').count(), 0);
     assert.equal(await continuer().isDisabled(), true);
@@ -1599,6 +1609,7 @@ test('Page de réservation : « Déjà élève ? Se connecter », réponse neutr
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sans débordement à ' + w);
     // réservation : sans choisir pour qui, refus ; puis rattachée à la fiche choisie, nom, téléphone et e-mail préremplis
     await p.locator('.fo').first().click();
+    await p.locator('[data-a=suite]:visible').first().click();
     await p.locator('button.dj:visible').first().click();
     await p.locator('.slot').first().click();
     await p.locator('[data-a=suite]:visible').first().click();
@@ -1612,7 +1623,7 @@ test('Page de réservation : « Déjà élève ? Se connecter », réponse neutr
     assert.equal(await p.locator('#em').getAttribute('readonly') !== null, true, 'adresse vérifiée non modifiable');
     await p.fill('#o', 'Bandeja'); await p.check('#ac', { force: true });
     await p.click('#go');
-    await p.waitForFunction(() => /réservé/i.test(document.querySelector('main h2').textContent));
+    await p.waitForFunction(() => !!document.querySelector('.cn.on.fin-cn'));
     assert.equal(envoyes.at(-1).fiche, 'e1');
     assert.match(await p.locator('main').innerText(), /Rattaché|Décompté|Inclus/i, 'rien à régler : décompté du pack');
     // déconnexion

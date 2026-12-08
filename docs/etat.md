@@ -20,6 +20,9 @@ Dernière mise à jour : 07/12/2026.
   (chercher, modifier, tester) sur une consigne précise de Claude, Claude relit, vérifie et met en ligne ;
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
+## Fait le 08/12 (mis en ligne avec l'accord de Baptiste)
+- /Dojo, page publique « Réserver un cours » refaite en « carnet de route » (maquette B validée, Figma IjMK608…, page « Dojo · Réservation en étapes ») : frise verticale à pictos, une seule étape ouverte, les faites repliées en résumé avec « Modifier », les suivantes en gris. Étapes : Formule → Jour et créneau → Autres dates (seulement si la formule ou le droit compte plus d'une séance) → Tes infos → C'est réservé. Validation dans la barre du bas (téléphone) ou sous l'étape (ordinateur : carnet à gauche, étape en grand à droite, calendrier et horaires côte à côte dès 1100 px). Olive #4F6200 = fait, citron = en cours. Logique inchangée (reserver, reserver-plusieurs, droits, « Poser mes dates » qui saute directement au créneau ; créneau pris → retour à « Autres dates » ou « Jour et créneau » avec le message). Essayé en local à 375 px et 1280 px : pack d'élève connectée, pack neuf, cours à l'unité (4 étapes), créneau pris.
+
 ## Fait le 08/12 (mis en ligne)
 - Fusions des fiches lancées aussi 2 s après chaque inscription (server.js, /api/auth/signup) : un nouveau compte retrouve tout de suite les tournois saisis à son nom. Corrige l'échec sur Render de test/personne-unique.test.js (l'inscription arrivait après la fusion de démarrage, à 6 s, sur la machine chargée).
 
