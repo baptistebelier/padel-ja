@@ -332,6 +332,12 @@
   @media (min-width:900px) and (max-width:1150px){.cr2{flex-direction:column;align-items:stretch}.cr2 .cal-b{width:auto}}
   @media (min-width:1200px){.fos{grid-template-columns:repeat(3,minmax(0,1fr))}}
   @media (max-width:899px){.choix{display:flex;flex-direction:column;gap:10px}html{scroll-padding-bottom:100px}.cp .cp-out{display:none}}
+  /* écran de lancement de /Dojo (fond citron, logo noir) au chargement et à chaque actualisation, retiré dès que la page est prête */
+  .ram-splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#E0F50A;transition:opacity .35s ease,visibility .35s}
+  .ram-splash img{width:min(62%,260px);transform:rotate(-2deg);animation:ram-in .5s cubic-bezier(.2,.9,.3,1.2) both}
+  .ram-splash.out{opacity:0;visibility:hidden}
+  @keyframes ram-in{from{opacity:0;transform:rotate(-2deg) scale(.86)}to{opacity:1;transform:rotate(-2deg) scale(1)}}
+  @media (prefers-reduced-motion:reduce){.ram-splash,.ram-splash img{transition:none;animation:none}}
 </style>
 </head>
 <body>
@@ -356,6 +362,21 @@
   <symbol id="i-dates" viewBox="0 0 24 24"><path d="M8 6H21V19H8ZM8 10H21M11 3V6M18 3V6M5 9V22H18M14.5 12.5V16.5M12.5 14.5H16.5" stroke-width="2" stroke-linecap="square"/></symbol>
   <symbol id="i-fin" viewBox="0 0 24 24"><path d="M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3ZM8 12L11 15L16.5 9" stroke-width="2" stroke-linecap="square"/></symbol>
 </svg>
+<div class="ram-splash" id="ramSplash" aria-hidden="true"><img alt="" width="260" height="260"></div>
+<script>
+/* le logo vient du dossier du Club (/club/… sur le domaine principal, à la racine sur dojo.) ; l'écran part au premier vrai affichage */
+(function () {
+  var s = document.getElementById('ramSplash'), B = /^(coach|club|buvette|dojo)\./.test(location.hostname) ? '' : '/club', t0 = Date.now(), fait = false;
+  s.querySelector('img').src = B + '/img/dojo-detoure-noir.png';
+  function retire() { if (fait) return; fait = true; setTimeout(function () { s.classList.add('out'); setTimeout(function () { s.remove(); }, 400); }, Math.max(0, 700 - (Date.now() - t0))); }
+  document.addEventListener('DOMContentLoaded', function () {
+    var m = document.getElementById('m'), pret = function () { return !/^\s*Chargement…\s*$/.test(m.textContent); };
+    if (pret()) return retire();
+    new MutationObserver(function (l, o) { if (pret()) { o.disconnect(); retire(); } }).observe(m, { childList: true, subtree: true, characterData: true });
+  });
+  setTimeout(retire, 8000);
+})();
+</script>
 <div id="m"><main class="pad"><p>Chargement…</p></main></div>
 <script>
 /* /Dojo · réservation en ligne : la page publique, sans compte. Tout ce qui vient du serveur passe par e() avant d'être affiché. */
@@ -737,7 +758,7 @@
   /* le fond de /Dojo : le motif du sport des formules (padel, tennis, ou les deux) */
   function motif(fs) {
     var sp = (fs || []).map(function (f) { return String(f.sport || '').toLowerCase(); }), pa = sp.some(function (x) { return x.indexOf('padel') >= 0; }), te = sp.some(function (x) { return x.indexOf('tennis') >= 0; });
-    var k = pa && !te ? 'padel' : te && !pa ? 'tennis' : 'mixte', m = document.querySelector('.motif'), B = /^(coach|club|buvette|dojo)./.test(location.hostname) ? '' : '/club';
+    var k = pa && !te ? 'padel' : te && !pa ? 'tennis' : 'mixte', m = document.querySelector('.motif'), B = /^(coach|club|buvette|dojo)\./.test(location.hostname) ? '' : '/club';
     if (!m) { m = document.createElement('div'); m.className = 'motif'; m.setAttribute('aria-hidden', 'true'); document.body.insertBefore(m, document.body.firstChild); }
     if (m.dataset.k === k) return;
     m.dataset.k = k; m.style.setProperty('--mk', 'url(' + B + '/motifs/w30/' + k + '-base.png)'); m.style.setProperty('--ma', 'url(' + B + '/motifs/w30/' + k + '-accent.png)');

@@ -20,6 +20,9 @@ Dernière mise à jour : 08/12/2026.
   (chercher, modifier, tester) sur une consigne précise de Claude, Claude relit, vérifie et met en ligne ;
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
+## Fait le 08/12 (soir) — réservation : écran de lancement de /Dojo
+- `public/reserver.html` montre l’écran de lancement de /Dojo (fond citron #E0F50A, `img/dojo-detoure-noir.png`) au chargement et à chaque actualisation, à la place de « Chargement… » ; il part au premier vrai affichage (0,7 s au moins, 8 s au plus).
+
 ## Fait le 08/12 (soir) — /Dojo : corbeille des séances cachée jusqu’au glissement
 - Dans la fiche groupe, la règle des boîtes imbriquées rend la carte d’une séance transparente : la corbeille rangée dessous se voyait d’emblée. Elle est maintenant cachée tant que la carte n’est pas glissée (ou survolée à la souris), et la carte prend le fond opaque de sa boîte pendant le glissement (`club/coach/8-ui2.js`, `club/dojo-ui2.css`).
 
