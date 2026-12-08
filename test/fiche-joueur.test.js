@@ -9,7 +9,8 @@ test('compte /RAM : une fiche joueur par compte, qui suit le profil', async () =
   const PORT = await freePort(), DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'fiche-joueur-'));
   // une fiche saisie par un juge-arbitre, avec une licence, à personne
   fs.writeFileSync(path.join(DATA, 'joueurs.json'), JSON.stringify([{ id: 'jref', licence: 'A123456', last: 'MARTIN', first: 'Paul', rank: '', name_key: 'martin|paul', search: 'martin paul a123456', created_by: 'ja', user_id: null }]));
-  const env = Object.assign({}, process.env, { PORT: String(PORT), DATA_DIR: DATA });
+  // les fusions automatiques (lancées après chaque inscription) sont testées ailleurs : ici, la fiche telle que l'inscription la crée
+  const env = Object.assign({}, process.env, { PORT: String(PORT), DATA_DIR: DATA, FUSIONS_INSCRIPTION_MS: '3600000' });
   ['SUPABASE_URL', 'SUPABASE_SERVICE_KEY', 'BREVO_API_KEY', 'RESEND_API_KEY'].forEach(k => delete env[k]);
   const srv = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env, stdio: 'pipe' });
   const players = () => JSON.parse(fs.readFileSync(path.join(DATA, 'joueurs.json'), 'utf8'));
