@@ -110,8 +110,8 @@
   :root[data-ui="2"] .u2fa .btn { flex: 1 1 auto; }
   :root[data-ui="2"] .u2fc { flex-direction: column; }
   :root[data-ui="2"] .u2itabs { padding: 0 10px; gap: 4px; overflow: hidden; }
-  :root[data-ui="2"] .u2itabs > button { flex: 1 1 auto; justify-content: center; padding: 0 6px; font-size: 13px; gap: 4px; }
-  :root[data-ui="2"] .u2itabs > button svg { display: none; }
+  /* intercalaires : chacun garde son picto ; l actif (picto + titre) ne prend que la place qu il lui faut (Baptiste, 08/12/2026) */
+  :root[data-ui="2"] .u2itabs > button { flex: none; justify-content: center; padding: 0 10px; font-size: 13px; gap: 6px; }
   :root[data-ui="2"] .u2fb { padding: 14px; }
   :root[data-ui="2"] .u2fl { font-size: 28px; }
 }

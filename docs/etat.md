@@ -20,6 +20,9 @@ Dernière mise à jour : 08/12/2026.
   (chercher, modifier, tester) sur une consigne précise de Claude, Claude relit, vérifie et met en ligne ;
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
+## Fait le 08/12 (soir) — /Dojo : intercalaires des fiches groupe et élève sur téléphone
+- `club/dojo-ui2.css` cachait les pictos des intercalaires (.u2itabs) sous 700 px et étirait l’actif : désormais chaque inactif garde son picto, l’actif (picto + titre) ne prend que la place qu’il lui faut.
+
 ## Fait le 08/12 (soir) — page de réservation : retouches de Baptiste
 - Plus aucun coin arrondi (DA /RAM) : tout est carré sur `public/reserver.html`, y compris la liste déroulante ; seuls les ronds (étapes, avatar, point des jours) restent ronds.
 - Le motif de fond de /Dojo est revenu (`club/motifs/w30`), choisi d’après le sport des formules : padel, tennis ou les deux.
