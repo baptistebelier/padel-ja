@@ -44,6 +44,7 @@ const adhesions = require('./lib/adhesions.js').createAdhesions({ store, ram, on
 const progression = require('./lib/progression.js').createProgression({ store, ram });   // trophées et points de chaque adhérent, par club et saison
 const groupes = require('./lib/groupes.js').createGroupes({ store, ram });   // groupes d'entraînement et équipes, avec leurs membres
 const coachTables = require('./lib/coach-tables.js').createCoachTables({ ram, store });
+const comptesProches = require('./lib/comptes-proches.js').createComptesProches({ store, ram });
 // fiche personne commune : profils d'adhérents, fiches élèves et compte reliés à une seule fiche (lib/fiches.js)
 const fiches = require('./lib/fiches.js').createFiches({ store, ram, mainClubOf: id => mainClubOf(id),
   relier: (spaceId, de, vers) => reconciliation.relier(spaceId, de, vers),
@@ -1859,6 +1860,15 @@ const server = http.createServer(async (req, res) => {
       const u = await currentUser(req); if (!u || u.guest) return json(res, 401, { error: 'Connexion requise' });
       try { return json(res, 200, await coachTables.planning(u.id, url.searchParams.get('du'), url.searchParams.get('au'), url.searchParams.get('club'), isAdmin(u))); }
       catch (e) { if (/^Période/.test(e.message)) return json(res, 400, { error: e.message }); throw e; }
+    }
+    // relier une fiche élève : comptes /RAM qui ont un lien avec l'enseignant (lib/comptes-proches.js), ou un compte par son adresse exacte
+    if (p === '/api/coach/comptes-proches' && req.method === 'GET') {
+      const u = await currentUser(req); if (!u || u.guest) return json(res, 401, { error: 'Connexion requise' });
+      return json(res, 200, await comptesProches.proches(u.id));
+    }
+    if (p === '/api/coach/compte-par-mail' && req.method === 'POST') {
+      const u = await currentUser(req); if (!u || u.guest) return json(res, 401, { error: 'Connexion requise' });
+      return json(res, 200, await comptesProches.parMail(u.id, (await readBody(req)).mail));
     }
     // tableau de bord de l'enseignant, calculé par le serveur : séances des 400 derniers jours et chiffre d'affaires réel
     if (p === '/api/coach/tableau' && req.method === 'GET') {

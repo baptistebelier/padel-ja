@@ -69,6 +69,48 @@ const coCoupure = g =>
     TODAY,
     trainOn(g, TODAY) && Object.values(REGLES.presDe(sesFind(g, TODAY), g, TODAY)).some(v => v === 'P')
   );
+/* comptes /RAM hors club vus dans « Relier » (uid → { u, n, mail, photo }) */
+const CO_CPT = {};
+const coOptCpt = c => {
+  CO_CPT[c.u] = c;
+  const ini2 = String(c.n || '?')
+    .split(/\s+/)
+    .map(w => w[0] || '')
+    .join('')
+    .slice(0, 2);
+  return `<option value="u:${esc(c.u)}" data-ini="${esc(ini2)}" data-h="${hue(c.u)}"${c.photo ? ` data-img="${esc(c.photo)}"` : ''} data-sub="${esc(c.mail + (c.src === 'pista' ? ' · /Pista' : c.src === 'resa' ? ' · réservation' : ''))}">${esc(c.n)}</option>`;
+};
+/* la fiche « id » passe sur la clé « k » : fiche (réunie avec celle que k avait déjà dans ce club), groupes, séances, suivi.
+   membreIci : k est adhérent du club des cours (rangé parmi les membres des groupes), sinon parmi les élèves extérieurs */
+function coBouge(id, k, membreIci, fiche) {
+  const old = coEl(id),
+    deja = ELEVES.find(e => e.id === k && e !== old && coClubOf(e) === coClubOf(old));
+  ELEVES.splice(ELEVES.indexOf(old), 1);
+  if (deja) ELEVES.splice(ELEVES.indexOf(deja), 1);
+  ELEVES.push(fiche(deja));
+  const adh = !!M[id];
+  GROUPS.forEach(g => {
+    // fiche posée sur un adhérent : il peut être parmi les membres du groupe
+    if ((g.ext || []).includes(id) || (adh && (g.mem || []).includes(id))) {
+      g.ext = (g.ext || []).filter(x => x !== id);
+      g.mem = (g.mem || []).filter(x => x !== id);
+      if (membreIci) {
+        if (!g.mem.includes(k)) g.mem.push(k);
+      } else if (!g.ext.includes(k)) g.ext.push(k);
+    }
+  });
+  SEANCES.forEach(s => {
+    if ((s.plus || []).includes(id)) s.plus = s.plus.map(x => (x === id ? k : x));
+    if ((s.out || []).includes(id)) s.out = [...new Set(s.out.map(x => (x === id ? k : x)))];
+    if (s.pres && s.pres[id]) {
+      s.pres[k] = s.pres[id];
+      delete s.pres[id];
+    }
+  });
+  SUIVI.forEach(x => {
+    if (x.to === id) x.to = k;
+  });
+}
 const coSave = msg => {
   render(true);
   if (msg) toast(msg);
@@ -178,34 +220,80 @@ Object.assign(A, {
     $('co-note').required = false;
     $('co-tel').type = 'tel';
   },
-  /* élève sans compte : rattaché à l'adhérent qui vient de créer le sien ; il retrouve tout.
-     Tous les comptes de mes clubs sont proposés, pas seulement ceux du club où les cours ont eu lieu :
-     le club qui compte est celui du compte /RAM (un élève a pu changer de club). */
+  /* relier une fiche élève à un compte. Proposés : les adhérents /Buvette de mes clubs (tous mes clubs : le club qui compte
+     est celui du compte, un élève a pu changer de club), puis les comptes /RAM qui ont un lien avec moi (élèves qui ont
+     réservé, joueurs /Pista de mes clubs : lib/comptes-proches.js) ; tout autre compte se cherche par son adresse exacte.
+     Changer de compte : la fiche est déjà sur un compte (adhérent ou compte /RAM), relié par erreur au mauvais. */
   coLink(d) {
-    const cands = Object.keys(M).filter(k => k !== 'club' && k !== d.id && !isMinor(k)),
-      el = coEl(d.id),
+    const el = coEl(d.id) || {},
+      change = !!(M[d.id] || el.ramU),
+      cands = Object.keys(M).filter(k => k !== 'club' && k !== d.id && !isMinor(k)),
       mots = fold(el.n || '')
         .split(/\s+/)
         .filter(x => x.length > 2),
       proche = k =>
         (M[k].mail && el.mail && fold(M[k].mail) === fold(el.mail) ? 9 : 0) +
-        mots.filter(x => fold(name(k)).includes(x)).length;
-    if (!cands.length)
-      return toast('Aucun compte /Buvette dans tes clubs : l’élève doit d’abord créer son compte et rejoindre un club');
-    // changer de compte : la fiche est déjà sur un compte (relié par erreur au mauvais adhérent)
-    const change = !!M[d.id],
+        mots.filter(x => fold(name(k)).includes(x)).length,
       // chaque compte proposé montre sa photo (ou ses initiales) et son e-mail dans la liste (liste.js)
       opt = k =>
-        `<option value="${k}" data-ini="${esc(ini(k))}" data-h="${hue(k)}"${M[k].photo ? ` data-img="${esc(M[k].photo)}"` : ''} data-sub="${esc(M[k].mail || (coMulti() ? coClubName(M[k]) : '') || 'Pas d’e-mail')}">${esc(name(k))}</option>`;
+        `<option value="${k}" data-ini="${esc(ini(k))}" data-h="${hue(k)}"${M[k].photo ? ` data-img="${esc(M[k].photo)}"` : ''} data-sub="${esc(M[k].mail || (coMulti() ? coClubName(M[k]) : '') || 'Pas d’e-mail')}">${esc(name(k))}</option>`,
+      actuel = M[d.id]
+        ? esc(name(d.id)) + (M[d.id].mail ? ' (' + esc(M[d.id].mail) + ')' : '')
+        : el.ramU
+          ? esc(el.ramN || el.n || '') + (el.mail ? ' (' + esc(el.mail) + ')' : '')
+          : '';
     sheet(
       (change ? 'Changer le compte de ' : 'Relier ') + svFirst(d.id),
-      `<form class="body" id="co-link" data-id="${d.id}">${change ? `<p class="muted small">Relié aujourd’hui à ${esc(name(d.id))}${M[d.id].mail ? ' (' + esc(M[d.id].mail) + ')' : ''}.</p>` : ''}<div class="fld"><label for="co-who">${change ? 'Le bon compte /Buvette' : 'Son compte /Buvette'}</label><select id="co-who">${cands
-        .sort((a, b) => proche(b) - proche(a) || name(a).localeCompare(name(b)))
-        .map(opt)
-        .join(
-          ''
-        )}</select></div><p class="muted small">Sa fiche, ses séances, ses bilans et ses messages passent sur ${change ? 'ce compte' : 'son compte'}. S’il a déjà une fiche, les deux sont réunies.</p><button class="btn full">${change ? 'Changer de compte' : 'Relier'}</button></form>`
+      `<form class="body" id="co-link" data-id="${d.id}">${change ? `<p class="muted small">Relié aujourd’hui à ${actuel}.</p>` : ''}<div class="fld"><label for="co-who">${change ? 'Le bon compte' : 'Son compte'}</label><select id="co-who">${
+        cands.length
+          ? `<optgroup label="Adhérents /Buvette">${cands
+              .sort((a, b) => proche(b) - proche(a) || name(a).localeCompare(name(b)))
+              .map(opt)
+              .join('')}</optgroup>`
+          : '<option value="" disabled selected>Aucun adhérent : cherche son compte par e-mail</option>'
+      }</select></div><div class="fld"><label for="co-lm">Autre compte /RAM : son adresse e-mail exacte</label><div class="row" style="gap:8px"><input id="co-lm" type="email" class="grow" placeholder="prenom.nom@exemple.fr" autocomplete="off" value="${esc(el.mail && !el.ramU && !M[d.id] ? el.mail : '')}"><button type="button" class="btn ghost" data-a="coLinkMail">${ic('search')}Chercher</button></div><span class="muted small" id="co-lmr"></span></div><p class="muted small">Adhérent /Buvette : sa fiche, ses séances, ses bilans et ses messages passent sur son compte (s’il a déjà une fiche, les deux sont réunies). Compte /RAM hors club (créé sur /Pista ou la page de réservation) : la fiche prend son adresse, la page de réservation le reconnaît.</p><button class="btn full">${change ? 'Changer de compte' : 'Relier'}</button></form>`
     );
+    if (window.RAM && RAM.user)
+      fetch('/api/coach/comptes-proches', { credentials: 'include' })
+        .then(r => (r.ok ? r.json() : null))
+        .then(j => {
+          const l = ((j && j.comptes) || []).filter(c => c.u !== el.ramU);
+          if (!l.length || !$('co-who')) return;
+          $('co-who').insertAdjacentHTML(
+            'beforeend',
+            `<optgroup label="Comptes /RAM liés à toi">${l.map(coOptCpt).join('')}</optgroup>`
+          );
+        })
+        .catch(() => {});
+  },
+  /* un compte /RAM par son adresse exacte : ajouté à la liste et choisi */
+  coLinkMail() {
+    const m = ($('co-lm').value || '').trim(),
+      out = $('co-lmr');
+    if (!m) return;
+    if (!(window.RAM && RAM.user)) return (out.textContent = 'Démonstration : recherche indisponible');
+    out.textContent = 'Recherche…';
+    fetch('/api/coach/compte-par-mail', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mail: m })
+    })
+      .then(r => r.json())
+      .then(j => {
+        if (j.refus) return (out.textContent = j.refus);
+        const c = j.compte;
+        if (!c) return (out.textContent = 'Aucun compte /RAM à cette adresse');
+        if (M[Object.keys(M).find(k => M[k] && M[k].mail && fold(M[k].mail) === fold(c.mail))])
+          out.textContent = 'Ce compte est aussi adhérent /Buvette : tu peux le choisir dans la liste';
+        else out.textContent = 'Trouvé : ' + c.n;
+        const s = $('co-who');
+        if (!s.querySelector(`option[value="u:${c.u}"]`))
+          s.insertAdjacentHTML('afterbegin', `<optgroup label="Trouvé par e-mail">${coOptCpt(c)}</optgroup>`);
+        s.value = 'u:' + c.u;
+        s.dispatchEvent(new Event('change', { bubbles: true }));
+      })
+      .catch(() => (out.textContent = 'La recherche n’a pas abouti'));
   },
   coContent(d) {
     const g = d.g && grp(d.g);
@@ -436,50 +524,42 @@ document.addEventListener('submit', e => {
     return coSave('Fiche enregistrée');
   }
   if (f.id === 'co-link') {
-    const k = val('co-who'),
-      old = coEl(id);
-    if (!k || k === id || !old || !M[k]) return;
-    const change = !!M[id];
-    // la fiche, les groupes, les séances et le suivi passent sur le compte de l'adhérent ;
+    const v = val('co-who'),
+      old = coEl(id),
+      acc = /^u:/.test(v || '') ? CO_CPT[v.slice(2)] : null;
+    if (!v || v === id || !old || (!acc && !M[v])) return;
+    const change = !!(M[id] || old.ramU);
+    closeSheet();
+    if (acc) {
+      // compte /RAM hors club : la fiche reste une fiche élève et prend l'adresse du compte (la page de réservation la reconnaît)
+      if (!M[id]) {
+        Object.assign(old, { mail: acc.mail, ramU: acc.u, ramN: acc.n });
+        return coSave(svFirst(id) + ' est relié au compte ' + acc.mail);
+      }
+      // fiche posée par erreur sur un adhérent : elle redevient une fiche élève, reliée au compte /RAM par son adresse
+      const nk = 'e' + Date.now().toString(36);
+      coBouge(id, nk, false, () =>
+        Object.assign({}, old, { id: nk, n: acc.n, mail: acc.mail, ramU: acc.u, ramN: acc.n })
+      );
+      S.stack[S.stack.length - 1] = { v: 'eleve', id: nk };
+      return coSave('La fiche passe sur le compte ' + acc.mail);
+    }
+    // adhérent : la fiche, les groupes, les séances et le suivi passent sur son compte ;
     // ils restent rangés dans le club où les cours ont eu lieu, même si son compte est dans un autre club
-    const ici = coClubOf(old),
-      membreIci = coClubOf(M[k]) === ici,
-      deja = ELEVES.find(e => e.id === k && coClubOf(e) === ici);
-    ELEVES.splice(ELEVES.indexOf(old), 1);
-    if (deja) ELEVES.splice(ELEVES.indexOf(deja), 1);
-    ELEVES.push(
-      Object.assign({}, old, deja, {
+    const k = v;
+    coBouge(id, k, coClubOf(M[k]) === coClubOf(old), deja => {
+      const e = Object.assign({}, old, deja, {
         id: k,
         n: name(k),
         ...(M[k].mail || (old.mail && !change) ? { mail: M[k].mail || old.mail } : {}),
         ...(old.achats || (deja && deja.achats)
           ? { achats: [...((deja && deja.achats) || []), ...(old.achats || [])] }
           : {})
-      })
-    );
-    GROUPS.forEach(g => {
-      // changer de compte : le mauvais compte peut aussi être parmi les membres du groupe
-      if ((g.ext || []).includes(id) || (change && (g.mem || []).includes(id))) {
-        g.ext = (g.ext || []).filter(x => x !== id);
-        g.mem = (g.mem || []).filter(x => x !== id);
-        // adhérent de ce club : parmi les membres ; compte d'un autre club : reste parmi les élèves extérieurs
-        if (membreIci) {
-          if (!g.mem.includes(k)) g.mem.push(k);
-        } else if (!g.ext.includes(k)) g.ext.push(k);
-      }
+      });
+      delete e.ramU;
+      delete e.ramN;
+      return e;
     });
-    SEANCES.forEach(s => {
-      if ((s.plus || []).includes(id)) s.plus = s.plus.map(x => (x === id ? k : x));
-      if ((s.out || []).includes(id)) s.out = [...new Set(s.out.map(x => (x === id ? k : x)))];
-      if (s.pres && s.pres[id]) {
-        s.pres[k] = s.pres[id];
-        delete s.pres[id];
-      }
-    });
-    SUIVI.forEach(x => {
-      if (x.to === id) x.to = k;
-    });
-    closeSheet();
     S.stack[S.stack.length - 1] = { v: 'eleve', id: k };
     return coSave(change ? 'La fiche passe sur le compte de ' + name(k) : svFirst(k) + ' est relié à son compte');
   }
