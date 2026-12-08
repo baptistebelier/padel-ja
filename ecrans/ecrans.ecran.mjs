@@ -1436,7 +1436,8 @@ test('Page publique : filtres de formules combinés, compteur, effacement, état
     assert.deepEqual(await p.locator('.flt[aria-label=Type] button').evaluateAll(l => l.map(x => x.textContent.replace(/ \(\d+\)$/, ''))), ['Tout', 'À la séance', 'Pack', 'Abonnement']);
     assert.match(await compte(p), /^9 sur 9 formules$/i, 'à l’ouverture : « Tout », 9 formules');
     assert.equal(await p.locator('[data-fl-clear]').count(), 0, 'état neutre : rien à effacer');
-    assert.equal(await p.locator('.flt[aria-label=Type] button[aria-pressed=true]').textContent(), 'Tout (9)', 'le type démarre sur « Tout »');
+    assert.equal(await p.locator('.flt[aria-label=Type] button[aria-pressed=true]').textContent(), 'Tout', 'le type démarre sur « Tout », sans compteur');
+    assert.equal(await p.locator('.flt-t').first().textContent(), 'Type', 'le titre des filtres est à part, hors des boutons');
     assert.deepEqual(errs, []);
     await ctx.close();
   }

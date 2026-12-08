@@ -32,7 +32,7 @@
   svg{display:block}
   .ic{flex:none;fill:none;stroke:currentColor}
   :focus-visible{outline:3px solid var(--b-ci);outline-offset:2px}
-  .boite,.coach,.carnet,.etape,.r-card{border:2px solid #000;border-radius:4px}
+  .boite,.coach,.carnet,.etape,.r-card{border:2px solid #000;border-radius:0}
 
   /* page : colonne de 14 px au téléphone, 40 px de marge sur ordinateur */
   .pg{display:flex;flex-direction:column;gap:14px;max-width:1280px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 110px max(14px,env(safe-area-inset-left,0px))}
@@ -40,7 +40,7 @@
 
   /* en-tête : la carte de l'enseignant (initiales citron ou photo), son compte à droite */
   .coach{display:flex;align-items:center;gap:10px;padding:10px;background:var(--b-sf);box-shadow:4px 4px 0 #000}
-  .crest{display:grid;place-items:center;flex:none;width:38px;height:38px;overflow:hidden;background:var(--b-ci);color:var(--b-ik);border:2px solid #000;border-radius:4px;font:400 16px/1 var(--f-display);text-transform:uppercase}
+  .crest{display:grid;place-items:center;flex:none;width:38px;height:38px;overflow:hidden;background:var(--b-ci);color:var(--b-ik);border:2px solid #000;border-radius:0;font:400 16px/1 var(--f-display);text-transform:uppercase}
   .crest img{width:100%;height:100%;object-fit:cover}
   .coach-tx{display:flex;flex-direction:column;flex:1;min-width:0}
   .coach h1{font:400 17px/1.2 var(--f-display);text-transform:uppercase;overflow-wrap:anywhere}
@@ -84,7 +84,7 @@
   .bar-tx{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
   .bar-tx b{font:600 14px/1.25 var(--f-body)}
   .bar-tx small{color:var(--b-mu);font-size:12px;line-height:1.3}
-  .go{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;min-height:44px;padding:11px 16px;background:var(--b-ci);color:var(--b-ik);border:2px solid #000;border-radius:4px;box-shadow:3px 3px 0 #000;font:700 17px/1.1 var(--f-label);letter-spacing:.03em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+  .go{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;min-height:44px;padding:11px 16px;background:var(--b-ci);color:var(--b-ik);border:2px solid #000;border-radius:0;box-shadow:3px 3px 0 #000;font:700 17px/1.1 var(--f-label);letter-spacing:.03em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
   .go .ic{width:18px;height:18px}
   .go:active:not(:disabled){transform:translate(2px,2px);box-shadow:none}
   .go:disabled{background:var(--b-rs);color:var(--b-mu);box-shadow:none}
@@ -93,7 +93,7 @@
 
   /* étape Formule : une ligne par formule, nom et détail à gauche, prix à droite */
   .fos{display:flex;flex-direction:column;gap:8px}
-  .fo{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:10px 12px;background:var(--b-sk);color:var(--b-tx);border:2px solid #000;border-radius:4px}
+  .fo{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:10px 12px;background:var(--b-sk);color:var(--b-tx);border:2px solid #000;border-radius:0}
   .fo-g{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
   .fo .nm{font:400 15px/1.2 var(--f-display);text-transform:uppercase;overflow-wrap:anywhere}
   .fo .ps{color:var(--b-mu);font-size:12px;line-height:1.3}
@@ -101,42 +101,54 @@
   .fo .pr{flex:none;font:400 17px/1 var(--f-display);text-transform:uppercase;white-space:nowrap}
   .fo[aria-pressed=true]{background:var(--b-ci);color:var(--b-ik);box-shadow:3px 3px 0 #000}
   .fo[aria-pressed=true] .ps,.fo[aria-pressed=true] .mine{color:var(--b-ik)}
+  .fo .fo-ok{display:none;place-items:center;flex:none;width:26px;height:26px;background:var(--b-ik);color:var(--b-ci);border:2px solid #000}
+  .fo[aria-pressed=true] .fo-ok{display:grid}
+  /* motif de fond, le même que /Dojo (padel, tennis ou les deux) */
+  .motif{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .motif::before,.motif::after{content:'';position:absolute;inset:0;-webkit-mask:var(--mk) 0 0/800px 800px repeat;mask:var(--mk) 0 0/800px 800px repeat;background:color-mix(in srgb,var(--b-tx) 9%,transparent)}
+  .motif::after{-webkit-mask-image:var(--ma);mask-image:var(--ma);background:color-mix(in srgb,var(--b-ci) 14%,transparent)}
+  #m{position:relative;z-index:1}
+  /* pas de coins arrondis dans la DA /RAM (les ronds restent ronds) */
+  #m *,#m *::before,#m *::after,.rl,.rl *{border-radius:0!important}
+  #m .rond,#m .cp-av,#m .dj .pt,.rl-av{border-radius:50%!important}
   .plus-f{align-self:flex-start;color:var(--b-ci);font:700 14px/1.2 var(--f-label);letter-spacing:.03em;text-transform:uppercase;padding:4px 0}
   /* filtres (seulement quand l'enseignant propose beaucoup de formules) */
+  .flt-b{display:flex;flex-direction:column;gap:6px}
+  .flt-t{color:var(--b-mu);font:700 12px/1.2 var(--f-label);letter-spacing:.04em;text-transform:uppercase}
   .flt{display:flex;flex-wrap:wrap;gap:6px}
-  .flt button{min-height:32px;padding:4px 10px;background:var(--b-sk);border:2px solid #000;border-radius:4px;font:700 13px/1.1 var(--f-label);letter-spacing:.03em;text-transform:uppercase;color:var(--b-tx)}
+  .flt button{min-height:32px;padding:4px 10px;background:var(--b-sk);border:2px solid #000;border-radius:0;font:700 13px/1.1 var(--f-label);letter-spacing:.03em;text-transform:uppercase;color:var(--b-tx)}
   .flt button[aria-pressed=true]{background:var(--b-ci);color:var(--b-ik)}
   .flt button:disabled{opacity:.4}
-  .vide{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px;background:var(--b-sk);border:2px dashed var(--b-bd);border-radius:4px;font-size:13px}
+  .vide{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px;background:var(--b-sk);border:2px dashed var(--b-bd);border-radius:0;font-size:13px}
   /* formules en cours de l'élève connecté */
   .seg-j{display:flex;gap:4px}
-  .seg-j i{flex:1;height:10px;background:var(--b-sk);border:2px solid #000;border-radius:2px}
+  .seg-j i{flex:1;height:10px;background:var(--b-sk);border:2px solid #000;border-radius:0}
   .seg-j i.ok{background:var(--b-ci)}
   /* B0 · élève connectée : ses formules en cours, « Poser mes dates » sans racheter */
-  .moi{display:flex;flex-direction:column;gap:12px;padding:14px;background:var(--b-sf);border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0 #000}
+  .moi{display:flex;flex-direction:column;gap:12px;padding:14px;background:var(--b-sf);border:2px solid #000;border-radius:0;box-shadow:4px 4px 0 #000}
   .moi h2{font:400 24px/1.15 var(--f-display);text-transform:uppercase;overflow-wrap:anywhere}
   .moi .intro{line-height:1.4}
   .fes{display:flex;flex-direction:column;gap:12px}
-  .fe{display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--b-sk);border:2px solid #000;border-radius:4px}
+  .fe{display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--b-sk);border:2px solid #000;border-radius:0}
   .fe.on{border-color:var(--b-ci)}
   .fe-h{display:flex;align-items:center;gap:8px}
   .fe-h b{flex:1;min-width:0;font:400 18px/1.2 var(--f-display);text-transform:uppercase;overflow-wrap:anywhere}
-  .tag{flex:none;padding:2px 6px;background:var(--b-sf);border:2px solid #000;border-radius:3px;font:700 10px/1.2 var(--f-label);letter-spacing:.03em;text-transform:uppercase}
+  .tag{flex:none;padding:2px 6px;background:var(--b-sf);border:2px solid #000;border-radius:0;font:700 10px/1.2 var(--f-label);letter-spacing:.03em;text-transform:uppercase}
   .jg{display:flex;gap:5px}
-  .jg i{flex:1 0 0;min-width:0;height:12px;background:var(--b-sk);border:2px solid #000;border-radius:2px}
+  .jg i{flex:1 0 0;min-width:0;height:12px;background:var(--b-sk);border:2px solid #000;border-radius:0}
   .jg i.fa{background:var(--b-ol)}
   .jg i.av{background:var(--b-ci)}
   .fe .et{font:600 13px/1.25 var(--f-body)}
   .fe .ss{color:var(--b-mu);font-size:12px;line-height:1.3}
-  .pose{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:40px;padding:9px 16px;background:var(--b-sf);color:var(--b-tx);border:2px solid #000;border-radius:4px;box-shadow:3px 3px 0 #000;font:700 15px/1.1 var(--f-label);letter-spacing:.03em;text-transform:uppercase}
+  .pose{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:40px;padding:9px 16px;background:var(--b-sf);color:var(--b-tx);border:2px solid #000;border-radius:0;box-shadow:3px 3px 0 #000;font:700 15px/1.1 var(--f-label);letter-spacing:.03em;text-transform:uppercase}
   .pose .ic{width:18px;height:18px}
   .pose:disabled{box-shadow:none;color:var(--b-mu)}
-  .nf{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;background:var(--b-sk);color:var(--b-tx);border:2px solid #000;border-radius:4px;font:500 14px/1.25 var(--f-body);text-align:left}
+  .nf{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;background:var(--b-sk);color:var(--b-tx);border:2px solid #000;border-radius:0;font:500 14px/1.25 var(--f-body);text-align:left}
   .nf span{flex:1;min-width:0}
   .nf .ic{width:18px;height:18px}
   .nf .ic:first-child{width:20px;height:20px}
   /* B3 · créneau pris : le bandeau rose, la date barrée, « Autre horaire » */
-  .alerte{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;background:#3A1A20;color:#FF8B9E;border:2px solid #FF8B9E;border-radius:4px;box-shadow:4px 4px 0 #000}
+  .alerte{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;background:#3A1A20;color:#FF8B9E;border:2px solid #FF8B9E;border-radius:0;box-shadow:4px 4px 0 #000}
   .alerte .ic{width:20px;height:20px}
   .alerte>span{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
   .alerte b{color:var(--b-tx);font:600 14px/1.25 var(--f-body)}
@@ -150,19 +162,19 @@
   .lst li.pris>.ic{color:#FF8B9E}
   .lst li.pris b{color:var(--b-mu);text-decoration:line-through}
   .lst li.pris small{color:#FF8B9E}
-  .ah{flex:none;padding:5px 8px;background:var(--b-ci);color:var(--b-ik);border:2px solid #000;border-radius:4px;box-shadow:3px 3px 0 #000;font:700 12px/1.2 var(--f-label);letter-spacing:.03em;text-transform:uppercase}
+  .ah{flex:none;padding:5px 8px;background:var(--b-ci);color:var(--b-ik);border:2px solid #000;border-radius:0;box-shadow:3px 3px 0 #000;font:700 12px/1.2 var(--f-label);letter-spacing:.03em;text-transform:uppercase}
 
   /* étape Jour et créneau : bande de jours et horaires (téléphone), mois et horaires côte à côte (ordinateur) */
   .mois{display:flex;align-items:center;gap:8px}
   .mois b{flex:1;min-width:0;font:700 13px/1.2 var(--f-label);letter-spacing:.04em;text-transform:uppercase;color:var(--b-mu)}
   .lien{color:var(--b-ci);font:700 13px/1.2 var(--f-label);letter-spacing:.03em;text-transform:uppercase;padding:6px 0}
-  .fl{display:grid;place-items:center;flex:none;width:30px;height:30px;background:var(--b-sf);color:var(--b-tx);border:2px solid #000;border-radius:4px;box-shadow:3px 3px 0 #000}
+  .fl{display:grid;place-items:center;flex:none;width:30px;height:30px;background:var(--b-sf);color:var(--b-tx);border:2px solid #000;border-radius:0;box-shadow:3px 3px 0 #000}
   .fl .ic{width:16px;height:16px}
   .fl:disabled{opacity:.35;box-shadow:none}
   .bande{display:flex;gap:5px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .bande::-webkit-scrollbar{display:none}
   .bande .dj{flex:0 0 calc((100% - 15px)/4);scroll-snap-align:start}
-  .dj{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:7px 2px;background:var(--b-sk);color:var(--b-tx);border:2px solid #000;border-radius:4px;text-transform:uppercase}
+  .dj{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:7px 2px;background:var(--b-sk);color:var(--b-tx);border:2px solid #000;border-radius:0;text-transform:uppercase}
   .dj .dw{color:var(--b-mu);font:700 11px/1.2 var(--f-label);letter-spacing:.04em}
   .dj .nb{font:400 19px/1.2 var(--f-display)}
   .dj .pt{width:5px;height:5px;border-radius:50%;background:var(--b-ci)}
@@ -188,18 +200,18 @@
   .gl{display:none;align-items:center;gap:8px;font:700 13px/1.2 var(--f-label);letter-spacing:.04em;text-transform:uppercase}
   .gl .ic{width:18px;height:18px}
   .slots{display:flex;flex-wrap:wrap;gap:6px}
-  .slot{display:grid;place-items:center;width:80px;height:34px;padding:0;background:var(--b-rs);color:var(--b-tx);border:2px solid #000;border-radius:4px;box-shadow:3px 3px 0 #000;font:400 15px/1 var(--f-display);text-transform:uppercase}
+  .slot{display:grid;place-items:center;width:80px;height:34px;padding:0;background:var(--b-rs);color:var(--b-tx);border:2px solid #000;border-radius:0;box-shadow:3px 3px 0 #000;font:400 15px/1 var(--f-display);text-transform:uppercase}
   .slot[aria-pressed=true]{background:var(--b-ci);color:var(--b-ik);box-shadow:none}
   .slot:disabled{opacity:.35;box-shadow:none}
   .slot:active:not(:disabled){transform:translate(2px,2px);box-shadow:none}
   .vide-m{color:var(--b-mu);font-size:13px}
-  .info{padding:8px 10px;background:var(--b-rs);border:2px solid #000;border-left:4px solid var(--b-ci);border-radius:4px;font-size:13px}
+  .info{padding:8px 10px;background:var(--b-rs);border:2px solid #000;border-left:4px solid var(--b-ci);border-radius:0;font-size:13px}
   .dg{color:var(--b-mu);font-size:13px;line-height:1.35}
   .dg .lien{padding:0 0 0 4px}
 
   /* étape Autres dates : jauge en segments, dates choisies, deux choix */
   .cpt{font-size:13px}
-  .lst{display:flex;flex-direction:column;margin:0;padding:0;list-style:none;background:var(--b-sk);border:2px solid #000;border-radius:4px}
+  .lst{display:flex;flex-direction:column;margin:0;padding:0;list-style:none;background:var(--b-sk);border:2px solid #000;border-radius:0}
   .lst li{display:flex;align-items:center;gap:10px;padding:10px 12px}
   .lst li+li{border-top:1px solid var(--b-bd)}
   .lst li>span:first-child{display:flex;flex-direction:column;flex:1;min-width:0}
@@ -207,10 +219,10 @@
   .lst small{color:var(--b-mu);font-size:12px}
   .lst .act{flex:none;color:var(--b-mu);font:700 12px/1.2 var(--f-label);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;padding:6px 0 6px 8px}
   .lst .act:hover{color:var(--b-tx)}
-  .ch{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:2px solid #000;border-radius:4px;color:var(--b-tx)}
+  .ch{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:2px solid #000;border-radius:0;color:var(--b-tx)}
   .ch.ch1{background:var(--b-rs);box-shadow:3px 3px 0 #000}
   .ch.ch2{background:var(--b-sk)}
-  .ch-i{display:grid;place-items:center;flex:none;width:30px;height:30px;border:2px solid #000;border-radius:4px}
+  .ch-i{display:grid;place-items:center;flex:none;width:30px;height:30px;border:2px solid #000;border-radius:0}
   .ch1 .ch-i{background:var(--b-ci);color:var(--b-ik)}
   .ch2 .ch-i{background:var(--b-sf);color:var(--b-tx)}
   .ch-i .ic{width:18px;height:18px}
@@ -225,16 +237,16 @@
   .r-field{display:flex;flex-direction:column;gap:6px;min-width:0}
   .r-field>label,.r-field>.lbl{font:700 11px/1.2 var(--f-label);letter-spacing:.06em;text-transform:uppercase;color:var(--b-tx)}
   .r-field>label small,.r-field>.lbl small{margin-left:6px;font:400 11px var(--f-body);letter-spacing:0;text-transform:none;color:var(--b-mu)}
-  .pg .r-input,.pg .r-textarea{min-height:38px;padding:0 12px;background:var(--b-sk);color:var(--b-tx);border:2px solid #000;border-radius:4px;font:400 15px var(--f-body)}
+  .pg .r-input,.pg .r-textarea{min-height:38px;padding:0 12px;background:var(--b-sk);color:var(--b-tx);border:2px solid #000;border-radius:0;font:400 15px var(--f-body)}
   .pg .r-textarea{min-height:38px;padding:8px 12px;resize:vertical}
   .pg .r-input:focus,.pg .r-textarea:focus{background:var(--b-sk);box-shadow:3px 3px 0 var(--b-ci)}
   .pg .r-input[readonly]{color:var(--b-mu)}
-  .pg .r-tabs{display:flex;border:2px solid #000;border-radius:4px;background:var(--b-sk);box-shadow:none;overflow:hidden}
+  .pg .r-tabs{display:flex;border:2px solid #000;border-radius:0;background:var(--b-sk);box-shadow:none;overflow:hidden}
   .pg .r-tabs>button{flex:1;justify-content:center;min-height:36px;padding:0 8px;border-left:2px solid #000;font:700 14px/1.1 var(--f-label);letter-spacing:.03em;text-transform:uppercase;color:var(--b-tx);white-space:normal;text-align:center}
   .pg .r-tabs>button:first-child{border-left:0}
   .pg .r-tabs>button[aria-pressed=true]{background:var(--b-ci);color:var(--b-ik)}
   .chk{display:flex;align-items:flex-start;gap:10px;color:var(--b-mu);font-size:12px;line-height:1.4;cursor:pointer}
-  .pg .r-check{width:18px;height:18px;margin-top:1px;background:var(--b-sk);border:2px solid #000;border-radius:2px}
+  .pg .r-check{width:18px;height:18px;margin-top:1px;background:var(--b-sk);border:2px solid #000;border-radius:0}
   .pg .r-check:checked{background:var(--b-ci);box-shadow:none}
   .pg .r-check:checked::after{width:4px;height:8px;border-width:0 2px 2px 0;border-color:var(--b-ik);transform:translateY(-1px) rotate(45deg)}
   .note{display:flex;align-items:center;gap:8px;color:var(--b-mu);font-size:12px}
@@ -247,7 +259,7 @@
   .pg .r-card__head{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:700 14px/1.2 var(--f-label);letter-spacing:.04em;text-transform:uppercase}
   .pg .r-card__head .ic{width:18px;height:18px;color:var(--b-ci)}
   .ach{display:grid;gap:6px;margin:10px 0 0;padding:0;list-style:none;font-size:13px}
-  .cp-note{background:var(--b-rs)!important;border-radius:4px;box-shadow:none!important}
+  .cp-note{background:var(--b-rs)!important;border-radius:0;box-shadow:none!important}
 
   /* étape C'est réservé */
   .fin{display:flex;flex-direction:column;gap:10px}
@@ -255,7 +267,7 @@
   .fin .tx b{color:var(--b-tx)}
   .lieu{display:flex;align-items:center;gap:8px;color:var(--b-mu);font-size:12px}
   .lieu .ic{width:14px;height:14px}
-  .agd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:40px;padding:8px 12px;background:var(--b-rs);color:var(--b-tx);border:2px solid #000;border-radius:4px;font:700 15px/1.1 var(--f-label);letter-spacing:.04em;text-transform:uppercase;text-decoration:none}
+  .agd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:40px;padding:8px 12px;background:var(--b-rs);color:var(--b-tx);border:2px solid #000;border-radius:0;font:700 15px/1.1 var(--f-label);letter-spacing:.04em;text-transform:uppercase;text-decoration:none}
   .agd .ic{width:18px;height:18px}
 
   /* pages simples (annulation, page fermée, choix du club) */
@@ -296,7 +308,7 @@
     .et-h.fin-h .rond{background:var(--b-ci)}
     .et-k{color:var(--b-ci);font:700 13px/1.2 var(--f-label);letter-spacing:.04em;text-transform:uppercase}
     .et-h h2{font:400 30px/1.1 var(--f-display);text-transform:uppercase}
-    .bar{position:static;padding:12px 16px;background:var(--b-sk);border:2px solid #000;border-radius:4px;gap:14px}
+    .bar{position:static;padding:12px 16px;background:var(--b-sk);border:2px solid #000;border-radius:0;gap:14px}
     .bar-ic{display:block}
     .bar-ic .ic{width:20px;height:20px}
     .bar-tx b{font-size:15px}
@@ -309,7 +321,7 @@
     .moi h2{font-size:30px}
     .cr2{display:flex;gap:18px;align-items:flex-start}
     .cr2 .cal-b{flex:none;width:380px;padding:14px}
-    .hr-b{flex:1;min-width:0;padding:14px;background:var(--b-sk);border:2px solid #000;border-radius:4px}
+    .hr-b{flex:1;min-width:0;padding:14px;background:var(--b-sk);border:2px solid #000;border-radius:0}
     .hr-b h3,.gl{display:flex}
     .slots{gap:8px}
     .slot{width:96px;height:42px;background:var(--b-sf);font-size:17px}
@@ -592,15 +604,15 @@
   function blocFormules() {
     var all = offres(), fl = all.length > 6 ? filtres(all) : [], res = all.filter(function (o) { return passe(o, null); }), n = actifs(), sel = '';
     if (fl.length) sel = fl.map(function (d) {
-      return '<div class="flt" role="group" aria-label="' + e(d.m.lab) + '"><button type="button" data-fl="' + d.m.k + '" data-v="" aria-pressed="' + (S.fl[d.m.k] === '') + '">' + (d.m.k === 't' ? 'Tout' : d.m.lab + ' : tous') + ' (' + d.tot + ')</button>' +
-        d.vals.map(function (x) { var on = S.fl[d.m.k] === String(x.v); return '<button type="button" data-fl="' + d.m.k + '" data-v="' + e(x.v) + '" aria-pressed="' + on + '"' + (x.n === 0 && !on ? ' disabled' : '') + '>' + e(d.m.txt(x.v)) + ' (' + x.n + ')</button>'; }).join('') + '</div>';
+      return '<div class="flt-b"><span class="flt-t" aria-hidden="true">' + e(d.m.lab) + '</span><div class="flt" role="group" aria-label="' + e(d.m.lab) + '"><button type="button" data-fl="' + d.m.k + '" data-v="" aria-pressed="' + (S.fl[d.m.k] === '') + '">Tout</button>' +
+        d.vals.map(function (x) { var on = S.fl[d.m.k] === String(x.v); return '<button type="button" data-fl="' + d.m.k + '" data-v="' + e(x.v) + '" aria-pressed="' + on + '"' + (x.n === 0 && !on ? ' disabled' : '') + '>' + e(d.m.txt(x.v)) + '</button>'; }).join('') + '</div></div>';
     }).join('');
     var choix = formule(), masque = choix && !res.some(function (x) { return x.k === choix.k; }) ? '<p class="info" role="status">Choix actuel : ' + e(choix.nom) + ', masqué par les filtres.</p>' : '';
     var lim = S.tout ? 999 : 8, plus = res.length > lim ? '<button type="button" class="plus-f" data-fl-plus>' + (res.length - lim > 1 ? 'Voir les ' + (res.length - lim) + ' autres formules' : 'Voir l’autre formule') + '</button>' : '';
     var mien = miens();
     var cartes = res.length ? '<div class="fos">' + res.slice(0, lim).map(function (x) {
       return '<button type="button" class="fo" data-f="' + e(x.k) + '" aria-pressed="' + (x.k === S.f) + '"><span class="fo-g"><span class="nm">' + e(x.nom) + '</span><span class="ps">' + e(detail(x)) + '</span>' +
-        (mien[x.k] ? '<span class="mine">' + e(mien[x.k]) + '</span>' : '') + '</span><span class="pr">' + e(x.pn + unite(x)) + '</span></button>';
+        (mien[x.k] ? '<span class="mine">' + e(mien[x.k]) + '</span>' : '') + '</span><span class="pr">' + e(x.pn + unite(x)) + '</span><span class="fo-ok" aria-hidden="true">' + ic('check', 14) + '</span></button>';
     }).join('') + '</div>' : '<div class="vide" role="status"><b>Aucune formule ne correspond</b><span>Retire un filtre pour voir les autres.</span><button type="button" class="lien" data-fl-clear>Tout effacer</button></div>';
     return (droitsMoi().length ? '<button type="button" class="nf" data-a="mes">' + ic('left', 18) + '<span>Revenir à mes formules en cours</span></button>' : '') + '<p class="intro">Une séance, un pack ou un abonnement : tu poses tes dates juste après.</p>' + sel + (fl.length ? '<p class="cmpt" role="status">' + res.length + ' sur ' + all.length + ' formules</p>' : '') + (n ? '<button type="button" class="plus-f" data-fl-clear>Effacer les filtres</button>' : '') + masque + cartes + plus;
   }
@@ -722,6 +734,14 @@
       '<p class="err w" id="er" role="alert"></p></div></form>';
   }
 
+  /* le fond de /Dojo : le motif du sport des formules (padel, tennis, ou les deux) */
+  function motif(fs) {
+    var sp = (fs || []).map(function (f) { return String(f.sport || '').toLowerCase(); }), pa = sp.some(function (x) { return x.indexOf('padel') >= 0; }), te = sp.some(function (x) { return x.indexOf('tennis') >= 0; });
+    var k = pa && !te ? 'padel' : te && !pa ? 'tennis' : 'mixte', m = document.querySelector('.motif'), B = /^(coach|club|buvette|dojo)./.test(location.hostname) ? '' : '/club';
+    if (!m) { m = document.createElement('div'); m.className = 'motif'; m.setAttribute('aria-hidden', 'true'); document.body.insertBefore(m, document.body.firstChild); }
+    if (m.dataset.k === k) return;
+    m.dataset.k = k; m.style.setProperty('--mk', 'url(' + B + '/motifs/w30/' + k + '-base.png)'); m.style.setProperty('--ma', 'url(' + B + '/motifs/w30/' + k + '-accent.png)');
+  }
   function dessine() {
     var d = S.data;
     if (!offres().length) { page(d.coach, 'Réserver un cours', '<div class="r-card"><p>Aucun cours n’est réservable pour l’instant.</p></div>'); return; }
@@ -729,6 +749,7 @@
     /* « Poser mes autres dates » après une réservation : la formule rechargée est reprise dès qu'elle revient du serveur */
     if (S.suite) { var sx0 = droitsMoi().filter(function (x) { return x.reste && (x.k === S.suite.k || x.nom === S.suite.nom); })[0]; if (sx0) { choisitInclus(sx0.k); S.etape = 'creneau'; S.suite = null; } }
     var sport0 = (d.formules[0] && d.formules[0].sport) || '';
+    motif(d.formules);
     if (S.etape === 'formule' && !S.nouv && droitsMoi().length) {
       root.innerHTML = '<div class="pg sans-bar">' + top(d.coach, 'Coach' + (sport0 ? ' ' + String(sport0).toLowerCase() : '') + ' · ' + d.club + (grand() ? ' · Réserver un cours' : '')) + (window.ComptePublic ? window.ComptePublic.note() : '') + '<main class="pad">' + accueil() + '</main></div>';
       if (S.vu !== 'accueil') window.scrollTo(0, 0);

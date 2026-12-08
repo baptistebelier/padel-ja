@@ -20,6 +20,12 @@ Dernière mise à jour : 08/12/2026.
   (chercher, modifier, tester) sur une consigne précise de Claude, Claude relit, vérifie et met en ligne ;
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
+## Fait le 08/12 (soir) — page de réservation : retouches de Baptiste
+- Plus aucun coin arrondi (DA /RAM) : tout est carré sur `public/reserver.html`, y compris la liste déroulante ; seuls les ronds (étapes, avatar, point des jours) restent ronds.
+- Le motif de fond de /Dojo est revenu (`club/motifs/w30`), choisi d’après le sport des formules : padel, tennis ou les deux.
+- Filtres (au-delà de 6 formules) : le titre de chaque rangée est écrit au-dessus, hors des boutons ; le premier bouton dit « Tout » ; plus de chiffres entre parenthèses.
+- Une formule choisie affiche un picto coche dans sa boîte, à droite du prix.
+
 ## Fait le 08/12 (fin d’après-midi) — /Dojo : changer le compte relié à un élève
 - Fiche d’un élève relié à un compte : bouton « Changer de compte » (coLink en mode changement, club/coach/3-actions.js). La fiche, les groupes (membres ou extérieurs), les séances (appel, ajouts, retraits) et le suivi passent du mauvais compte au bon ; fiches réunies si le bon compte en avait déjà une. Limite connue : si le mauvais compte était lui-même élève dans un groupe, il est déplacé aussi.
 - Liste déroulante maison (club/liste.js, commune aux 3 applis) : une <option> avec data-ini / data-img / data-h / data-sub s’affiche avec photo (ou initiales) et une seconde ligne. Utilisé par « Relier à un compte /RAM » : photo et e-mail de chaque compte proposé.
