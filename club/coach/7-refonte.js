@@ -259,7 +259,10 @@ V.clubs = () => {
   const side =
     coHistoCard(id) +
     `<div class="card ecs"><div class="calh">${ic('club')}<b>Autre club</b></div><p class="muted small">J’enseigne dans un autre club : ajoute-le pour y retrouver groupes, planning et élèves.</p><button class="btn ghost" data-a="coOtherClub">${ic('plus')}Ajouter un club</button></div>`;
-  return seg + `<div class="cobento"><div class="cobm"><div class="cogrid2">${main}</div>${coFinis(id)}</div><aside class="cobs">${side}</aside></div>`;
+  return (
+    seg +
+    `<div class="cobento"><div class="cobm"><div class="cogrid2">${main}</div>${coFinis(id)}</div><aside class="cobs">${side}</aside></div>`
+  );
 };
 
 /* ---------- Suivi : sous-menu Bilans à écrire / Paiements ---------- */

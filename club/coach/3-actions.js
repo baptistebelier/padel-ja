@@ -192,13 +192,19 @@ Object.assign(A, {
         mots.filter(x => fold(name(k)).includes(x)).length;
     if (!cands.length)
       return toast('Aucun compte /Buvette dans tes clubs : l’élève doit d’abord créer son compte et rejoindre un club');
+    // changer de compte : la fiche est déjà sur un compte (relié par erreur au mauvais adhérent)
+    const change = !!M[d.id],
+      // chaque compte proposé montre sa photo (ou ses initiales) et son e-mail dans la liste (liste.js)
+      opt = k =>
+        `<option value="${k}" data-ini="${esc(ini(k))}" data-h="${hue(k)}"${M[k].photo ? ` data-img="${esc(M[k].photo)}"` : ''} data-sub="${esc(M[k].mail || (coMulti() ? coClubName(M[k]) : '') || 'Pas d’e-mail')}">${esc(name(k))}</option>`;
     sheet(
-      'Relier ' + svFirst(d.id),
-      `<form class="body" id="co-link" data-id="${d.id}">${Who(
-        'co-who',
-        'Son compte /Buvette',
-        cands.sort((a, b) => proche(b) - proche(a) || name(a).localeCompare(name(b)))
-      )}<p class="muted small">Sa fiche, ses séances, ses bilans et ses messages passent sur son compte. S’il a déjà une fiche, les deux sont réunies.</p><button class="btn full">Relier</button></form>`
+      (change ? 'Changer le compte de ' : 'Relier ') + svFirst(d.id),
+      `<form class="body" id="co-link" data-id="${d.id}">${change ? `<p class="muted small">Relié aujourd’hui à ${esc(name(d.id))}${M[d.id].mail ? ' (' + esc(M[d.id].mail) + ')' : ''}.</p>` : ''}<div class="fld"><label for="co-who">${change ? 'Le bon compte /Buvette' : 'Son compte /Buvette'}</label><select id="co-who">${cands
+        .sort((a, b) => proche(b) - proche(a) || name(a).localeCompare(name(b)))
+        .map(opt)
+        .join(
+          ''
+        )}</select></div><p class="muted small">Sa fiche, ses séances, ses bilans et ses messages passent sur ${change ? 'ce compte' : 'son compte'}. S’il a déjà une fiche, les deux sont réunies.</p><button class="btn full">${change ? 'Changer de compte' : 'Relier'}</button></form>`
     );
   },
   coContent(d) {
@@ -432,7 +438,8 @@ document.addEventListener('submit', e => {
   if (f.id === 'co-link') {
     const k = val('co-who'),
       old = coEl(id);
-    if (!k || !old || !M[k]) return;
+    if (!k || k === id || !old || !M[k]) return;
+    const change = !!M[id];
     // la fiche, les groupes, les séances et le suivi passent sur le compte de l'adhérent ;
     // ils restent rangés dans le club où les cours ont eu lieu, même si son compte est dans un autre club
     const ici = coClubOf(old),
@@ -444,15 +451,17 @@ document.addEventListener('submit', e => {
       Object.assign({}, old, deja, {
         id: k,
         n: name(k),
-        ...(M[k].mail || old.mail ? { mail: M[k].mail || old.mail } : {}),
+        ...(M[k].mail || (old.mail && !change) ? { mail: M[k].mail || old.mail } : {}),
         ...(old.achats || (deja && deja.achats)
           ? { achats: [...((deja && deja.achats) || []), ...(old.achats || [])] }
           : {})
       })
     );
     GROUPS.forEach(g => {
-      if ((g.ext || []).includes(id)) {
-        g.ext = g.ext.filter(x => x !== id);
+      // changer de compte : le mauvais compte peut aussi être parmi les membres du groupe
+      if ((g.ext || []).includes(id) || (change && (g.mem || []).includes(id))) {
+        g.ext = (g.ext || []).filter(x => x !== id);
+        g.mem = (g.mem || []).filter(x => x !== id);
         // adhérent de ce club : parmi les membres ; compte d'un autre club : reste parmi les élèves extérieurs
         if (membreIci) {
           if (!g.mem.includes(k)) g.mem.push(k);
@@ -461,6 +470,7 @@ document.addEventListener('submit', e => {
     });
     SEANCES.forEach(s => {
       if ((s.plus || []).includes(id)) s.plus = s.plus.map(x => (x === id ? k : x));
+      if ((s.out || []).includes(id)) s.out = [...new Set(s.out.map(x => (x === id ? k : x)))];
       if (s.pres && s.pres[id]) {
         s.pres[k] = s.pres[id];
         delete s.pres[id];
@@ -471,7 +481,7 @@ document.addEventListener('submit', e => {
     });
     closeSheet();
     S.stack[S.stack.length - 1] = { v: 'eleve', id: k };
-    return coSave(svFirst(k) + ' est relié à son compte');
+    return coSave(change ? 'La fiche passe sur le compte de ' + name(k) : svFirst(k) + ' est relié à son compte');
   }
   if (f.id === 'co-cont') {
     const t = val('co-txt');

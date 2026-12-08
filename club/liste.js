@@ -22,6 +22,10 @@
     '.rl .rl-g{padding:8px 12px 4px;font-size:.78em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.65;border-top:1px solid rgba(128,128,128,.28)}' +
     '.rl .rl-g:first-child{border-top:0}' +
     '.rl svg{flex:none;width:16px;height:16px}' +
+    '.rl .rl-pe{display:flex;align-items:center;gap:10px;min-width:0}' +
+    '.rl .rl-av{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;background:hsl(var(--h,0) 45% 42%) center/cover no-repeat;text-transform:uppercase}' +
+    '.rl .rl-t{display:flex;flex-direction:column;min-width:0}.rl .rl-t>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.rl .rl-t small{font-size:.8em;font-weight:400;opacity:.7;text-transform:none;letter-spacing:0}' +
     // écran tactile : le <select> ne reçoit plus ni le toucher ni le focus (sinon iOS ouvre sa liste en verre dépoli, parfois par-dessus la nôtre) ;
     // le toucher tombe sur ce qui est dessous et on le reconnaît par sa position (sousLeDoigt)
     '@media (pointer:coarse){select:not([data-natif]):not([multiple]):not([size]){pointer-events:none}}';
@@ -29,6 +33,13 @@
 
   const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  /* option d'une personne (data-ini, data-img, data-h, data-sub) : sa photo ou ses initiales, son nom, et dessous son e-mail */
+  const personne = o => {
+    const d = o.dataset;
+    if (d.ini == null && d.img == null) return `<span>${esc(o.textContent)}</span>`;
+    const pic = d.img ? `<span class="rl-av" style="background-image:url(&quot;${esc(d.img)}&quot;)"></span>` : `<span class="rl-av" style="--h:${esc(d.h || 0)}">${esc(d.ini || '')}</span>`;
+    return `<span class="rl-pe">${pic}<span class="rl-t"><span>${esc(o.textContent)}</span>${d.sub ? `<small>${esc(d.sub)}</small>` : ''}</span></span>`;
+  };
   let box = null, sel = null, act = -1, rows = [], typed = '', typedAt = 0, touch = null;
 
   const geree = s => s && s.tagName === 'SELECT' && !s.multiple && !(s.size > 1) && !s.disabled && s.dataset.natif == null;
@@ -103,7 +114,7 @@
       const add = o => {
         if (o.hidden) return;
         rows.push({ opt: o });
-        html += `<button type="button" role="option" data-i="${rows.length - 1}" aria-selected="${o.selected}"${o.disabled ? ' disabled' : ''}><span>${esc(o.textContent)}</span>${o.selected ? CHECK : ''}</button>`;
+        html += `<button type="button" role="option" data-i="${rows.length - 1}" aria-selected="${o.selected}"${o.disabled ? ' disabled' : ''}>${personne(o)}${o.selected ? CHECK : ''}</button>`;
       };
       if (n.tagName === 'OPTGROUP') { html += `<div class="rl-g" role="presentation">${esc(n.label)}</div>`; [...n.children].forEach(add); }
       else if (n.tagName === 'OPTION') add(n);
