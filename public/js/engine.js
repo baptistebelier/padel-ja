@@ -493,6 +493,12 @@
     let sq = null; try { sq = squelette(T, C.entrants.length, C.seeds || undefined); } catch (e) {}
     const perime = !sq || formeConvoc(sq) !== C.forme;
     const groupes = sq && !perime ? sq.heures.map((h, r) => ({ r, match: h, convoc: h - C.avance * MIN, ids: C.entrants.filter(id => C.rot[id] === r) })).filter(g => g.ids.length) : [];
+    // tout le 1er tour au premier créneau : combien de paires du premier groupe ne joueront qu'à un créneau suivant, et vers quelle heure
+    if (C.mode === 'unique' && groupes.length && groupes[0].r === 0) {
+      const g = groupes[0], places = sq.pots.reduce((n, p) => n + p.positions.filter(x => sq.rot[x] === 0).length, 0);
+      const plusTard = [...new Set(sq.pots.filter(p => rotTot(sq, p) === 0).flatMap(p => p.positions.map(x => sq.rot[x])).filter(r => r > 0))].sort((a, b) => a - b);
+      if (g.ids.length > places) g.attente = { nb: g.ids.length - places, heures: plusTard.map(r => sq.heures[r]) };
+    }
     // suivi de chaque paire : à envoyer, envoyée, acceptée ; change : l'heure n'est plus celle envoyée
     const suivi = {};
     C.entrants.forEach(id => {
@@ -502,7 +508,7 @@
       const j = x.etat === 'present' ? [true, true] : [0, 1].map(k => !!(x.j && x.j[k]));
       suivi[id] = { etat: x.etat || '', j, heure: x.heure ? duMur(x.heure) : 0, change: !!(x.etat && x.etat !== 'present' && g && x.heure !== auMur(g.convoc)) };
     });
-    return { groupes, suivi, forfaits, perime, avance: C.avance, n: C.entrants.length, mode: modeConvoc(T, C) };
+    return { groupes, suivi, forfaits, perime, avance: C.avance, n: C.entrants.length, mode: modeConvoc(T, C), duree: durOf(T, T.tournament.formatMain || 'D') / MIN };
   }
   function remplacerConvoc(T, oldId, newId) {
     const C = T.convoc, neuf = T.pairs.find(x => x.id === newId);

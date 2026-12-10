@@ -305,3 +305,16 @@ test('mode unique : sans doute (8 paires), aucun choix ; changer de mode après 
   const h = premiers(T);
   C.groupes.forEach(g => g.ids.forEach(id => (g.r === 0 ? assert.ok(h[id] >= g.match) : assert.equal(h[id], g.match))));
 });
+
+test('mode unique : le premier groupe dit combien de paires attendront le créneau suivant ; durée prévue d’un match', () => {
+  const T = tournoi(14, 2);
+  act(T, 'convoc/mode', { mode: 'unique' });
+  act(T, 'convoc/prepare', {}, seeded(2));
+  const C = E.convocState(T), g = C.groupes[0];
+  assert.deepEqual(g.attente, { nb: 4, heures: [C.groupes[0].match + 35 * 60000] });
+  assert.equal(C.duree, 35);
+  assert.ok(!C.groupes.slice(1).some(x => x.attente));
+  const R = tournoi(14, 2);
+  act(R, 'convoc/prepare', {}, seeded(2));
+  assert.ok(!E.convocState(R).groupes.some(x => x.attente), 'par rotation : chacun a sa vraie heure');
+});

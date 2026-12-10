@@ -818,8 +818,48 @@
     const msg = `${t.name || 'Tournoi'} : vous êtes convoqués à ${hFr(g.convoc)} (premier match prévu ${aPartir(g)}${hFr(g.match)}), ${new Date(g.match).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}${t.club ? ', ' + t.club : ''}. Merci de confirmer votre présence.${t.ja ? ' ' + t.ja + ', juge-arbitre.' : ''}`;
     return '<span class="cv-tels">' + [p.p1, p.p2].map((j, i) => (l[i] || em[i] ? `<span>${esc(j.first || j.last)} ${l[i] ? `<a href="tel:${esc(l[i])}">${esc(telLisible(l[i]))}</a> <a class="cv-sms" href="sms:${esc(l[i])}?&body=${encodeURIComponent(msg)}">SMS</a>` : ''} ${em[i] ? `<a class="cv-sms" title="${esc(em[i])}" href="mailto:${esc(em[i])}?subject=${encodeURIComponent('Convocation · ' + (t.name || 'Tournoi'))}&body=${encodeURIComponent(msg)}">E-mail</a>` : ''}</span>` : '')).join('') + '</span>';
   }
+  /* envoi groupé (10/12/2026) : un seul texte pour tous les convoqués, toutes les heures dedans.
+     E-mail : brouillon Gmail (ou autre messagerie) avec les convoqués en copie cachée ; SMS : message groupé sur le téléphone.
+     L'image ou le PDF des convocations s'ajoutent à la main. */
+  const vivantsConvoc = C => S.convoc.entrants.filter(id => !C.forfaits.includes(id));
+  const attenteTxt = g => (g.attente ? `Selon le tirage au sort, ${g.attente.nb} de ces ${g.ids.length} paires ne commenceront qu'au créneau suivant${g.attente.heures.length ? ' (vers ' + g.attente.heures.map(hFr).join(', ') + ')' : ''} : merci d'être tous présents à l'heure de convocation.` : '');
+  function texteGroupe(C, court) {
+    const t = S.tournament, g0 = C.groupes[0], jour = new Date(g0.match).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    const lieu = [t.club, t.address].filter(Boolean).join(', '), duree = `Durée moyenne d'un match : environ ${C.duree} min.`;
+    if (court) {   // SMS : noms de famille, une ligne par heure
+      return [`${t.name || 'Tournoi'}, ${jour}${t.club ? ', ' + t.club : ''}. Convocations :`]
+        .concat(C.groupes.map(g => `${hFr(g.convoc)} (match ${aPartir(g)}${hFr(g.match)}) : ${triNoms(g.ids).map(id => A.pairName(id, 'last')).join(', ')}.${g.attente ? ' ' + attenteTxt(g) : ''}`))
+        .concat([duree, 'Merci de confirmer votre présence.' + (t.ja ? ' ' + t.ja + ', juge-arbitre.' : '')]).join('\n');
+    }
+    return [`Bonjour,`, '', `Voici les convocations du tournoi ${t.name || ''}, ${jour}${lieu ? ', ' + lieu : ''}.`, '']
+      .concat(C.groupes.flatMap(g => [`Convocation à ${hFr(g.convoc)}, premier match prévu ${aPartir(g)}${hFr(g.match)} :`].concat(triNoms(g.ids).map(id => '- ' + nomsPaire(id)), g.attente ? [attenteTxt(g)] : [], [''])))
+      .concat([duree, '', 'Merci de confirmer votre présence en répondant à ce message.', '', 'Sportivement,', [t.ja, t.ja ? 'juge-arbitre' : ''].filter(Boolean).join(', ') + (t.jaPhone ? ' · ' + t.jaPhone : '')].filter(x => x != null)).join('\n').replace(/\n+$/, '');
+  }
+  function envoiMail(btn, C) {
+    lireTels();
+    const ct = E.contactsDe(vivantsConvoc(C).map(id => S.pairs.find(p => p.id === id)).filter(Boolean), TELS, MAILS), m = [...new Set(ct.map(x => x.mail).filter(Boolean))], sans = ct.filter(x => !x.mail).length;
+    if (!m.length) return lireTels().then(() => A.toast(vivantsConvoc(C).some(id => (MAILS[id] || []).some(Boolean)) ? 'E-mails mis à jour : touchez à nouveau « E-mail à tous »' : 'Aucun e-mail enregistré pour les paires convoquées', 'err'));
+    const su = 'Convocation · ' + (S.tournament.name || 'Tournoi'), corps = texteGroupe(C), info = `${m.length} destinataire${m.length > 1 ? 's' : ''} en copie cachée` + (sans ? `, ${sans} joueur${sans > 1 ? 's' : ''} sans e-mail` : '');
+    const q = o => Object.keys(o).map(k => k + '=' + encodeURIComponent(o[k])).join('&');
+    psMenu(btn, [
+      ['Brouillon Gmail', MAIL_PIC, () => { window.open('https://mail.google.com/mail/?' + q({ view: 'cm', fs: 1, bcc: m.join(','), su, body: corps }), '_blank', 'noopener'); A.toast(info, 'ok'); }],
+      ['Autre messagerie', MAIL_PIC, () => { location.href = 'mailto:?' + q({ bcc: m.join(','), subject: su, body: corps }); A.toast(info, 'ok'); }],
+      ['Copier le texte', COORD_PIC, () => copier(corps, 'Texte copié')]
+    ]);
+  }
+  function envoiSms(C) {
+    lireTels();
+    const ct = E.contactsDe(vivantsConvoc(C).map(id => S.pairs.find(p => p.id === id)).filter(Boolean), TELS, MAILS), n = [...new Set(ct.map(x => x.tel).filter(Boolean))], sans = ct.filter(x => !x.tel).length;
+    if (!n.length) return lireTels().then(() => A.toast(vivantsConvoc(C).some(id => (TELS[id] || []).some(Boolean)) ? 'Téléphones mis à jour : touchez à nouveau « SMS groupé »' : 'Aucun téléphone enregistré pour les paires convoquées', 'err'));
+    const corps = texteGroupe(C, true), info = `${n.length} numéro${n.length > 1 ? 's' : ''}` + (sans ? `, ${sans} joueur${sans > 1 ? 's' : ''} sans téléphone` : '');
+    const ua = navigator.userAgent;
+    if (/iPhone|iPad|iPod|Macintosh/.test(ua)) location.href = 'sms:/open?addresses=' + n.join(',') + '&body=' + encodeURIComponent(corps);
+    else if (/Android/.test(ua)) location.href = 'sms:' + n.join(',') + '?body=' + encodeURIComponent(corps);
+    else return copier(n.join(', ') + '\n\n' + corps, `SMS groupé : à ouvrir depuis un téléphone. Numéros et texte copiés (${info})`);
+    A.toast('SMS groupé · ' + info, 'ok');
+  }
   /* coordonnées : e-mails à coller dans un message, fichier pour Google Contacts (puis WhatsApp) */
-  const COORD_PIC = psIc('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/>'), GOOGLE_PIC = psIc('<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>');
+  const MAIL_PIC = psIc('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'), COORD_PIC = psIc('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/>'), GOOGLE_PIC = psIc('<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>');
   function menuCoord(btn) {
     lireTels();   // au plus frais : le connecteur a pu les compléter depuis l'ouverture de la page
     const sel = E.selection(S), noms = { main: ['retenues', sel.main], wait: ['en attente', sel.waiting], tout: ['retenues et en attente', sel.main.concat(sel.waiting)] };
@@ -952,7 +992,7 @@
           <ul>${triNoms(g.ids).map(id => (C.forfaits.includes(id) ? `<li>${esc(nomsPaire(id))} <span class="tag">Forfait</span></li>` : `<li class="cv-p" data-cvp="${id}"><div class="cv-n">${esc(nomsPaire(id))}${C.suivi[id].change ? ' <span class="tag pink">Heure changée</span>' : ''}${telsPaire(id, g)}${cvJoueurs(id, C.suivi[id])}</div>${cvBtns(`data-cvone="${id}"`, C.suivi[id].etat, nomsPaire(id))}</li>`)).join('')}</ul>
           <div class="btns"><button type="button" data-cvcop="${g.r}">Copier le message</button></div></section>`;
       }).join('')}</div>
-      <div class="btns">${D ? '' : '<button class="accent" id="cvTir">Étape 2 : tirage au sort</button>'}<button type="button" id="cvTout">Copier toutes les convocations</button><button type="button" id="cvCoord">E-mails et contacts</button><button type="button" id="cvPdf">PDF</button><button type="button" id="cvPoint">Feuille de pointage</button>${D ? '' : '<button class="ghost" id="cvX">Refaire les convocations</button>'}</div></div>`;
+      <div class="btns">${D ? '' : '<button class="accent" id="cvTir">Étape 2 : tirage au sort</button>'}${C.groupes.length ? '<button type="button" id="cvMail">E-mail à tous</button><button type="button" id="cvSms">SMS groupé</button>' : ''}<button type="button" id="cvTout">Copier toutes les convocations</button><button type="button" id="cvCoord">E-mails et contacts</button><button type="button" id="cvPdf">PDF</button><button type="button" id="cvPoint">Feuille de pointage</button>${D ? '' : '<button class="ghost" id="cvX">Refaire les convocations</button>'}</div></div>`;
     $$('[data-cvadd]', el).forEach(b => b.onclick = () => {
       const ids = b.dataset.cvadd === '*' ? att.map(p => p.id) : [b.dataset.cvadd];
       send('convoc/ajouter', { ids });
@@ -963,6 +1003,7 @@
     const gr = r => C.groupes.find(g => g.r === +r);
     $$('[data-cvcop]', el).forEach(b => b.onclick = () => copier(texteConvoc(gr(b.dataset.cvcop)), 'Message copié'));
     if (C.groupes.length) cvBrancher(el);
+    if ($('#cvMail')) { $('#cvMail').onclick = e => envoiMail(e.currentTarget, C); $('#cvSms').onclick = () => envoiSms(C); }
     $('#cvTout').onclick = () => copier(C.groupes.map(texteConvoc).join('\n\n'), 'Convocations copiées');
     $('#cvCoord').onclick = e => menuCoord(e.currentTarget);
     $('#cvPdf').onclick = () => window.open(A.page + '/print?doc=convocations', 'padelja-print', 'popup,width=1100,height=800');
