@@ -3,6 +3,14 @@
 Ne pas les modifier en appliquant la revue design ni ailleurs, sauf nouvelle demande de Baptiste.
 La plupart sont écrites une seule fois dans le moteur commun `club/empilement.js` (chargé par les 3 applis).
 
+## /Dojo en DA « sport » (10/12/2026) — prime sur les règles ci-dessous là où elle les contredit
+- Cartes translucides, trait fin, ombre douce (plus de contour noir ni d'ombre dure sur les boîtes).
+- Contour noir sur tous les boutons ; ombre noire dure seulement sur les boutons d'action principaux (lime).
+- Jamais de texte ni de picto clair sur le lime. Champs : contour noir 2 px le jour.
+- Jamais deux boîtes collées ni deux boutons collés : toujours un espace (sauf l'intercalaire posé sur sa boîte).
+- Suppression immédiate avec « Annuler » 5 s. Nuit selon l'appareil par défaut. Fond au choix de chaque enseignant.
+- Barre du bas sur téléphone : pictogrammes seuls, bouts en demi-cercle.
+
 ## Boîtes et couleurs
 - Rien n'est posé directement sur l'arrière-plan de l'appli (Baptiste, 27/11/2026) : aucun texte, titre, bouton ou
   lien en contact avec le fond (le motif et ses illustrations le rendraient illisible). Chaque élément est dans au moins

@@ -1,6 +1,6 @@
 /* ---------- Service worker de l'appli du club : hors connexion + notifications push ----------
    Changer VERSION à chaque mise en ligne : l'ancien cache est supprimé à l'activation. */
-const VERSION = '2026-12-08-corbeille-seance';
+const VERSION = '2026-12-10-dojo-da-sport-3';
 /* /Dojo (coach.html) enregistre ce même fichier avec « ?app=coach » : sa page et ses fichiers à lui */
 const APP = new URL(location.href).searchParams.get('app') === 'coach' ? 'coach' : 'club';
 const SHELL = APP === 'coach' ? 'coach.html' : 'index.html';
@@ -113,7 +113,10 @@ if (APP === 'coach')
     'coach/10-annules.js',
     'coach/11-tableau.js',
     'coach/12-retro.js',
+    'coach/13-sport.js',
     'dojo-ui2.css',
+    'dojo-sport.css',
+    'img/dojo-picto-masque.svg',
     'img/dojo-favicon.png'
   );
 

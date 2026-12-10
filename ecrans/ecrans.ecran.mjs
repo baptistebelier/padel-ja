@@ -3150,7 +3150,8 @@ test('Coach : réglages d’un cycle, remplaçant, séances à planifier, Abonn�
   // discussion du groupe : supprimée depuis Coach, puis recréée
   await page.evaluate(x => { S.stack = [{ v: 'cgroupe', id: x.id }]; if (!chans.some(c => c.id === x.id)) A.coChanNew({ id: x.id }); render(); }, r);
   await page.click(`[data-a="coChanDel"][data-id="${r.id}"]`);
-  await page.click(`[data-a="coChanDelOk"][data-id="${r.id}"]`);
+  // DA sport : suppression immédiate avec « Annuler » 5 s (validée tout de suite ici)
+  await page.evaluate(() => spValiderSuppression());
   assert.equal(await page.evaluate(id => chans.some(c => c.id === id), r.id), false);
   await page.waitForSelector(`[data-a="coChanNew"][data-id="${r.id}"]`);
   await page.click(`[data-a="coChanNew"][data-id="${r.id}"]`);
@@ -3301,7 +3302,7 @@ test('Coach : renommer un groupe, objectifs et bilans de cycle sans rappel de bi
   await page.click('[data-a="coSelModeF"]');
   await page.click(`[data-a="coPickF"][data-id="${k}|f2"]`);
   await page.click('[data-a="coPickDelF"]');
-  await page.click('[data-a="coPickDelFOk"]');
+  await page.evaluate(() => spValiderSuppression());
   await page.waitForFunction(k => !coEl(k).achats.some(a => a.id === 'f2'), k);
   assert.ok(await large(), 'pas de débordement');
   // premiers pas : la case se coche à la main
@@ -3637,7 +3638,8 @@ test('Dojo Aujourd’hui : appel direct sur la carte (Présent / Absent enregist
   assert.equal(await page.locator('#main .u2ap [data-a="coOpenChan"]').first().isVisible(), true, 'Écrire au groupe reste sur la carte');
   assert.equal(await page.locator('#main [data-a="coNewGrpMsg"]').count(), 0, 'plus de gros bouton Écrire au groupe');
   // un clic enregistre aussitôt, par la même action que la page de la séance
-  const cible = await page.evaluate(() => { const b = document.querySelector('.u2ap .u2apb button[data-s="A"]'); return { id: b.dataset.id, k: b.dataset.k }; });
+  // départ sans présence notée (la démo remplit déjà les séances passées : mercredi peut être hier)
+  const cible = await page.evaluate(() => { const b = document.querySelector('.u2ap .u2apb button[data-s="A"]'), c = { id: b.dataset.id, k: b.dataset.k }, s = sesGet(c.id); if (s.pres) delete s.pres[c.k]; render(); return c; });
   await page.locator(`.u2ap .u2apb button[data-s="A"][data-k="${cible.k}"]`).first().click();
   assert.equal(await page.evaluate(c => (sesGet(c.id).pres || {})[c.k], cible), 'A', 'absence enregistrée');
   assert.equal(await page.locator(`.u2ap .u2apb button.on.A[data-k="${cible.k}"]`).count() > 0, true, 'retour visuel sur le bouton');
@@ -4043,7 +4045,7 @@ test('Objectifs et compétences : créés dans /Dojo (élève, groupe), validés
 });
 
 /* ---------- Dojo : supprimer un groupe (le groupe seul) ---------- */
-test('Dojo : « Supprimer le groupe » demande confirmation, retire le groupe seul et garde formules, séances effectuées et historique', async () => {
+test('Dojo : « Supprimer le groupe » propose Annuler 5 s, retire le groupe seul et garde formules, séances effectuées et historique', async () => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } }), page = await ctx.newPage(), errs = [];
   page.on('pageerror', x => errs.push(x.message));
   await page.goto(JA + '/club/coach.html');
@@ -4058,10 +4060,11 @@ test('Dojo : « Supprimer le groupe » demande confirmation, retire le groupe se
     return { id: g.id, name: g.name, k, passee, future, nGroupes: GROUPS.length };
   });
   await page.locator('#main [data-a="coGrpDel"]').click();
-  const msg = await page.locator('#layer').textContent();
-  assert.ok(/Supprimé/.test(msg) && /Gardé/.test(msg) && /formules/.test(msg) && /paiements/.test(msg), 'la confirmation dit ce qui part et ce qui reste');
-  assert.equal(await page.evaluate(id => !!grp(id), av.id), true, 'rien n’est supprimé avant la confirmation');
-  await page.locator('#layer [data-a="coGrpDelOk"]').click();
+  // DA sport : pas de fenêtre, un bandeau « Annuler » pendant 5 s qui dit ce qui reste
+  const msg = await page.locator('.nban.tst').textContent();
+  assert.ok(/supprimé/.test(msg) && /formules/.test(msg) && /paiements/.test(msg) && /Annuler/.test(msg), 'le bandeau dit ce qui part et ce qui reste');
+  assert.equal(await page.evaluate(id => !!grp(id), av.id), true, 'rien n’est supprimé pendant les 5 s');
+  await page.evaluate(() => spValiderSuppression());
   await page.waitForTimeout(300);
   const r = await page.evaluate(a => ({ groupe: !!grp(a.id), n: GROUPS.length, achats: coEl(a.k).achats.map(x => x.id), passee: sesFind({ id: a.id, _club: undefined }, a.passee) || SEANCES.find(s => s.id === a.id + '.' + a.passee), future: !!SEANCES.find(s => s.id === a.id + '.' + a.future), vue: view().v }), av);
   assert.equal(r.groupe, false, 'le groupe est supprimé');

@@ -1,0 +1,529 @@
+/* =========================================================================
+   /Dojo · direction artistique « sport » (maquette Figma « Piste A », validée le 10/12/2026)
+   Chargée en dernier (après ds.css, dojo.css, dojo-ui2.css) quand <html data-da="sport">.
+   Couleurs posées par coach/13-sport.js (variables --bg, --card, --accent… comme setTheme).
+   Règles tranchées par Baptiste :
+   - cartes translucides avec un trait fin ; une seule ombre douce ;
+   - contour noir sur TOUS les boutons ; ombre noire dure seulement sur les boutons d'action principaux ;
+   - jamais de texte ni de picto clair sur le lime ;
+   - champs : contour noir 2 px le jour ;
+   - téléphone : fenêtre = panneau qui monte du bas ; barre de navigation flottante ;
+   - barre de navigation : noire le jour (curseur lime), lime la nuit (curseur noir, picto actif violet).
+   ========================================================================= */
+
+/* ---------- 1. Jetons ---------- */
+html[data-da="sport"] {
+  --sp-lime: #C6FF34;
+  --sp-noir: #0B0B0B;
+  --sp-carte: color-mix(in srgb, var(--c-surface) 78%, transparent);
+  --sp-sous: var(--c-surface-2);
+  --sp-trait: var(--off, #DDD6C8);
+  --sp-ombre: 0 12px 32px color-mix(in srgb, #000000 10%, transparent);
+  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-sub: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-label: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --bw: 2px;
+  --sh: 3px 3px 0 var(--sp-noir);
+  --sh-sm: 2px 2px 0 var(--sp-noir);
+  --r: 24px;
+  --rb: 12px;
+  --rpill: 999px;
+  --rad: 24px;
+  --rad-sm: 12px;
+  --rad-pill: 999px;
+  --co-lime: var(--sp-lime);
+  --c-lime: var(--sp-lime);
+  --lime: var(--sp-lime);
+  --niv-a: var(--sp-carte);
+  --niv-b: var(--sp-sous);
+  --c-surface-sub: var(--sp-sous);
+}
+html[data-da="sport"][data-nuit="1"] {
+  --sp-carte: color-mix(in srgb, var(--c-surface) 82%, transparent);
+  --sp-ombre: 0 12px 32px color-mix(in srgb, #000000 40%, transparent);
+}
+html[data-da="sport"] body { font-family: "Work Sans", system-ui, sans-serif; }
+
+/* ---------- 2. Titres : Barlow Condensed grasse, sans majuscules forcées ---------- */
+html[data-da="sport"] :is(.top h1, .sheet header .h3, .h3, h2, h3, .coh3, .tilt) {
+  font-family: var(--f-display);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+html[data-da="sport"] .top h1 { font-size: clamp(30px, 4vw, 40px); line-height: 1; }
+html[data-da="sport"] .top h1 .sub {
+  font: 500 12px/1.3 "Work Sans", system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--c-muted);
+  background: none;
+  padding: 0;
+}
+html[data-da="sport"] :is(.r-surtitre, .kick, .fld label, .fld .lb) { color: var(--c-muted); letter-spacing: .08em; }
+
+/* ---------- 3. Fond de l'appli ---------- */
+html[data-da="sport"] .phone { background: var(--c-bg); }
+html[data-da="sport"] .phone::before { background: transparent; }
+/* en-tête opaque : le contenu ne se voit pas au travers en défilant */
+html[data-da="sport"] .top { background: var(--c-bg); }
+html[data-da="sport"] .motif { --mc: color-mix(in srgb, var(--c-text) 13%, transparent); --ma: color-mix(in srgb, var(--sp-second, #7F3AED) 16%, transparent); background: none; }
+html[data-da="sport"] .motif::before, html[data-da="sport"] .motif::after { content: none; }
+html[data-da="sport"][data-motif="lueurs"] .motif {
+  background:
+    radial-gradient(380px 310px at calc(100% - 240px) 50px, color-mix(in srgb, var(--sp-second, #7F3AED) 22%, transparent), transparent 70%),
+    radial-gradient(320px 270px at 34% 94%, color-mix(in srgb, var(--sp-lime) 30%, transparent), transparent 70%);
+  filter: blur(40px);
+  inset: -80px;
+}
+html[data-da="sport"][data-nuit="1"][data-motif="lueurs"] .motif {
+  background:
+    radial-gradient(420px 330px at calc(100% - 240px) 40px, color-mix(in srgb, var(--sp-second) 30%, transparent), transparent 70%),
+    radial-gradient(340px 280px at 34% 96%, color-mix(in srgb, var(--sp-lime) 16%, transparent), transparent 70%);
+}
+html[data-da="sport"][data-motif="dots"] .motif { background: radial-gradient(var(--mc) 1.2px, transparent 1.6px) 0 0 / 14px 14px; }
+html[data-da="sport"][data-motif="trame"] .motif {
+  background:
+    radial-gradient(var(--mc) 2.2px, transparent 2.6px) 0 0 / 11px 11px;
+  -webkit-mask: radial-gradient(55% 60% at 22% 70%, #000 0%, transparent 70%), radial-gradient(45% 50% at 80% 25%, #000 0%, transparent 70%);
+  mask: radial-gradient(55% 60% at 22% 70%, #000 0%, transparent 70%), radial-gradient(45% 50% at 80% 25%, #000 0%, transparent 70%);
+}
+html[data-da="sport"][data-motif="bloc"] .motif {
+  background:
+    linear-gradient(90deg, transparent 112px, var(--ma) 112px 115px, transparent 115px 118px, var(--ma) 118px 121px, transparent 121px) 0 0 / 100% 100% no-repeat,
+    linear-gradient(var(--mc) 1.2px, transparent 1.2px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--mc) 1.2px, transparent 1.2px) 0 0 / 24px 24px;
+}
+html[data-da="sport"][data-motif="papier"] .motif {
+  background: var(--mc);
+  opacity: .55;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 240px 240px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 240px 240px;
+}
+html[data-da="sport"][data-motif="terrain"] .motif {
+  background: var(--mc);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='960'%3E%3Cpath fill='none' stroke='%23000' stroke-width='4' d='M730 210V790M327.48 210V790M1132.52 210V790M327.48 500H1132.52M-200 820V1320M-547 820V1320M147 820V1320M-547 1070H147M150 210H1310V790H150V210ZM-700 820H300V1320H-700V820Z'/%3E%3C/svg%3E") center / cover no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='960'%3E%3Cpath fill='none' stroke='%23000' stroke-width='4' d='M730 210V790M327.48 210V790M1132.52 210V790M327.48 500H1132.52M-200 820V1320M-547 820V1320M147 820V1320M-547 1070H147M150 210H1310V790H150V210ZM-700 820H300V1320H-700V820Z'/%3E%3C/svg%3E") center / cover no-repeat;
+}
+html[data-da="sport"][data-motif="ram-padel"] .motif { background: var(--mc); -webkit-mask: url(motifs/w30/padel-base.png) 0 0 / 800px 800px repeat; mask: url(motifs/w30/padel-base.png) 0 0 / 800px 800px repeat; }
+html[data-da="sport"][data-motif="rayures"] .motif {
+  background:
+    linear-gradient(135deg, transparent calc(100% - 330px), var(--ma) calc(100% - 330px) calc(100% - 250px), transparent calc(100% - 250px) calc(100% - 222px), var(--ma) calc(100% - 222px) calc(100% - 200px), transparent calc(100% - 200px)),
+    repeating-linear-gradient(-45deg, var(--mc) 0 2px, transparent 2px 18px);
+}
+html[data-da="sport"][data-motif="topo"] .motif { background: var(--mc); -webkit-mask: var(--sp-topo) center / cover no-repeat; mask: var(--sp-topo) center / cover no-repeat; }
+html[data-da="sport"][data-motif="plain"] .motif { background: none; }
+
+/* aperçus des fonds dans Réglages > Apparence */
+html[data-da="sport"] .motifs { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+html[data-da="sport"] .motifs button { border-radius: 14px; border: 1px solid var(--sp-trait); background: var(--sp-sous); box-shadow: none; font: 600 12px/1.2 "Work Sans", system-ui, sans-serif; }
+html[data-da="sport"] .motifs button[aria-pressed="true"] { background: var(--sp-lime); color: var(--sp-noir); border: 2px solid var(--sp-noir); box-shadow: none; }
+html[data-da="sport"] .motifs i { border-radius: 10px; border: 1px solid var(--sp-trait); height: 52px; background-color: var(--c-bg); --mc: color-mix(in srgb, var(--c-text) 22%, transparent); --ma: color-mix(in srgb, var(--sp-second) 35%, transparent); position: relative; overflow: hidden; }
+html[data-da="sport"] .motifs i::before { content: none; }
+html[data-da="sport"] .motifs i.lueurs { background-image: radial-gradient(60% 70% at 85% 10%, color-mix(in srgb, var(--sp-second) 45%, transparent), transparent 70%), radial-gradient(55% 65% at 30% 100%, color-mix(in srgb, var(--sp-lime) 60%, transparent), transparent 70%); }
+html[data-da="sport"] .motifs i.dots { background-image: radial-gradient(var(--mc) 1px, transparent 1.4px); background-size: 7px 7px; }
+html[data-da="sport"] .motifs i.trame { background-image: radial-gradient(var(--mc) 1.6px, transparent 2px), radial-gradient(60% 70% at 25% 70%, transparent, var(--c-bg) 75%); background-size: 6px 6px, 100% 100%; }
+html[data-da="sport"] .motifs i.trame { background-image: radial-gradient(60% 70% at 25% 70%, transparent 20%, var(--c-bg) 75%), radial-gradient(var(--mc) 1.6px, transparent 2px); background-size: 100% 100%, 6px 6px; }
+html[data-da="sport"] .motifs i.bloc { background-image: linear-gradient(90deg, transparent 22px, var(--ma) 22px 24px, transparent 24px), linear-gradient(var(--mc) 1px, transparent 1px), linear-gradient(90deg, var(--mc) 1px, transparent 1px); background-size: 100% 100%, 8px 8px, 8px 8px; }
+html[data-da="sport"] .motifs i.papier { background-image: repeating-radial-gradient(circle at 30% 40%, var(--mc) 0 1px, transparent 1px 3px); opacity: .9; }
+html[data-da="sport"] .motifs i.terrain { background-image: linear-gradient(var(--mc), var(--mc)), linear-gradient(90deg, var(--mc), var(--mc)); background-size: 2px 70%, 70% 2px; background-position: center; background-repeat: no-repeat; box-shadow: inset 0 0 0 9px var(--c-bg), inset 0 0 0 11px var(--mc); }
+html[data-da="sport"] .motifs i.ram-padel::before { content: ''; position: absolute; inset: 0; background: var(--mc); -webkit-mask: url(motifs/w30/padel-base.png) 0 0 / 320px 320px; mask: url(motifs/w30/padel-base.png) 0 0 / 320px 320px; }
+html[data-da="sport"] .motifs i.rayures { background-image: repeating-linear-gradient(-45deg, var(--mc) 0 1.5px, transparent 1.5px 7px); }
+html[data-da="sport"] .motifs i.topo::before { content: ''; position: absolute; inset: -20px; background: var(--mc); -webkit-mask: var(--sp-topo) 40% 60% / 300px auto no-repeat; mask: var(--sp-topo) 40% 60% / 300px auto no-repeat; }
+
+/* ---------- 4. Cartes : translucides, trait fin, ombre douce ---------- */
+html[data-da="sport"] :is(.card, .u2c) {
+  background: var(--sp-carte);
+  border: 1px solid var(--sp-trait);
+  border-radius: var(--r);
+  box-shadow: var(--sp-ombre);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+/* moteur des boîtes (empilement.js) : la DA sport remplace le contour noir par un trait fin */
+html[data-da="sport"] [data-niv="a"] { background-color: var(--sp-carte) !important; }
+html[data-da="sport"] [data-niv="b"] { background-color: var(--sp-sous) !important; }
+html[data-da="sport"] [data-niv-boite] { border: 1px solid var(--sp-trait) !important; border-radius: 16px; box-shadow: none !important; }
+html[data-da="sport"] [data-niv-socle] { background-color: var(--sp-carte) !important; border: 1px solid var(--sp-trait) !important; border-radius: 12px; }
+html[data-da="sport"] [data-niv-donnee] { border: 1px solid var(--sp-trait) !important; border-radius: 10px; }
+html[data-da="sport"] [data-niv-boite][data-niv-colle~="h"] { border-top-width: 0 !important; }
+html[data-da="sport"] [data-niv-boite][data-niv-colle~="b"] { border-bottom-width: 0 !important; }
+html[data-da="sport"] [data-niv-boite][data-niv-colle~="g"] { border-left-width: 0 !important; }
+html[data-da="sport"] [data-niv-boite][data-niv-colle~="d"] { border-right-width: 0 !important; }
+html[data-da="sport"] .item { border-bottom-color: var(--sp-trait); }
+
+/* ---------- 5. Boutons : contour noir partout, ombre dure sur les principaux ---------- */
+html[data-da="sport"] .btn {
+  border: 2px solid var(--sp-noir);
+  border-radius: var(--rb);
+  background: var(--sp-lime);
+  color: var(--sp-noir);
+  box-shadow: var(--sh);
+  font: 600 15px/1.15 "Work Sans", system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  min-height: 44px;
+}
+html[data-da="sport"] .btn svg { color: currentColor; }
+html[data-da="sport"] .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--sp-noir); opacity: 1; }
+/* secondaires : fond de la carte, contour noir, sans ombre */
+html[data-da="sport"] :is(.btn.ghost, .btn.on, .btn.sec, .btn.line) {
+  background: var(--c-surface);
+  color: var(--c-text);
+  box-shadow: none;
+}
+html[data-da="sport"] :is(.btn.ghost, .btn.on, .btn.sec, .btn.line):active { transform: none; }
+/* la nuit, les secondaires gardent un fond sombre et un contour clair qui se voit */
+html[data-da="sport"][data-nuit="1"] :is(.btn.ghost, .btn.on, .btn.sec, .btn.line) { background: var(--sp-sous); border-color: color-mix(in srgb, var(--c-text) 55%, transparent); }
+html[data-da="sport"] .btn.hot { background: var(--hot); color: #1A0509; }
+html[data-da="sport"] :is(.btn.ext, .btn[disabled]) { background: var(--sp-sous); color: var(--c-muted); box-shadow: none; border-color: var(--sp-trait); }
+html[data-da="sport"] .btn.sm { min-height: 36px; font-size: 14px; padding: 6px 12px; }
+/* boutons ronds à picto (cloche, fermer…) */
+html[data-da="sport"] .ib { border-radius: 12px; }
+html[data-da="sport"] .top .ib, html[data-da="sport"] .cobar-btn, html[data-da="sport"] .cobar-bell {
+  border: 2px solid var(--sp-noir);
+  background: var(--c-surface);
+  color: var(--c-text);
+  border-radius: 12px;
+  box-shadow: none;
+}
+html[data-da="sport"][data-nuit="1"] :is(.top .ib, .cobar-btn, .cobar-bell) { background: var(--sp-sous); border-color: color-mix(in srgb, var(--c-text) 55%, transparent); }
+html[data-da="sport"] .addfab { background: var(--sp-lime); color: var(--sp-noir); border: 2px solid var(--sp-noir); border-radius: 18px; box-shadow: var(--sh); }
+
+/* ---------- 6. Intercalaires et sélecteurs ---------- */
+html[data-da="sport"] .seg button, html[data-da="sport"] .chip {
+  font: 600 14px/1.2 "Work Sans", system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  border-radius: 12px;
+}
+html[data-da="sport"] .chip { border: 1px solid var(--sp-trait); background: var(--sp-sous); color: var(--c-text); }
+html[data-da="sport"] :is(.chip.on, .chip[aria-pressed="true"], .chip[aria-selected="true"]) { background: var(--sp-lime); color: var(--sp-noir); border: 2px solid var(--sp-noir); }
+
+/* ---------- 7. Champs ---------- */
+html[data-da="sport"] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea) {
+  border: 2px solid var(--sp-noir);
+  border-radius: 12px;
+  background: var(--c-field);
+}
+html[data-da="sport"][data-nuit="1"] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea) { border: 1px solid color-mix(in srgb, var(--c-text) 30%, transparent); }
+html[data-da="sport"] :is(input:not([type=checkbox]):not([type=radio]), select, textarea):focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--sp-second) 45%, transparent); border-color: var(--sp-second); }
+html[data-da="sport"] :is(.fld .chk input, .fld .radio input, input[type=checkbox], input[type=radio]) { accent-color: var(--sp-second); }
+html[data-da="sport"] .fld .radio label { border-radius: 12px; }
+
+/* ---------- 8. Fenêtres : centrées sur grand écran, panneau qui monte du bas sur téléphone ---------- */
+html[data-da="sport"] .back { background: color-mix(in srgb, #000000 45%, transparent); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+html[data-da="sport"] .sheet {
+  background: var(--c-surface);
+  border: 1px solid var(--sp-trait);
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -12px 40px color-mix(in srgb, #000000 25%, transparent);
+}
+@media (min-width: 768px) {
+  html[data-da="sport"] .sheet { border-radius: 24px; border: 2px solid var(--sp-noir); box-shadow: 6px 6px 0 var(--sp-noir); }
+  html[data-da="sport"][data-nuit="1"] .sheet { border-color: color-mix(in srgb, var(--c-text) 30%, transparent); box-shadow: 0 24px 60px #000000; }
+}
+html[data-da="sport"] .sheet header .h3 { font-size: 24px; }
+html[data-da="sport"] .sheet .grab { background: color-mix(in srgb, var(--c-text) 25%, transparent); border-radius: 999px; }
+
+/* ---------- 9. Messages flottants ---------- */
+html[data-da="sport"] .nban { border-radius: 16px; border: 1px solid var(--sp-trait); background: color-mix(in srgb, var(--c-surface) 92%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: var(--sp-ombre); }
+html[data-da="sport"] .nban.tst { background: var(--sp-noir); color: #F3F3EE; border-color: var(--sp-noir); }
+html[data-da="sport"] .nban.tst .undo { color: var(--sp-noir); background: var(--sp-lime); border: 2px solid var(--sp-noir); border-radius: 10px; text-decoration: none; padding: 0 12px; min-height: 36px; }
+html[data-da="sport"][data-nuit="1"] .nban.tst { background: #F3F3EE; color: var(--sp-noir); }
+/* ligne supprimée en attente des 5 s : elle disparaît aussitôt, revient si on annule */
+html[data-da="sport"] .sp-parti { display: none !important; }
+
+/* ---------- 10. Avatars : ronds ---------- */
+html[data-da="sport"] .av { border-radius: 50%; }
+
+/* ---------- 11. Barre de navigation flottante ---------- */
+@media (min-width: 1024px) {
+  html[data-da="sport"] #phone .tabs, html[data-da="sport"]:root[style*='color-scheme: light'] #phone .tabs {
+    background: var(--menu);
+    border: 0;
+    border-radius: 28px;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    bottom: 14px;
+    left: 14px;
+    width: 76px;
+    height: auto;
+    padding-top: calc(80px + env(safe-area-inset-top, 0px));
+    box-shadow: 0 12px 32px color-mix(in srgb, #000000 18%, transparent);
+    gap: 10px;
+  }
+  html[data-da="sport"] #phone .tabs::before {
+    background: var(--sp-nav-logo);
+    -webkit-mask: url('img/dojo-picto-masque.svg') center / contain no-repeat;
+    mask: url('img/dojo-picto-masque.svg') center / contain no-repeat;
+    height: 44px;
+    top: calc(18px + env(safe-area-inset-top, 0px));
+  }
+  html[data-da="sport"] #phone .tabs > button[data-t] {
+    width: 52px;
+    height: 52px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    font-size: 0;
+    gap: 0;
+    color: var(--sp-nav-icone);
+    background: transparent;
+    box-shadow: none;
+  }
+  html[data-da="sport"] #phone .tabs > button[data-t] svg { width: 22px; height: 22px; color: var(--sp-nav-icone); }
+  html[data-da="sport"] #phone .tabs > button[data-t]:hover { background: color-mix(in srgb, var(--sp-nav-icone) 18%, transparent); }
+  html[data-da="sport"] #phone .tabs > button[data-t][aria-current="page"], html[data-da="sport"] #phone .tabs > button[data-t][aria-current="page"]:hover {
+    background: var(--menu-act);
+    border: 0;
+    box-shadow: none;
+    outline: 0;
+  }
+  html[data-da="sport"] #phone .tabs > button[data-t][aria-current="page"] svg { color: var(--on-menu-act); stroke-width: 2.6; }
+  html[data-da="sport"] #phone .tabs > button[aria-current="page"]::before { content: none; }
+}
+@media (max-width: 1023px) {
+  html[data-da="sport"] #phone .tabs {
+    background: var(--menu);
+    border: 0;
+    border-radius: 28px;
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 8px;
+    gap: 6px;
+    box-shadow: 0 12px 32px color-mix(in srgb, #000000 25%, transparent);
+  }
+  html[data-da="sport"] #phone .tabs > button {
+    border: 0;
+    border-radius: 20px;
+    min-height: 52px;
+    color: var(--sp-nav-icone);
+    font: 600 11px/1.1 "Work Sans", system-ui, sans-serif;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  html[data-da="sport"] #phone .tabs > button svg { color: var(--sp-nav-icone); }
+  html[data-da="sport"] #phone .tabs > button[aria-current="page"] { background: var(--menu-act); color: var(--on-menu-act); box-shadow: none; outline: 0; }
+  html[data-da="sport"] #phone .tabs > button[aria-current="page"] svg { color: var(--on-menu-act); stroke-width: 2.6; }
+}
+@media (min-width: 1024px) {
+  html[data-da="sport"] { --side: 104px; }
+  html[data-da="sport"] #phone .tabs, html[data-da="sport"]:root[style*='color-scheme: light'] #phone .tabs { align-items: center; }
+  html[data-da="sport"] #phone .tabs > button[data-t] { align-self: center; flex: none; }
+  /* bas de la barre (jour / nuit, réglages, sortir) : ronds à picto, comme les onglets */
+  html[data-da="sport"] .rbot { left: calc(14px + env(safe-area-inset-left, 0px)); width: 76px; bottom: 24px; background: transparent; gap: 6px; }
+  html[data-da="sport"] .rbot .sep { background: color-mix(in srgb, var(--sp-nav-icone) 40%, transparent); }
+  html[data-da="sport"] .rbot button { width: 48px; height: 48px; min-height: 0; padding: 0; border-radius: 50%; font-size: 0; gap: 0; color: var(--sp-nav-icone); background: transparent; box-shadow: none; }
+  html[data-da="sport"] .rbot button svg { color: var(--sp-nav-icone); }
+  html[data-da="sport"] .rbot button:hover { background: color-mix(in srgb, var(--sp-nav-icone) 18%, transparent); color: var(--sp-nav-icone); }
+  html[data-da="sport"] .rbot button[aria-current="page"] { background: var(--menu-act); box-shadow: none; }
+  html[data-da="sport"] .rbot button[aria-current="page"] svg { color: var(--on-menu-act); }
+  html[data-da="sport"] .rbot .av.sm { width: 34px; height: 34px; box-shadow: 0 0 0 2px var(--menu-act); }
+}
+
+/* ---------- 12. Intercalaires (maquette « Intercalaire ») : coins arrondis en haut, contour noir,
+   liseré lime en haut de l'actif, inactifs un peu plus foncés ---------- */
+html[data-da="sport"] { --sp-contour: var(--sp-noir); }
+html[data-da="sport"][data-nuit="1"] { --sp-contour: color-mix(in srgb, var(--c-text) 28%, transparent); }
+html[data-da="sport"] [data-onglet] {
+  border: 1.5px solid var(--sp-contour) !important;
+  border-bottom: 0 !important;
+  border-radius: 14px 14px 0 0 !important;
+  font: 600 14px/1.2 "Work Sans", system-ui, sans-serif !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  background: color-mix(in srgb, var(--ong-fond, var(--c-surface)) 90%, var(--c-text)) !important;
+}
+html[data-da="sport"] [data-onglet]:is([aria-selected="true"], [aria-current]:not([aria-current="false"]), .on, .cur) {
+  background: var(--ong-fond, var(--c-surface)) !important;
+  box-shadow: inset 0 3px 0 var(--sp-lime) !important;
+}
+html[data-da="sport"] #main > .seg.haut button[aria-selected="true"] svg { color: var(--c-text) !important; }
+@media (min-width: 1024px) {
+  html[data-da="sport"] #phone .tabs > button[data-t] { width: 52px !important; margin: 0 !important; }
+}
+/* cases de date (Cette semaine, séances à venir) : petites sous-boîtes arrondies */
+html[data-da="sport"][data-ui="2"] .u2d { border: 1px solid var(--sp-trait); border-radius: 12px; background: var(--sp-sous); min-width: 56px; }
+html[data-da="sport"][data-ui="2"] .u2d span { font-family: var(--f-display); font-size: 17px; }
+
+/* ---------- 13. Planning (maquette « Planning semaine ») ---------- */
+/* séances : fond violet pâle, barre violette à gauche, sans contour ni ombre */
+html[data-da="sport"] :root .cogb, html[data-da="sport"] .cogb {
+  background: var(--sp-second-pale) !important;
+  color: var(--c-text) !important;
+  border: 0 !important;
+  border-left: 3px solid var(--sp-second) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+html[data-da="sport"] .cogb.cx { background: var(--sp-sous) !important; color: var(--c-muted) !important; border-left-color: var(--c-muted) !important; }
+html[data-da="sport"] .cogb .cogt b { color: var(--sp-second); }
+/* jour en cours : colonne violet pâle, date en lime */
+html[data-da="sport"] #main .cowl.today { background: color-mix(in srgb, var(--sp-second) 12%, transparent) !important; }
+html[data-da="sport"] #main .cowj.today { background: var(--sp-lime) !important; color: var(--sp-noir) !important; border: 2px solid var(--sp-noir) !important; border-radius: 12px; }
+html[data-da="sport"] #main .comc.today { background: color-mix(in srgb, var(--sp-second) 12%, transparent) !important; }
+/* heure actuelle : trait violet */
+html[data-da="sport"] .conow, html[data-da="sport"] .conow i { background: var(--sp-second); }
+/* créneaux réservables : discrets, pointillés violets */
+html[data-da="sport"] .cocr { border: 1.5px dashed color-mix(in srgb, var(--sp-second) 60%, transparent); border-radius: 6px; }
+html[data-da="sport"] :is(.cowc, .cogrid, .cowh) { border-color: var(--sp-trait); }
+
+/* ---------- 14. Boîtes principales : la DA sport remplace contour noir + ombre dure par trait fin + ombre douce ---------- */
+html[data-da="sport"] #phone :is(.card, .splitchat, .u2c):not(.card .card):not(.sheet *) {
+  border: 1px solid var(--sp-trait) !important;
+  border-radius: var(--r) !important;
+  box-shadow: var(--sp-ombre) !important;
+}
+html[data-da="sport"] #phone .card .card { border: 1px solid var(--sp-trait) !important; border-radius: 16px !important; box-shadow: none !important; }
+html[data-da="sport"] .schf { border-color: var(--sp-trait); }
+
+/* ---------- 15. Sous-menu (ordinateur) : colonne translucide flottante ---------- */
+@media (min-width: 1024px) {
+  html[data-da="sport"] #subnav > .seg {
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    bottom: 14px;
+    left: calc(var(--side) + env(safe-area-inset-left, 0px));
+    width: calc(var(--sub) - 14px);
+    background: var(--sp-carte);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+    border: 1px solid var(--sp-trait);
+    border-radius: 24px;
+    box-shadow: var(--sp-ombre);
+    padding: 18px 10px;
+    gap: 4px;
+  }
+  html[data-da="sport"] #subnav > .seg .segt span { color: var(--sp-second); letter-spacing: .1em; font-family: var(--f-display); }
+  html[data-da="sport"] #subnav > .seg .segt b { color: var(--c-text); font: 700 26px/1 var(--f-display); text-transform: none; }
+  html[data-da="sport"] #subnav > .seg button {
+    flex: none;
+    justify-content: flex-start;
+    min-height: 44px;
+    padding: 0 12px;
+    color: var(--c-text);
+    background: transparent;
+    border: 0;
+    border-radius: 12px;
+    font: 600 14px/1.2 "Work Sans", system-ui, sans-serif;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  html[data-da="sport"] #subnav > .seg button svg { color: var(--c-muted); opacity: 1; }
+  html[data-da="sport"] #subnav > .seg button:hover { background: var(--sp-sous); color: var(--c-text); }
+  html[data-da="sport"] #subnav > .seg button[aria-selected="true"] { background: var(--sp-lime); color: var(--sp-noir); }
+  html[data-da="sport"] #subnav > .seg button[aria-selected="true"] svg { color: var(--sp-noir); }
+  html[data-da="sport"] #subnav > .seg button[aria-selected="true"]::before { content: none; }
+  html[data-da="sport"] .phone.hassub { padding-left: calc(var(--side) + var(--sub) + env(safe-area-inset-left, 0px)); }
+}
+@media (min-width: 1024px) {
+  html[data-da="sport"] :is(#main, #subnav) > .seg.seg-out { animation: spSegOut .2s ease forwards; }
+}
+@keyframes spSegOut { to { opacity: 0; transform: translateX(-12px); } }
+
+/* carte d'en-tête du profil : noire comme la carte « Prochaine séance » de la maquette, liseré lime */
+html[data-da="sport"] #phone .cohero {
+  background: var(--sp-noir) !important;
+  color: #F3F3EE;
+  border: 1.5px solid var(--sp-lime) !important;
+  box-shadow: var(--sp-ombre) !important;
+}
+html[data-da="sport"] #phone .cohero .kick, html[data-da="sport"] #phone .cohero .r-surtitre { color: var(--sp-lime); }
+
+/* ---------- 16. Sélecteur segmenté (dans une carte) : pastille arrondie, choix actif en lime ---------- */
+html[data-da="sport"] #main .card .seg:not(.haut), html[data-da="sport"] .sheet .seg:not(.haut) {
+  background: var(--sp-sous);
+  border: 1px solid var(--sp-trait);
+  border-radius: 14px;
+  padding: 3px;
+  gap: 3px;
+  box-shadow: none;
+  width: fit-content;
+  max-width: 100%;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+html[data-da="sport"] #main .card .seg:not(.haut) button, html[data-da="sport"] .sheet .seg:not(.haut) button {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--c-text);
+  box-shadow: none;
+  font: 600 14px/1.2 "Work Sans", system-ui, sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+}
+html[data-da="sport"] #main .card .seg:not(.haut) button:is([aria-selected="true"], [aria-pressed="true"], .on),
+html[data-da="sport"] .sheet .seg:not(.haut) button:is([aria-selected="true"], [aria-pressed="true"], .on) {
+  background: var(--sp-lime);
+  color: var(--sp-noir);
+  box-shadow: inset 0 0 0 1.5px var(--sp-noir);
+}
+html[data-da="sport"] #main .card .seg:not(.haut) button svg { color: currentColor; }
+/* séparateurs entre les parties d'une même carte : trait fin */
+html[data-da="sport"][data-ui="2"] #main .u2mebox > * { border-color: var(--sp-trait) !important; border-bottom-width: 1px !important; }
+/* téléphone : le contenu passe au-dessus de la barre flottante */
+@media (max-width: 1023px) {
+  html[data-da="sport"] #main { padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ---------- 17. Jamais deux boîtes collées (Baptiste, 10/12) : toujours un espace entre deux boîtes ---------- */
+/* colonnes du tableau de bord : simples piles, chaque partie devient une carte à part entière */
+html[data-da="sport"] #phone .cobento > :is(.cobmain, .cobside) {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  overflow: visible;
+}
+html[data-da="sport"] #phone .cobento > :is(.cobmain, .cobside) > :is(.card, .u2c) {
+  background: var(--sp-carte) !important;
+  border: 1px solid var(--sp-trait) !important;
+  border-radius: var(--r) !important;
+  box-shadow: var(--sp-ombre) !important;
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  margin: 0 !important;
+}
+/* ailleurs : une boîte que le moteur avait collée à sa voisine ou au bord de sa boîte reprend tous ses traits,
+   ses coins arrondis et un espace de 8 px du côté où elle était collée */
+html[data-da="sport"] [data-niv-boite][data-niv-colle] { border-width: 1px !important; border-radius: 16px !important; }
+html[data-da="sport"] #phone .cobento > :is(.cobmain, .cobside) > [data-niv-colle] { border-radius: var(--r) !important; }
+html[data-da="sport"] #phone :not(.cobmain, .cobside) > [data-niv-boite][data-niv-colle~="h"] { margin-top: 8px !important; }
+html[data-da="sport"] #phone :not(.cobmain, .cobside) > [data-niv-boite][data-niv-colle~="b"] { margin-bottom: 8px !important; }
+html[data-da="sport"] #phone :not(.cobmain, .cobside) > [data-niv-boite][data-niv-colle~="g"] { margin-left: 8px !important; }
+html[data-da="sport"] #phone :not(.cobmain, .cobside) > [data-niv-boite][data-niv-colle~="d"] { margin-right: 8px !important; }
+
+/* ---------- 18. Barre du bas (téléphone) : pictogrammes seuls, bouts en demi-cercle ---------- */
+@media (max-width: 1023px) {
+  html[data-da="sport"] #phone .tabs { border-radius: 999px; padding: 6px; gap: 4px; }
+  html[data-da="sport"] #phone .tabs > button { min-height: 52px; border-radius: 999px; font-size: 0; gap: 0; padding: 0; }
+  html[data-da="sport"] #phone .tabs > button svg { width: 24px; height: 24px; }
+}
+/* intercalaires posés exactement sur le trait (1 px) de la boîte qui suit */
+html[data-da="sport"] #main > .seg { margin-bottom: -1px !important; }
+/* dernières boîtes que l'ancienne présentation collait au bord de leur boîte : un espace partout */
+html[data-da="sport"] #main .splitchat .card.svc { margin-bottom: 10px; }
+html[data-da="sport"] #main .card.prof .pof { margin-bottom: 10px; }
+html[data-da="sport"] #main .pof { border: 1px solid var(--sp-trait); border-radius: 16px; box-shadow: none; }
+html[data-da="sport"] #main .card.tbpage .tbcol:last-child { margin-right: 10px; }
+html[data-da="sport"] #main :is(.seg, .r-itabs):has(> [data-onglet]) { margin-bottom: -1px !important; }
+
+/* ---------- 19. Jamais deux boutons collés (Baptiste, 10/12) ---------- */
+html[data-da="sport"] #phone :is(.ecacts, .cotools) { display: flex; flex-wrap: wrap; gap: 10px; }
+html[data-da="sport"] #phone :is(.ecacts, .cotools) > :is(.btn, button) { margin: 0 !important; }
+html[data-da="sport"] #phone .cotools > .btn.full { flex: 1 1 100%; }
+/* deux boutons pleine largeur l'un sous l'autre : toujours un espace */
+html[data-da="sport"] #phone .btn.full + .btn.full { margin-top: 10px; }
+/* planning : deux séances qui se suivent gardent un liseré de vide entre elles */
+html[data-da="sport"] .cogb { border-top: 2px solid transparent !important; border-bottom: 2px solid transparent !important; background-clip: padding-box !important; }
+/* listes : la colonne ne déborde jamais de sa carte (elle passait sous la conversation à 1024 px) */
+html[data-da="sport"] #phone .card.colist { grid-template-columns: minmax(0, 1fr); }

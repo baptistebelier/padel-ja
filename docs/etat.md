@@ -20,6 +20,16 @@ Dernière mise à jour : 10/12/2026.
   (chercher, modifier, tester) sur une consigne précise de Claude, Claude relit, vérifie et met en ligne ;
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
+## Fait le 10/12 — /Dojo dans la direction artistique « sport » (noir, lime, violet)
+- Maquette Figma IjMK608… (page « Dojo · Tableau de bord · 3 pistes », planche des éléments, palettes des 3 applis).
+- Code : `club/dojo-sport.css` (chargée en dernier) et `club/coach/13-sport.js` (couleurs jour / nuit, 10 fonds au choix
+  mémorisés sous `dojo-fond`, suppression immédiate + « Annuler » 5 s à la place des fenêtres de confirmation).
+  Active par défaut ; `?da=0` revient à l'ancien style (mémorisé), `?da=1` y revient.
+- Barre de navigation flottante : noire le jour (curseur lime), lime la nuit (curseur noir, picto actif violet) ; logo
+  détouré en masque (`img/dojo-picto-masque.svg`). Téléphone : pastille aux bouts en demi-cercle, pictogrammes seuls.
+- Jamais deux boîtes ni deux boutons collés : le tableau de bord est en cartes séparées ; les boîtes collées par le moteur reprennent un espace.
+- Reste : /Buvette et /Pista dans la même DA (palettes validées dans Figma), puis passe fine écran par écran de /Dojo.
+
 ## Fait le 08/12 (soir) — réservation : écran de lancement de /Dojo
 - `public/reserver.html` montre l’écran de lancement de /Dojo (fond citron #E0F50A, `img/dojo-detoure-noir.png`) au chargement et à chaque actualisation, à la place de « Chargement… » ; il part au premier vrai affichage (0,7 s au moins, 8 s au plus).
 

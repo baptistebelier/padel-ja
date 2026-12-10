@@ -18,6 +18,7 @@
 <link rel="preload" href="fonts/BarlowCondensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>/* refonte du style : ?ds=1 essaie la nouvelle feuille (?ds=0 revient à l ancienne) */(function(){var q=location.search.match(/[?&]ds=([01])/);try{if(q)localStorage.setItem("dojo-ds",q[1])}catch(e){}var on=q?q[1]==="1":(function(){try{return localStorage.getItem("dojo-ds")!=="0"}catch(e){return false}})();document.documentElement.dataset.ds=on?"1":"0";document.write(on?"<link rel=stylesheet href=ds.css><link rel=stylesheet href=dojo.css>":"<link rel=stylesheet href=app.css><link rel=stylesheet href=ram.css><link rel=stylesheet href=coach/coach.css><link rel=stylesheet href=coach/dojo.css>")})()</script>
 <script>/* nouvelle organisation de /Dojo : affichée par défaut depuis le 14/11/2026 ; ?ui=1 revient à l'ancienne en secours (choix mémorisé sur l'appareil, ?ui=2 y revient) */(function(){var q=location.search.match(/[?&]ui=([12])/);try{localStorage.removeItem("dojo-ui");if(q)localStorage.setItem("dojo-ui-defaut",q[1])}catch(e){}var v=q?q[1]:(function(){try{return localStorage.getItem("dojo-ui-defaut")||"2"}catch(e){return "2"}})();document.documentElement.dataset.ui=v==="2"?"2":"1";if(v==="2")document.write("<link rel=stylesheet href=dojo-ui2.css>")})()</script>
+<script>/* direction artistique « sport » (10/12/2026) : active par défaut avec la nouvelle feuille ; ?da=0 revient à l ancien style (mémorisé), ?da=1 y revient */(function(){var q=location.search.match(/[?&]da=([01])/);try{if(q)localStorage.setItem("dojo-da",q[1])}catch(e){}var on=document.documentElement.dataset.ds==="1"&&(q?q[1]==="1":(function(){try{return localStorage.getItem("dojo-da")!=="0"}catch(e){return true}})());if(on){document.documentElement.dataset.da="sport";document.write("<link rel=stylesheet href=dojo-sport.css>")}})()</script>
 </head>
 <body>
 <div class="phone" id="phone">
@@ -86,6 +87,7 @@
 <script src="coach/10-annules.js"></script>
 <script src="coach/11-tableau.js"></script>
 <script src="coach/12-retro.js"></script>
+<script src="coach/13-sport.js"></script>
 <script src="empilement.js"></script>
 <script src="ram-sync.js"></script>
 <script>

@@ -1659,11 +1659,15 @@ function coProfile() {
       ['jour', 'Jour', 'sun'],
       ['nuit', 'Nuit', 'moon'],
       ['systeme', 'Système', 'screen']
-    ])}<h3 class="coh3">Style de l'interface</h3>${seg('ustyle', S.ustyle || '', [
-      ['epure', 'Épuré'],
-      ['', 'Street dosé'],
-      ['street', 'Full street']
-    ])}<h3 class="coh3">Fond de l'interface</h3><div class="motifs">${MOTIFS.map(([k, l]) => `<button data-a="motif" data-k="${k}" aria-pressed="${S.motif === k}"><i class="${k}"></i>${l}</button>`).join('')}</div><p class="muted small">Choix mémorisé sur cet appareil.</p>`
+    ])}${
+      document.documentElement.dataset.da === 'sport'
+        ? ''
+        : `<h3 class="coh3">Style de l'interface</h3>${seg('ustyle', S.ustyle || '', [
+            ['epure', 'Épuré'],
+            ['', 'Street dosé'],
+            ['street', 'Full street']
+          ])}`
+    }<h3 class="coh3">Fond de l'interface</h3><div class="motifs">${MOTIFS.map(([k, l]) => `<button data-a="motif" data-k="${k}" aria-pressed="${S.motif === k}"><i class="${k}"></i>${l}</button>`).join('')}</div><p class="muted small">Choix mémorisé sur cet appareil.</p>`
   );
   const notifs = coPCard(
     'Notifications',
