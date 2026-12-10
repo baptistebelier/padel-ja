@@ -975,7 +975,8 @@
      ===================================================================== */
   let drawBuf = '';
   // la carte se retourne tout de suite, l'enregistrement suit derrière
-  const tirer = n => { const c = E.currentPot(S.draw), k = c && c.pot.cards.find(x => x.n === +n); if (k && k.pos == null) A.sendFast('draw/flip', { n: +n, pot: c.session.key + ':' + c.index }); };
+  // pendant la révélation de la dernière carte d'un chapeau, le chapeau suivant n'est pas encore à l'écran
+  const tirer = n => { const ps = A.potState(); if (ps && ps.linger) return; const c = E.currentPot(S.draw), k = c && c.pot.cards.find(x => x.n === +n); if (k && k.pos == null) A.sendFast('draw/flip', { n: +n, pot: c.session.key + ':' + c.index }); };
   let psDrawSel = null;
   function renderTirage() {
     const P = E.plan(S), D = S.draw, el = $('#drawPanel');
@@ -1009,7 +1010,8 @@
       return;
     }
     const ps = A.potState();
-    const cur = E.currentPot(D) || (ps && ps.linger ? ps : null);
+    // dernière carte d'un chapeau : son chapeau reste affiché le temps de la révélation
+    const cur = (ps && ps.linger ? ps : null) || E.currentPot(D);
     const started = S.matches.some(m => m.points.length || m.status !== 'pending');
     if (!cur) {
       // tirage terminé (maquette, écran 2) : intercalaires par étape (poules, qualifications, tableau final), poules côte à côte avec les têtes de série,

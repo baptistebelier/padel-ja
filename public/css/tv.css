@@ -509,3 +509,22 @@ body.pointer { cursor: default; }
 .look-style-pista .t-name, .look-style-pista .view-title { grid-column: 2; }
 .look-style-pista .ja-mark { display: block !important; position: static; grid-column: 3; grid-row: 1 / 3; height: 40px; width: auto; margin: 0; opacity: .85; }
 .look-style-pista .clock { grid-column: 4; }
+
+/* tirage au sort : révélation de la paire tirée, au-dessus des cartes (10/12/2026) */
+.pot-zone, .pot-tv { position: relative; }
+.dreveal { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; pointer-events: none; visibility: hidden; }
+.dreveal.on { visibility: visible; animation: drFond 4.2s ease forwards; }
+.dr-in { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: .1em; max-width: 92%; padding: .45em 1.1em .55em; background: var(--accent); color: var(--ink); border: 4px solid var(--ink); box-shadow: 10px 10px 0 var(--accent2); text-align: center; font-size: 84px; transform: scale(.4) rotate(-6deg); opacity: 0; }
+.dreveal.on .dr-in { animation: drPop 4.2s cubic-bezier(.2, .9, .25, 1.2) forwards; }
+.dr-in::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.65), transparent); transform: skewX(-20deg); }
+.dreveal.on .dr-in::after { animation: drReflet 1s .45s ease-out; }
+.dr-n { font: 700 .32em var(--label); letter-spacing: .16em; text-transform: uppercase; }
+.dr-j { display: block; font: 400 1em/1 var(--display); text-transform: uppercase; overflow-wrap: anywhere; opacity: 0; transform: translateY(.5em); }
+.dreveal.on .dr-j { animation: drNom .5s calc(.25s + var(--i) * .18s) cubic-bezier(.2, .9, .3, 1.3) forwards; }
+.dr-et { font: 400 .45em/1 var(--display); opacity: .7; }
+.dr-dest { margin-top: .25em; padding: .1em .6em; background: var(--ink); color: var(--accent); font: 800 .34em var(--label); letter-spacing: .06em; text-transform: uppercase; }
+@keyframes drFond { 0%, 100% { background: transparent; } 8%, 85% { background: rgba(0,0,0,.55); } }
+@keyframes drPop { 0% { transform: scale(.4) rotate(-6deg); opacity: 0; } 9% { transform: scale(1.08) rotate(1deg); opacity: 1; } 14%, 86% { transform: scale(1) rotate(0); opacity: 1; } 100% { transform: scale(.85); opacity: 0; } }
+@keyframes drNom { to { opacity: 1; transform: none; } }
+@keyframes drReflet { to { left: 130%; } }
+@media (prefers-reduced-motion: reduce) { .dreveal.on, .dreveal.on .dr-in, .dreveal.on .dr-j, .dreveal.on .dr-in::after { animation: none; } .dreveal.on .dr-in, .dreveal.on .dr-j { opacity: 1; transform: none; } }

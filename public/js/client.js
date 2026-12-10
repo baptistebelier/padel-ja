@@ -16,7 +16,7 @@
   const authQs = () => { const p = []; if (key) p.push('k=' + encodeURIComponent(key)); if (pin) p.push('pin=' + encodeURIComponent(pin)); return p.length ? '?' + p.join('&') : ''; };
   const authHeaders = () => ({ 'Content-Type': 'application/json', 'X-Pin': pin, 'X-Key': key });
 
-  App.LINGER = 800;
+  App.LINGER = 4500;   // la dernière carte d'un chapeau reste à l'écran, le temps de lire la révélation
   App.key = key;
   App.setPin = v => { pin = v; try { localStorage.setItem(pinKey, v); } catch (e) {} };
   App.pin = () => pin;
@@ -285,6 +285,7 @@
     clearTimeout(el._linger);
     if (cur.linger && opts.onRefresh) el._linger = setTimeout(opts.onRefresh, cur.linger + 50);
     const key = D.id + session.key + index;
+    const neuf = el.dataset.key !== key;   // cartes déjà retournées à l'ouverture : pas de révélation
     const n = pot.cards.length;
     // téléphone : des cartes d'au moins 100 px, le nom reste lisible
     const cols = Math.max(1, Math.min(n <= 4 ? n : n <= 8 ? 4 : n <= 12 ? 6 : 8, Math.floor(((opts.width || 700) + 14) / 114)));
@@ -295,7 +296,7 @@
     el.style.setProperty('--dcols', cols); el.style.setProperty('--dw', dw + 'px'); el.style.setProperty('--dh', dw * 1.33 + 'px'); el.style.setProperty('--dgap', gap + 'px');
     if (el.dataset.key !== key) {
       el.dataset.key = key;
-      el.innerHTML = `<div class="dcards">${pot.cards.map(c => `<div class="dcard" data-n="${c.n}"><div class="face front"><span class="num">${c.n}</span></div><div class="face back"></div></div>`).join('')}</div>`;
+      el.innerHTML = `<div class="dreveal" aria-live="polite"></div><div class="dcards">${pot.cards.map(c => `<div class="dcard" data-n="${c.n}"><div class="face front"><span class="num">${c.n}</span></div><div class="face back"></div></div>`).join('')}</div>`;
       el.querySelectorAll('.dcard').forEach(card => card.addEventListener('click', () => {
         if (!card.classList.contains('flipped') && opts.onFlip) opts.onFlip(+card.dataset.n);
       }));
@@ -307,9 +308,20 @@
         const ts = App.seedOf(c.token);
         card.querySelector('.back').innerHTML = `<small>Carte n°${c.n}</small><b>${Engine.isPair(c.token) ? App.esc(App.player(App.pairs[c.token].p1, 'last')) + '<br>' + App.esc(App.player(App.pairs[c.token].p2, 'last')) : App.esc(App.pairName(c.token))}</b><span class="dest">${App.esc(Engine.posLabel(session, c.pos))}</span>${ts ? `<span class="ts">TS ${ts}</span>` : ''}`;
         card.classList.add('flipped');
+        if (!neuf) App.revealPair(el, c, session, ts);
       } else if (!flipped && card.classList.contains('flipped')) card.classList.remove('flipped');
     });
     return cur;
+  };
+
+  /* révélation : la paire tirée en grand au-dessus des cartes (nom et prénom des deux joueurs, place, tête de série) */
+  App.revealPair = (el, c, session, ts) => {
+    const box = el.querySelector('.dreveal'); if (!box) return;
+    const p = Engine.isPair(c.token) && App.pairs[c.token];
+    const noms = p ? [p.p1, p.p2].map(j => App.esc(App.player(j))) : [App.esc(App.pairName(c.token))];
+    box.innerHTML = `<div class="dr-in"><span class="dr-n">Carte n°${c.n}</span>${noms.map((x, i) => `<b class="dr-j" style="--i:${i}">${x}</b>`).join(p ? '<span class="dr-et">&amp;</span>' : '')}<span class="dr-dest">${App.esc(Engine.posLabel(session, c.pos))}${ts ? ' · TS ' + ts : ''}</span></div>`;
+    box.classList.remove('on'); void box.offsetWidth; box.classList.add('on');
+    clearTimeout(box._t); box._t = setTimeout(() => box.classList.remove('on'), 4200);
   };
 
   /* saisie d'un numéro de carte au clavier (pavé numérique) */

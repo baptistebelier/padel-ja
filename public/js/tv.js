@@ -57,7 +57,7 @@
   setInterval(() => { $('#clock').textContent = A.hhmm(Date.now()); }, 1000);
 
   // tirage au sort : clavier (pavé numérique) aussi depuis la fenêtre TV
-  const tirer = n => { const c = S && E.currentPot(S.draw), k = c && c.pot.cards.find(x => x.n === +n); if (k && k.pos == null) A.sendFast('draw/flip', { n: +n, pot: c.session.key + ':' + c.index }); };
+  const tirer = n => { const ps = S && A.potState(); if (ps && ps.linger) return; const c = S && E.currentPot(S.draw), k = c && c.pot.cards.find(x => x.n === +n); if (k && k.pos == null) A.sendFast('draw/flip', { n: +n, pot: c.session.key + ':' + c.index }); };
   const keys = A.cardKeys(() => { const c = S && E.currentPot(S.draw); return c ? c.pot.cards.length : 0; }, n => tirer(n),
     b => { const d = $('#dBufTv'); if (d) d.textContent = b ? 'Carte n° ' + b : ''; });
   document.addEventListener('keydown', e => { if (view === 'draw' && S && E.currentPot(S.draw)) keys(e); });
@@ -538,7 +538,8 @@
     const D = S.draw;
     if (!D) { keyed(el, 'nodraw', () => `<div class="empty"><span class="band pink">Tirage au sort</span><small>à venir · ${E.selection(S).main.length} paires inscrites</small></div>`, () => ({})); return; }
     const ps = A.potState();
-    const cur = E.currentPot(D) || (ps && ps.linger ? ps : null);
+    // dernière carte d'un chapeau : son chapeau reste affiché le temps de la révélation
+    const cur = (ps && ps.linger ? ps : null) || E.currentPot(D);
     if (!cur) {
       keyed(el, 'drawdone:' + D.id + JSON.stringify(D.sessions.map(s => s.fill)), () => `<div class="dd-done"><h2><span class="band lime">Tirage terminé</span></h2><div class="dd-res">${D.sessions.map(s => resultHtml(s, D)).join('')}</div></div>`, () => ({}));
       return;
