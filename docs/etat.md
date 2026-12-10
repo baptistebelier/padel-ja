@@ -20,6 +20,12 @@ Dernière mise à jour : 10/12/2026.
   (chercher, modifier, tester) sur une consigne précise de Claude, Claude relit, vérifie et met en ligne ;
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
+## Fait le 10/12 — /Pista dans la DA « sport » (rouges, pétrole, sans jaune)
+
+- Code : `public/css/pista-sport.css`, injectée par `public/js/theme.js` après `pista.css` (attribut `data-da="sport"`). `?da=0` revient à l'ancien style (mémorisé), `?da=1` le remet.
+- Palette Figma /Pista (fichier IjMK608…, collection Applis, mode Pista) : fond #E8EDEE / #00161B, accent #ED254E / #FF3D62, pétrole #0B5563 / #63C7D3, barre #74102A / #A30F35, curseur #ED254E / #F6DDE3.
+- Barre latérale flottante en pictos seuls (nom en info-bulle), sous-menu du tournoi en colonne translucide, barre du téléphone en pastille de pictos ; cartes translucides au trait fin ; boutons au contour noir, ombre dure sur les principaux ; vert « tout va bien » remplacé par le pétrole clair ; calendrier aux cases séparées ; aucune carte ni aucun bouton collés.
+
 ## Fait le 10/12 — /Dojo dans la direction artistique « sport » (noir, lime, violet)
 - Maquette Figma IjMK608… (page « Dojo · Tableau de bord · 3 pistes », planche des éléments, palettes des 3 applis).
 - Code : `club/dojo-sport.css` (chargée en dernier) et `club/coach/13-sport.js` (couleurs jour / nuit, 10 fonds au choix

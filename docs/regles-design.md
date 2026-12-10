@@ -3,6 +3,10 @@
 Ne pas les modifier en appliquant la revue design ni ailleurs, sauf nouvelle demande de Baptiste.
 La plupart sont écrites une seule fois dans le moteur commun `club/empilement.js` (chargé par les 3 applis).
 
+## /Pista en DA « sport » (10/12/2026)
+
+Mêmes règles que /Dojo ci-dessous, avec la palette /Pista : tout en rouges et pétrole, jamais de jaune ni de vert-jaune ; boutons principaux rouges au texte blanc ; carte « à la une » noire au trait rouge. Feuille : `public/css/pista-sport.css`.
+
 ## /Dojo en DA « sport » (10/12/2026) — prime sur les règles ci-dessous là où elle les contredit
 - Cartes translucides, trait fin, ombre douce (plus de contour noir ni d'ombre dure sur les boîtes).
 - Contour noir sur tous les boutons ; ombre noire dure seulement sur les boutons d'action principaux (lime).

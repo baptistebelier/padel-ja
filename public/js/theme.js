@@ -4,12 +4,22 @@
   const root = document.documentElement;
   const saved = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
   const system = () => (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  /* direction artistique « sport » (10/12/2026) : active par défaut ; ?da=0 revient à l'ancien style, ?da=1 y revient (mémorisé).
+     La feuille est écrite juste après pista.css (ce script la suit dans chaque page). */
+  const da = (() => {
+    const q = location.search.match(/[?&]da=([01])/);
+    try { if (q) localStorage.setItem('pista-da', q[1]); return (q ? q[1] : localStorage.getItem('pista-da')) !== '0'; } catch (e) { return !q || q[1] === '1'; }
+  })();
+  if (da && document.querySelector('link[href^="/css/pista.css"]')) {
+    root.dataset.da = 'sport';
+    document.write('<link rel="stylesheet" href="/css/pista-sport.css">');
+  }
   /* fonds jour et nuit : gris teinté du rouge du menu, calculés par /css/pista.css et /css/site.css (plus de nuit « bordeaux B » posée ici) */
   function apply(t) {
     root.dataset.theme = t;
     root.dataset.mode = t === 'light' ? 'jour' : 'nuit';   // nom lu par le socle /club/ds.css
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.content = t === 'light' ? '#F1EDEE' : '#1F171B';
+    if (m) m.content = root.dataset.da === 'sport' ? (t === 'light' ? '#E8EDEE' : '#00161B') : (t === 'light' ? '#F1EDEE' : '#1F171B');
     document.querySelectorAll('[data-theme-toggle]').forEach(b => {
       b.setAttribute('aria-label', t === 'light' ? 'Passer en mode nuit' : 'Passer en mode jour');
       const s = b.querySelector('span'); if (s) s.textContent = t === 'light' ? 'Mode nuit' : 'Mode jour';
