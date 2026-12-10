@@ -805,15 +805,17 @@
   const hFr = ts => A.hhmm(ts).replace(':', ' h ');
   const nomsPaire = id => { const p = S.pairs.find(x => x.id === id); return p ? [p.p1, p.p2].map(j => [j.first, (j.last || '').toUpperCase()].filter(Boolean).join(' ')).join(' / ') : '—'; };
   const triNoms = ids => ids.slice().sort((a, b) => nomsPaire(a).split(' ').slice(1).join(' ').localeCompare(nomsPaire(b).split(' ').slice(1).join(' '), 'fr'));
+  // tout le 1er tour au premier créneau : le premier match peut tomber à la rotation suivante
+  const aPartir = g => (S.convoc && S.convoc.mode === 'unique' && g.r === 0 ? 'à partir de ' : 'à ');
   function texteConvoc(g) {
     const t = S.tournament, jour = new Date(g.match).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-    return `${t.name || 'Tournoi'}${t.club ? ', ' + t.club : ''}, ${jour}\nConvocation à ${hFr(g.convoc)}, premier match prévu à ${hFr(g.match)} :\n` + triNoms(g.ids).map(id => '- ' + nomsPaire(id)).join('\n');
+    return `${t.name || 'Tournoi'}${t.club ? ', ' + t.club : ''}, ${jour}\nConvocation à ${hFr(g.convoc)}, premier match prévu ${aPartir(g)}${hFr(g.match)} :\n` + triNoms(g.ids).map(id => '- ' + nomsPaire(id)).join('\n');
   }
   // téléphone connu : appeler, ou SMS déjà rédigé pour cette heure
   function telsPaire(id, g) {
     const p = S.pairs.find(x => x.id === id), l = TELS[id] || [], em = MAILS[id] || [], t = S.tournament;
     if (!p || !l.concat(em).some(Boolean)) return '';
-    const msg = `${t.name || 'Tournoi'} : vous êtes convoqués à ${hFr(g.convoc)} (premier match prévu à ${hFr(g.match)}), ${new Date(g.match).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}${t.club ? ', ' + t.club : ''}. Merci de confirmer votre présence.${t.ja ? ' ' + t.ja + ', juge-arbitre.' : ''}`;
+    const msg = `${t.name || 'Tournoi'} : vous êtes convoqués à ${hFr(g.convoc)} (premier match prévu ${aPartir(g)}${hFr(g.match)}), ${new Date(g.match).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}${t.club ? ', ' + t.club : ''}. Merci de confirmer votre présence.${t.ja ? ' ' + t.ja + ', juge-arbitre.' : ''}`;
     return '<span class="cv-tels">' + [p.p1, p.p2].map((j, i) => (l[i] || em[i] ? `<span>${esc(j.first || j.last)} ${l[i] ? `<a href="tel:${esc(l[i])}">${esc(telLisible(l[i]))}</a> <a class="cv-sms" href="sms:${esc(l[i])}?&body=${encodeURIComponent(msg)}">SMS</a>` : ''} ${em[i] ? `<a class="cv-sms" title="${esc(em[i])}" href="mailto:${esc(em[i])}?subject=${encodeURIComponent('Convocation · ' + (t.name || 'Tournoi'))}&body=${encodeURIComponent(msg)}">E-mail</a>` : ''}</span>` : '')).join('') + '</span>';
   }
   /* coordonnées : e-mails à coller dans un message, fichier pour Google Contacts (puis WhatsApp) */
@@ -915,10 +917,12 @@
         <label class="cv-av">Arriver avant le match (min)<input type="number" min="0" max="180" step="5" id="cvAv" value="${avance}"></label></div>
         <div class="plan" style="margin-bottom:18px"><span><b>${a ? a.n : 0}</b>paires retenues</span><span><b>${S.courts.length}</b>terrain${S.courts.length > 1 ? 's' : ''}</span><span><b>${esc(S.tournament.formatMain || '')}</b>format</span></div>
         <p class="muted small">${a && a.scenario ? `Scénario ${a.scenario.n} paires, ${a.scenario.terrains} terrains, format ${a.scenario.format}.` : 'Aucun scénario pour ce nombre de paires, de terrains et ce format : horaires de l’ordre standard.'}</p>
-        <div class="cvg">${(a ? a.groupes : []).map((g, i) => `<div class="cvg-b"><b>${hFr(g.match - avance * 60000)}</b><span>convocation de ${g.nb} paire${g.nb > 1 ? 's' : ''} · match à ${hFr(g.match)} · rotation ${i + 1}</span></div>`).join('')}</div>
-        <div class="alert info">Dans chaque chapeau, le hasard répartit les paires entre ces horaires. Personne ne sait encore qui joue contre qui : les paires seront placées dans le tableau à l’étape 2, dans Tirage au sort. Vérifiez avant l’effectif, les terrains, le format et la durée prévue des matchs.</div>
+        ${a && a.doute ? `<div class="seg cv-mode" role="radiogroup" aria-label="Mode de convocation">${[['rotation', 'Convoquer par rotation'], ['unique', 'Tout le 1er tour au premier créneau']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${a.mode === k}" aria-selected="${a.mode === k}" data-cvmode="${k}">${l}</button>`).join('')}</div>` : ''}
+        <div class="cvg">${(a ? a.groupes : []).map(g => `<div class="cvg-b"><b>${hFr(g.match - avance * 60000)}</b><span>convocation de ${g.nb} paire${g.nb > 1 ? 's' : ''} · ${a.mode === 'unique' && g.r === 0 ? 'tout le 1er tour · premier match à ' + hFr(g.match) + ' ou à la rotation suivante' : 'match à ' + hFr(g.match) + ' · rotation ' + (g.r + 1)}</span></div>`).join('')}</div>
+        <div class="alert info">${a && a.mode === 'unique' ? 'Toutes les paires du 1er tour sont convoquées au premier créneau : celles que le tirage placera en rotation suivante attendent sur place. Les paires sûres de commencer plus tard gardent leur heure.' : 'Dans chaque chapeau, le hasard répartit les paires entre ces horaires.'} Personne ne sait encore qui joue contre qui : les paires seront placées dans le tableau à l’étape 2, dans Tirage au sort. Vérifiez avant l’effectif, les terrains, le format et la durée prévue des matchs.</div>
         <div class="btns"><button class="accent big" id="cvGo">Valider l’effectif et tirer les horaires</button></div></div>`;
       $('#cvAv').onchange = e => { const v = +e.target.value; e.target.blur(); send('convoc/avance', { min: v }); };
+      $$('[data-cvmode]', el).forEach(b => b.onclick = () => send('convoc/mode', { mode: b.dataset.cvmode }));
       $('#cvGo').onclick = () => send('convoc/prepare', {});
       return;
     }
@@ -942,7 +946,7 @@
       <div class="cvl">${C.groupes.map(g => {
         const viv = g.ids.filter(id => !C.forfaits.includes(id)), pres = viv.filter(id => C.suivi[id].etat === 'present').length, ok = pres + viv.filter(id => C.suivi[id].etat === 'acceptee').length, env = viv.filter(id => C.suivi[id].etat).length;
         const etiq = pres ? [pres === viv.length ? ' cv-present' : '', `${pres} / ${viv.length} présente${pres > 1 ? 's' : ''}`] : ok ? [ok === viv.length ? ' cv-acceptee' : '', `${ok} / ${viv.length} acceptée${ok > 1 ? 's' : ''}`] : ['', `${env} / ${viv.length} envoyée${env > 1 ? 's' : ''}`];
-        return `<section class="cvc"><div class="cvc-h"><div><b>${hFr(g.convoc)}</b><span>premier match à ${hFr(g.match)} · rotation ${g.r + 1} · ${g.ids.length} paires</span></div>
+        return `<section class="cvc"><div class="cvc-h"><div><b>${hFr(g.convoc)}</b><span>${C.mode === 'unique' && g.r === 0 ? 'tout le 1er tour · premier match à ' + hFr(g.match) + ' ou à la rotation suivante' : 'premier match à ' + hFr(g.match) + ' · rotation ' + (g.r + 1)} · ${g.ids.length} paires</span></div>
           <span class="tag${etiq[0]}">${etiq[1]}</span></div>
           <div class="cv-tt"><b>Tout le groupe</b>${cvBtns('data-cvgrp', cvCommun(C, viv), 'groupe de ' + hFr(g.convoc))}</div>
           <ul>${triNoms(g.ids).map(id => (C.forfaits.includes(id) ? `<li>${esc(nomsPaire(id))} <span class="tag">Forfait</span></li>` : `<li class="cv-p" data-cvp="${id}"><div class="cv-n">${esc(nomsPaire(id))}${C.suivi[id].change ? ' <span class="tag pink">Heure changée</span>' : ''}${telsPaire(id, g)}${cvJoueurs(id, C.suivi[id])}</div>${cvBtns(`data-cvone="${id}"`, C.suivi[id].etat, nomsPaire(id))}</li>`)).join('')}</ul>

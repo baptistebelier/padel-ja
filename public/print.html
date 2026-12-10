@@ -173,7 +173,7 @@ tr.p1 td { background: var(--ci); font-weight: 700; } tr.p2 td { background: #FF
     if (doc === 'convocations') {
       const C = E.convocState(S), hh = ts => A.hhmm(ts).replace(':', ' h ');
       const nom = id => { const p = S.pairs.find(x => x.id === id); return p ? [p.p1, p.p2].map(j => [(j.last || '').toUpperCase(), j.first].filter(Boolean).join(' ')).join(' / ') : ''; };
-      html = page('Convocations', C && C.groupes.length ? `<div class="cvs">${C.groupes.map(g => `<div class="box"><div class="h"><b>${hh(g.convoc)}</b><span>premier match à ${hh(g.match)} · ${g.ids.length} paires</span></div>${g.ids.map(nom).sort((a, b) => a.localeCompare(b, 'fr')).map(n => `<p>${esc(n)}</p>`).join('')}</div>`).join('')}</div>` : '<p class="vide">Pas de convocations : validez d’abord l’effectif dans l’onglet Convocations.</p>', true);
+      html = page('Convocations', C && C.groupes.length ? `<div class="cvs">${C.groupes.map(g => `<div class="box"><div class="h"><b>${hh(g.convoc)}</b><span>premier match ${C.mode === 'unique' && g.r === 0 ? 'à partir de' : 'à'} ${hh(g.match)} · ${g.ids.length} paires</span></div>${g.ids.map(nom).sort((a, b) => a.localeCompare(b, 'fr')).map(n => `<p>${esc(n)}</p>`).join('')}</div>`).join('')}</div>` : '<p class="vide">Pas de convocations : validez d’abord l’effectif dans l’onglet Convocations.</p>', true);
     } else if (doc === 'pointage') {
       /* feuille de pointage : par heure de convocation, une case par joueur ; les paires déjà pointées « Présent » sont cochées */
       const C = E.convocState(S), hh = ts => A.hhmm(ts).replace(':', ' h ');

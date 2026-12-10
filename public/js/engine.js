@@ -431,6 +431,12 @@
     const rot = {}; Object.keys(debut).forEach(k => { rot[k] = heures.indexOf(debut[k]); });
     return { pots, rot, heures };
   }
+  /* convocation « tout le 1er tour au premier créneau » (Baptiste, 10/12/2026) : quand un chapeau joue sur plusieurs rotations,
+     toutes ses paires sont convoquées à la plus tôt ; une paire sûre de commencer plus tard (chapeau entier dans une rotation
+     suivante, têtes de série exemptées) garde sa vraie heure. Le tirage se fait ensuite par chapeau, sans coupure par rotation. */
+  const rotTot = (sq, p) => Math.min(...p.positions.map(x => sq.rot[x]));
+  const doute = sq => !!sq && sq.pots.some(p => new Set(p.positions.map(x => sq.rot[x])).size > 1);
+  const modeConvoc = (T, C) => ((C ? C.mode : T.tournament.convocMode) === 'unique' ? 'unique' : 'rotation');
   function convocPossible(T) {
     if ((T.tournament.formula || 'tf') !== 'tf') return 'Les convocations en deux étapes concernent le tableau final direct.';
     if (!T.courts.length) return 'Ajoutez au moins un terrain.';
@@ -443,7 +449,9 @@
     let sq = null; try { sq = squelette(T, n); } catch (e) {}
     if (!sq) return null;
     const pos = sq.pots.flatMap(p => p.positions);
-    return { n, groupes: sq.heures.map((h, r) => ({ match: h, nb: pos.filter(x => sq.rot[x] === r).length })), scenario: scenarioPour(T, n) };
+    const d = doute(sq), unique = d && modeConvoc(T) === 'unique';
+    const nb = r => (unique ? sq.pots.reduce((k, p) => k + (rotTot(sq, p) === r ? p.positions.length : 0), 0) : pos.filter(x => sq.rot[x] === r).length);
+    return { n, doute: d, mode: unique ? 'unique' : 'rotation', groupes: sq.heures.map((h, r) => ({ r, match: h, nb: nb(r) })).filter(g => g.nb), scenario: scenarioPour(T, n) };
   }
   function prepareConvoc(T, opts, rand) {
     rand = rand || Math.random;
@@ -455,9 +463,14 @@
     const ids = main.slice().sort((a, b) => weightOf(a) - weightOf(b) || a.tie - b.tie).map(p => p.id);
     const seeds = opts && opts.seeds ? +opts.seeds : undefined;
     const sq = squelette(T, ids.length, seeds);
+    const unique = doute(sq) && (opts && opts.mode ? opts.mode === 'unique' : modeConvoc(T) === 'unique');
     const rot = {}; let i = 0;
-    sq.pots.forEach(p => { shuffle(ids.slice(i, i + p.positions.length), rand).forEach((id, k) => { rot[id] = sq.rot[p.positions[k]]; }); i += p.positions.length; });
-    T.convoc = { id: uid('v'), at: Date.now(), entrants: ids, seeds: seeds || null, rot, avance: T.tournament.convocAvance == null ? 15 : +T.tournament.convocAvance, envoye: {}, suivi: {}, forme: formeConvoc(sq) };
+    sq.pots.forEach(p => {
+      const lot = ids.slice(i, i + p.positions.length); i += p.positions.length;
+      if (unique) lot.forEach(id => { rot[id] = rotTot(sq, p); });
+      else shuffle(lot, rand).forEach((id, k) => { rot[id] = sq.rot[p.positions[k]]; });
+    });
+    T.convoc = { id: uid('v'), at: Date.now(), entrants: ids, seeds: seeds || null, rot, mode: unique ? 'unique' : 'rotation', avance: T.tournament.convocAvance == null ? 15 : +T.tournament.convocAvance, envoye: {}, suivi: {}, forme: formeConvoc(sq) };
     return T.convoc;
   }
   // forme des convocations : combien de paires de chaque chapeau dans chaque rotation
@@ -479,7 +492,7 @@
     const forfaits = C.entrants.filter(id => !vivants.has(id));
     let sq = null; try { sq = squelette(T, C.entrants.length, C.seeds || undefined); } catch (e) {}
     const perime = !sq || formeConvoc(sq) !== C.forme;
-    const groupes = sq && !perime ? sq.heures.map((h, r) => ({ r, match: h, convoc: h - C.avance * MIN, ids: C.entrants.filter(id => C.rot[id] === r) })) : [];
+    const groupes = sq && !perime ? sq.heures.map((h, r) => ({ r, match: h, convoc: h - C.avance * MIN, ids: C.entrants.filter(id => C.rot[id] === r) })).filter(g => g.ids.length) : [];
     // suivi de chaque paire : à envoyer, envoyée, acceptée ; change : l'heure n'est plus celle envoyée
     const suivi = {};
     C.entrants.forEach(id => {
@@ -489,7 +502,7 @@
       const j = x.etat === 'present' ? [true, true] : [0, 1].map(k => !!(x.j && x.j[k]));
       suivi[id] = { etat: x.etat || '', j, heure: x.heure ? duMur(x.heure) : 0, change: !!(x.etat && x.etat !== 'present' && g && x.heure !== auMur(g.convoc)) };
     });
-    return { groupes, suivi, forfaits, perime, avance: C.avance, n: C.entrants.length };
+    return { groupes, suivi, forfaits, perime, avance: C.avance, n: C.entrants.length, mode: modeConvoc(T, C) };
   }
   function remplacerConvoc(T, oldId, newId) {
     const C = T.convoc, neuf = T.pairs.find(x => x.id === newId);
@@ -526,6 +539,7 @@
     sq.pots.forEach(p => {
       const lot = ids.slice(i, i + p.positions.length), libres = p.positions.map(x => sq.rot[x]);
       i += p.positions.length;
+      if (C.mode === 'unique' && doute(sq)) { lot.forEach(id => { rot[id] = rotTot(sq, p); }); return; }
       // d'abord les paires déjà convoquées dont l'heure existe encore dans ce chapeau
       const reste = [];
       shuffle(lot.filter(id => heureDe[id] != null), rand).forEach(id => {
@@ -549,8 +563,9 @@
     const C = T.convoc, sq = squelette(T, ids.length, C.seeds || undefined);
     if (!sq) return false;
     let i = 0;
+    const unique = C.mode === 'unique';
     return sq.pots.every(p => {
-      const a = ids.slice(i, i + p.positions.length).map(id => C.rot[id]).sort().join(), b = p.positions.map(x => sq.rot[x]).sort().join();
+      const a = ids.slice(i, i + p.positions.length).map(id => C.rot[id]).sort().join(), b = p.positions.map(x => (unique ? rotTot(sq, p) : sq.rot[x])).sort().join();
       i += p.positions.length;
       return a === b;
     });
@@ -559,6 +574,8 @@
   function couperChapeaux(T, sess, ids, rand) {
     const C = T.convoc, sq = squelette(T, ids.length, C.seeds || undefined);
     if (!sq || formeConvoc(sq) !== C.forme) throw new Error('Le scénario, les terrains ou les formats ont changé depuis les convocations : refaites-les.');
+    // tout le 1er tour au premier créneau : le tirage se fait par chapeau, la rotation se découvre sur place
+    if (C.mode === 'unique') return;
     const pots = []; let i = 0;
     sess.pots.forEach(p => {
       const tokens = ids.slice(i, i + p.positions.length); i += p.positions.length;
@@ -1701,6 +1718,7 @@
       case 'convoc/reset': if (T.draw) throw new Error('Annulez d\'abord le tirage.'); T.convoc = null; break;
       case 'convoc/ajouter': ajouterConvoc(T, p.ids, rand); break;
       case 'convoc/replace': if (T.draw) throw new Error('Le tirage est fait : utilisez « Remplacer » dans le tableau.'); remplacerConvoc(T, p.oldId, p.newId); break;
+      case 'convoc/mode': if (T.convoc) throw new Error('Les convocations sont faites : refaites-les pour changer de mode.'); T.tournament.convocMode = p.mode === 'unique' ? 'unique' : 'rotation'; break;
       case 'convoc/avance': { const v = Math.max(0, Math.min(180, Math.round(+p.min || 0))); T.tournament.convocAvance = v; if (T.convoc) T.convoc.avance = v; break; }
       case 'convoc/envoye': case 'convoc/suivi': {   // le juge-arbitre note où en est chaque paire (heure gardée : un changement se voit) ; envoye : un groupe entier
         const C = T.convoc; if (!C) break;

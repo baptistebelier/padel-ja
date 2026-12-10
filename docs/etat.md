@@ -2,7 +2,7 @@
 
 À lire au début de chaque session (Claude ou Codex), puis à tenir à jour à la fin : ce qui est fait, ce qui reste,
 les décisions prises. Court et factuel ; le détail est dans le code et l'historique git.
-Dernière mise à jour : 08/12/2026.
+Dernière mise à jour : 10/12/2026.
 
 ## Comment on travaille
 - Applis : /Pista (juges-arbitres, `public/`), /Buvette (club, `club/index.html`), /Dojo (enseignants, `club/coach.html`).
@@ -76,6 +76,7 @@ Dernière mise à jour : 08/12/2026.
 - /Pista Convocations : « Heure changée » ne s’effaçait jamais en ligne (serveur en UTC, tablette à Paris : une heure d’écart). L’heure envoyée est gardée « au mur » (auMur / duMur dans engine.js) ; test dans convocations.test.js.
 - /Pista Convocations : trois boutons en bascule Envoyée / Acceptée / Présent (pointage), par paire, groupe ou toutes ; un appui met l’état quel qu’il soit, rappuyer l’éteint (le bouton « Envoyée » de Toutes ne faisait rien quand toutes avaient accepté). État « present » dans convoc/suivi (l’heure changée ne compte plus).
 - /Pista Convocations : ajouter des paires de la liste d’attente après validation (convoc/ajouter, ajouterConvoc dans engine.js) : horaires recalculés, les convoquées gardent leur heure si elle existe encore dans leur chapeau, sinon bloc « à relancer » (ancienne → nouvelle heure) ; forfaits non remplacés retirés. Tests dans test/convocations.test.js.
+- /Pista Convocations, mode « Tout le 1er tour au premier créneau » (10/12/2026) : proposé seulement quand un chapeau joue sur plusieurs rotations (plus de matchs au 1er tour que de terrains). Toutes les paires d'un tel chapeau sont convoquées à la rotation la plus tôt ; une paire sûre de commencer plus tard (têtes de série exemptées) garde sa vraie heure. Le tirage se fait ensuite par chapeau, sans coupure par rotation. Réglage `tournament.convocMode` (action convoc/mode), gardé dans `convoc.mode` ; textes « premier match à partir de ». Tests dans test/convocations.test.js.
 - /Pista Feuille de pointage (bouton dans Convocations, doc=pointage de print.html) : par heure de convocation, une case par joueur, cochée si la paire est pointée Présent, colonne Remarque.
 - /Dojo Réglages > Historique : 7 derniers jours d’abord, bouton « Séances plus anciennes » (+30 jours, S.hiJ) ; tout afficher ramait avec 185 séances. Le total et le nombre par mois restent calculés sur toute la saison. Plus d’en-têtes de jour : la date est dans la boîte de l’heure (coSesCard(x, 0, 1) → evCard dt) ; les étiquettes à picto tiennent sur une ligne (fin de dojo-ui2.css).
 - Écrans de chargement aux couleurs des applis (couleurs validées le 22/11) : /Dojo citron #E0F50A + logo noir, /Buvette bleu #2467D6, /Pista bordeaux #74102A (public/js/splash.js) ; background_color des 3 manifestes (lancement Android) et SplashScreen de natif/capacitor.config.json (au prochain build Codemagic).

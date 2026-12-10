@@ -252,3 +252,56 @@ test('pointage joueur par joueur : les deux là, la paire est présente ; l’un
   act(T, 'convoc/suivi', { ids: [b], etat: 'envoyee' }); assert.deepEqual(s(b).j, [false, false]);
   assert.throws(() => act(T, 'convoc/joueur', { id: a, j: 2, v: true }), /inconnu/);
 });
+
+/* Tout le 1er tour au premier créneau (10/12/2026) : plus de matchs au 1er tour que de terrains, une paire au rotation incertaine
+   est convoquée à la première ; une paire sûre de commencer plus tard garde son heure ; le tirage se fait par chapeau. */
+test('14 paires, 4 terrains, mode « tout le 1er tour au premier créneau » : 12 paires à 18:30, 2 têtes de série à leur heure', () => {
+  const T0 = tournoi(14);
+  const a0 = E.apercuConvoc(T0);
+  assert.equal(a0.doute, true);
+  assert.equal(a0.mode, 'rotation');
+  act(T0, 'convoc/mode', { mode: 'unique' });
+  const a = E.apercuConvoc(T0);
+  assert.equal(a.mode, 'unique');
+  assert.equal(a.groupes.reduce((n, g) => n + g.nb, 0), 14);
+  for (let s = 1; s <= 20; s++) {
+    const T = tournoi(14, s), rand = seeded(s);
+    act(T, 'convoc/mode', { mode: 'unique' });
+    act(T, 'convoc/prepare', {}, rand);
+    assert.equal(T.convoc.mode, 'unique');
+    const C = E.convocState(T);
+    assert.equal(C.groupes[0].r, 0);
+    assert.equal(C.groupes[0].ids.length, 12, 'tout le 1er tour au premier créneau');
+    assert.equal(C.groupes.reduce((n, g) => n + g.ids.length, 0), 14);
+    // les têtes de série exemptées gardent leur vraie heure, plus tard
+    C.groupes.slice(1).forEach(g => g.ids.forEach(id => assert.ok(T.convoc.entrants.indexOf(id) < 2)));
+    act(T, s % 2 ? 'draw/create' : 'draw/prepare', { method: 'physical' }, rand);
+    if (!T.draw.built) act(T, 'draw/auto', {}, rand);
+    // un chapeau n'est plus coupé par rotation
+    assert.ok(!T.draw.sessions[0].pots.some(p => / · rotation /.test(p.label)));
+    const h = premiers(T);
+    // personne ne joue avant son heure : au premier créneau ou après ; les autres exactement à leur heure
+    C.groupes.forEach(g => g.ids.forEach(id => (g.r === 0 ? assert.ok(h[id] >= g.match) : assert.equal(h[id], g.match))));
+    const f = T.draw.sessions[0].fill, ids = T.convoc.entrants, S = T.draw.sessions[0].size;
+    assert.equal(f[S - 1], ids[0]); assert.equal(f[0], ids[1]);
+  }
+});
+
+test('mode unique : sans doute (8 paires), aucun choix ; changer de mode après validation est refusé ; ajout de paires', () => {
+  const T8 = tournoi(8);
+  act(T8, 'convoc/mode', { mode: 'unique' });
+  assert.equal(E.apercuConvoc(T8).doute, false);
+  act(T8, 'convoc/prepare', {}, seeded(1));
+  assert.equal(T8.convoc.mode, 'rotation', 'sans rotation incertaine, mode habituel');
+  assert.throws(() => act(T8, 'convoc/mode', { mode: 'rotation' }), /refaites/);
+  // ajout depuis la liste d'attente : la nouvelle paire va au premier créneau de son chapeau
+  const T = tournoi(12, 3, 2);
+  act(T, 'convoc/mode', { mode: 'unique' });
+  act(T, 'convoc/prepare', {}, seeded(4));
+  act(T, 'convoc/ajouter', { ids: [E.selection(T).waiting[0].id] }, seeded(5));
+  const C = E.convocState(T);
+  assert.equal(C.n, 13); assert.equal(C.perime, false);
+  act(T, 'draw/create', {}, seeded(6));
+  const h = premiers(T);
+  C.groupes.forEach(g => g.ids.forEach(id => (g.r === 0 ? assert.ok(h[id] >= g.match) : assert.equal(h[id], g.match))));
+});
