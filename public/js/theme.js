@@ -35,8 +35,13 @@
   // fond de l'interface : motif /RAM padel et tennis par défaut ; points, padel, tennis ou uni au choix
   let fond = 'ram-mixte'; try { fond = localStorage.getItem('padelja-fond') || fond; } catch (e) {}
   root.dataset.fond = fond;
+  // intensité du motif (Profil › Apparence, 0 à 100 %, 45 % = rendu d'origine) : variable --motif-op lue par pista-sport.css
+  const motifOp = v => { v = Math.max(0, Math.min(100, Math.round(+v / 5) * 5)); root.style.setProperty('--motif-op', String(+(v / 45).toFixed(4))); return v; };
+  try { const mo = localStorage.getItem('pista-motif'); if (mo !== null && mo !== '' && !isNaN(+mo)) motifOp(mo); } catch (e) {}
   if (window.matchMedia) matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (!saved()) apply(system()); });
   window.UITheme = {
+    MOTIF_DEFAUT: 45,
+    motif(v, garder) { v = motifOp(v); if (garder) { try { localStorage.setItem('pista-motif', String(v)); } catch (e) {} } return v; },
     toggle() { const t = root.dataset.theme === 'light' ? 'dark' : 'light'; try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); }
   };
   document.addEventListener('click', e => { const b = e.target.closest('[data-theme-toggle]'); if (b) { e.preventDefault(); UITheme.toggle(); } });

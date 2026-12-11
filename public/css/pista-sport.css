@@ -108,8 +108,40 @@ html[data-da="sport"] body { background: transparent; font-family: var(--f-body)
 /* motif : fixé à l'écran sur toute la hauteur, il suit le défilement jusqu'en bas de la page */
 html[data-da="sport"][data-fond^="ram-"] body::before, html[data-da="sport"][data-fond^="ram-"] body::after { position: fixed; inset: 0; }
 /* motif /RAM : plus discret, il passe derrière les lueurs */
-html[data-da="sport"][data-fond^="ram-"] body::before { opacity: .55; }
-html[data-da="sport"][data-fond^="ram-"] body::after { background: color-mix(in srgb, var(--sp-rouge) 14%, transparent); opacity: .5; }
+/* intensité réglable (Profil › Apparence, clé pista-motif) : --motif-op = valeur du curseur / 45 %, posé par /js/theme.js.
+   1 = rendu d'origine (trait à 8 % × .55) ; 0 = motif effacé ; 100 % ≈ 2,2 fois plus marqué. La couleur est dosée par la teinte
+   (et non l'opacité, plafonnée à 1) pour que le haut du curseur reste plus visible. */
+html[data-da="sport"] { --motif-op: 1; }
+html[data-da="sport"][data-fond^="ram-"] body::before { opacity: 1; background: color-mix(in srgb, var(--c-text) calc(4.4% * var(--motif-op)), transparent); }
+html[data-da="sport"][data-fond^="ram-"] body::after { background: color-mix(in srgb, var(--sp-rouge) calc(14% * var(--motif-op)), transparent); opacity: .5; }
+html[data-da="sport"][data-fond^="ram-"]:not([data-mode="nuit"]) body::after { opacity: calc(.22 * var(--motif-op)); }
+
+/* curseur « Intensité du motif de fond » : piste et poignée nettes, contour noir 2 px, cible tactile 44 px, partie remplie rouge */
+html[data-da="sport"] .ps-range { margin: 18px 0 4px; }
+html[data-da="sport"] .ps-range-t { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+html[data-da="sport"] .ps-range-t label { font: 700 12px/1.2 var(--f-label); letter-spacing: .14em; text-transform: uppercase; color: var(--fg); }
+html[data-da="sport"] .ps-range-t output { font: 700 18px/1 var(--f-display); color: var(--fg); font-variant-numeric: tabular-nums; min-width: 4ch; text-align: right; }
+html[data-da="sport"] .ps-range input[type=range] {
+  --pct: 45%;
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 2px 0 0; padding: 0;
+  background: transparent; cursor: pointer; touch-action: pan-y;
+}
+html[data-da="sport"] .ps-range input[type=range]::-webkit-slider-runnable-track {
+  height: 10px; border-radius: 6px; border: 2px solid var(--sp-noir);
+  background: linear-gradient(90deg, var(--sp-rouge) var(--pct), var(--card, #fff) var(--pct));
+}
+html[data-da="sport"] .ps-range input[type=range]::-moz-range-track { height: 6px; border-radius: 6px; border: 2px solid var(--sp-noir); background: var(--card, #fff); }
+html[data-da="sport"] .ps-range input[type=range]::-moz-range-progress { height: 6px; border-radius: 6px 0 0 6px; background: var(--sp-rouge); }
+html[data-da="sport"] .ps-range input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 50%;
+  background: #fff; border: 2px solid var(--sp-noir); box-shadow: 2px 2px 0 var(--sp-noir);
+}
+html[data-da="sport"] .ps-range input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2px solid var(--sp-noir); box-shadow: 2px 2px 0 var(--sp-noir); }
+html[data-da="sport"] .ps-range input[type=range]:focus-visible { outline: none; }
+html[data-da="sport"] .ps-range input[type=range]:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--sp-rouge); outline-offset: 2px; }
+html[data-da="sport"] .ps-range input[type=range]:focus-visible::-moz-range-thumb { outline: 3px solid var(--sp-rouge); outline-offset: 2px; }
+html[data-da="sport"][data-mode="nuit"] .ps-range input[type=range]::-webkit-slider-runnable-track { border-color: #000; background: linear-gradient(90deg, var(--sp-rouge) var(--pct), #E8EDEE var(--pct)); }
+html[data-da="sport"][data-mode="nuit"] .ps-range input[type=range]::-moz-range-track { background: #E8EDEE; }
 
 /* ---------- 3. Titres : Barlow Condensed grasse, sans majuscules forcées ---------- */
 html[data-da="sport"] :is(h1, h2, h3, .ptitle, .top-t h1, .phead h1, .modal-box h3, .pmodal-box h3, .side-t b, .hero-t h2, .ab-title b) {

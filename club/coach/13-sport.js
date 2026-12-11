@@ -120,6 +120,42 @@ if (DA_SPORT) {
   } catch (e) {}
   setMotif(mo);
 
+  /* intensité du fond (Réglages › Apparence) : 0 à 100 %, 45 % = rendu d'origine ; variable --motif-op lue par dojo-sport.css,
+     mémorisée sur l'appareil (clé dojo-motif), aperçu en direct quand on bouge le curseur */
+  const MOTIF_OP_DEFAUT = 45;
+  const motifOp = v => {
+    v = Math.max(0, Math.min(100, Math.round(+v / 5) * 5));
+    if (isNaN(v)) v = MOTIF_OP_DEFAUT;
+    document.documentElement.style.setProperty('--motif-op', String(+(v / MOTIF_OP_DEFAUT).toFixed(4)));
+    return v;
+  };
+  window.dojoMotifOp = () => {
+    try {
+      const s = localStorage.getItem('dojo-motif');
+      if (s !== null && s !== '' && !isNaN(+s)) return motifOp(s);
+    } catch (e) {}
+    return MOTIF_OP_DEFAUT;
+  };
+  motifOp(window.dojoMotifOp());
+  const montreOp = (inp, v) => {
+    inp.value = v;
+    inp.style.setProperty('--pct', v + '%');
+    inp.setAttribute('aria-valuetext', v + ' %');
+    const o = document.getElementById('motifOpVal');
+    if (o) o.textContent = v + ' %';
+  };
+  document.addEventListener('input', e => {
+    if (e.target && e.target.id === 'motifOp') montreOp(e.target, motifOp(e.target.value));
+  });
+  document.addEventListener('change', e => {
+    if (!e.target || e.target.id !== 'motifOp') return;
+    const v = motifOp(e.target.value);
+    montreOp(e.target, v);
+    try {
+      localStorage.setItem('dojo-motif', String(v));
+    } catch (e2) {}
+  });
+
   /* topographie : courbes de niveau dessinées une fois, posées en masque (la couleur suit le jour et la nuit) */
   (function () {
     const anneaux = (cx, cy, n, pas, gr) => {

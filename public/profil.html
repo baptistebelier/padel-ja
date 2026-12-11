@@ -104,6 +104,10 @@
           <button type="button" data-v="ram-mixte">Padel et tennis</button>
           <button type="button" data-v="plain">Uni</button>
         </div>
+        <div class="ps-range" id="motifOpWrap" hidden>
+          <div class="ps-range-t"><label for="motifOp">Intensité du motif de fond</label><output id="motifOpVal" for="motifOp" aria-hidden="true">45 %</output></div>
+          <input type="range" id="motifOp" min="0" max="100" step="5" value="45" aria-label="Intensité du motif de fond">
+        </div>
         <p class="muted small">L'écran TV et l'overlay gardent leur propre habillage, réglable dans chaque tournoi (onglet Tournoi).</p>
       </section>
       <section class="card">
@@ -255,6 +259,17 @@
     markFond();
   });
   markFond();
+  // intensité du motif (DA sport) : aperçu en direct, mémorisé sur l'appareil (clé pista-motif)
+  const mOp = document.getElementById('motifOp');
+  if (mOp && window.UITheme && UITheme.motif && document.documentElement.dataset.da === 'sport') {
+    const val = document.getElementById('motifOpVal');
+    let v0 = UITheme.MOTIF_DEFAUT; try { const s = localStorage.getItem('pista-motif'); if (s !== null && s !== '' && !isNaN(+s)) v0 = +s; } catch (e) {}
+    const montre = v => { mOp.value = v; mOp.style.setProperty('--pct', v + '%'); mOp.setAttribute('aria-valuetext', v + ' %'); if (val) val.textContent = v + ' %'; };
+    montre(UITheme.motif(v0));
+    mOp.addEventListener('input', () => montre(UITheme.motif(mOp.value)));
+    mOp.addEventListener('change', () => montre(UITheme.motif(mOp.value, true)));
+    document.getElementById('motifOpWrap').hidden = false;
+  }
   document.addEventListener('click', e => { if (e.target.closest('[data-theme-toggle]')) setTimeout(mark, 0); });
 
   /* ---------- mes préférences : résumé + éditeur complet ---------- */

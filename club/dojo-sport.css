@@ -67,19 +67,22 @@ html[data-da="sport"] .phone { background: var(--c-bg); }
 html[data-da="sport"] .phone::before { background: transparent; }
 /* en-tête sans fond, posé sur l'arrière-plan (comme dans Figma) ; flou léger quand le contenu passe dessous */
 html[data-da="sport"] :is(.top, #phone .top) { background: transparent; -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
-html[data-da="sport"] .motif { --mc: color-mix(in srgb, var(--c-text) 13%, transparent); --ma: color-mix(in srgb, var(--sp-second, #7F3AED) 16%, transparent); background: none; }
+/* intensité réglable (Réglages › Apparence, clé dojo-motif) : --motif-op = valeur du curseur / 45 %, posé par coach/13-sport.js.
+   1 = rendu d'origine ; 0 = fond effacé ; 100 % ≈ 2,2 fois plus marqué (dosé par la teinte, l'opacité étant plafonnée à 1). */
+html[data-da="sport"] { --motif-op: 1; }
+html[data-da="sport"] .motif { --mc: color-mix(in srgb, var(--c-text) calc(13% * var(--motif-op)), transparent); --ma: color-mix(in srgb, var(--sp-second, #7F3AED) calc(16% * var(--motif-op)), transparent); background: none; }
 html[data-da="sport"] .motif::before, html[data-da="sport"] .motif::after { content: none; }
 html[data-da="sport"][data-motif="lueurs"] .motif {
   background:
-    radial-gradient(380px 310px at calc(100% - 240px) 50px, color-mix(in srgb, var(--sp-second, #7F3AED) 22%, transparent), transparent 70%),
-    radial-gradient(320px 270px at 34% 94%, color-mix(in srgb, var(--sp-lime) 30%, transparent), transparent 70%);
+    radial-gradient(380px 310px at calc(100% - 240px) 50px, color-mix(in srgb, var(--sp-second, #7F3AED) calc(22% * var(--motif-op)), transparent), transparent 70%),
+    radial-gradient(320px 270px at 34% 94%, color-mix(in srgb, var(--sp-lime) calc(30% * var(--motif-op)), transparent), transparent 70%);
   filter: blur(40px);
   inset: -80px;
 }
 html[data-da="sport"][data-nuit="1"][data-motif="lueurs"] .motif {
   background:
-    radial-gradient(420px 330px at calc(100% - 240px) 40px, color-mix(in srgb, var(--sp-second) 30%, transparent), transparent 70%),
-    radial-gradient(340px 280px at 34% 96%, color-mix(in srgb, var(--sp-lime) 16%, transparent), transparent 70%);
+    radial-gradient(420px 330px at calc(100% - 240px) 40px, color-mix(in srgb, var(--sp-second) calc(30% * var(--motif-op)), transparent), transparent 70%),
+    radial-gradient(340px 280px at 34% 96%, color-mix(in srgb, var(--sp-lime) calc(16% * var(--motif-op)), transparent), transparent 70%);
 }
 html[data-da="sport"][data-motif="dots"] .motif { background: radial-gradient(var(--mc) 1.2px, transparent 1.6px) 0 0 / 14px 14px; }
 html[data-da="sport"][data-motif="trame"] .motif {
@@ -115,6 +118,30 @@ html[data-da="sport"][data-motif="topo"] .motif { background: var(--mc); -webkit
 html[data-da="sport"][data-motif="plain"] .motif { background: none; }
 
 /* aperçus des fonds dans Réglages > Apparence */
+/* curseur « Intensité du motif de fond » : piste à contour noir, partie remplie lime, poignée lime contour noir 2 px, cible 44 px */
+html[data-da="sport"] .co-range { margin: 16px 0 4px; }
+html[data-da="sport"] .co-range-t { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+html[data-da="sport"] .co-range-t label { font: 700 12px/1.2 "Work Sans", system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--c-text); }
+html[data-da="sport"] .co-range-t output { font: 700 18px/1 "Work Sans", system-ui, sans-serif; color: var(--c-text); font-variant-numeric: tabular-nums; min-width: 4ch; text-align: right; }
+html[data-da="sport"] .co-range input[type="range"] {
+  --pct: 45%;
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 2px 0 0; padding: 0;
+  background: transparent; cursor: pointer; touch-action: pan-y; border: 0; box-shadow: none;
+}
+html[data-da="sport"] .co-range input[type="range"]::-webkit-slider-runnable-track {
+  height: 10px; border-radius: 6px; border: 2px solid var(--sp-noir);
+  background: linear-gradient(90deg, var(--sp-lime) var(--pct), var(--card, #fff) var(--pct));
+}
+html[data-da="sport"] .co-range input[type="range"]::-moz-range-track { height: 6px; border-radius: 6px; border: 2px solid var(--sp-noir); background: var(--card, #fff); }
+html[data-da="sport"] .co-range input[type="range"]::-moz-range-progress { height: 6px; border-radius: 6px 0 0 6px; background: var(--sp-lime); }
+html[data-da="sport"] .co-range input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 50%;
+  background: var(--sp-lime); border: 2px solid var(--sp-noir); box-shadow: 2px 2px 0 var(--sp-noir);
+}
+html[data-da="sport"] .co-range input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--sp-lime); border: 2px solid var(--sp-noir); box-shadow: 2px 2px 0 var(--sp-noir); }
+html[data-da="sport"] .co-range input[type="range"]:focus-visible { outline: none; }
+html[data-da="sport"] .co-range input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--sp-second, #7F3AED); outline-offset: 2px; }
+html[data-da="sport"] .co-range input[type="range"]:focus-visible::-moz-range-thumb { outline: 3px solid var(--sp-second, #7F3AED); outline-offset: 2px; }
 html[data-da="sport"] .motifs { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
 html[data-da="sport"] .motifs button { border-radius: 14px; border: 1px solid var(--sp-trait); background: var(--sp-sous); box-shadow: none; font: 600 12px/1.2 "Work Sans", system-ui, sans-serif; }
 html[data-da="sport"] .motifs button[aria-pressed="true"] { background: var(--sp-lime); color: var(--sp-noir); border: 2px solid var(--sp-noir); box-shadow: none; }
@@ -1136,3 +1163,6 @@ html[data-da="sport"] [data-onglet]:not([aria-selected="true"], .on, .cur) svg {
    (la règle de nuit des boutons de l'en-tête le passait en gris foncé avec un picto noir) */
 html[data-da="sport"] .ib.acc, html[data-da="sport"][data-nuit="1"] .top .ib.acc { background: var(--sp-lime) !important; color: #0B0B0B !important; }
 html[data-da="sport"] .ib.acc svg { color: #0B0B0B !important; }
+/* curseur, la nuit : piste lisible sur le fond sombre (contour et partie vide clairs, la poignée garde son contour noir) */
+html[data-da="sport"][data-nuit="1"] .co-range input[type="range"]::-webkit-slider-runnable-track { border-color: color-mix(in srgb, var(--c-text) 55%, transparent); background: linear-gradient(90deg, var(--sp-lime) var(--pct), color-mix(in srgb, var(--c-text) 22%, transparent) var(--pct)); }
+html[data-da="sport"][data-nuit="1"] .co-range input[type="range"]::-moz-range-track { border-color: color-mix(in srgb, var(--c-text) 55%, transparent); background: color-mix(in srgb, var(--c-text) 22%, transparent); }
