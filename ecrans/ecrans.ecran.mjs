@@ -797,13 +797,15 @@ test('Coach : toute la largeur sur ordinateur, club dans l’en-tête, chiffres 
     // refonte : la page peut être en deux colonnes (.cobento)
     await page.waitForFunction(() => document.querySelector('#main > .pad, #main > .cobento'));
     const larg = await page.evaluate(() => [document.querySelector('#main > .pad, #main > .cobento').getBoundingClientRect().width, document.querySelector('#main').getBoundingClientRect().width]);
-    assert.ok(larg[0] >= larg[1] - 2, t + ' : toute la largeur');
+    // DA sport (11/12) : le panneau peut garder une gouttière (24 px au plus de chaque côté, plus la barre de défilement), mais pas de colonne étroite centrée
+    assert.ok(larg[0] >= larg[1] - 66, t + ' : toute la largeur (' + larg[0] + ' sur ' + larg[1] + ')');
   }
   // plusieurs clubs : le choix est dans l'en-tête, plus de pastilles
   await page.evaluate(() => { CO_EXT.zz = { id: 'zz', name: 'Autre club' }; });
   for (const t of ['eleves', 'dash', 'planning']) {
     await page.evaluate(x => { S.stack = []; A.tab({ t: x }); }, t);
-    await page.waitForSelector('#top .cotopclub select', { timeout: 5000 });
+    // DA sport (maquette Figma) : sur les Statistiques en grand écran, le choix du club passe dans la barre de filtres du panneau
+    await page.waitForSelector(t === 'dash' ? ':is(#top, #main .spfiltres) .cotopclub select' : '#top .cotopclub select', { timeout: 5000 });
     assert.equal(await page.locator('#main [data-a="coClub"]').count(), 0, t);
   }
   await page.evaluate(() => { delete CO_EXT.zz; S.stack = []; A.tab({ t: 'dash' }); S.dashP = 'mois'; render(true); });
@@ -2691,16 +2693,17 @@ test('JA : Saisir un score (panneau), +1 jeu et +1 set ; menu « … » d’une 
 });
 
 /* ---------- Les trois applis : l'en-tête reste en haut après un défilement, fond opaque ; les intercalaires défilent avec leur carte ---------- */
-test('Trois applis : en-tête fixe et opaque après un défilement, intercalaires non collants', async () => {
+test('Trois applis : en-tête fixe (opaque ou flouté) après un défilement, intercalaires non collants', async () => {
   // couleur calculée sans transparence : rgb(...), rgba(..., 1) ou color(srgb ...) sans « / alpha » inférieur à 1
   const opaque = c => c !== 'transparent' && !/rgba\([^)]*,\s*0?\.\d+\)|rgba\([^)]*,\s*0\)|\/\s*0?\.\d+\)|\/\s*0\)/.test(c);
   const verifier = async (page, sel, scroller, quoi) => {
     await page.evaluate(([s]) => { const el = s ? document.querySelector(s) : document.scrollingElement; el.scrollTop = 900; }, [scroller]);
     await page.waitForTimeout(500);
-    const r = await page.evaluate(h => { const el = document.querySelector(h); if (!el) return null; const b = el.getBoundingClientRect(), cs = getComputedStyle(el); return { top: b.top, bas: b.bottom, bg: cs.backgroundColor, vis: cs.visibility !== 'hidden' && cs.display !== 'none' && b.height > 0 }; }, sel);
+    const r = await page.evaluate(h => { const el = document.querySelector(h); if (!el) return null; const b = el.getBoundingClientRect(), cs = getComputedStyle(el); return { top: b.top, bas: b.bottom, bg: cs.backgroundColor, bf: cs.backdropFilter || cs.webkitBackdropFilter || '', vis: cs.visibility !== 'hidden' && cs.display !== 'none' && b.height > 0 }; }, sel);
     assert.ok(r && r.vis, quoi + ' : en-tête présent');
     assert.ok(r.top <= 1 && r.bas > 20, quoi + ' : en-tête visible en haut après le défilement (haut à ' + r.top + ' px)');
-    assert.ok(opaque(r.bg), quoi + ' : fond opaque (' + r.bg + ')');
+    // DA sport (11/12) : en-tête sans fond plein, posé sur l'arrière-plan, mais flouté pour que le contenu qui passe dessous ne gêne pas
+    assert.ok(opaque(r.bg) || /blur/.test(r.bf), quoi + ' : fond opaque ou flouté (' + r.bg + ' · ' + r.bf + ')');
     // la carte ne se voit pas à travers : l'élément au milieu de l'en-tête appartient à l'en-tête
     const dessus = await page.evaluate(h => { const el = document.querySelector(h), b = el.getBoundingClientRect(), x = document.elementFromPoint(b.left + b.width / 2, b.top + Math.min(b.height - 4, 30)); return !!x && el.contains(x); }, sel);
     assert.ok(dessus, quoi + ' : en-tête au premier plan');
@@ -3644,7 +3647,8 @@ test('Dojo Aujourd’hui : appel direct sur la carte (Présent / Absent enregist
   assert.equal(await page.evaluate(c => (sesGet(c.id).pres || {})[c.k], cible), 'A', 'absence enregistrée');
   assert.equal(await page.locator(`.u2ap .u2apb button.on.A[data-k="${cible.k}"]`).count() > 0, true, 'retour visuel sur le bouton');
   // intercalaires : collés à la carte, avec le dessin de l'ordinateur (onglet actif à liseré citron, pas de bandeau segmenté)
-  const seg = await page.evaluate(() => { const s = document.querySelector('#main > .seg.u2sous'), b = s.querySelector('button[aria-selected="true"]'), c = document.querySelector('#main .card').getBoundingClientRect(), r = b.getBoundingClientRect(), cs = getComputedStyle(s); return { ecart: Math.abs(c.top - r.bottom), fond: cs.backgroundColor, borderBottom: getComputedStyle(b).borderBottomWidth }; });
+  // la carte collée est le contenu qui suit l'intercalaire (en DA sport, le panneau qui regroupe les cartes)
+  const seg = await page.evaluate(() => { const s = document.querySelector('#main > .seg.u2sous'), b = s.querySelector('button[aria-selected="true"]'), c = (() => { let n = s.nextElementSibling; while (n && !n.getBoundingClientRect().height) n = n.nextElementSibling; return (n || document.querySelector('#main .card')).getBoundingClientRect(); })(), r = b.getBoundingClientRect(), cs = getComputedStyle(s); return { ecart: Math.abs(c.top - r.bottom), fond: cs.backgroundColor, borderBottom: getComputedStyle(b).borderBottomWidth }; });
   assert.ok(seg.ecart <= 2, 'intercalaire collé au haut de la carte : ' + seg.ecart);
   assert.equal(seg.fond, 'rgba(0, 0, 0, 0)', 'plus de bandeau coloré derrière les onglets');
   assert.equal(seg.borderBottom, '0px', 'onglet sans trait dessous');
@@ -4137,7 +4141,7 @@ test('Intercalaires : collés au contenu (écart nul) à 390 et 1280 px, aucune 
           const b = s.querySelector('button[aria-selected="true"]') || s.querySelector('button'), r = b.getBoundingClientRect(), cs = getComputedStyle(s);
           let nx = s.nextElementSibling; while (nx && !nx.getBoundingClientRect().height) nx = nx.nextElementSibling;
           const m = cs.backgroundColor.match(/[\d.]+/g).map(Number), rouge = (m[3] === undefined || m[3] > 0.5) && m[0] > m[1] + 25 && m[0] > m[2] + 15;
-          return { ecart: nx ? nx.getBoundingClientRect().top - r.bottom : null, rouge, segL: s.getBoundingClientRect().left, cardL: nx ? nx.getBoundingClientRect().left + (nx.classList.contains('bvbox') ? 0 : parseFloat(getComputedStyle(nx).paddingLeft)) : null };
+          return { ecart: nx ? nx.getBoundingClientRect().top - r.bottom : null, rouge, segL: s.getBoundingClientRect().left, cardL: nx ? nx.getBoundingClientRect().left + (nx.classList.contains('bvbox') || (() => { const c = getComputedStyle(nx), f = (c.backgroundColor.match(/[\d.]+/g) || []).map(Number); return parseFloat(c.borderTopWidth) > 0 && f.length && (f[3] === undefined || f[3] > 0.3); })() ? 0 : parseFloat(getComputedStyle(nx).paddingLeft)) : null };   // DA sport : le contenu qui suit peut être la boîte elle-même (fond et trait) : on prend son bord
         }));
         for (const s of l) {
           assert.ok(s.ecart !== null && Math.abs(s.ecart) <= 2, `${url} ${t} à ${largeur} px : l’intercalaire touche le contenu (écart ${s.ecart})`);
@@ -4217,7 +4221,7 @@ test('Dojo : planning en Semaine, intercalaire collé à sa carte, fiche élève
   await page.goto(JA + '/club/coach.html');
   await page.waitForSelector('#tabs button[data-t]', { timeout: 8000 });
   // Aujourd'hui : l'intercalaire touche le haut de sa carte (écart de 2 px au plus, le trait de la carte passe dessous)
-  const ecart = await page.evaluate(() => { const t = document.querySelector('.u2sous button[aria-selected="true"]').getBoundingClientRect(), c = document.querySelector('#main .card').getBoundingClientRect(); return Math.abs(c.top - t.bottom); });
+  const ecart = await page.evaluate(() => { const s = document.querySelector('#main > .seg.u2sous'), t = s.querySelector('button[aria-selected="true"]').getBoundingClientRect(); let n = s.nextElementSibling; while (n && !n.getBoundingClientRect().height) n = n.nextElementSibling; const c = (n || document.querySelector('#main .card')).getBoundingClientRect(); return Math.abs(c.top - t.bottom); });
   assert.ok(ecart <= 2, 'intercalaire collé à la carte : ' + ecart);
   // planning : Semaine par défaut, sur téléphone aussi
   const tel = await browser.newContext({ viewport: { width: 360, height: 760 }, isMobile: true, hasTouch: true }), p2 = await tel.newPage();
@@ -4563,7 +4567,9 @@ test('Dojo : fiche élève en deux boîtes (identité / intercalaires collés au
       assert.equal(m.deuxCartes, true, w + ' ' + t + ' : deux cartes distinctes');
       assert.equal(m.tabsDansCarte, false, w + ' ' + t + ' : intercalaires hors de la boîte 1');
       assert.ok(Math.abs(m.ecartOnglet) < 0.5, w + ' ' + t + ' : écart nul entre l’intercalaire et la boîte 2 (' + m.ecartOnglet + ')');
-      assert.ok(Math.abs(m.ecartBoites - m.gap) <= 1, w + ' ' + t + ' : espacement normal entre cartes (' + m.ecartBoites + ' pour ' + m.gap + ')');
+      // grand écran (DA sport, maquette Figma) : identité à gauche, intercalaires à droite ; sinon les deux boîtes s'empilent
+      if (m.ecartBoites < 0) assert.ok(m.g2 > m.g1 + 100 && w >= 1200, w + ' ' + t + ' : deux colonnes seulement sur grand écran');
+      else assert.ok(Math.abs(m.ecartBoites - m.gap) <= 1, w + ' ' + t + ' : espacement normal entre cartes (' + m.ecartBoites + ' pour ' + m.gap + ')');
       assert.equal(m.identite, true, w + ' : identité et boutons dans la boîte 1');
       assert.equal(m.debord, false, w + ' ' + t + ' : pas de débordement');
       if (w === 390) for (const v of [m.g1, m.g2, m.d1, m.d2]) assert.ok(Math.abs(v - 10) <= 1, 'marge mobile de 10 px (' + v + ')');

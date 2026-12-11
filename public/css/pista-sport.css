@@ -703,20 +703,11 @@ html[data-da="sport"] .ps-tmain > .ps-itabs { max-width: 100%; overflow-x: auto;
 html[data-da="sport"][data-mode="nuit"] :is(.ps-step > i, .rows .row .d, .ps-radios input[type=radio]) { border-color: color-mix(in srgb, var(--fg) 55%, transparent); }
 
 /* ---------- 16. En-têtes sans fond (11/12) ----------
-   L'en-tête est posé directement sur l'arrière-plan de l'appli, comme dans Figma.
-   Sur ordinateur il ne colle plus en haut : il défile avec la page, donc rien ne passe dessous.
-   Sur téléphone la barre du haut reste collée : fond transparent flouté pour que le contenu
-   qui défile dessous ne gêne pas la lecture. */
-html[data-da="sport"] :is(.top, .acct .phead, .acct .page-h) { background: transparent; }
-@media (min-width: 721px) {
-  html[data-da="sport"] :is(.top, .acct .phead, .acct .page-h) { position: relative; top: auto; }
-  /* les blocs collants se calaient sous l'ancien en-tête collé : ils remontent en haut */
-  html[data-da="sport"] :is(.ps-bside, #tab-tournoi.on > .ps-fside, .ps-insform) { top: 16px; }
-  html[data-da="sport"] .cv-bar { top: 12px; }
-}
-html[data-da="sport"] :is(.appbar, .ps-secbar) {
-  background: color-mix(in srgb, var(--bg) 55%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+   L'en-tête est posé directement sur l'arrière-plan de l'appli, comme dans Figma, et reste collé en haut :
+   transparent et flouté, pour que le contenu qui défile dessous ne gêne pas la lecture (choix de Baptiste). */
+html[data-da="sport"] :is(.top, .acct .phead, .acct .page-h, .appbar, .ps-secbar) {
+  background: color-mix(in srgb, var(--bg) 35%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
 }
 
 /* ---------- 17. Pictos toujours contrastés (11/12) ----------
