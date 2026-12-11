@@ -48,6 +48,8 @@
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const $ = s => document.querySelector(s);
+  const sport = document.documentElement.dataset.da === 'sport';
+  if (sport) { const n = document.querySelector('main > p.muted.small'); if (n) { n.classList.add('ps-stnote'); n.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>'); } }
   const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
   // saison : de septembre à août
   const now = new Date(), y0 = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
@@ -62,7 +64,9 @@
   Donnees.page('/api/stats', d => {
     const kp = [['Tournois joués', d.tournaments, 'tournois comptés', 'lime'], ['Matchs joués', d.matches, d.tournaments ? Math.round(d.matches / d.tournaments) + ' par tournoi' : 'disputés', 'pink'],
       ['Joueurs', d.players, 'différents', 'green'], ['Joueurs en moyenne', d.tournaments ? (d.players / d.tournaments).toFixed(1).replace('.', ',') : 0, 'par tournoi', '']];
-    $('#kpis').innerHTML = kp.map(([l, n, u, c]) => `<div class="kpi ps-kpi"><div><small>${c ? `<i class="ps-sq ps-sq-${c}"></i>` : ''}${l}</small><b>${n}</b><span>${u}</span></div></div>`).join('');
+    // DA sport : un picto sur carré pétrole pâle à la place du carré de couleur
+    const KIC = ['<path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M12 13v4M8 21h8M9 17h6"/>', '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/>', '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><circle cx="17" cy="9" r="2.6"/>', '<path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/>'];
+    $('#kpis').innerHTML = kp.map(([l, n, u, c], i) => `<div class="kpi ps-kpi"><div><small>${sport ? `<i class="ps-sq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${KIC[i]}</svg></i>` : c ? `<i class="ps-sq ps-sq-${c}"></i>` : ''}${l}</small><b>${n}</b><span>${u}</span></div></div>`).join('');
     $('#topT').innerHTML = list(d.byTournaments, 'tournaments', 'tournois');
     $('#topP').innerHTML = list(d.byPoints.filter(p => p.points > 0), 'points', 'pts');
     $('#topM').innerHTML = list(d.byMatches.filter(p => p.matches > 0), 'matches', 'matchs');
@@ -76,7 +80,7 @@
     $('#bars').innerHTML = per.slice(0, last + 1).map((n, i) => `<div class="ps-bar${i === (now.getMonth() + 4) % 12 ? ' on' : ''}"><b>${n}</b><i style="height:${Math.max(4, Math.round(n / max * 100))}%"></i><span>${MOIS[i]}</span></div>`).join('');
     const cat = {}; ts.forEach(t => { const k = t.kind === 'animation' ? 'Animations' : t.type === 'interne' ? 'Tournois internes' : t.category || 'Autres'; cat[k] = (cat[k] || 0) + 1; });
     const ks = Object.keys(cat).sort((a, b) => (parseInt(a.slice(1)) || 1e9) - (parseInt(b.slice(1)) || 1e9)), cm = Math.max(1, ...Object.values(cat));
-    $('#cats').innerHTML = ks.map(k => `<div class="ps-hbar"><span>${esc(k)}</span><i class="${/^P/.test(k) ? '' : 'alt'}" style="width:${Math.round(cat[k] / cm * 100)}%"></i><b>${cat[k]}</b></div>`).join('') || '<p class="muted small">Aucun tournoi daté cette saison.</p>';
+    $('#cats').innerHTML = ks.map(k => `<div class="ps-hbar"><span>${esc(k)}</span>${sport ? '<span class="ps-htrack">' : ''}<i class="${/^P/.test(k) ? '' : 'alt'}" style="width:${Math.round(cat[k] / cm * 100)}%"></i>${sport ? '</span>' : ''}<b>${cat[k]}</b></div>`).join('') || '<p class="muted small">Aucun tournoi daté cette saison.</p>';
   }, '#bars');
   $('#topTabs').onclick = e => { const b = e.target.closest('[data-top]'); if (!b) return; document.querySelectorAll('#topTabs [data-top]').forEach(x => x.setAttribute('aria-selected', x === b)); ['P', 'T', 'M'].forEach(k => { $('#top' + k).hidden = k !== b.dataset.top; }); };
   $('#stExport').onclick = () => {

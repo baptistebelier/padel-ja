@@ -5,6 +5,8 @@
    Profil devient Réglages, hors du menu (bas du menu sur grand écran, roue dentée dans l'en-tête au téléphone) ;
    les doublons Groupes et Formules quittent le sous-menu Élèves. */
 const UI2 = document.documentElement.dataset.ui === '2';
+// direction artistique « sport » (coach.html) : quelques écrans changent de forme (maquette Figma du 10/12/2026)
+const U2_SPORT = document.documentElement.dataset.da === 'sport';
 if (UI2) {
   /* ---------- le menu : 5 rubriques ; Statistiques, Suivi et Réglages restent des pages, sans entrée dans le menu ---------- */
   /* picto du tableau de bord : le même que /Pista (quatre tuiles) */
@@ -117,12 +119,19 @@ if (UI2) {
         st = coStu(g),
         quand = d === TODAY ? 'Aujourd’hui' : d === isoIn(1) ? 'Demain' : fmtD(d),
         theme = (sesDu(g, d) || {}).theme || (REGLES.cycleDe(g, d) || {}).theme;
-      h += `<div class="card u2c u2next"><div class="calh">${ic('clock')}<b>${quand} · ${esc(hAt(g, d))} · ${esc(durAt(g, d))}</b></div><span class="h3">${esc(g.name)}</span>${theme ? `<p class="muted small">Thème : ${esc(theme)}</p>` : ''}${st.length ? `<div class="u2avs">${st.map(k => coAv(k, 'sm')).join('')}<span class="muted small">${plural(st.length, 'élève')}</span></div>` : ''}<div class="ecacts"><button class="btn" data-a="open" data-v="seance" data-id="${sesKey(g, d)}">${ic('cal')}Ouvrir la séance</button><button class="btn ghost" data-a="coOpenChan" data-id="${g.id}">${ic('chat')}Écrire au groupe</button></div></div>`;
+      const acts = `<div class="ecacts"><button class="btn" data-a="open" data-v="seance" data-id="${sesKey(g, d)}">${ic('cal')}Ouvrir la séance</button><button class="btn ghost" data-a="coOpenChan" data-id="${g.id}">${ic('chat')}Écrire au groupe</button></div>`;
+      if (U2_SPORT) {
+        // DA sport (maquette du 10/12) : bloc noir, l'heure en grand en lime, le délai en pastille
+        const j = Math.round((new Date(d + 'T12:00') - new Date(TODAY + 'T12:00')) / 864e5),
+          delai = j <= 0 ? 'Aujourd’hui' : j === 1 ? 'Demain' : 'Dans ' + j + ' jours';
+        h += `<div class="card u2c u2next spnext"><div class="sphaut"><span class="kick">Prochaine séance</span><span class="sppil">${delai}</span></div><div class="spcorps"><div class="spheure"><b>${esc(hAt(g, d))}</b><span>${d === TODAY || d === isoIn(1) ? quand : fmtD(d)} · ${esc(durAt(g, d))}</span></div><div class="spquoi"><span class="h3">${esc(g.name)}</span>${theme ? `<p class="small">Thème : ${esc(theme)}</p>` : ''}${st.length ? `<div class="u2avs">${st.map(k => coAv(k, 'sm')).join('')}<span class="small">${plural(st.length, 'élève inscrit', 'élèves inscrits')}</span></div>` : ''}</div></div>${acts}</div>`;
+      } else
+        h += `<div class="card u2c u2next"><div class="calh">${ic('clock')}<b>${quand} · ${esc(hAt(g, d))} · ${esc(durAt(g, d))}</b></div><span class="h3">${esc(g.name)}</span>${theme ? `<p class="muted small">Thème : ${esc(theme)}</p>` : ''}${st.length ? `<div class="u2avs">${st.map(k => coAv(k, 'sm')).join('')}<span class="muted small">${plural(st.length, 'élève')}</span></div>` : ''}${acts}</div>`;
     } else h += `<div class="card">${none('cal', 'Aucun cours dans les 7 jours', '')}</div>`;
     // la semaine : une ligne par cours, un clic ouvre la séance
     const rest = l.filter(x => x !== next && !today.includes(x));
     if (rest.length)
-      h += `<div class="card u2c u2sem"><div class="calh">${ic('cal')}<b>Cette semaine</b></div>${rest
+      h += `<div class="card u2c u2sem"><div class="calh">${ic('cal')}<b>Cette semaine</b>${U2_SPORT ? `<span class="sphx">${plural(rest.length, 'séance')}</span>` : ''}</div>${rest
         .map(x => {
           const { g, d } = x,
             s = sesDu(g, d) || {},
@@ -157,7 +166,7 @@ if (UI2) {
       })
     );
     const kv = (a, b) => `<div class="cokv"><span>${a}</span><b>${b}</b></div>`;
-    return `<div class="card u2c u2mois"><div class="calh">${ic('chart')}<b>Ce mois-ci</b></div>${kv('Séances', l.length)}${kv('Heures de cours', fr(hrs))}${kv('Élèves venus', el.size)}${kv('Présence', T ? Math.round((100 * P) / T) + ' %' : '–')}<button class="btn ghost full" data-a="tab" data-t="dash">${ic('chart')}Toutes les statistiques</button></div>`;
+    return `<div class="card u2c u2mois"><div class="calh">${ic('chart')}<b>Ce mois-ci</b>${U2_SPORT ? `<span class="sphx">${MOISL[+TODAY.slice(5, 7) - 1]}</span>` : ''}</div>${kv('Séances', l.length)}${kv('Heures de cours', fr(hrs))}${kv('Élèves venus', el.size)}${kv('Présence', T ? Math.round((100 * P) / T) + ' %' : '–')}<button class="btn ghost full" data-a="tab" data-t="dash">${ic('chart')}Toutes les statistiques</button></div>`;
   }
   V.today = () => {
     let h = u2Today();
@@ -788,7 +797,17 @@ if (UI2) {
     // Aujourd'hui : le suivi (bilans et paiements) se rejoint depuis « À traiter »
     if (S.tab === 'today' && !S.stack.length) {
       const c = document.querySelector('#main .cobside');
-      if (c && !c.querySelector('.u2suivi'))
+      if (c && !c.querySelector('.u2suivi') && U2_SPORT) {
+        // DA sport : le suivi devient une tâche de « À faire »
+        const tache = `<button class="item u2suivi" data-a="tab" data-t="asuivi"><span class="tile">${ic('euro')}</span><span class="grow"><span class="nm">Bilans et paiements</span><br><span class="muted small">Cycles, bilans de séance et règlements à suivre</span></span></button>`,
+          l = c.querySelector('.colist');
+        if (l) l.insertAdjacentHTML('beforeend', tache);
+        else {
+          const m = c.querySelector('.u2mois');
+          if (m) m.insertAdjacentHTML('beforebegin', `<div class="card colist">${tache}</div>`);
+          else c.insertAdjacentHTML('beforeend', `<div class="card colist">${tache}</div>`);
+        }
+      } else if (c && !c.querySelector('.u2suivi'))
         c.insertAdjacentHTML(
           'beforeend',
           `<button class="btn ghost full u2suivi" data-a="tab" data-t="asuivi">${ic('check')}Bilans et paiements à suivre</button>`

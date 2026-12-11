@@ -467,8 +467,17 @@
     if (out) { out.className = 'btn ps-out'; out.innerHTML = svg('<path d="M14 4h6v16h-6M10 8l-4 4 4 4M6 12h10"/>') + 'Se déconnecter'; const d = document.createElement('div'); d.className = 'btns'; d.appendChild(out); compte.appendChild(d); }
   }
 
+  let partsProfil = [hero, stats, partie(infos, 'Modifier', 'Mes informations'), partie(clubs, 'Clubs', 'Mes clubs'), partie(app, 'Affichage', 'Apparence'), partie(notif, 'Notifications', 'Sur cet appareil'), compte];
+  if (document.documentElement.dataset.da === 'sport') {
+    // DA sport (maquette du 10/12) : identité, chiffres et informations à gauche, apparence à droite ; puis Mes clubs, Sur cet appareil et Mon compte côte à côte
+    const [h, s, inf, cl, ap, no, co] = partsProfil;
+    const bloc = (cls, l) => { const d = document.createElement('div'); d.className = cls; l.filter(Boolean).forEach(x => d.appendChild(x)); return d; };
+    partsProfil = [bloc('ps-pfcols', [bloc('ps-pfl', [h, s, inf]), bloc('ps-pfr', [ap])]), bloc('ps-pftrio', [cl, no, co])];
+  }
+  // un seul bouton « Enregistrer » : celui de l'en-tête (celui du formulaire est caché, le message reste)
+  { const b = document.querySelector('.phead-act') && $('#fMe') && $('#fMe').querySelector('button.btn.primary'); if (b) b.hidden = true; }
   const tabs = [
-    ['profil', 'Profil', [hero, stats, partie(infos, 'Modifier', 'Mes informations'), partie(clubs, 'Clubs', 'Mes clubs'), partie(app, 'Affichage', 'Apparence'), partie(notif, 'Notifications', 'Sur cet appareil'), compte]],
+    ['profil', 'Profil', partsProfil],
     ['modeles', 'Mes modèles', [partie(tpls, 'Formats', 'Mes modèles')]],
     ['agenda', 'Agenda', [partie(ga, 'Agenda', 'Mes tournois dans Google Agenda')]],
     ['reprises', 'Reprises', [partie(prefs, 'Mes préférences', 'Reprises dans chaque nouveau tournoi')]]

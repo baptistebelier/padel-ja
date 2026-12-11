@@ -158,7 +158,7 @@
       const rows = st.courts.slice(0, 6).map((c, i) => {
         const m = (st.matches || []).filter(x => x.court === c.id && R[x.id] && R[x.id].state === 'live')[0];
         const sc = m && E.scoreText ? E.scoreText(R[m.id]) : '';
-        return `<div class="ps-crow"><b class="${m ? 'on' : ''}">${i + 1}</b><span>${m ? esc(pn(R[m.id].A) + ' · ' + pn(R[m.id].B) + (sc ? ' · ' + sc : '')) : 'Libre'}</span></div>`;
+        return `<div class="ps-crow"><b class="${m ? 'on' : ''}">${i + 1}</b><span${m ? '' : ' class="ps-libre"'}>${m ? esc(pn(R[m.id].A) + ' · ' + pn(R[m.id].B) + (sc ? ' · ' + sc : '')) : 'Libre'}</span></div>`;
       }).join('');
       $('#curCourts').innerHTML = '<span class="eyebrow">Terrains</span>' + rows; $('#curCourts').hidden = false;
     } catch (e) { /* les terrains restent masqués */ }
@@ -166,7 +166,7 @@
 
   Donnees.page('/api/club-players', d => {
     if (d.guest) {
-      { $('#fans').innerHTML = '<p class="empty">Vos joueurs les plus fidèles apparaissent ici dès votre premier tournoi clôturé, avec un compte : <a href="/inscription">créer mon compte</a>.</p>'; return; }
+      { $('#fans').innerHTML = `<div class="ps-fvide">${pic(P.star)}<p>Vos joueurs les plus fidèles apparaissent ici dès votre premier tournoi clôturé, avec un compte.</p><a class="btn" href="/inscription">${pic('<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>')}Créer mon compte</a></div>`; return; }
     }
     const top = (d.players || []).slice(0, 5);
     // joueurs fidèles : avatar aux initiales, « 8 tournois · 120 pts », pastille citron « Fidèle » à partir de 3 tournois

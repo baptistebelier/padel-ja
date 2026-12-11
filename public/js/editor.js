@@ -104,6 +104,19 @@
       <div class="ps-ch"><b>${esc(c.name)}</b><small>${esc(E.matchLabel(m))}</small>${tag}</div>${line('A')}${line('B')}
       ${r.state === 'ready' ? `<div class="btns"><button class="accent sm" data-st="${m.id}">${PSI.play}Lancer</button></div>` : ''}</div>`;
   }
+  const psSport = document.documentElement.dataset.da === 'sport';
+  /* bandeau « Étape 1 / Étape 2 » du tirage en deux temps (maquette du 10/12) */
+  const psSteps = n => psSport ? '<div class="ps-steps">' + [['Valider l’effectif', 'Horaires tirés au sort'], ['Placer les paires', 'Dans le tableau']].map(([t, d], i) =>
+    `<div class="ps-step${i + 1 === n ? ' on' : ''}"><i>${i + 1}</i><div><small>Étape ${i + 1}</small><b>${t}</b><span class="muted small">${d}</span></div></div>`).join('') + '</div>' : '';
+  /* aperçu fantôme (maquette du 10/12) : la forme de ce qui viendra après le tirage, en traits fins */
+  const psFantome = k => {
+    if (!psSport) return '';
+    const c = n => '<span class="ps-fcase"></span>'.repeat(n);
+    if (k === 'tableau') return '<div class="ps-fantome" aria-hidden="true"><small>Aperçu</small><div class="ps-fcols">' + [['1/8', 8], ['1/4', 4], ['1/2', 2], ['Finale', 1]].map(([t, n]) => `<div class="ps-fcol"><small>${t}</small>${c(n)}</div>`).join('') + '</div></div>';
+    if (k === 'prog') return '<div class="ps-fantome" aria-hidden="true"><small>Aperçu</small><div class="ps-fgrid" style="grid-template-columns:70px repeat(' + Math.max(1, Math.min(4, S.courts.length)) + ',minmax(0,1fr))">' + ['9h00', '10h00', '11h00'].map(h => '<b>' + h + '</b>' + c(Math.max(1, Math.min(4, S.courts.length))).replace(/ps-fcase/g, 'ps-fcase ps-fh')).join('') + '</div></div>';
+    if (k === 'stats') return '<div class="ps-fantome" aria-hidden="true"><small>Aperçu</small><div class="ps-fkpis">' + ['Matchs joués', 'Durée moyenne', 'Jeux joués', 'Tie-breaks'].map(t => `<span><b>–</b>${t}</span>`).join('') + '</div><div class="ps-fbars">' + [40, 65, 50, 80, 35, 55].map(h => `<span><i style="height:${h}%"></i></span>`).join('') + '</div></div>';
+    return '';
+  };
   /* état vide standard (revue design, 26/11) : pictogramme, titre, une phrase, un bouton qui mène à l'étape utile */
   const psVide = (titre, texte, bouton, vers) => `<div class="etat-vide"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg><b>${titre}</b><span>${texte}</span>${bouton ? `<button type="button" class="ghost" data-aller="${vers}">${bouton}</button>` : ''}</div>`;
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-aller]'); if (!b) return; const n = document.querySelector('#nav button[data-tab="' + b.dataset.aller + '"]'); if (n) n.click(); });
@@ -191,6 +204,16 @@
         classif: '<path d="M4 5h6v4H4zM4 15h6v4H4zM14 10h6v4h-6z"/><path d="M10 7h2v10h-2M12 12h2"/>', month: '<rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M14 14h3M7 18h3"/>' };
       $$('#tvViews [data-tv]').forEach(b => { const k = b.querySelector('b'); b.title = 'Touche ' + (k ? k.textContent : ''); if (k) k.replaceWith(document.createRange().createContextualFragment(psIc(VIEW_IC[b.dataset.tv] || ''))); });
       const [tvc, stc] = $$(':scope > .card', dg);
+      // le picto est posé ici : pictos.js n'en ajoute pas un second
+      [tvc, stc].forEach(c => c && c.setAttribute('data-nopic', ''));
+      // « R » (raccourci clavier) passe dans l'infobulle ; interrupteur et écrans en boucle réunis dans une sous-boîte
+      const rot = $('#rotate'), rotLab = rot && rot.closest('label');
+      if (rotLab) {
+        const k = rotLab.querySelector('b'); if (k) { if (k.nextSibling && k.nextSibling.nodeType === 3) k.nextSibling.textContent = k.nextSibling.textContent.replace(/^\u00a0/, ''); k.remove(); }
+        rotLab.title = 'Touche R';
+        const box = document.createElement('div'); box.className = 'ps-rotbox span2';
+        rotLab.before(box); box.appendChild(rotLab); const rp = $('.rot-pick', tvc); if (rp) box.appendChild(rp);
+      }
       $('h3', tvc).innerHTML = psIc('<rect x="3" y="5" width="18" height="12"/><path d="M8 21h8M12 17v4"/>') + 'Télévision';
       $('#tvViews').insertAdjacentHTML('beforebegin', '<span class="ps-lbl">Vue affichée</span>');
       $('h3', stc).innerHTML = psIc('<circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/>') + 'Stream (overlay)';
@@ -953,12 +976,12 @@
       const non = D ? 'Le tirage est déjà fait. Pour convoquer en deux étapes, annulez-le dans Tirage au sort.' : E.convocPossible(S);
       if (non) { el.innerHTML = psVide('Pas de convocations à préparer', esc(non), D ? 'Aller au tirage' : 'Voir les inscriptions', D ? 'tirage' : 'inscriptions'); return; }
       const a = E.apercuConvoc(S), avance = S.tournament.convocAvance == null ? 15 : +S.tournament.convocAvance;
-      el.innerHTML = `<div class="card"><div class="row-between"><div><span class="eyebrow">Étape 1 du tirage</span><h3>Valider l’effectif</h3></div>
+      el.innerHTML = `<div class="card">${psSteps(1)}<div class="row-between"><div><span class="eyebrow">Étape 1 du tirage</span><h3>Valider l’effectif</h3></div>
         <label class="cv-av">Arriver avant le match (min)<input type="number" min="0" max="180" step="5" id="cvAv" value="${avance}"></label></div>
         <div class="plan" style="margin-bottom:18px"><span><b>${a ? a.n : 0}</b>paires retenues</span><span><b>${S.courts.length}</b>terrain${S.courts.length > 1 ? 's' : ''}</span><span><b>${esc(S.tournament.formatMain || '')}</b>format</span></div>
         <p class="muted small">${a && a.scenario ? `Scénario ${a.scenario.n} paires, ${a.scenario.terrains} terrains, format ${a.scenario.format}.` : 'Aucun scénario pour ce nombre de paires, de terrains et ce format : horaires de l’ordre standard.'}</p>
         ${a && a.doute ? `<div class="seg cv-mode" role="radiogroup" aria-label="Mode de convocation">${[['rotation', 'Convoquer par rotation'], ['unique', 'Tout le 1er tour au premier créneau']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${a.mode === k}" aria-selected="${a.mode === k}" data-cvmode="${k}">${l}</button>`).join('')}</div>` : ''}
-        <div class="cvg">${(a ? a.groupes : []).map(g => `<div class="cvg-b"><b>${hFr(g.match - avance * 60000)}</b><span>convocation de ${g.nb} paire${g.nb > 1 ? 's' : ''} · ${a.mode === 'unique' && g.r === 0 ? 'tout le 1er tour · premier match à ' + hFr(g.match) + ' ou à la rotation suivante' : 'match à ' + hFr(g.match) + ' · rotation ' + (g.r + 1)}</span></div>`).join('')}</div>
+        <div class="cvg">${(a ? a.groupes : []).map(g => `<div class="cvg-b">${psSport ? `<small>Rotation ${g.r + 1}</small><b>${hFr(g.match - avance * 60000)}</b><span class="ps-nb">convocation de ${g.nb} paire${g.nb > 1 ? 's' : ''}</span><span>${a.mode === 'unique' && g.r === 0 ? 'tout le 1er tour · premier match à ' + hFr(g.match) + ' ou à la rotation suivante' : 'match à ' + hFr(g.match)}</span>` : `<b>${hFr(g.match - avance * 60000)}</b><span>convocation de ${g.nb} paire${g.nb > 1 ? 's' : ''} · ${a.mode === 'unique' && g.r === 0 ? 'tout le 1er tour · premier match à ' + hFr(g.match) + ' ou à la rotation suivante' : 'match à ' + hFr(g.match) + ' · rotation ' + (g.r + 1)}</span>`}</div>`).join('')}</div>
         <div class="alert info">${a && a.mode === 'unique' ? 'Toutes les paires du 1er tour sont convoquées au premier créneau : celles que le tirage placera en rotation suivante attendent sur place. Les paires sûres de commencer plus tard gardent leur heure.' : 'Dans chaque chapeau, le hasard répartit les paires entre ces horaires.'} Personne ne sait encore qui joue contre qui : les paires seront placées dans le tableau à l’étape 2, dans Tirage au sort. Vérifiez avant l’effectif, les terrains, le format et la durée prévue des matchs.</div>
         <div class="btns"><button class="accent big" id="cvGo">Valider l’effectif et tirer les horaires</button></div></div>`;
       $('#cvAv').onchange = e => { const v = +e.target.value; e.target.blur(); send('convoc/avance', { min: v }); };
@@ -1027,7 +1050,7 @@
       const cv = E.convocState(S);
       const cvBloque = cv && (cv.perime ? 'Le scénario, les terrains ou les formats ont changé depuis les convocations : refaites-les.' : cv.forfaits.length ? 'Une paire convoquée est forfait : remplacez-la dans Convocations, ou refaites les convocations.' : '');
       const showSeeds = !cv && (P.formula === 'tf' || P.formula === 'qualif_tf');
-      el.innerHTML = `<div class="card">
+      el.innerHTML = `<div class="card">${cv ? psSteps(2) : ''}
         <span class="eyebrow">${esc(E.FORMULAS[P.formula])}</span><h3>${cv ? 'Étape 2 : placer les paires dans le tableau' : 'Préparer le tirage'}</h3>
         ${cv ? `<p class="muted small">Les horaires sont déjà tirés (Convocations). Ici, chaque paire est placée dans le tableau à l’intérieur de son chapeau et de sa rotation : son heure ne change pas.</p>` : P.formula === 'tf' ? '<p class="muted small">Pour convoquer les paires à l’avance sans dévoiler les matchs, passez d’abord par Convocations. Sinon, tout le tirage se fait ici.</p>' : ''}
         ${cvBloque ? `<div class="alert warn">${esc(cvBloque)}</div>` : ''}
@@ -1177,7 +1200,7 @@
     $('#qualifEd').innerHTML = bracketCols(q);
     const main = has ? S.matches.filter(m => m.phase === 'TF' && m.a === 1) : [];
     $('#cardTf').hidden = has && !main.length;
-    $('#bracketEd').innerHTML = has ? bracketCols(main) : '<p class="muted">Les tableaux apparaîtront après le tirage au sort.</p>';
+    $('#bracketEd').innerHTML = has ? bracketCols(main) : (psFantome('tableau') + '<p class="muted">Les tableaux apparaîtront après le tirage au sort.</p>');
     const LS = has ? E.liveStandings(S, R) : { groups: [] };
     $('#liveRank').hidden = !LS.groups.length;
     $('#liveRankEd').innerHTML = rankBlocks(LS);
@@ -1434,6 +1457,22 @@
     if (tplc) { fside.appendChild(tplc); $('#tplBody').hidden = false; tplc.classList.add('open'); const h = $('h3', tplc); if (h) { const pc = h.querySelector('.pic'); h.textContent = 'Formats préenregistrés'; if (pc) h.prepend(pc); } const sv = $('#tplSave'); if (sv) sv.innerHTML = psIc('<path d="M12 5v14M5 12h14"/>') + 'Enregistrer comme modèle'; }
   })();
 
+  (function psGroupes() {
+    // DA sport (maquette du 10/12) : les informations du tournoi rangées en 4 sous-boîtes
+    if (document.documentElement.dataset.da !== 'sport') return;
+    const f = $('#infosForm'); if (!f) return;
+    const lab = k => { const i = $('[data-f="' + k + '"]', f); return i && i.closest('label'); };
+    const G = [['Le tournoi', [['name', 'span2'], ['category', 'ps-t3'], ['gender', 'ps-t3'], ['age', 'ps-t3']]],
+      ['Dates et lieu', [['dateStart', 'ps-t3'], ['dateEnd', 'ps-t3'], ['deadline', 'ps-t3'], ['club'], ['address']]],
+      ['Juge-arbitre', [['ja'], ['jaNumber'], ['jaPhone'], ['jaMail']]], ['Logistique', [['balls'], ['prize'], ['notes', 'span2']]]];
+    G.forEach(([t, l]) => {
+      const g = document.createElement('div'); g.className = 'ps-grp'; g.innerHTML = '<h4>' + t + '</h4>';
+      l.forEach(([k, c]) => { const x = lab(k); if (x) { if (c) x.classList.add(c); g.appendChild(x); } });
+      f.appendChild(g);
+    });
+    f.classList.add('ps-grps');
+  })();
+
   /* RGPD : texte prêt à afficher pour informer les joueurs */
   if ($('#rgpdCopy')) $('#rgpdCopy').onclick = () => {
     const txt = 'Information : vos nom, prénom, numéro de licence, classement, club, téléphone et e-mail (s’ils sont donnés, vus du seul juge-arbitre) et résultats sont enregistrés par le juge-arbitre dans le logiciel /Pista '
@@ -1593,7 +1632,7 @@
   const eteindre = () => $$('#sched .agd-b.echange, #sched .agd-b.avant, #sched .agd-b.apres').forEach(x => x.classList.remove('echange', 'avant', 'apres'));
   function renderSched() {
     renderOrder();
-    if (!S.draw || !S.draw.built) { $('#sched').innerHTML = psVide('Rien à programmer pour l’instant', 'Les matchs se placent sur les terrains une fois le tirage au sort fait.', 'Aller au tirage', 'tirage'); $('#schedWarn').innerHTML = ''; return; }
+    if (!S.draw || !S.draw.built) { $('#sched').innerHTML = psFantome('prog') + psVide('Rien à programmer pour l’instant', 'Les matchs se placent sur les terrains une fois le tirage au sort fait.', 'Aller au tirage', 'tirage'); $('#schedWarn').innerHTML = ''; return; }
     const tl = E.timeline(S, R), PS = E.pairsStatus(S, R, tl);
     const W = E.dayChecks(S, R, tl);
     $('#schedWarn').innerHTML = W.slice(0, 6).map(w => `<div class="alert ${w.lvl}">${esc(w.msg)}</div>`).join('') + (W.length > 6 ? `<div class="muted small">+ ${W.length - 6} autre(s) alerte(s) — onglet Direct & repos</div>` : '');
@@ -1810,6 +1849,11 @@
   function renderDirect() {
     if (!S.draw || !S.draw.built) { $('#liveList').innerHTML = psVide('Aucun match pour l’instant', 'Les matchs en cours et à venir apparaissent ici une fois le tirage fait.', 'Aller au tirage', 'tirage'); $('#allMatches').innerHTML = ''; $('#restTbl').innerHTML = ''; $('#dayChecks').innerHTML = ''; psDirect(null, null); return; }
     const tl = E.timeline(S, R), PS = E.pairsStatus(S, R, tl);
+    if (psSport) {
+      const ms = S.matches.filter(m => !R[m.id].staticBye), nb = st => ms.filter(m => R[m.id].state === st).length;
+      let k = $('#psDkpis'); if (!k) { k = document.createElement('div'); k.id = 'psDkpis'; k.className = 'ps-dkpis'; $('#liveList').before(k); }
+      k.innerHTML = [[nb('live'), 'En cours'], [nb('ready'), 'Prêts'], [nb('waiting'), 'En attente'], [nb('done') + ' / ' + ms.length, 'Terminés']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('');
+    }
     $('#liveList').innerHTML = S.courts.map(c => {
       const q = S.matches.filter(m => m.court === c.id && !R[m.id].staticBye).sort((a, b) => a.order - b.order);
       const cur = q.find(m => R[m.id].state === 'live') || q.find(m => R[m.id].state === 'ready' || R[m.id].state === 'waiting');
@@ -1848,7 +1892,7 @@
   const dMin = v => { const n = Math.round(v); return n < 60 ? n + ' min' : Math.floor(n / 60) + ' h ' + String(n % 60).padStart(2, '0'); };
   function renderStats() {
     const box = $('#statsBox');
-    if (!S.draw || !S.draw.built) { box.innerHTML = psVide('Pas encore de statistiques', 'Elles se remplissent pendant le tournoi, dès le premier match lancé avec le bouton lecture.', 'Aller au tirage', 'tirage'); return; }
+    if (!S.draw || !S.draw.built) { box.innerHTML = psFantome('stats') + psVide('Pas encore de statistiques', 'Elles se remplissent pendant le tournoi, dès le premier match lancé avec le bouton lecture.', 'Aller au tirage', 'tirage'); return; }
     const X = E.liveStats(S, R), cn = id => esc(A.courtName(id) || '');
     const pn = id => esc(A.pairName(id, 'initial'));
     const rien = !X.mesures.length && !X.enCours.length;

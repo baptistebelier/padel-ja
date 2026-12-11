@@ -68,19 +68,28 @@
     if (!cols.some(c => c[0] === psCol)) psCol = 'up';
     document.getElementById('psCols').innerHTML = cols.map(([k, l, a]) => `<button type="button" role="tab" data-c="${k}" aria-selected="${k === psCol}">${l} · ${a.length}</button>`).join('');
     const l = cols.find(c => c[0] === psCol)[2];
+    // jauge de remplissage (paires inscrites sur les places) : seulement dans la DA sport, avec un nombre de places connu
+    const sport = document.documentElement.dataset.da === 'sport';
+    const jauge = t => {
+      if (!sport || t.kind === 'animation' || !t.maxPairs) return '';
+      const pc = Math.min(100, Math.round((t.pairs || 0) / t.maxPairs * 100));
+      return `<div class="ps-tgauge" aria-label="${t.pairs || 0} paires sur ${t.maxPairs} places"><span><b>${t.pairs || 0} / ${t.maxPairs} paires</b><em>${pc} %</em></span><i><s style="width:${pc}%"></s></i></div>`;
+    };
     const etat = t => t.closed ? (t.kind === 'animation' ? 'Terminée' : 'Clôturé') : t.drawn ? (t.kind === 'animation' ? 'Manche ' + t.rounds : t.done + '/' + t.matches + ' matchs') : 'Inscriptions';
     // blocs date : seul le prochain tournoi (le premier « À venir ») en citron
     document.getElementById('psRows').innerHTML = l.map((t, i) => {
       const dt = t.dateStart ? new Date(t.dateStart) : null;
       const tags = [t.type === 'interne' ? 'Interne' : t.kind === 'animation' ? 'Animation' : [t.category, t.gender].filter(Boolean).join(' '), etat(t)].filter(Boolean);
       return `<div class="row ps-trow"><div class="d${psCol === 'up' && i === 0 && dt ? ' ps-next1' : ''}"><b>${dt ? dt.getDate() : '–'}</b><span>${dt ? MOIS[dt.getMonth()] : 'date ?'}</span></div>
-        <div class="ps-tname"><a href="/t/${t.id}"><strong>${esc(t.name || 'Sans nom')}</strong></a><small>${tags.map((x, i) => `<span class="tag ${i ? (t.drawn && !t.closed ? 'ps-live' : '') : ''}">${esc(x)}</span>`).join('')}<span class="tag">${t.kind === 'animation' ? t.players + ' joueurs' : t.pairs + (t.maxPairs ? '/' + t.maxPairs : '') + ' paires'}</span>${t.adjoint ? '<span class="tag">adjoint</span>' : ''}</small></div>
+        <div class="ps-tname"><a href="/t/${t.id}"><strong>${esc(t.name || 'Sans nom')}</strong></a><small>${tags.map((x, i) => `<span class="tag ${i ? (t.drawn && !t.closed ? 'ps-live' : 'ps-etat') : ''}">${esc(x)}</span>`).join('')}${jauge(t) ? '' : `<span class="tag">${t.kind === 'animation' ? t.players + ' joueurs' : t.pairs + (t.maxPairs ? '/' + t.maxPairs : '') + ' paires'}</span>`}${t.adjoint ? '<span class="tag">adjoint</span>' : ''}</small></div>${jauge(t)}
         <div class="ps-tact"><details class="ps-actions"><summary class="sq" aria-label="Actions de ${esc(t.name || 'ce tournoi')}">${pic('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>')}</summary><div class="ps-actions-menu"><a href="/t/${t.id}/tv" target="_blank">${pic(IC.tv)} Écran TV</a>${t.adjoint ? '' : `<button data-dup="${t.id}">${pic(IC.dup)} Dupliquer</button><button data-del="${t.id}">${pic(IC.del)} Supprimer</button>`}</div></details></div>
         <span class="ps-chev" aria-hidden="true">${pic(IC.chev)}</span></div>`;
     }).join('') || `<p class="empty">${psCol === 'up' ? 'Aucun tournoi prévu.' : psCol === 'live' ? 'Aucun tournoi en cours.' : 'Aucun tournoi clôturé.'}</p>`;
     const presets = (d.presets || []).slice(0, 6).map(p => ['officiels', p.name, (p.fields && p.fields.category) || 'Modèle']);
-    document.getElementById('psTpls').innerHTML = presets.concat([['animation', 'Americano', 'Animation'], ['animation', 'Mexicano', 'Animation'], ['animation', 'Montée-descente', 'Animation'], ['interne', 'Tournoi interne', 'Club']])
-      .map(([k, n, tag]) => `<button type="button" class="r-row" data-create="${k}"><span class="r-row__txt"><b>${esc(n)}</b><small>${esc(tag)}</small></span>${pic(IC.chev)}</button>`).join('');
+    // modèles groupés par type : Tournois, Animations, Club
+    const ligne = ([k, n, tag]) => `<button type="button" class="r-row" data-create="${k}"><span class="r-row__txt"><b>${esc(n)}</b><small>${esc(tag)}</small></span>${pic(IC.chev)}</button>`;
+    const groupes = [['Tournois', presets], ['Animations', [['animation', 'Americano', 'Animation'], ['animation', 'Mexicano', 'Animation'], ['animation', 'Montée-descente', 'Animation']]], ['Club', [['interne', 'Tournoi interne', 'Club']]]];
+    document.getElementById('psTpls').innerHTML = groupes.filter(g => g[1].length).map(([g, l]) => `<span class="eyebrow ps-tgrp">${g}</span>` + l.map(ligne).join('')).join('');
     const m0 = new Date().toISOString().slice(0, 7), mois = d.tournaments.filter(t => (t.dateStart || '').slice(0, 7) === m0);
     document.getElementById('psMonth').innerHTML = `<div class="ps-mstat"><b>${mois.length}</b><span>tournoi${mois.length > 1 ? 's' : ''}</span></div><div class="ps-mstat"><b>${mois.reduce((n, t) => n + (t.pairs || 0), 0)}</b><span>paires inscrites</span></div>`;
   }
