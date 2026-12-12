@@ -1383,6 +1383,8 @@
         const focusName = document.activeElement && box.contains(document.activeElement) ? document.activeElement.name : null;
         const det = $$('details', box).map(d => d.open);
         box.innerHTML = html();
+        // toute fenêtre a son bouton « Fermer » de 44 px en haut à droite (DA sport) ; la fenêtre du score a déjà le sien
+        if (psSport && !box.querySelector('[data-close][aria-label]')) box.insertAdjacentHTML('afterbegin', `<button type="button" class="ps-ib ps-mclose" data-close aria-label="Fermer (Échap)">${PSI.x}</button>`);
         $$('details', box).forEach((d, i) => { if (det[i] != null) d.open = det[i]; });
         box.dataset.ready = '1';
         $$('[data-close]', box).forEach(b => b.onclick = closeModal);

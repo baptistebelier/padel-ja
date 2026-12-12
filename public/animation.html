@@ -58,7 +58,8 @@
 .an-table th:nth-child(2), .an-table td:nth-child(2) { text-align: left; }
 .an-table th { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ui-text-mut); font-weight: 700; }
 .an-table td:nth-child(2) { font-weight: 600; max-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 60%; }
-.an-table tr.top td:first-child { color: var(--ui-accent2); font-weight: 800; }
+/* podium : classe propre à la page (.top est l'en-tête de /Pista, .row ses listes : les deux cassaient le classement et les boutons) */
+.an-table tr.an-top td:first-child { color: var(--ui-accent2); font-weight: 800; }
 .an-tw { overflow-x: auto; }
 .an-links { display: grid; gap: 10px; }
 .an-qr { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 14px; align-items: start; }
@@ -165,7 +166,7 @@ body.an-remote { margin: 0; background: var(--c-bg); color: var(--c-text); font-
     const st = Ani.standings(S), mont = st.montee;
     const rows = st.rows.slice(0, limit || 99);
     return `<div class="an-tw"><table class="an-table"><thead><tr><th>#</th><th>${st.team ? 'Paire' : 'Joueur'}</th>${mont ? '<th>Terrain</th>' : ''}<th>J</th><th>G</th><th>Pts</th><th>+/-</th></tr></thead><tbody>${rows.map((x, i) =>
-      `<tr class="${i < 3 ? 'top' : ''}"><td>${i + 1}</td><td>${esc(team(x.ids))}</td>${mont ? `<td>${x.court == null ? '–' : Math.floor(x.court / 2) + 1}</td>` : ''}<td>${x.played}</td><td>${x.won}</td><td><b>${x.pf}</b></td><td>${x.pf - x.pa > 0 ? '+' : ''}${x.pf - x.pa}</td></tr>`).join('')}</tbody></table></div>`;
+      `<tr class="${i < 3 ? 'an-top' : ''}"><td>${i + 1}</td><td>${esc(team(x.ids))}</td>${mont ? `<td>${x.court == null ? '–' : Math.floor(x.court / 2) + 1}</td>` : ''}<td>${x.played}</td><td>${x.won}</td><td><b>${x.pf}</b></td><td>${x.pf - x.pa > 0 ? '+' : ''}${x.pf - x.pa}</td></tr>`).join('')}</tbody></table></div>`;
   }
 
   /* ---------- un match : équipes, score, saisie ---------- */
@@ -229,11 +230,11 @@ body.an-remote { margin: 0; background: var(--c-bg); color: var(--c-text); font-
   function roundHTML() {
     const a = A(), r = cur(), done = a.status === 'done';
     const all = r && r.matches.every(m => m.done), t = left();
-    const timer = !done && (a.scoring.mode === 'temps' || a.timer.endsAt) ? `<div class="row" style="gap:10px;align-items:center"><span class="an-timer ${t === 0 ? 'end' : ''}" id="an-t">${t == null ? mmss(a.timer.minutes * 60000) : t === 0 ? 'Temps !' : mmss(t)}</span>${a.timer.endsAt ? '<button class="btn ghost sm" id="an-stop">Arrêter</button>' : `<button class="btn primary sm" id="an-start">Lancer le chrono</button>`}</div>` : '';
+    const timer = !done && (a.scoring.mode === 'temps' || a.timer.endsAt) ? `<div class="an-row" style="gap:10px;align-items:center"><span class="an-timer ${t === 0 ? 'end' : ''}" id="an-t">${t == null ? mmss(a.timer.minutes * 60000) : t === 0 ? 'Temps !' : mmss(t)}</span>${a.timer.endsAt ? '<button class="btn ghost sm" id="an-stop">Arrêter</button>' : `<button class="btn primary sm" id="an-start">Lancer le chrono</button>`}</div>` : '';
     const rest = r && r.rest && r.rest.length ? `<p class="muted small an-rest">Au repos : ${esc(r.rest.map(pname).join(', '))}</p>` : '';
     return `<section class="card"><div class="an-round-h"><div><span class="eyebrow">${done ? 'Animation terminée' : F().name}</span><h2 style="margin:0">${r ? 'Manche ' + r.n : 'Aucune manche'}</h2></div>${timer}</div>
       <div class="an-courts" id="an-cur">${r ? r.matches.map(m => matchHTML(r, m, true)).join('') : ''}</div>${rest}
-      <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:14px">${done ? '<button class="btn ghost" id="an-reopen">Rouvrir</button>' : `<button class="btn primary" id="an-next" ${all ? '' : 'disabled'}>Manche suivante</button>${r && !r.matches.some(m => m.done) ? '<button class="btn ghost" id="an-cancel">Annuler la manche</button>' : ''}<button class="btn ghost" id="an-finish">Terminer l'animation</button>`}</div>
+      <div class="an-row" style="gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center">${done ? '<button class="btn ghost" id="an-reopen">Rouvrir</button>' : `<button class="btn primary" id="an-next" ${all ? '' : 'disabled'}>Manche suivante</button>${r && !r.matches.some(m => m.done) ? '<button class="btn ghost" id="an-cancel">Annuler la manche</button>' : ''}<button class="btn ghost" id="an-finish">Terminer l'animation</button>`}</div>
       ${!done && !all ? '<p class="muted small">La manche suivante se lance quand tous les scores sont saisis.</p>' : ''}</section>`;
   }
   function jaHTML() {
@@ -241,7 +242,7 @@ body.an-remote { margin: 0; background: var(--c-bg); color: var(--c-text); font-
     const old = a.rounds.slice(0, -1).reverse();
     const links = (mode === 'ja' ? '<section class="card" data-adjoints></section>' : '') + (info ? `<section class="card"><span class="eyebrow">Partager</span><h2>Écrans</h2><div class="an-links">
       <div><b>Écran TV</b> (classement, manche en cours, chrono)<code>${esc(info.origin)}/t/${tid}/tv?k=${esc(info.key)}</code><a class="btn ghost sm" target="_blank" href="/t/${tid}/tv?k=${esc(info.key)}">Ouvrir</a></div>
-      <div class="an-qr"><span class="qr" aria-hidden="true">${qrSvg(remoteUrl())}</span><div><b>Saisie des scores par les joueurs</b> (code ${esc(info.pin)}) : chacun scanne le QR code avec son téléphone<code>${esc(remoteUrl())}</code><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost sm" id="an-qrbig">Afficher le QR en grand</button><a class="btn ghost sm" target="_blank" href="/t/${tid}/tv?k=${esc(info.key)}&pin=${esc(info.pin)}">Écran TV avec le QR</a></div></div></div></div></section>` : '');
+      <div class="an-qr"><span class="qr" aria-hidden="true">${qrSvg(remoteUrl())}</span><div><b>Saisie des scores par les joueurs</b> (code ${esc(info.pin)}) : chacun scanne le QR code avec son téléphone<code>${esc(remoteUrl())}</code><div class="an-row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost sm" id="an-qrbig">Afficher le QR en grand</button><a class="btn ghost sm" target="_blank" href="/t/${tid}/tv?k=${esc(info.key)}&pin=${esc(info.pin)}">Écran TV avec le QR</a></div></div></div></div></section>` : '');
     return `<header class="phead"><div><span class="eyebrow">${esc(F().name)} · ${a.players.length} joueurs</span><h1><input id="an-name" value="${esc(S.tournament.name)}" aria-label="Nom de l'animation" style="font:inherit;color:inherit;background:transparent;border:0;padding:0;width:100%;max-width:100%"></h1></div><div class="phead-act"><a class="btn" href="/app">Mes tournois</a></div></header>
       <div class="grid g-2"><div class="grid" style="align-content:start">${started ? roundHTML() : ''}${!started || a.status !== 'done' ? setupHTML() : ''}</div>
       <div class="grid" style="align-content:start">${started ? `<section class="card"><span class="eyebrow">Classement</span><h2>${a.format === 'montee' ? 'Du terrain du roi au dernier' : 'Points marqués'}</h2>${table()}</section>` : ''}

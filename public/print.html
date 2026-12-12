@@ -14,7 +14,8 @@
 body { margin: 0; background: #cfc6ca; color: var(--nr); font: 13px/1.4 var(--body); }
 .bar { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 16px; background: var(--nr); color: #fff; }
 .bar button, .bar select { min-height: 44px; font: 700 14px var(--label); text-transform: uppercase; letter-spacing: .06em; padding: 8px 14px; border: 2px solid #fff; background: var(--nr); color: #fff; cursor: pointer; border-radius: 0; }
-.bar button.go { background: var(--ci); color: var(--nr); border-color: var(--ci); }
+/* bouton de la barre (interface, pas le document) : rouge d'action de /Pista, jamais de jaune */
+.bar button.go { background: #ED254E; color: #FFFFFF; border-color: #ED254E; }
 .bar button[disabled] { opacity: .5; }
 .bar span { margin-left: auto; font-size: 13px; color: #ddd; }
 #out { overflow-x: auto; padding: 14px; }

@@ -749,3 +749,129 @@ html[data-da="sport"] :is(.ps-fold, .ps-unfold) { color: var(--sp-noir) !importa
 html[data-da="sport"][data-mode="nuit"] :is(.ps-fold, .ps-unfold) { color: var(--c-text) !important; }
 html[data-da="sport"] .kpi :is(.kpi-ic, .ps-sq) { color: var(--sp-second) !important; }
 html[data-da="sport"] .kpi :is(.kpi-ic, .ps-sq) svg { color: inherit !important; }
+
+/* =========================================================================
+   18. Revue ordinateur (12/12) : fenêtres, menus, panneaux, états
+   ========================================================================= */
+/* Champs : 2 px partout, aussi ceux que le moteur des boîtes marque (il leur posait un trait de 1 px) ; la nuit, contour adouci */
+html[data-da="sport"] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), select, textarea):is([data-niv], [data-niv-boite], [data-niv-socle], [data-niv-donnee]) {
+  border: 2px solid var(--sp-noir) !important; border-radius: 12px !important; background-color: var(--field) !important;
+}
+html[data-da="sport"][data-mode="nuit"] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), select, textarea, .r-input, .r-select, .r-textarea) {
+  border: 2px solid color-mix(in srgb, var(--fg) 30%, transparent) !important;
+}
+html[data-da="sport"] #an-name { border: 0 !important; background: transparent !important; }
+
+/* Fenêtres : « Nouveau tournoi » de la même famille que les autres (fond opaque, contour, une ombre, voile) */
+html[data-da="sport"] dialog.nvdlg { background: var(--card) !important; border: 2px solid var(--sp-noir); border-radius: 24px; box-shadow: 6px 6px 0 var(--sp-noir); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-da="sport"][data-mode="nuit"] dialog.nvdlg { border-color: color-mix(in srgb, var(--fg) 30%, transparent); box-shadow: 0 24px 60px #000000; }
+html[data-da="sport"] dialog.nvdlg::backdrop { background: rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+html[data-da="sport"] .nvdlg .nvx { width: 44px; height: 44px; min-width: 44px; }
+/* modèles : sous-boîtes au trait fin ; le choisi a un contour rouge, sans ombre ; la catégorie n'est plus dans une pastille */
+html[data-da="sport"] .nvdlg .tpl { border: 1px solid var(--sp-trait) !important; background: var(--sp-sous) !important; color: var(--fg) !important; box-shadow: none !important; }
+html[data-da="sport"] .nvdlg .tpl :is(b, small) { color: inherit !important; }
+html[data-da="sport"] .nvdlg .tpl small { color: var(--muted) !important; }
+html[data-da="sport"] .nvdlg .tpl.cur { border: 2px solid var(--sp-rouge) !important; background: color-mix(in srgb, var(--sp-rouge) 10%, var(--card)) !important; }
+html[data-da="sport"] .nvdlg .tpl .tag { padding: 0; border: 0 !important; background: none !important; box-shadow: none; color: var(--kick) !important; font: 700 12px var(--f-label); letter-spacing: .12em; }
+
+/* fenêtres de l'éditeur : bouton « Fermer » de 44 px, boutons du bas de 44 px */
+html[data-da="sport"] #modalBox { position: relative; }
+html[data-da="sport"] #modalBox > .ps-mclose { position: absolute; top: 18px; right: 18px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; min-width: 44px; padding: 0; background: var(--card); }
+html[data-da="sport"] #modalBox > .ps-mclose + .eyebrow, html[data-da="sport"] #modalBox > .ps-mclose ~ h3:first-of-type { padding-right: 56px; }
+html[data-da="sport"] #modalBox :is(.btns, .ps-mact) > :is(button, .btn, a.btn) { min-height: 44px; }
+html[data-da="sport"] .ps-mh [data-close] { width: 44px; height: 44px; min-width: 44px; }
+/* panneau latéral du score : contour à gauche et une seule ombre douce (plus de bande noire de 6 px) */
+html[data-da="sport"] .modal.ps-side .modal-box { border: 2px solid var(--sp-noir); border-right: 0; border-radius: 24px 0 0 24px; box-shadow: -12px 0 32px rgba(0, 42, 50, .16); }
+html[data-da="sport"][data-mode="nuit"] .modal.ps-side .modal-box { border-color: color-mix(in srgb, var(--fg) 30%, transparent); box-shadow: -12px 0 40px rgba(0, 0, 0, .55); }
+@media (max-width: 720px) { html[data-da="sport"] .modal.ps-side .modal-box { border: 2px solid var(--sp-noir); border-bottom: 0; border-radius: 24px 24px 0 0; box-shadow: 0 -12px 32px rgba(0, 0, 0, .2); } }
+
+/* Menus « … » (cartes, paires, terrains) : une boîte opaque à contour, des lignes sans contour */
+html[data-da="sport"] .r-menu.ps-pop { padding: 6px; gap: 2px; border: 2px solid var(--sp-noir); border-radius: 16px; background: var(--card); box-shadow: 0 12px 32px rgba(0, 42, 50, .18); }
+html[data-da="sport"][data-mode="nuit"] .r-menu.ps-pop { border-color: color-mix(in srgb, var(--fg) 30%, transparent); box-shadow: 0 16px 40px rgba(0, 0, 0, .6); }
+html[data-da="sport"] .r-menu.ps-pop > button { border: 0 !important; border-radius: 10px; background: transparent !important; color: var(--fg); box-shadow: none !important; }
+html[data-da="sport"] .r-menu.ps-pop > button + button { border-top: 0 !important; }
+html[data-da="sport"] .r-menu.ps-pop > button:is(:hover, :focus-visible) { background: var(--sp-sous) !important; }
+html[data-da="sport"] .r-menu.ps-pop > button.danger { color: var(--kick); }
+/* menu « … » de l'en-tête de l'éditeur (ordinateur) : même famille */
+@media (min-width: 721px) {
+  html[data-da="sport"] #moreSheet .sheet-box { padding: 6px; border: 2px solid var(--sp-noir); border-radius: 20px; background: var(--card); box-shadow: 0 16px 40px rgba(0, 42, 50, .2); }
+  html[data-da="sport"][data-mode="nuit"] #moreSheet .sheet-box { border-color: color-mix(in srgb, var(--fg) 30%, transparent); box-shadow: 0 16px 40px rgba(0, 0, 0, .6); }
+  html[data-da="sport"] #moreSheet .sh-item { min-height: 44px; border: 0 !important; border-radius: 10px; background: transparent !important; color: var(--fg); box-shadow: none !important; }
+  html[data-da="sport"] #moreSheet .sh-item:is(:hover, :focus-visible) { background: var(--sp-sous) !important; }
+  html[data-da="sport"] #moreSheet .sh-item .ic { color: var(--kick); }
+  html[data-da="sport"] #moreSheet .sh-sep { height: 1px; margin: 6px 8px; border: 0; background: var(--sp-trait); }
+}
+
+/* Sélecteur « 2 tournois en cours » du panneau du tournoi : texte foncé sur fond clair (il était blanc sur blanc) */
+html[data-da="sport"] .side-t .enc summary { border: 2px solid var(--sp-noir); border-radius: 12px; background: var(--sp-sous); color: var(--fg); }
+html[data-da="sport"][data-mode="nuit"] .side-t .enc summary { border-color: color-mix(in srgb, var(--fg) 30%, transparent); }
+html[data-da="sport"] .enc-l { border: 2px solid var(--sp-noir) !important; border-radius: 12px !important; background: var(--card) !important; color: var(--fg) !important; box-shadow: 0 12px 32px rgba(0, 42, 50, .18) !important; margin-top: 6px; }
+html[data-da="sport"][data-mode="nuit"] .enc-l { border-color: color-mix(in srgb, var(--fg) 30%, transparent) !important; }
+html[data-da="sport"] .enc-l a[aria-current] { background: var(--sp-sous); }
+html[data-da="sport"] .enc-l a[aria-current] b { color: var(--kick); }
+
+/* Pastilles inutiles : numéro, poids et date d'une paire en simple texte ; états du panneau sans ombre */
+html[data-da="sport"] .ps-pair-tags { display: flex; flex-wrap: wrap; gap: 4px 0; }
+html[data-da="sport"] .ps-pair-tags .tag { padding: 0; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--muted); font: 500 13px var(--f-body); letter-spacing: 0; text-transform: none; }
+html[data-da="sport"] .ps-pair-tags .tag + .tag::before { content: '·'; margin: 0 8px; color: var(--muted); }
+html[data-da="sport"] :is(.side-st, .conn) { box-shadow: none !important; }
+html[data-da="sport"] .side-st { border: 0 !important; padding: 0; background: none !important; color: var(--muted); font: 700 12px var(--f-label); letter-spacing: .12em; display: inline-flex; align-items: center; gap: 8px; }
+html[data-da="sport"] .side-st.live { color: var(--kick); }
+html[data-da="sport"] .side-st.live::before { background: var(--sp-rouge); }
+/* repos des paires (Direct, programmation) : un point de couleur et un libellé, sans boîte */
+html[data-da="sport"] .rest { padding: 0; border: 0 !important; background: none !important; color: var(--muted); }
+html[data-da="sport"] .rest.rest-rest { color: var(--kick); }
+html[data-da="sport"] .rest.rest-ready, html[data-da="sport"] .rest.rest-playing { color: var(--sp-second); }
+html[data-da="sport"] .tag.ps-enjeu { background: var(--sp-second-pale); color: var(--sp-second); border: 0; }
+
+/* Logos à choisir : la case garde son fond (clair ou foncé) pour que « + Logo » se lise */
+html[data-da="sport"] label.lg3-box.lg3-box { border: 2px dashed var(--sp-noir) !important; border-radius: 12px; }
+html[data-da="sport"][data-mode="nuit"] label.lg3-box.lg3-box { border-color: color-mix(in srgb, var(--fg) 45%, transparent) !important; }
+html[data-da="sport"] label.lg3-box.lg3-box.logo, html[data-da="sport"] label.lg3-box.lg3-box.spm-box { background-color: var(--sp-sous) !important; }
+html[data-da="sport"] label.lg3-box.lg3-box.logoLight { background-color: var(--p-encre, #0B0B0B) !important; }
+html[data-da="sport"] label.lg3-box.lg3-box.logoDark { background-color: var(--p-papier, #FFFFFF) !important; }
+html[data-da="sport"] :is(.lg3-box.logo, .sp-logo, .c-logo-pick) em { color: var(--muted); }
+
+/* Programmation : jours en onglets écartés, l'actif en rouge ; en-têtes de terrain non décalés ; « À programmer » en sous-boîte */
+html[data-da="sport"] .agd-days { gap: 10px; margin-bottom: 10px; }
+html[data-da="sport"] .agd-days button { border-bottom: 2px solid var(--sp-noir); min-height: 44px; }
+html[data-da="sport"] .agd-days button[aria-selected="true"] { background: var(--sp-rouge) !important; color: #FFFFFF !important; }
+html[data-da="sport"] .agd-grid > :is(.agd-h, .agd-corner) { margin: 0 !important; border-radius: 0 !important; }
+html[data-da="sport"] .agd-grid > .agd-h:nth-child(2) { border-top-left-radius: 0 !important; }
+html[data-da="sport"] .agd-side .scol-h, html[data-da="sport"] .scol:first-child .scol-h { background: var(--sp-sous); color: var(--fg); border-bottom: 1px solid var(--sp-trait); }
+html[data-da="sport"] .agd-plein .agd-side .scol-h { border-bottom: 0; border-right: 1px solid var(--sp-trait); }
+html[data-da="sport"] .agd-side .scol-h b { font: 700 20px/1.1 var(--f-display); text-transform: none; }
+html[data-da="sport"] .agd-side .scol-h small { color: var(--muted); opacity: 1; }
+html[data-da="sport"] .agd-side.scol { border: 1px solid var(--sp-trait) !important; border-radius: 16px; box-shadow: none !important; background: var(--sp-sous); }
+/* ligne « maintenant » : rouge d'action, l'heure posée sur un fond pour ne plus cacher le repère horaire */
+html[data-da="sport"] .agd-now, html[data-da="sport"] .agd-now i { background: var(--sp-rouge); }
+html[data-da="sport"] .agd-now span { top: -10px; padding: 1px 4px; border-radius: 6px; background: var(--sp-rouge); color: #FFFFFF; }
+
+/* Profil : réglages en segments, sans boutons encadrés à l'intérieur (le moteur des boîtes les encadrait un par un) */
+html[data-da="sport"] :is(.seg, .r-tabs):not(:has(> [data-onglet])):is([data-niv], [data-niv-boite]) { border: 2px solid var(--sp-noir) !important; border-radius: 14px !important; background-color: var(--sp-sous) !important; }
+html[data-da="sport"][data-mode="nuit"] :is(.seg, .r-tabs):not(:has(> [data-onglet])):is([data-niv], [data-niv-boite]) { border-color: color-mix(in srgb, var(--fg) 30%, transparent) !important; }
+html[data-da="sport"] :is(.seg, .r-tabs):not(:has(> [data-onglet])) > button:is([data-niv], [data-niv-boite], [data-niv-socle], [data-niv-donnee]) { border: 0 !important; box-shadow: none !important; background-color: transparent !important; }
+html[data-da="sport"] :is(.seg, .r-tabs):not(:has(> [data-onglet])) > button:is(.on, [aria-selected="true"], [aria-pressed="true"]):is([data-niv], [data-niv-boite], [data-niv-socle], [data-niv-donnee]) { background-color: var(--sp-rouge) !important; color: #FFFFFF !important; }
+html[data-da="sport"] :is(.seg, .r-tabs):not(:has(> [data-onglet])) > button { min-height: 40px; }
+
+/* Animation : boutons-icônes « Absent / Retirer » aux coins de 12 px et de 44 px ; types d'animation lisibles la nuit */
+html[data-da="sport"] :is(.acct .an-p .ib2, .ib2) { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; padding: 6px 10px; border: 2px solid var(--sp-noir); border-radius: 12px; background: var(--card); color: var(--fg); font: 600 13px var(--f-body); letter-spacing: 0; text-transform: none; }
+html[data-da="sport"][data-mode="nuit"] :is(.acct .an-p .ib2, .ib2) { border-color: color-mix(in srgb, var(--fg) 45%, transparent); }
+html[data-da="sport"] [data-fmt] :is(b, small) { color: inherit !important; }
+html[data-da="sport"] [data-fmt]:not([aria-pressed="true"]) small { color: var(--muted) !important; }
+html[data-da="sport"] .an-table tr.an-top td:first-child { color: var(--kick); }
+html[data-da="sport"] .an-qr .an-row { gap: 10px !important; }
+html[data-da="sport"] .an-qr .an-row .btn { min-height: 44px; white-space: nowrap; }
+html[data-da="sport"] .an-links code { border: 1px solid var(--sp-trait); border-radius: 10px; background: var(--sp-sous); }
+/* points du jeu en cours (fenêtre du score) : compteur rond */
+html[data-da="sport"] .ps-gn .ps-pts { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 7px; box-sizing: border-box; border: 0; border-radius: 999px; background: var(--sp-rouge); color: #FFFFFF; font: 700 14px/1 var(--f-display); }
+/* jamais deux boutons collés : « Ajouter la paire » et « Coller », « + Point » des deux paires */
+html[data-da="sport"] .ps-addrow { gap: 12px !important; }
+html[data-da="sport"] .ps-pp { display: flex; flex-wrap: wrap; gap: 10px !important; }
+/* cibles de 44 px au moins sur ordinateur et iPad (les boutons étaient à 40 px) ; les petits boutons-icônes des cartes de l'agenda gardent leur taille */
+@media (min-width: 721px) {
+  html[data-da="sport"] :is(button, .btn, a.btnlike, label.btn):not(.r-rail__it):not(.r-sub__it):not([data-onglet]):not([role=tab]):not(.sh-item):not(.r-row) { min-height: 44px; }
+  html[data-da="sport"] :is(.ps-ib, .ps-more):not(.agd-b *):not(.ps-mclose) { min-width: 44px; }
+  html[data-da="sport"] .agd-b :is(button, .ps-ib, .ps-more) { min-height: 0; }
+  html[data-da="sport"] .r-menu.ps-pop > button { min-height: 44px; }
+}
