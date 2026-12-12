@@ -19,7 +19,8 @@ const SPORT = {
     fg: '#0B0B0B',
     muted: '#5C574E',
     ink: '#0B0B0B',
-    accent: '#4F6200',
+    // violet pour l'accent (plus d'olive : revue du 12/12/2026)
+    accent: '#7F3AED',
     onAccent: '#FFFFFF',
     second: '#7F3AED',
     secondPale: '#E9DFFC',

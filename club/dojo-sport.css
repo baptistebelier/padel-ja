@@ -1166,3 +1166,223 @@ html[data-da="sport"] .ib.acc svg { color: #0B0B0B !important; }
 /* curseur, la nuit : piste lisible sur le fond sombre (contour et partie vide clairs, la poignée garde son contour noir) */
 html[data-da="sport"][data-nuit="1"] .co-range input[type="range"]::-webkit-slider-runnable-track { border-color: color-mix(in srgb, var(--c-text) 55%, transparent); background: linear-gradient(90deg, var(--sp-lime) var(--pct), color-mix(in srgb, var(--c-text) 22%, transparent) var(--pct)); }
 html[data-da="sport"][data-nuit="1"] .co-range input[type="range"]::-moz-range-track { border-color: color-mix(in srgb, var(--c-text) 55%, transparent); background: color-mix(in srgb, var(--c-text) 22%, transparent); }
+
+/* =========================================================================
+   22. Revue complète ordinateur (12/12/2026) : fenêtres, panneaux, formulaires, menus, états
+   ========================================================================= */
+
+/* ---------- 22.1 Jetons : l'ancien style redéfinit le citron et l'olive sur :root[style*="color-scheme: light"],
+   plus fort que html[data-da="sport"] ; on les reprend ici avec un sélecteur plus fort ---------- */
+html[data-da="sport"]:root {
+  --co-lime: var(--sp-lime);
+  --c-lime: var(--sp-lime);
+  --lime: var(--sp-lime);
+  /* un picto a la couleur de son texte (plus de citron la nuit ni d'olive le jour) */
+  --c-ico: currentColor;
+  /* l'ombre dure n'est gardée que pour les boutons principaux (--sh) : plus aucune petite ombre dure ailleurs */
+  --sh-sm: none;
+}
+
+/* ---------- 22.2 Fenêtres ---------- */
+/* bouton fermer : 44 px, contour noir, sans ombre */
+html[data-da="sport"] .sheet header .ib { width: 44px; height: 44px; border: 2px solid var(--sp-noir); border-radius: 12px; background: var(--c-surface); color: var(--c-text); box-shadow: none; }
+html[data-da="sport"][data-nuit="1"] .sheet header .ib { border-color: color-mix(in srgb, var(--c-text) 55%, transparent); background: var(--sp-sous); }
+html[data-da="sport"] .sheet header { padding: 16px 14px 8px 22px; gap: 12px; }
+html[data-da="sport"] .sheet .body { padding: 8px 22px 22px; }
+/* titres de section dans une fenêtre (« Aussi », « Groupes ») : violet, comme les surtitres des pages */
+html[data-da="sport"] .sheet .kicker { color: var(--sp-second); }
+/* menus des fenêtres (« Nouveau », « Autres outils », choix d'élève…) : pictos de la couleur du texte, lignes au trait fin */
+html[data-da="sport"] .sheet .menu button { border-bottom-color: var(--sp-trait); border-radius: 0; min-height: 52px; }
+html[data-da="sport"] .sheet .menu svg { color: var(--c-text); }
+html[data-da="sport"] .sheet .menu button:hover { background: var(--sp-sous); }
+html[data-da="sport"] .sheet .menu .danger, html[data-da="sport"] .sheet .menu .danger svg { color: var(--hot-tx, #C81D3E); }
+/* sous-boîtes d'une fenêtre (notes, cartes, lignes de modèle) : trait fin, fond d'une autre valeur, sans ombre */
+html[data-da="sport"] .sheet :is(.note, .card, .cinfo, .empty, .nv-row, .cotyp) {
+  background: var(--sp-sous) !important;
+  border: 1px solid var(--sp-trait) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-da="sport"] .sheet .bub { box-shadow: none !important; }
+/* panneau latéral des notifications : même famille que les fenêtres, sans barre olive */
+@media (min-width: 768px) {
+  html[data-da="sport"] .back.side .sheet {
+    border: 2px solid var(--sp-noir);
+    border-right: 0;
+    border-radius: 24px 0 0 24px;
+    box-shadow: -12px 0 40px color-mix(in srgb, #000000 18%, transparent);
+  }
+  html[data-da="sport"][data-nuit="1"] .back.side .sheet { border-color: color-mix(in srgb, var(--c-text) 30%, transparent); box-shadow: -12px 0 40px #000000; }
+}
+/* notification non lue : violet pâle, « Nouveau » en violet (plus de rose) */
+html[data-da="sport"] .nrow { border-bottom-color: var(--sp-trait); border-radius: 12px; }
+html[data-da="sport"] .nrow.unread { background: var(--sp-second-pale); }
+html[data-da="sport"] .nrow .st.no { color: var(--sp-second); font-family: var(--f-display); letter-spacing: .08em; }
+/* actions de « Modifier la séance » : boutons à contour noir, coins 12, 10 px d'écart */
+html[data-da="sport"] .coacts, html[data-da="sport"] .sheet :has(> .coact) { gap: 10px !important; }
+html[data-da="sport"] .coact { border: 2px solid var(--sp-noir) !important; border-radius: 12px; background: var(--c-surface); box-shadow: none !important; }
+html[data-da="sport"][data-nuit="1"] .coact { border-color: color-mix(in srgb, var(--c-text) 55%, transparent) !important; background: var(--sp-sous); }
+html[data-da="sport"] .coact svg { color: var(--c-text); }
+html[data-da="sport"] .coact.danger svg, html[data-da="sport"] .coact.danger b { color: var(--hot-tx, #C81D3E); }
+html[data-da="sport"] .coact.on { background: var(--sp-lime); color: var(--sp-noir); border-color: var(--sp-noir) !important; }
+html[data-da="sport"] .coact.on :is(svg, span) { color: var(--sp-noir); }
+/* boutons côte à côte dans une fenêtre (Démarrer / Réinitialiser, Zone A / B / C…) : 10 px d'écart */
+html[data-da="sport"] .sheet :is(.row, .ecacts, .cotools):has(> .btn + .btn) { gap: 10px; }
+html[data-da="sport"] .sheet .row > .btn + .btn { margin-left: 0; }
+
+/* ---------- 22.3 Boutons ---------- */
+/* cibles de 44 px, même pour les petits boutons */
+html[data-da="sport"] .btn.sm, html[data-da="sport"] a.btn.sm { min-height: 44px; }
+/* boutons secondaires posés dans une carte (l'ancien style y met le fond de la page) : sans ombre */
+html[data-da="sport"] :where(.post, .card, .sheet, .note, .lis, .ptile, .res, .perf, .promo-w, .tcard, .poster, .u2c) .btn:where(.ghost, .sec, .line, .sm:not(.ac)) { box-shadow: none; }
+/* boutons à picto (retirer une date, monter, descendre, minuteur…) : 44 px, contour noir, sans ombre */
+html[data-da="sport"] :is(#main, .sheet) .ib:not(.acc) { box-shadow: none; }
+html[data-da="sport"] .sheet .body .ib:not(.acc) { min-width: 44px; min-height: 44px; border: 2px solid var(--sp-noir); border-radius: 12px; background: var(--c-surface); color: var(--c-text); }
+html[data-da="sport"][data-nuit="1"] .sheet .body .ib:not(.acc) { border-color: color-mix(in srgb, var(--c-text) 55%, transparent); background: var(--sp-sous); }
+html[data-da="sport"] .sheet .body :has(> .ib + .ib) { gap: 10px; }
+/* en-tête : 10 px entre les boutons (nouveau message, réglages de la discussion, cloche) */
+html[data-da="sport"] #top :is(.ib, .btn, .cotopclub) + :is(.ib, .btn, .cotopclub) { margin-left: 10px; }
+html[data-da="sport"] #top .topact { gap: 10px; }
+/* ajouter une période / une formule (cases en pointillés) : coins 12, 44 px */
+html[data-da="sport"] .codadd { border-radius: 12px; min-height: 44px; border-width: 1.5px; border-color: color-mix(in srgb, var(--c-text) 30%, transparent); }
+html[data-da="sport"] .codadd svg { color: currentColor; }
+html[data-da="sport"] .codadd:hover { border-color: var(--sp-second); }
+/* lien « Supprimer le groupe » : coins 12 */
+html[data-da="sport"] .u2dng { border-radius: 12px; min-height: 44px; }
+/* étiquette « Formule à choisir » (bouton) : bouton d'alerte au contour noir, 44 px, coins 12 */
+html[data-da="sport"][data-ui="2"] .u2gfo { min-height: 44px; border-radius: 12px; border: 2px solid var(--sp-noir); box-shadow: none; font: 600 13px/1.2 "Work Sans", system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
+/* appel : 10 px entre Présent / Excusé / Absent, et entre « Tout le monde présent » et « Ajouter un participant » */
+html[data-da="sport"] #main .pea { gap: 10px; }
+html[data-da="sport"] #main :has(> [data-a="coAllP"]) { gap: 10px; }
+/* réclamations de trophées (Valider / Refuser) */
+html[data-da="sport"] #main :has(> [data-a="claimOk"]) { gap: 10px; }
+
+/* ---------- 22.4 Sélecteurs : Apparence (Jour / Nuit / Système), clubs des vacances ---------- */
+html[data-da="sport"] .coseg, html[data-da="sport"] .covtabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  margin: 10px 0 6px;
+  background: var(--sp-sous);
+  border: 1px solid var(--sp-trait);
+  border-radius: 14px;
+  width: fit-content;
+  max-width: 100%;
+}
+html[data-da="sport"] :is(.coseg, .covtabs) button {
+  min-height: 40px;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--c-text);
+  box-shadow: none;
+  font: 600 14px/1.2 "Work Sans", system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+html[data-da="sport"] :is(.coseg button[aria-pressed="true"], .covtabs button[aria-selected="true"]) {
+  background: var(--sp-lime);
+  color: var(--sp-noir);
+  border: 0;
+  box-shadow: inset 0 0 0 1.5px var(--sp-noir);
+}
+html[data-da="sport"] :is(.coseg, .covtabs) button svg { color: currentColor; }
+/* vacances : liseré à gauche en violet (plus d'olive) */
+html[data-da="sport"] .covr { border: 1px solid var(--sp-trait); border-left: 4px solid var(--sp-second); border-radius: 12px; background: var(--sp-sous); }
+html[data-da="sport"] .covr.club { border-left-color: var(--c-muted); }
+html[data-da="sport"] .covt { color: var(--c-text); border-radius: 10px; border: 1px solid var(--sp-trait); box-shadow: none; }
+
+/* ---------- 22.5 Fiche élève › Progression : échelle et grille technique ---------- */
+html[data-da="sport"] .coscale { gap: 10px; }
+html[data-da="sport"] .coscale button { border: 2px solid var(--sp-noir) !important; border-radius: 12px; background: var(--c-surface); font-family: var(--f-display); font-weight: 700; box-shadow: none; }
+html[data-da="sport"] .coscale button.past { background: var(--sp-second-pale); color: var(--c-text); }
+html[data-da="sport"] .coscale button.on { background: var(--sp-lime); color: var(--sp-noir); }
+html[data-da="sport"] .cogauge { gap: 6px; }
+html[data-da="sport"] .cogauge button { height: 44px; border: 2px solid var(--sp-noir) !important; border-radius: 10px; background: var(--c-surface); box-shadow: none; }
+html[data-da="sport"] .cogauge button.on { background: var(--sp-second); }
+html[data-da="sport"][data-nuit="1"] :is(.coscale, .cogauge) button { border-color: color-mix(in srgb, var(--c-text) 45%, transparent) !important; background: var(--sp-sous); }
+html[data-da="sport"][data-nuit="1"] .coscale button.past { background: var(--sp-second-pale); }
+html[data-da="sport"][data-nuit="1"] .coscale button.on { background: var(--sp-lime); color: var(--sp-noir); border-color: var(--sp-noir) !important; }
+html[data-da="sport"][data-nuit="1"] .cogauge button.on { background: var(--sp-second); }
+html[data-da="sport"] .cotechl svg { color: var(--c-text); }
+/* cycle : séance suivante en violet, faites en lime (plus d'olive) */
+html[data-da="sport"] #main :is(.cocycb, .cocycl) i.next { background: var(--sp-second) !important; }
+html[data-da="sport"] #main :is(.cocycb, .cocycl) i.done { background: var(--sp-lime) !important; }
+
+/* ---------- 22.6 Champs ---------- */
+/* le moteur des boîtes prend parfois un champ pour une boîte : il garde son contour de champ */
+html[data-da="sport"] :is(input, textarea, select)[data-niv-boite]:not([type=checkbox]):not([type=radio]):not([type=range]) { border: 2px solid var(--sp-noir) !important; border-radius: 12px !important; }
+html[data-da="sport"][data-nuit="1"] :is(input, textarea, select)[data-niv-boite]:not([type=checkbox]):not([type=radio]):not([type=range]) { border: 1px solid color-mix(in srgb, var(--c-text) 30%, transparent) !important; }
+/* champs hors .fld (nom de colonne, types de créneaux…) : 44 px de haut */
+html[data-da="sport"] :is(#main, #layer) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=hidden]), select) { min-height: 44px; }
+html[data-da="sport"] .fld { gap: 7px; }
+
+/* ---------- 22.7 Textes sous 12 px ---------- */
+html[data-da="sport"][data-ui="2"] .u2ctt small { font-size: 12px; }
+html[data-da="sport"] .rtfr-mo span, html[data-da="sport"] .rtfr-se span { font-size: 12px; }
+html[data-da="sport"] .cogk .av { width: 22px !important; height: 22px !important; font-size: 12px !important; letter-spacing: -.02em; }
+html[data-da="sport"] .tbqui .av { font-size: 12px; }
+html[data-da="sport"] .tbetq { font-size: 12px; border-radius: 999px; }
+html[data-da="sport"] .tbetq.e-citron, html[data-da="sport"] .tbcarte.c-citron::before, html[data-da="sport"] .tbcoul.c-citron span::before { background: var(--sp-lime); }
+
+/* ---------- 22.8 Rétroplanning (fiche élève › Saison) : barres et repères arrondis ---------- */
+html[data-da="sport"] :is(.rtfr-b, .rtfr-m) { border-radius: 8px; }
+html[data-da="sport"] .rtli { border: 1px solid var(--sp-trait); border-radius: 14px; }
+html[data-da="sport"] .rtli + .rtli { margin-top: 10px; }
+
+/* ---------- 22.9 Puces de filtre : sans ombre (une seule ombre : celle de la boîte principale) ---------- */
+html[data-da="sport"] .chip { box-shadow: none !important; }
+
+/* ---------- 22.10 Nuit : sous-boîtes au fond distinct de leur boîte ---------- */
+html[data-da="sport"][data-nuit="1"] #main .ptile { background: var(--sp-sous) !important; }
+html[data-da="sport"][data-nuit="1"] #main .ptile > svg { background: var(--c-surface); }
+html[data-da="sport"][data-nuit="1"] #main .tbvide { background: color-mix(in srgb, var(--sp-sous) 60%, var(--c-bg)); }
+html[data-da="sport"][data-nuit="1"] #main .card .card > .empty, html[data-da="sport"][data-nuit="1"] #main :is(.u2fb, .u2gb) .empty { background: var(--c-surface); }
+html[data-da="sport"][data-nuit="1"] #main .spvideo { background: #000000; border-color: var(--sp-trait); }
+/* graphique des séances : chiffres lisibles sur les barres violettes */
+html[data-da="sport"] .cobars i b { color: #FFFFFF; }
+html[data-da="sport"][data-nuit="1"] .cobars i b { color: var(--sp-noir); }
+
+/* ---------- 22.11 Minuteur : réglages en sous-boîtes, boutons espacés ---------- */
+html[data-da="sport"] .cotimer .tmset { gap: 14px; }
+html[data-da="sport"] .cotimer .tmset > div { background: var(--sp-sous); border: 1px solid var(--sp-trait); border-radius: 16px; padding: 12px 8px; gap: 8px; }
+html[data-da="sport"] .cotimer .tmset .row { gap: 10px; }
+html[data-da="sport"] .cotimer .tmset b { min-width: 3ch; text-align: center; font: 700 22px/1 var(--f-display); }
+html[data-da="sport"] .cotimer .tmn { font-family: var(--f-display); font-weight: 700; }
+
+/* ---------- 22.12 Échelles de niveaux : numéro dans une sous-boîte ---------- */
+html[data-da="sport"] .dblk { border: 1px solid var(--sp-trait) !important; border-radius: 14px; background: var(--sp-sous) !important; color: var(--c-text) !important; box-shadow: none !important; }
+html[data-da="sport"] .dblk b { font-family: var(--f-display); font-weight: 700; }
+
+/* ---------- 22.13 Avatars : taille fixe dans les listes (plus de décalage selon les initiales) ---------- */
+html[data-da="sport"] :where(.av.xs) { width: 32px; height: 32px; flex: none; font-size: 12px; }
+html[data-da="sport"] .sheet .menu .av { width: 40px; height: 40px; flex: none; font-size: 14px; }
+
+/* ---------- 22.14 Types de créneaux : pastilles de couleur arrondies ---------- */
+html[data-da="sport"] .crt-s { border-radius: 10px; }
+
+/* ---------- 22.15 Boutons côte à côte : 10 px d'écart (minuteur, zones scolaires, échelle de notes) ---------- */
+html[data-da="sport"] .sheet .ctl, html[data-da="sport"] .sheet :has(> [data-a="coVacZoneGo"]) { gap: 10px; }
+html[data-da="sport"] .cogauge { gap: 10px; }
+html[data-da="sport"] .coscale { gap: 10px; }
+
+/* ---------- 22.16 Dernières cibles sous 44 px et finitions (contrôle automatique du 12/12) ---------- */
+html[data-da="sport"] .nban.tst .undo { min-height: 44px; padding: 0 14px; border-radius: 12px; }
+html[data-da="sport"] #main .ib.fovis { width: 44px; height: 44px; }
+html[data-da="sport"] .sheet .crt-x { height: 44px; min-height: 44px; }
+html[data-da="sport"] .codadd { border-width: 2px; }
+html[data-da="sport"] .dblk :is(b, i) { color: inherit !important; }
+/* tuiles de la fiche publique : sous-boîte au fond distinct de la carte, picto sur fond de carte */
+html[data-da="sport"] #main .ptile { background: var(--sp-sous) !important; }
+html[data-da="sport"] #main .ptile > svg { background: var(--c-surface); }
+/* nuit : états vides et cases vides du tableau sur un fond distinct de leur colonne */
+html[data-da="sport"][data-nuit="1"] #main :is(.u2fb, .u2gb) .empty { background: var(--c-surface) !important; }
+html[data-da="sport"][data-nuit="1"] #main .tbvide { background: var(--c-bg) !important; }
+html[data-da="sport"][data-nuit="1"] #main .rtsb { background: var(--c-surface); }
+/* Réglages : séparateurs entre les parties d'une même boîte au trait fin (l'ancien filet noir de 2 px gagnait en force) */
+html[data-da="sport"][data-ui="2"]:root #main .u2mebox > :is(.copc, .card:not(.cohero)) { border-bottom: 1px solid var(--sp-trait) !important; }
