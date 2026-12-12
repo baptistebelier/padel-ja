@@ -4,6 +4,18 @@ Relevé du 12/12/2026, fait par script (extraction des classes dans toutes les f
 But : recenser tout ce qui compose l'interface avant de la rendre modulaire (un style, un seul endroit).
 Les chiffres sont des mesures, pas des estimations, sauf quand « ≈ » est écrit. Deux limites : les classes fabriquées par concaténation en JS (`'a-' + x`) ne sont pas vues, et deux autres agents modifient `pista-sport.css` et `dojo-sport.css` pendant ce relevé (les tailles peuvent bouger de quelques Ko).
 
+## Fait le 13/12/2026 : retrait des styles de secours et du code mort (rendu inchangé)
+
+Première étape avant le socle commun. Les sections 1 à 6 ci-dessous restent le relevé du 12/12 (avant ce nettoyage).
+
+- **Feuilles orphelines de /Pista supprimées** (aucune page, aucun JS, ni `server.js`, ni service worker ne les citait) : `public/css/shell.css`, `neo.css`, `ui.css`, `editor.css`, `street.css`, `theme.css`. 154 Ko, 317 `!important`.
+- **Retour à l'ancien design `?ds=0` supprimé** : `club/app.css`, `club/ram.css`, `club/buvette.css`, `club/coach/coach.css`, `club/coach/dojo.css` (300 Ko, 1 534 `!important`), le script qui lisait `?ds=` dans `club/index.html` et `club/coach.html` (remplacé par deux `<link>` fixes : `ds.css` + `club.css`, `ds.css` + `dojo.css`), leurs 5 entrées de la liste `CORE` de `club/sw.js`. Plus d'attribut `data-ds` (aucune feuille ni aucun script ne le lisait). /Buvette chargeait déjà `ds.css` + `club.css` en usage normal (vérifié à l'écran).
+- **Retour à l'ancienne DA `?da=0` supprimé** dans /Pista (`public/js/theme.js` : `data-da="sport"` et `pista-sport.css` toujours posés dans les pages qui chargent `pista.css`) et /Dojo (`club/coach.html` : `data-da="sport"` et `dojo-sport.css` toujours posés). Branches JS de l'ancienne DA retirées : `editor.js` (`psSport`), `app.html`, `joueurs.html`, `statistiques.html`, `profil.html`, `coach/13-sport.js` (`DA_SPORT`), `coach/8-ui2.js` (`U2_SPORT`), `coach/2-ecrans.js` (choix « Style de l'interface » masqué en DA sport). Les sélecteurs `html[data-da="sport"]` restent tels quels (à fondre dans le socle). Aucune règle CSS n'était réservée à l'ancienne DA (`:not([data-da…])` : 0). /Buvette n'a toujours pas `data-da`.
+- **`--line` : rien à changer.** Mesuré à l'écran : la variable a bien une valeur, posée par le JS sur `<html>` (/Buvette : `app/2-couleurs.js:112`, palette du club, par ex. `#d3d8e1` ; /Dojo : `coach/13-sport.js`, `#DDD6C8` le jour, `#2C2C31` la nuit). Les filets s'affichent donc ; la remarque « sans valeur » des sections 1.4 et 4.2 était fausse (elle ne regardait que les feuilles). /Pista ne l'emploie pas. À ranger plus tard dans les jetons du socle.
+- **Chiffres** : 22 → 11 feuilles CSS, 1 350 Ko → 896 Ko (– 454 Ko), 2 567 → 716 `!important` (– 1 851). Chaînes actives inchangées.
+- **Contrôle** : 24 captures (/Pista tableau de bord et éditeur de tournoi, /Dojo Aujourd'hui et fiche élève, /Buvette accueil et agenda ; jour et nuit ; 1440 et 390 px) identiques au pixel près avant / après (`captures-toutes/socle-captures.mjs`, `socle-comparer.mjs`, serveur `serveur-socle.mjs`).
+- **Gardé** : le retour à l'ancienne organisation du Dojo `?ui=1` (hors sujet) ; le réglage « Style de l'interface » (`ustyle`, `data-style`) et ses règles dans les feuilles ; dans `theme.js`, la couleur de barre « non sport » des pages sans `pista.css` (connexion, accueil public, écran à lier).
+
 ---
 
 ## 1. Résumé chiffré

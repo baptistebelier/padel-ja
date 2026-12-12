@@ -104,13 +104,12 @@
       <div class="ps-ch"><b>${esc(c.name)}</b><small>${esc(E.matchLabel(m))}</small>${tag}</div>${line('A')}${line('B')}
       ${r.state === 'ready' ? `<div class="btns"><button class="accent sm" data-st="${m.id}">${PSI.play}Lancer</button></div>` : ''}</div>`;
   }
-  const psSport = document.documentElement.dataset.da === 'sport';
+  /* DA sport toujours active (13/12/2026) : plus de branche pour l'ancien style */
   /* bandeau « Étape 1 / Étape 2 » du tirage en deux temps (maquette du 10/12) */
-  const psSteps = n => psSport ? '<div class="ps-steps">' + [['Valider l’effectif', 'Horaires tirés au sort'], ['Placer les paires', 'Dans le tableau']].map(([t, d], i) =>
-    `<div class="ps-step${i + 1 === n ? ' on' : ''}"><i>${i + 1}</i><div><small>Étape ${i + 1}</small><b>${t}</b><span class="muted small">${d}</span></div></div>`).join('') + '</div>' : '';
+  const psSteps = n => '<div class="ps-steps">' + [['Valider l’effectif', 'Horaires tirés au sort'], ['Placer les paires', 'Dans le tableau']].map(([t, d], i) =>
+    `<div class="ps-step${i + 1 === n ? ' on' : ''}"><i>${i + 1}</i><div><small>Étape ${i + 1}</small><b>${t}</b><span class="muted small">${d}</span></div></div>`).join('') + '</div>';
   /* aperçu fantôme (maquette du 10/12) : la forme de ce qui viendra après le tirage, en traits fins */
   const psFantome = k => {
-    if (!psSport) return '';
     const c = n => '<span class="ps-fcase"></span>'.repeat(n);
     if (k === 'tableau') return '<div class="ps-fantome" aria-hidden="true"><small>Aperçu</small><div class="ps-fcols">' + [['1/8', 8], ['1/4', 4], ['1/2', 2], ['Finale', 1]].map(([t, n]) => `<div class="ps-fcol"><small>${t}</small>${c(n)}</div>`).join('') + '</div></div>';
     if (k === 'prog') return '<div class="ps-fantome" aria-hidden="true"><small>Aperçu</small><div class="ps-fgrid" style="grid-template-columns:70px repeat(' + Math.max(1, Math.min(4, S.courts.length)) + ',minmax(0,1fr))">' + ['9h00', '10h00', '11h00'].map(h => '<b>' + h + '</b>' + c(Math.max(1, Math.min(4, S.courts.length))).replace(/ps-fcase/g, 'ps-fcase ps-fh')).join('') + '</div></div>';
@@ -981,7 +980,7 @@
         <div class="plan" style="margin-bottom:18px"><span><b>${a ? a.n : 0}</b>paires retenues</span><span><b>${S.courts.length}</b>terrain${S.courts.length > 1 ? 's' : ''}</span><span><b>${esc(S.tournament.formatMain || '')}</b>format</span></div>
         <p class="muted small">${a && a.scenario ? `Scénario ${a.scenario.n} paires, ${a.scenario.terrains} terrains, format ${a.scenario.format}.` : 'Aucun scénario pour ce nombre de paires, de terrains et ce format : horaires de l’ordre standard.'}</p>
         ${a && a.doute ? `<div class="seg cv-mode" role="radiogroup" aria-label="Mode de convocation">${[['rotation', 'Convoquer par rotation'], ['unique', 'Tout le 1er tour au premier créneau']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${a.mode === k}" aria-selected="${a.mode === k}" data-cvmode="${k}">${l}</button>`).join('')}</div>` : ''}
-        <div class="cvg">${(a ? a.groupes : []).map(g => `<div class="cvg-b">${psSport ? `<small>Rotation ${g.r + 1}</small><b>${hFr(g.match - avance * 60000)}</b><span class="ps-nb">convocation de ${g.nb} paire${g.nb > 1 ? 's' : ''}</span><span>${a.mode === 'unique' && g.r === 0 ? 'tout le 1er tour · premier match à ' + hFr(g.match) + ' ou à la rotation suivante' : 'match à ' + hFr(g.match)}</span>` : `<b>${hFr(g.match - avance * 60000)}</b><span>convocation de ${g.nb} paire${g.nb > 1 ? 's' : ''} · ${a.mode === 'unique' && g.r === 0 ? 'tout le 1er tour · premier match à ' + hFr(g.match) + ' ou à la rotation suivante' : 'match à ' + hFr(g.match) + ' · rotation ' + (g.r + 1)}</span>`}</div>`).join('')}</div>
+        <div class="cvg">${(a ? a.groupes : []).map(g => `<div class="cvg-b"><small>Rotation ${g.r + 1}</small><b>${hFr(g.match - avance * 60000)}</b><span class="ps-nb">convocation de ${g.nb} paire${g.nb > 1 ? 's' : ''}</span><span>${a.mode === 'unique' && g.r === 0 ? 'tout le 1er tour · premier match à ' + hFr(g.match) + ' ou à la rotation suivante' : 'match à ' + hFr(g.match)}</span></div>`).join('')}</div>
         <div class="alert info">${a && a.mode === 'unique' ? 'Toutes les paires du 1er tour sont convoquées au premier créneau : celles que le tirage placera en rotation suivante attendent sur place. Les paires sûres de commencer plus tard gardent leur heure.' : 'Dans chaque chapeau, le hasard répartit les paires entre ces horaires.'} Personne ne sait encore qui joue contre qui : les paires seront placées dans le tableau à l’étape 2, dans Tirage au sort. Vérifiez avant l’effectif, les terrains, le format et la durée prévue des matchs.</div>
         <div class="btns"><button class="accent big" id="cvGo">Valider l’effectif et tirer les horaires</button></div></div>`;
       $('#cvAv').onchange = e => { const v = +e.target.value; e.target.blur(); send('convoc/avance', { min: v }); };
@@ -1384,7 +1383,7 @@
         const det = $$('details', box).map(d => d.open);
         box.innerHTML = html();
         // toute fenêtre a son bouton « Fermer » de 44 px en haut à droite (DA sport) ; la fenêtre du score a déjà le sien
-        if (psSport && !box.querySelector('[data-close][aria-label]')) box.insertAdjacentHTML('afterbegin', `<button type="button" class="ps-ib ps-mclose" data-close aria-label="Fermer (Échap)">${PSI.x}</button>`);
+        if (!box.querySelector('[data-close][aria-label]')) box.insertAdjacentHTML('afterbegin', `<button type="button" class="ps-ib ps-mclose" data-close aria-label="Fermer (Échap)">${PSI.x}</button>`);
         $$('details', box).forEach((d, i) => { if (det[i] != null) d.open = det[i]; });
         box.dataset.ready = '1';
         $$('[data-close]', box).forEach(b => b.onclick = closeModal);
@@ -1461,7 +1460,6 @@
 
   (function psGroupes() {
     // DA sport (maquette du 10/12) : les informations du tournoi rangées en 4 sous-boîtes
-    if (document.documentElement.dataset.da !== 'sport') return;
     const f = $('#infosForm'); if (!f) return;
     const lab = k => { const i = $('[data-f="' + k + '"]', f); return i && i.closest('label'); };
     const G = [['Le tournoi', [['name', 'span2'], ['category', 'ps-t3'], ['gender', 'ps-t3'], ['age', 'ps-t3']]],
@@ -1851,7 +1849,7 @@
   function renderDirect() {
     if (!S.draw || !S.draw.built) { $('#liveList').innerHTML = psVide('Aucun match pour l’instant', 'Les matchs en cours et à venir apparaissent ici une fois le tirage fait.', 'Aller au tirage', 'tirage'); $('#allMatches').innerHTML = ''; $('#restTbl').innerHTML = ''; $('#dayChecks').innerHTML = ''; psDirect(null, null); return; }
     const tl = E.timeline(S, R), PS = E.pairsStatus(S, R, tl);
-    if (psSport) {
+    {
       const ms = S.matches.filter(m => !R[m.id].staticBye), nb = st => ms.filter(m => R[m.id].state === st).length;
       let k = $('#psDkpis'); if (!k) { k = document.createElement('div'); k.id = 'psDkpis'; k.className = 'ps-dkpis'; $('#liveList').before(k); }
       k.innerHTML = [[nb('live'), 'En cours'], [nb('ready'), 'Prêts'], [nb('waiting'), 'En attente'], [nb('done') + ' / ' + ms.length, 'Terminés']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('');

@@ -4,13 +4,9 @@
   const root = document.documentElement;
   const saved = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
   const system = () => (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-  /* direction artistique « sport » (10/12/2026) : active par défaut ; ?da=0 revient à l'ancien style, ?da=1 y revient (mémorisé).
+  /* direction artistique « sport » : toujours active dans les pages de pista.css depuis le 13/12/2026 (plus de retour à l'ancien style).
      La feuille est écrite juste après pista.css (ce script la suit dans chaque page). */
-  const da = (() => {
-    const q = location.search.match(/[?&]da=([01])/);
-    try { if (q) localStorage.setItem('pista-da', q[1]); return (q ? q[1] : localStorage.getItem('pista-da')) !== '0'; } catch (e) { return !q || q[1] === '1'; }
-  })();
-  if (da && document.querySelector('link[href^="/css/pista.css"]')) {
+  if (document.querySelector('link[href^="/css/pista.css"]')) {
     root.dataset.da = 'sport';
     document.write('<link rel="stylesheet" href="/css/pista-sport.css">');
   }

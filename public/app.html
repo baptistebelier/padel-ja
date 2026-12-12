@@ -68,10 +68,9 @@
     if (!cols.some(c => c[0] === psCol)) psCol = 'up';
     document.getElementById('psCols').innerHTML = cols.map(([k, l, a]) => `<button type="button" role="tab" data-c="${k}" aria-selected="${k === psCol}">${l} · ${a.length}</button>`).join('');
     const l = cols.find(c => c[0] === psCol)[2];
-    // jauge de remplissage (paires inscrites sur les places) : seulement dans la DA sport, avec un nombre de places connu
-    const sport = document.documentElement.dataset.da === 'sport';
+    // jauge de remplissage (paires inscrites sur les places) : seulement avec un nombre de places connu
     const jauge = t => {
-      if (!sport || t.kind === 'animation' || !t.maxPairs) return '';
+      if (t.kind === 'animation' || !t.maxPairs) return '';
       const pc = Math.min(100, Math.round((t.pairs || 0) / t.maxPairs * 100));
       return `<div class="ps-tgauge" aria-label="${t.pairs || 0} paires sur ${t.maxPairs} places"><span><b>${t.pairs || 0} / ${t.maxPairs} paires</b><em>${pc} %</em></span><i><s style="width:${pc}%"></s></i></div>`;
     };

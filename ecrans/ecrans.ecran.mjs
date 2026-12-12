@@ -2645,10 +2645,10 @@ test('JA : style du socle (ds.css + pista.css) sans erreur, sans débordement à
     }
   }
   assert.deepEqual(pb, []);
-  // ?ds=0 ne ramène plus l'ancien style : le socle reste, les anciennes feuilles ne se chargent plus
-  const back = await openPage(tel, JA + '/dashboard?ds=0');
+  // socle et DA sport toujours chargés (plus de retour à l'ancien style depuis le 13/12/2026)
+  const back = await openPage(tel, JA + '/dashboard');
   assert.ok(await back.page.evaluate(() => [...document.styleSheets].some(s => /\/club\/ds\.css/.test(s.href || ''))), 'le socle reste chargé');
-  assert.ok(!(await back.page.evaluate(() => [...document.styleSheets].some(s => /\/css\/(neo|street|shell)\.css/.test(s.href || '')))), 'les anciennes feuilles ne reviennent pas');
+  assert.ok(await back.page.evaluate(() => document.documentElement.dataset.da === 'sport' && [...document.styleSheets].some(s => /\/css\/pista-sport\.css/.test(s.href || ''))), 'la DA sport est active');
   assert.equal(await back.page.locator('.ps-bottom').count(), 1, 'barre du bas au téléphone');
   assert.deepEqual(back.errors, []);
   await desk.close(); await tel.close();

@@ -1659,16 +1659,8 @@ function coProfile() {
       ['jour', 'Jour', 'sun'],
       ['nuit', 'Nuit', 'moon'],
       ['systeme', 'Système', 'screen']
-    ])}${
-      document.documentElement.dataset.da === 'sport'
-        ? ''
-        : `<h3 class="coh3">Style de l'interface</h3>${seg('ustyle', S.ustyle || '', [
-            ['epure', 'Épuré'],
-            ['', 'Street dosé'],
-            ['street', 'Full street']
-          ])}`
-    }<h3 class="coh3">Fond de l'interface</h3><div class="motifs">${MOTIFS.map(([k, l]) => `<button data-a="motif" data-k="${k}" aria-pressed="${S.motif === k}"><i class="${k}"></i>${l}</button>`).join('')}</div>${
-      document.documentElement.dataset.da === 'sport' && window.dojoMotifOp
+    ])}<h3 class="coh3">Fond de l'interface</h3><div class="motifs">${MOTIFS.map(([k, l]) => `<button data-a="motif" data-k="${k}" aria-pressed="${S.motif === k}"><i class="${k}"></i>${l}</button>`).join('')}</div>${
+      window.dojoMotifOp
         ? (v =>
             `<div class="co-range"><div class="co-range-t"><label for="motifOp">Intensité du motif de fond</label><output id="motifOpVal" for="motifOp" aria-hidden="true">${v} %</output></div><input type="range" id="motifOp" min="0" max="100" step="5" value="${v}" style="--pct:${v}%" aria-label="Intensité du motif de fond" aria-valuetext="${v} %"></div>`)(
             window.dojoMotifOp()

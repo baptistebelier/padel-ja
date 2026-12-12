@@ -1,6 +1,6 @@
 /* ---------- Service worker de l'appli du club : hors connexion + notifications push ----------
    Changer VERSION à chaque mise en ligne : l'ancien cache est supprimé à l'activation. */
-const VERSION = '2026-12-11-revue-1';
+const VERSION = '2026-12-13-socle-0';
 /* /Dojo (coach.html) enregistre ce même fichier avec « ?app=coach » : sa page et ses fichiers à lui */
 const APP = new URL(location.href).searchParams.get('app') === 'coach' ? 'coach' : 'club';
 const SHELL = APP === 'coach' ? 'coach.html' : 'index.html';
@@ -12,9 +12,6 @@ try {
 /* Fichiers de l'appli mis en cache dès l'installation */
 const CORE = [
   'index.html',
-  'app.css',
-  'ram.css',
-  'buvette.css',
   'ds.css',
   'club.css',
   'dojo.css',
@@ -99,8 +96,6 @@ if (APP === 'coach')
             ? 'dojo-' + f
             : f.replace('buvette-detoure-', 'dojo-detoure-')
     ),
-    'coach/coach.css',
-    'coach/dojo.css',
     'coach/1-donnees.js',
     'coach/2-ecrans.js',
     'coach/3-actions.js',
