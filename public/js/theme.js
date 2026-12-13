@@ -9,7 +9,7 @@
   if (document.querySelector('link[href^="/css/pista.css"]')) {
     root.dataset.da = 'sport';
     root.dataset.app = 'pista';   // jetons du socle commun (club/ds.css, html[data-app="pista"])
-    document.write('<link rel="stylesheet" href="/css/pista-sport.css">');
+    document.write('<link rel="stylesheet" href="/club/composants.css"><link rel="stylesheet" href="/css/pista-sport.css">');   // composants communs (socle, lot 2), puis la DA
   }
   /* fonds jour et nuit : gris teinté du rouge du menu, calculés par /css/pista.css et /css/site.css (plus de nuit « bordeaux B » posée ici) */
   function apply(t) {

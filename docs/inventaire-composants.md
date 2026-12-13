@@ -4,6 +4,13 @@ Relevé du 12/12/2026, fait par script (extraction des classes dans toutes les f
 But : recenser tout ce qui compose l'interface avant de la rendre modulaire (un style, un seul endroit).
 Les chiffres sont des mesures, pas des estimations, sauf quand « ≈ » est écrit. Deux limites : les classes fabriquées par concaténation en JS (`'a-' + x`) ne sont pas vues, et deux autres agents modifient `pista-sport.css` et `dojo-sport.css` pendant ce relevé (les tailles peuvent bouger de quelques Ko).
 
+## Fait le 13/12/2026 : socle, lot 2 (composants communs 1 à 7)
+
+- Nouvelle feuille `club/composants.css`, chargée par les 3 applis après leurs feuilles et avant leur feuille de DA (/Pista : `theme.js` ; /Dojo : `coach.html` ; /Buvette : `index.html`, aucune règle ne la vise encore). Elle porte, sur les jetons de `ds.css`, un seul dessin pour : bouton (`r-btn` + `--sec`, `--danger`, `--sm`, `--full`, désactivé), bouton-icône (`r-ib`), carte et carte « à la une » (`r-card`, `r-card--une`), sous-boîte et moteur des boîtes (`r-box`, `data-niv*`), fenêtre, panneau du bas et volet (`r-sheet`), étiquette et compteur (`r-tag`, `r-count`), champ, liste déroulante, zone de texte (`r-input`, `r-select`, `r-textarea`). Les classes des applis (`.btn`, `.ib`, `.card`, `.sheet`, `.modal-box`…) y sont groupées à la même spécificité qu'avant.
+- Nouveaux jetons (`ds.css`, 1 bis) : `--c-btn-sec`, `--c-btn-edge-sec`, `--bw-fin`, `--c-card`, `--sh-card`, `--c-voile`, `--c-sheet-edge`, `--sh-sheet`, `--sh-panneau`, `--sh-volet`, `--c-field-edge`, `--bw-field`, `--c-focus`.
+- Règle de Baptiste du 13/12 : barres et menus de navigation (barre flottante, sous-menus, segments) et intercalaires + leur boîte sans aucun trait (`composants.css` section 0, `ds.css` 5.4).
+- Restent : 8 case, radio, interrupteur ; 9 segments ; 10 ligne de liste ; 11 chiffre clé ; 12 toast ; 13 état vide ; 14 alerte ; 15 avatar.
+
 ## Fait le 13/12/2026 : retrait des styles de secours et du code mort (rendu inchangé)
 
 Première étape avant le socle commun. Les sections 1 à 6 ci-dessous restent le relevé du 12/12 (avant ce nettoyage).

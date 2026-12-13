@@ -726,7 +726,7 @@ details.more .fld input, details.more .fld select { background: var(--c-surface)
 .av.sm.fr2 { --frc: var(--b-acier); }
 .cam svg { width: 17px; height: 17px; color: var(--c-text); }
 .btn.grow { white-space: nowrap; }
-:is(.card,.sheet) .btn:not(.ghost):not(.sec):not(.danger):not(.sm) { background: var(--c-accent); color: var(--c-on-accent); border: var(--bw) solid var(--c-ink); }
+:is(.card,.sheet) .btn:not(.ghost):not(.sec):not(.danger):not(.sm) { background: var(--c-accent); color: var(--c-on-accent); }
 .phero .av:not([style*="url("]) { background-color: var(--c-hero-sh); color: var(--c-dark); }
 .card>.chips { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; padding-right: 0; }
 .chip[aria-pressed="true"] { background: var(--accent-bg,var(--c-accent)); color: var(--c-on-accent); }

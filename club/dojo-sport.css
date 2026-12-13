@@ -19,10 +19,10 @@ html[data-da="sport"] {
   --sp-noir: #0B0B0B;
   --sp-second: var(--c-accent-2);
   --sp-second-pale: var(--c-accent-2-pale);
-  --sp-carte: color-mix(in srgb, var(--c-surface) 78%, transparent);
+  --sp-carte: var(--c-card);
   --sp-sous: var(--c-surface-2);
   --sp-trait: var(--c-off);
-  --sp-ombre: 0 12px 32px color-mix(in srgb, #000000 10%, transparent);
+  --sp-ombre: var(--sh-card);
   --f-sub: var(--f-label);
   --r: var(--rad);
   --rb: var(--rad-sm);
@@ -32,10 +32,6 @@ html[data-da="sport"] {
   --niv-a: var(--sp-carte);
   --niv-b: var(--sp-sous);
   --c-surface-sub: var(--sp-sous);
-}
-html[data-da="sport"][data-nuit="1"] {
-  --sp-carte: color-mix(in srgb, var(--c-surface) 82%, transparent);
-  --sp-ombre: 0 12px 32px color-mix(in srgb, #000000 40%, transparent);
 }
 html[data-da="sport"] body { font-family: "Work Sans", system-ui, sans-serif; }
 
@@ -154,63 +150,13 @@ html[data-da="sport"] .motifs i.rayures { background-image: repeating-linear-gra
 html[data-da="sport"] .motifs i.topo::before { content: ''; position: absolute; inset: -20px; background: var(--mc); -webkit-mask: var(--sp-topo) 40% 60% / 300px auto no-repeat; mask: var(--sp-topo) 40% 60% / 300px auto no-repeat; }
 
 /* ---------- 4. Cartes : translucides, trait fin, ombre douce ---------- */
-html[data-da="sport"] :is(.card, .u2c) {
-  background: var(--sp-carte);
-  border: 1px solid var(--sp-trait);
-  border-radius: var(--r);
-  box-shadow: var(--sp-ombre);
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
-}
-/* moteur des boîtes (empilement.js) : la DA sport remplace le contour noir par un trait fin */
-html[data-da="sport"] [data-niv="a"] { background-color: var(--sp-carte) !important; }
-html[data-da="sport"] [data-niv="b"] { background-color: var(--sp-sous) !important; }
-html[data-da="sport"] [data-niv-boite] { border: 1px solid var(--sp-trait) !important; border-radius: 16px; box-shadow: none !important; }
-html[data-da="sport"] [data-niv-socle] { background-color: var(--sp-carte) !important; border: 1px solid var(--sp-trait) !important; border-radius: 12px; }
-html[data-da="sport"] [data-niv-donnee] { border: 1px solid var(--sp-trait) !important; border-radius: 10px; }
-html[data-da="sport"] [data-niv-boite][data-niv-colle~="h"] { border-top-width: 0 !important; }
-html[data-da="sport"] [data-niv-boite][data-niv-colle~="b"] { border-bottom-width: 0 !important; }
-html[data-da="sport"] [data-niv-boite][data-niv-colle~="g"] { border-left-width: 0 !important; }
-html[data-da="sport"] [data-niv-boite][data-niv-colle~="d"] { border-right-width: 0 !important; }
+/* cartes, sous-boîtes et moteur des boîtes : club/composants.css (sections 3 et 4) */
 html[data-da="sport"] .item { border-bottom-color: var(--sp-trait); }
 
 /* ---------- 5. Boutons : contour noir partout, ombre dure sur les principaux ---------- */
-html[data-da="sport"] .btn {
-  border: 2px solid var(--sp-noir);
-  border-radius: var(--rb);
-  background: var(--sp-lime);
-  color: var(--sp-noir);
-  box-shadow: var(--sh);
-  font: 600 15px/1.15 "Work Sans", system-ui, sans-serif;
-  letter-spacing: 0;
-  text-transform: none;
-  min-height: 44px;
-}
-html[data-da="sport"] .btn svg { color: currentColor; }
-html[data-da="sport"] .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--sp-noir); opacity: 1; }
-/* secondaires : fond de la carte, contour noir, sans ombre */
-html[data-da="sport"] :is(.btn.ghost, .btn.on, .btn.sec, .btn.line) {
-  background: var(--c-surface);
-  color: var(--c-text);
-  box-shadow: none;
-}
-html[data-da="sport"] :is(.btn.ghost, .btn.on, .btn.sec, .btn.line):active { transform: none; }
-/* la nuit, les secondaires gardent un fond sombre et un contour clair qui se voit */
-html[data-da="sport"][data-nuit="1"] :is(.btn.ghost, .btn.on, .btn.sec, .btn.line) { background: var(--sp-sous); border-color: color-mix(in srgb, var(--c-text) 55%, transparent); }
-html[data-da="sport"] .btn.hot { background: var(--hot); color: #1A0509; }
-html[data-da="sport"] :is(.btn.ext, .btn[disabled]) { background: var(--sp-sous); color: var(--c-muted); box-shadow: none; border-color: var(--sp-trait); }
-html[data-da="sport"] .btn.sm { min-height: 36px; font-size: 14px; padding: 6px 12px; }
-/* boutons ronds à picto (cloche, fermer…) */
-html[data-da="sport"] .ib { border-radius: 12px; }
-html[data-da="sport"] .top .ib, html[data-da="sport"] .cobar-btn, html[data-da="sport"] .cobar-bell {
-  border: 2px solid var(--sp-noir);
-  background: var(--c-surface);
-  color: var(--c-text);
-  border-radius: 12px;
-  box-shadow: none;
-}
-html[data-da="sport"][data-nuit="1"] :is(.top .ib, .cobar-btn, .cobar-bell) { background: var(--sp-sous); border-color: color-mix(in srgb, var(--c-text) 55%, transparent); }
-html[data-da="sport"] .addfab { background: var(--sp-lime); color: var(--sp-noir); border: 2px solid var(--sp-noir); border-radius: 18px; box-shadow: var(--sh); }
+/* boutons : club/composants.css (section 1) */
+/* boutons à picto : club/composants.css (section 2) */
+html[data-da="sport"] .addfab { background: var(--sp-lime); color: var(--sp-noir); border: 2px solid var(--c-btn-edge); border-radius: 18px; box-shadow: var(--sh); }
 
 /* ---------- 6. Intercalaires et sélecteurs ---------- */
 html[data-da="sport"] .seg button, html[data-da="sport"] .chip {
@@ -223,28 +169,11 @@ html[data-da="sport"] .chip { border: 1px solid var(--sp-trait); background: var
 html[data-da="sport"] :is(.chip.on, .chip[aria-pressed="true"], .chip[aria-selected="true"]) { background: var(--sp-lime); color: var(--sp-noir); border: 2px solid var(--sp-noir); }
 
 /* ---------- 7. Champs ---------- */
-html[data-da="sport"] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea) {
-  border: 2px solid var(--sp-noir);
-  border-radius: 12px;
-  background: var(--c-field);
-}
-html[data-da="sport"][data-nuit="1"] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea) { border: 1px solid color-mix(in srgb, var(--c-text) 30%, transparent); }
-html[data-da="sport"] :is(input:not([type=checkbox]):not([type=radio]), select, textarea):focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--sp-second) 45%, transparent); border-color: var(--sp-second); }
-html[data-da="sport"] :is(.fld .chk input, .fld .radio input, input[type=checkbox], input[type=radio]) { accent-color: var(--sp-second); }
+/* champs, listes déroulantes, zones de texte : club/composants.css (section 7) */
 html[data-da="sport"] .fld .radio label { border-radius: 12px; }
 
 /* ---------- 8. Fenêtres : centrées sur grand écran, panneau qui monte du bas sur téléphone ---------- */
-html[data-da="sport"] .back { background: color-mix(in srgb, #000000 45%, transparent); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
-html[data-da="sport"] .sheet {
-  background: var(--c-surface);
-  border: 1px solid var(--sp-trait);
-  border-radius: 28px 28px 0 0;
-  box-shadow: 0 -12px 40px color-mix(in srgb, #000000 25%, transparent);
-}
-@media (min-width: 768px) {
-  html[data-da="sport"] .sheet { border-radius: 24px; border: 2px solid var(--sp-noir); box-shadow: 6px 6px 0 var(--sp-noir); }
-  html[data-da="sport"][data-nuit="1"] .sheet { border-color: color-mix(in srgb, var(--c-text) 30%, transparent); box-shadow: 0 24px 60px #000000; }
-}
+/* voile, panneau du bas, fenêtre centrée, volet : club/composants.css (section 5) */
 html[data-da="sport"] .sheet header .h3 { font-size: 24px; }
 html[data-da="sport"] .sheet .grab { background: color-mix(in srgb, var(--c-text) 25%, transparent); border-radius: 999px; }
 
@@ -397,7 +326,7 @@ html[data-da="sport"] .schf { border-color: var(--sp-trait); }
     background: var(--sp-carte);
     -webkit-backdrop-filter: blur(24px);
     backdrop-filter: blur(24px);
-    border: 1px solid var(--sp-trait);
+    border: 0;   /* navigation sans contour (club/composants.css, section 0) */
     border-radius: 24px;
     box-shadow: var(--sp-ombre);
     padding: 18px 10px;
@@ -503,7 +432,6 @@ html[data-da="sport"] #phone .cobento > :is(.cobmain, .cobside) > :is(.card, .u2
 }
 /* ailleurs : une boîte que le moteur avait collée à sa voisine ou au bord de sa boîte reprend tous ses traits,
    ses coins arrondis et un espace de 8 px du côté où elle était collée */
-html[data-da="sport"] [data-niv-boite][data-niv-colle] { border-width: 1px !important; border-radius: 16px !important; }
 html[data-da="sport"] #phone .cobento > :is(.cobmain, .cobside) > [data-niv-colle] { border-radius: var(--r) !important; }
 html[data-da="sport"] #phone :not(.cobmain, .cobside) > [data-niv-boite][data-niv-colle~="h"] { margin-top: 8px !important; }
 html[data-da="sport"] #phone :not(.cobmain, .cobside) > [data-niv-boite][data-niv-colle~="b"] { margin-bottom: 8px !important; }
@@ -539,8 +467,6 @@ html[data-da="sport"] #phone .card.colist { grid-template-columns: minmax(0, 1fr
    ========================================================================= */
 
 /* ---------- 20.1 Partout ---------- */
-/* boutons : rayon 12 */
-html[data-da="sport"] .btn { border-radius: 12px; }
 /* titres de carte : ni souligné, ni ombre, ni contour ; picto dans un petit carré */
 html[data-da="sport"] #main .cohd {
   border: 0 !important;
@@ -581,8 +507,7 @@ html[data-da="sport"] :is(#main, #subnav, .sheet) .cnt, html[data-da="sport"] .s
   box-sizing: border-box;
   border: 0 !important;
   border-radius: 999px !important;
-  background: var(--sp-second) !important;
-  color: #FFFFFF !important;
+  /* couleurs : club/composants.css (section 6) */
   font: 700 12px/1 "Work Sans", system-ui, sans-serif;
   box-shadow: none !important;
   position: static !important;
@@ -598,7 +523,7 @@ html[data-da="sport"] #subnav > .seg button .cnt { margin-left: auto !important;
   html[data-da="sport"] .phone.subfold { --sub: 52px; }
 }
 /* boutons à picto (.ib) sans ombre */
-html[data-da="sport"] #main .ib { box-shadow: none !important; }
+html[data-da="sport"] #main .ib { box-shadow: none; }
 /* sous-boîte : fond doux, trait fin, sans ombre */
 html[data-da="sport"] #main :is(.spbloc, .spsous) { background: var(--sp-sous) !important; border: 1px solid var(--sp-trait) !important; border-radius: 16px !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
@@ -658,7 +583,7 @@ html[data-da="sport"] .spnext .u2avs { margin: 0; gap: 0; }
 html[data-da="sport"] .spnext .u2avs .av { margin-right: -6px; box-shadow: 0 0 0 2px var(--sp-noir); }
 html[data-da="sport"] .spnext .u2avs .small { margin-left: 16px; color: #F3F3EE; }
 html[data-da="sport"] .spnext .ecacts { margin: 0; }
-html[data-da="sport"] .spnext .btn { box-shadow: none; border-color: var(--sp-noir); }
+html[data-da="sport"] .spnext .btn { box-shadow: none; border-color: var(--c-btn-edge); }
 html[data-da="sport"] .spnext .btn.ghost { background: #F3F3EE; color: var(--sp-noir); border-color: #F3F3EE; }
 /* ce mois-ci : grille 2 × 2 de sous-boîtes blanches */
 html[data-da="sport"] #main .u2mois { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -776,7 +701,7 @@ html[data-da="sport"] #main .tbaide { padding: 12px 16px; border-radius: 12px; b
 html[data-da="sport"] #main .tbcol { background: var(--sp-sous) !important; border: 1px solid var(--sp-trait) !important; border-radius: 16px; box-shadow: none !important; }
 html[data-da="sport"] #main .tbcolh { padding: 16px 16px 12px; }
 html[data-da="sport"] #main .tbcolh b { flex: none; font: 700 22px/1 var(--f-display); letter-spacing: 0; }
-html[data-da="sport"] #main .tbcolh .ib { margin-left: auto; width: 44px; height: 44px; border: 2px solid var(--sp-noir); border-radius: 12px; background: var(--c-surface); }
+html[data-da="sport"] #main .tbcolh .ib { margin-left: auto; width: 44px; height: 44px; }
 html[data-da="sport"] #main .tbn { min-width: 22px; height: 22px; display: inline-grid; place-items: center; padding: 0 6px; box-sizing: border-box; border: 0; border-radius: 999px; background: var(--sp-noir); color: #FFFFFF; }
 html[data-da="sport"][data-nuit="1"] #main .tbn { background: var(--sp-lime); color: var(--sp-noir); }
 html[data-da="sport"] #main .tbliste { padding: 4px 16px 8px; }
@@ -784,8 +709,7 @@ html[data-da="sport"] #main .tbvide { margin: 0; padding: 28px 12px; border: 1.5
 html[data-da="sport"] #main .tbcarte { border: 1px solid var(--sp-trait); border-radius: 12px; overflow: hidden; }
 html[data-da="sport"] #main .tbadd { gap: 10px; padding: 8px 16px 16px; }
 html[data-da="sport"] #main .tbadd input { min-height: 44px; }
-html[data-da="sport"] #main .tbadd .ib { width: 44px; height: 44px; flex: none; border: 2px solid var(--sp-noir); border-radius: 12px; background: var(--c-surface); }
-html[data-da="sport"][data-nuit="1"] #main :is(.tbadd, .tbcolh) .ib { border-color: color-mix(in srgb, var(--c-text) 55%, transparent); background: var(--sp-sous); }
+html[data-da="sport"] #main .tbadd .ib { width: 44px; height: 44px; flex: none; }
 html[data-da="sport"] #main .spfiltres .chips { -webkit-mask-image: none !important; mask-image: none !important; border: 2px solid var(--sp-noir) !important; overflow: visible; }
 html[data-da="sport"] #main .tbseg { border: 2px solid var(--sp-noir) !important; }
 html[data-da="sport"][data-nuit="1"] #main :is(.tbseg, .spfiltres .chips) { border-color: color-mix(in srgb, var(--c-text) 30%, transparent) !important; }
@@ -1138,8 +1062,6 @@ html[data-da="sport"] [data-onglet] svg { color: currentColor !important; opacit
 html[data-da="sport"] [data-onglet]:not([aria-selected="true"], .on, .cur) svg { opacity: .8 !important; }
 /* bouton icône d'action (nouveau message…) : toujours lime avec picto noir, même de nuit
    (la règle de nuit des boutons de l'en-tête le passait en gris foncé avec un picto noir) */
-html[data-da="sport"] .ib.acc, html[data-da="sport"][data-nuit="1"] .top .ib.acc { background: var(--sp-lime) !important; color: #0B0B0B !important; }
-html[data-da="sport"] .ib.acc svg { color: #0B0B0B !important; }
 /* curseur, la nuit : piste lisible sur le fond sombre (contour et partie vide clairs, la poignée garde son contour noir) */
 html[data-da="sport"][data-nuit="1"] .co-range input[type="range"]::-webkit-slider-runnable-track { border-color: color-mix(in srgb, var(--c-text) 55%, transparent); background: linear-gradient(90deg, var(--sp-lime) var(--pct), color-mix(in srgb, var(--c-text) 22%, transparent) var(--pct)); }
 html[data-da="sport"][data-nuit="1"] .co-range input[type="range"]::-moz-range-track { border-color: color-mix(in srgb, var(--c-text) 55%, transparent); background: color-mix(in srgb, var(--c-text) 22%, transparent); }
@@ -1162,8 +1084,7 @@ html[data-da="sport"]:root {
 
 /* ---------- 22.2 Fenêtres ---------- */
 /* bouton fermer : 44 px, contour noir, sans ombre */
-html[data-da="sport"] .sheet header .ib { width: 44px; height: 44px; border: 2px solid var(--sp-noir); border-radius: 12px; background: var(--c-surface); color: var(--c-text); box-shadow: none; }
-html[data-da="sport"][data-nuit="1"] .sheet header .ib { border-color: color-mix(in srgb, var(--c-text) 55%, transparent); background: var(--sp-sous); }
+html[data-da="sport"] .sheet header .ib { width: 44px; height: 44px; }
 html[data-da="sport"] .sheet header { padding: 16px 14px 8px 22px; gap: 12px; }
 html[data-da="sport"] .sheet .body { padding: 8px 22px 22px; }
 /* titres de section dans une fenêtre (« Aussi », « Groupes ») : violet, comme les surtitres des pages */
@@ -1183,16 +1104,6 @@ html[data-da="sport"] .sheet :is(.note, .card, .cinfo, .empty, .nv-row, .cotyp) 
   backdrop-filter: none;
 }
 html[data-da="sport"] .sheet .bub { box-shadow: none !important; }
-/* panneau latéral des notifications : même famille que les fenêtres, sans barre olive */
-@media (min-width: 768px) {
-  html[data-da="sport"] .back.side .sheet {
-    border: 2px solid var(--sp-noir);
-    border-right: 0;
-    border-radius: 24px 0 0 24px;
-    box-shadow: -12px 0 40px color-mix(in srgb, #000000 18%, transparent);
-  }
-  html[data-da="sport"][data-nuit="1"] .back.side .sheet { border-color: color-mix(in srgb, var(--c-text) 30%, transparent); box-shadow: -12px 0 40px #000000; }
-}
 /* notification non lue : violet pâle, « Nouveau » en violet (plus de rose) */
 html[data-da="sport"] .nrow { border-bottom-color: var(--sp-trait); border-radius: 12px; }
 html[data-da="sport"] .nrow.unread { background: var(--sp-second-pale); }
@@ -1210,14 +1121,11 @@ html[data-da="sport"] .sheet :is(.row, .ecacts, .cotools):has(> .btn + .btn) { g
 html[data-da="sport"] .sheet .row > .btn + .btn { margin-left: 0; }
 
 /* ---------- 22.3 Boutons ---------- */
-/* cibles de 44 px, même pour les petits boutons */
-html[data-da="sport"] .btn.sm, html[data-da="sport"] a.btn.sm { min-height: 44px; }
 /* boutons secondaires posés dans une carte (l'ancien style y met le fond de la page) : sans ombre */
 html[data-da="sport"] :where(.post, .card, .sheet, .note, .lis, .ptile, .res, .perf, .promo-w, .tcard, .poster, .u2c) .btn:where(.ghost, .sec, .line, .sm:not(.ac)) { box-shadow: none; }
 /* boutons à picto (retirer une date, monter, descendre, minuteur…) : 44 px, contour noir, sans ombre */
 html[data-da="sport"] :is(#main, .sheet) .ib:not(.acc) { box-shadow: none; }
-html[data-da="sport"] .sheet .body .ib:not(.acc) { min-width: 44px; min-height: 44px; border: 2px solid var(--sp-noir); border-radius: 12px; background: var(--c-surface); color: var(--c-text); }
-html[data-da="sport"][data-nuit="1"] .sheet .body .ib:not(.acc) { border-color: color-mix(in srgb, var(--c-text) 55%, transparent); background: var(--sp-sous); }
+html[data-da="sport"] .sheet .body .ib:not(.acc) { min-width: 44px; min-height: 44px; }
 html[data-da="sport"] .sheet .body :has(> .ib + .ib) { gap: 10px; }
 /* en-tête : 10 px entre les boutons (nouveau message, réglages de la discussion, cloche) */
 html[data-da="sport"] #top :is(.ib, .btn, .cotopclub) + :is(.ib, .btn, .cotopclub) { margin-left: 10px; }

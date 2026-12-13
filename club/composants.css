@@ -1,0 +1,191 @@
+/* =========================================================================
+   /RAM — composants communs aux trois applis (socle, lot 2 : 13/12/2026)
+   Un seul dessin par composant, branché sur les jetons de club/ds.css (--c-*, --rad*, --sh*, --bw, --f-*).
+   Aucune couleur ni aucun rayon écrits en dur : une appli ou un thème ne change que des jetons.
+
+   Chargement : après les feuilles de l'appli et AVANT sa feuille de DA (mêmes places que les règles qu'elle remplace) :
+   - /Pista : ds.css, pista.css, composants.css, pista-sport.css (écrites par public/js/theme.js) ;
+   - /Dojo  : ds.css, dojo.css, dojo-ui2.css, composants.css, dojo-sport.css (club/coach.html) ;
+   - /Buvette : ds.css, club.css, composants.css (club/index.html). /Buvette n'a pas encore la DA sport (lot 3) :
+     toutes les règles visent html[data-da="sport"] ou html[data-app="pista|dojo"], elle n'en reçoit aucune.
+
+   Noms : classes du socle (r-btn, r-ib, r-card…, section 6.2 de docs/inventaire-composants.md). Les classes
+   historiques des applis suivent la même règle par un sélecteur groupé, à la même spécificité qu'avant :
+   - /Pista : `button`, `.btn` = secondaire ; principal = `.btn.primary`, `.btn.accent`, `button.accent`, `.pt` ;
+   - /Dojo  : `.btn` = principal ; secondaire = `.btn.ghost`, `.btn.sec`, `.btn.line`, `.btn.on`.
+   ========================================================================= */
+
+/* ---------- 0. Navigation sans contour (Baptiste, 13/12) ----------
+   Barre flottante (menu latéral, barre du bas), sous-menu (r-sub, menu du tournoi de /Pista, #subnav) et segments :
+   aucun trait. On garde la pilule, l'ombre douce, le fond et le curseur rond de l'actif.
+   Les intercalaires et leur boîte, sans trait eux aussi : club/ds.css, section 5.4. */
+html:is([data-app="pista"], [data-app="dojo"]) :is(.rail, .r-rail, .ps-bottom, .r-sub, .ps-sub, .side, #tabs, .tabs, #subnav, #subnav > .seg, #main > .seg:not([data-onglets])),
+html:is([data-app="pista"], [data-app="dojo"]) :is(.seg, .r-tabs, .segt):not([data-onglets]) { border: 0; }
+
+/* ---------- 1. Bouton (r-btn) : principal, secondaire, danger, petit, pleine largeur, désactivé ----------
+   Contour --bw sur tous les boutons ; ombre dure (--sh) seulement sur le principal ; coins --rad-sm ;
+   texte du corps en gras 600, sans capitales forcées. */
+html[data-da="sport"] .r-btn,
+html[data-app="pista"] :is(button, .btn, a.btnlike),
+html[data-app="dojo"] .btn {
+  border-width: var(--bw);
+  border-style: solid;
+  border-color: var(--c-btn-edge-sec);
+  border-radius: var(--rad-sm);
+  box-shadow: none;
+  font-family: var(--f-body);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+html[data-app="dojo"] .btn { font-size: 15px; line-height: 1.15; min-height: 44px; }
+html[data-da="sport"] .r-btn svg, html[data-app="dojo"] .btn svg { color: currentColor; }
+/* dans une boîte, le secondaire de /Pista prend le fond de sous-boîte */
+html[data-app="pista"] :is(.card, .tcard, .kpi, .modal-box, .pmodal-box, .profile-box, .ucard, .nvdlg, .lcard, .scard, .tpl, .side-t, .sheet-box) :where(button, .btn, a.btnlike) { background: var(--c-surface-2); }
+/* principal : accent, texte sur accent, contour et ombre dure --c-btn-edge (contour = ombre) */
+html[data-da="sport"] .r-btn:not(.r-btn--sec, .r-btn--danger),
+html[data-app="pista"] :is(button.accent, .btn.primary, .btn.accent, .pt, .top-actions button.accent, :is(.card, .tcard, .modal-box, .pmodal-box, .nvdlg, .lcard, .hero-t) :is(button.accent, .btn.primary, .pt)),
+html[data-app="dojo"] .btn {
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  border-color: var(--c-btn-edge);
+  box-shadow: var(--sh);
+}
+/* /Pista : le principal posé sur la carte « à la une » garde un contour noir */
+html[data-app="pista"] .hero-t :is(button.accent, .btn.primary, .btn.accent, .pt) { border-color: var(--c-sh); }
+html[data-da="sport"] .r-btn:active:not(:disabled), html[data-app="dojo"] .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--c-btn-edge); opacity: 1; }
+/* secondaire : fond de carte, contour noir le jour (clair la nuit), sans ombre ; il ne s'enfonce pas */
+html[data-da="sport"] .r-btn--sec,
+html[data-app="dojo"] :is(.btn.ghost, .btn.on, .btn.sec, .btn.line) {
+  background: var(--c-btn-sec);
+  color: var(--c-text);
+  border-color: var(--c-btn-edge-sec);
+  box-shadow: none;
+}
+/* la nuit, le contour clair et le fond passent devant les règles de contexte (même poids qu'avant le socle) */
+html[data-app="pista"][data-mode="nuit"] :is(button, .btn, a.btnlike):not(.accent):not(.primary):not(.pt):not(.danger):not(.pinkb):not(.r-rail__it):not(.r-sub__it):not([data-onglet]) { border-color: var(--c-btn-edge-sec); }
+html[data-app="dojo"][data-mode="nuit"] :is(.btn.ghost, .btn.on, .btn.sec, .btn.line) { background: var(--c-btn-sec); border-color: var(--c-btn-edge-sec); }
+html[data-da="sport"] .r-btn--sec:active, html[data-app="dojo"] :is(.btn.ghost, .btn.on, .btn.sec, .btn.line):active { transform: none; }
+/* danger : couleur de danger de l'appli (orange brûlé /Pista, rouge /Dojo) */
+html[data-da="sport"] .r-btn--danger,
+html[data-app="pista"] :is(button.danger, .btn.danger):not(.ps-pop > *) { background: var(--c-danger); color: var(--c-on-danger); border-color: var(--c-sh); }
+/* /Dojo : « à risque » (couleur chaude du club) */
+html[data-app="dojo"] .btn.hot { background: var(--hot); color: var(--c-dark); border-color: var(--c-sh); }
+/* désactivé : fond de sous-boîte, texte atténué, trait discret, sans ombre */
+html[data-da="sport"] .r-btn:disabled,
+html[data-app="pista"] :is(button, .btn):disabled,
+html[data-app="dojo"] :is(.btn.ext, .btn[disabled]) {
+  background: var(--c-surface-2);
+  color: var(--c-muted);
+  border-color: var(--c-off);
+  box-shadow: none;
+}
+/* petit : 44 px de haut (cible tactile), coins --rad-sm ; sans ombre, sauf le principal de /Pista (ombre courte) */
+html[data-da="sport"] .r-btn--sm,
+html[data-app="pista"] :is(button.sm, .btn.sm, .pt.sm),
+html[data-app="dojo"] :is(.btn.sm, .btn.xs) { min-height: 44px; border-radius: var(--rad-sm); }
+html[data-da="sport"] .r-btn--sm, html[data-app="pista"] :is(button.sm, .btn.sm, .pt.sm) { box-shadow: none; }
+html[data-da="sport"] .r-btn--sm:not(.r-btn--sec, .r-btn--danger), html[data-app="pista"] :is(button.accent, .btn.primary, .pt).sm { box-shadow: var(--sh-sm); }
+html[data-app="dojo"] .btn.sm { font-size: 14px; padding: 6px 12px; }
+/* pleine largeur */
+html[data-da="sport"] .r-btn--full, html[data-app="dojo"] .btn.full { width: 100%; }
+
+/* ---------- 2. Bouton-icône (r-ib) : carré de 44 px, picto seul ----------
+   Même habit que le bouton secondaire (fond --c-btn-sec, contour --c-btn-edge-sec, sans ombre) ; variante accent.
+   /Pista : .ps-ib et .ab-btn sont des <button> et prennent la règle du bouton (section 1). */
+html[data-da="sport"] .r-ib, html[data-app="dojo"] .ib { border-radius: var(--rad-sm); }
+html[data-da="sport"] .r-ib,
+html[data-app="dojo"] .top .ib, html[data-app="dojo"] .cobar-btn, html[data-app="dojo"] .cobar-bell,
+html[data-app="dojo"] .sheet header .ib, html[data-app="dojo"] .sheet .body .ib:not(.acc),
+html[data-app="dojo"] #main .tbcolh .ib, html[data-app="dojo"] #main .tbadd .ib {
+  border: var(--bw) solid var(--c-btn-edge-sec);
+  background: var(--c-btn-sec);
+  color: var(--c-text);
+  box-shadow: none;
+}
+/* la nuit : même poids qu'avant le socle, pour passer devant les règles de contexte de dojo.css */
+html[data-app="dojo"][data-mode="nuit"] :is(.top .ib, .cobar-btn, .cobar-bell),
+html[data-app="dojo"][data-mode="nuit"] .sheet header .ib,
+html[data-app="dojo"][data-mode="nuit"] .sheet .body .ib:not(.acc),
+html[data-app="dojo"][data-mode="nuit"] #main :is(.tbadd, .tbcolh) .ib { background: var(--c-btn-sec); border-color: var(--c-btn-edge-sec); }
+/* accent (nouveau message…) : accent et picto foncé, de jour comme de nuit */
+html[data-da="sport"] .r-ib--accent, html[data-app="dojo"] .ib.acc, html[data-app="dojo"] :is(.top, .sheet header) .ib.acc { background: var(--c-accent); color: var(--c-on-accent); }
+html[data-da="sport"] .r-ib--accent svg, html[data-app="dojo"] .ib.acc svg { color: var(--c-on-accent); }
+
+/* ---------- 3. Carte (r-card) et carte « à la une » (r-card--une) ----------
+   Fond translucide --c-card flouté, trait fin --c-off, coins --rad, ombre douce --sh-card (une seule ombre par empilement). */
+html[data-da="sport"] .r-card,
+html[data-app="pista"] :is(.card, .tcard, .profile-box, .ucard, .nvdlg, .lcard, .scard, .kpi, .r-card, .dcard),
+html[data-app="dojo"] :is(.card, .u2c) {
+  background: var(--c-card);
+  border: var(--bw-fin) solid var(--c-off);
+  border-radius: var(--rad);
+  box-shadow: var(--sh-card);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+/* « à la une » (prochain match, tournoi en cours) : fond --c-hero, liseré --c-hero-sh */
+html[data-da="sport"] .r-card--une,
+html[data-app="pista"] :is(.hero-t, .r-hero) { background: var(--c-hero); color: var(--c-on-hero); border: 1.5px solid var(--c-hero-sh); border-radius: var(--rad); box-shadow: var(--sh-card); }
+
+/* ---------- 4. Sous-boîte (r-box) : une carte dans une carte, et les boîtes posées par club/empilement.js ----------
+   Fond d'une autre valeur (--c-surface-2), trait fin, coins de 16 px, sans ombre ni flou.
+   Les !important répondent à ceux que le moteur injecte (empilement.js) : ils ne servent pas contre une autre feuille. */
+html[data-da="sport"] .r-card .r-box,
+html[data-app="pista"] :is(.card, .tcard, .ucard, .lcard) :is(.card, .tcard, .kpi, .scard, .dcard, .lcard) {
+  background: var(--c-surface-2);
+  border-radius: 16px;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-da="sport"] [data-niv="a"] { background-color: var(--c-card) !important; }
+html[data-da="sport"] [data-niv="b"] { background-color: var(--c-surface-2) !important; }
+html[data-da="sport"] [data-niv-boite] { border: var(--bw-fin) solid var(--c-off) !important; border-radius: 16px; box-shadow: none !important; }
+html[data-da="sport"] [data-niv-socle] { background-color: var(--c-card) !important; border: var(--bw-fin) solid var(--c-off) !important; border-radius: var(--rad-sm); }
+html[data-da="sport"] [data-niv-donnee] { border: var(--bw-fin) solid var(--c-off) !important; border-radius: 10px; }
+html[data-da="sport"] [data-niv-boite][data-niv-colle] { border-width: var(--bw-fin) !important; border-radius: 16px !important; }
+
+/* ---------- 5. Fenêtre et panneau du bas (r-sheet) ----------
+   Voile sombre flouté ; sur téléphone, panneau qui monte du bas (coins hauts 28 px, trait fin, ombre vers le haut) ;
+   sur grand écran, fenêtre centrée (contour = ombre dure le jour, ombre douce profonde la nuit) ; volet latéral. */
+html[data-app="pista"] :is(.modal, .pmodal):not(.ps-side), html[data-app="dojo"] .back { background: var(--c-voile); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+html[data-da="sport"] .r-sheet, html[data-app="pista"] .sheet-box, html[data-app="dojo"] .sheet {
+  border: var(--bw-fin) solid var(--c-off);
+  border-radius: 28px 28px 0 0;
+  box-shadow: var(--sh-panneau);
+}
+html[data-da="sport"] .r-sheet, html[data-app="dojo"] .sheet { background: var(--c-surface); }
+html[data-app="pista"] :is(.modal-box, .pmodal-box) { border: var(--bw) solid var(--c-sheet-edge); border-radius: var(--rad); box-shadow: var(--sh-sheet); }
+@media (min-width: 768px) {
+  html[data-app="dojo"] .sheet { border: var(--bw) solid var(--c-sheet-edge); border-radius: var(--rad); box-shadow: var(--sh-sheet); }
+  html[data-app="dojo"] .back.side .sheet { border: var(--bw) solid var(--c-sheet-edge); border-right: 0; border-radius: var(--rad) 0 0 var(--rad); box-shadow: var(--sh-volet); }
+}
+html[data-app="pista"] .modal.ps-side .modal-box { border: var(--bw) solid var(--c-sheet-edge); border-right: 0; border-radius: var(--rad) 0 0 var(--rad); box-shadow: var(--sh-volet); }
+
+/* ---------- 6. Étiquette (r-tag), pastille et compteur (r-count) ----------
+   Étiquette : pilule sans ombre ; variante accent. Compteur : accent-2 de l'appli (pétrole, violet), texte sur accent-2.
+   Le !important du compteur passe devant les fonds que le moteur des boîtes (empilement.js) pose en !important. */
+html[data-da="sport"] .r-tag, html[data-app="pista"] :is(.tag, .chip, .pill) { border-radius: var(--rad-pill); box-shadow: none; }
+html[data-da="sport"] .r-tag--accent, html[data-app="pista"] :is(.tag.lime, .chip.lime, .ts) { background: var(--c-accent); color: var(--c-on-accent); }
+html[data-app="pista"] .tag.ghost { border-color: var(--c-off); }
+html:is([data-app="pista"], [data-app="dojo"]) :is(.r-count, #phone .cnt, .cnt) { background: var(--c-accent-2) !important; color: var(--c-on-accent-2) !important; }
+
+/* ---------- 7. Champ (r-field), liste déroulante (r-select) et zone de texte (r-textarea) ----------
+   Fond --c-field, contour --c-field-edge (noir 2 px le jour, trait clair 1 px la nuit), coins --rad-sm ;
+   focus : contour et anneau accent-2. */
+html[data-da="sport"] :is(.r-input, .r-select, .r-textarea),
+html[data-app="pista"] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), select, textarea, .r-input, .r-select, .r-textarea),
+html[data-app="dojo"] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea) {
+  border: var(--bw-field) solid var(--c-field-edge);
+  border-radius: var(--rad-sm);
+  background: var(--c-field);
+}
+/* la nuit : même poids qu'avant le socle, pour passer devant les règles de contexte */
+html[data-app="pista"][data-mode="nuit"] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), select, textarea, .r-input, .r-select, .r-textarea),
+html[data-app="dojo"][data-mode="nuit"] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea) { border: var(--bw-field) solid var(--c-field-edge); }
+html[data-da="sport"] :is(.r-input, .r-select, .r-textarea):focus-visible,
+html[data-app="pista"] :is(input, select, textarea, .r-select):focus-visible,
+html[data-app="dojo"] :is(input:not([type=checkbox]):not([type=radio]), select, textarea):focus { outline: 0; border-color: var(--c-accent-2); box-shadow: 0 0 0 3px var(--c-focus); }
+/* cases et boutons radio natifs : accent-2 (section 8 à venir : r-check, r-radio, r-switch) */
+html[data-app="pista"] :is(input[type=checkbox], input[type=radio]), html[data-app="dojo"] :is(.fld .chk input, .fld .radio input, input[type=checkbox], input[type=radio]) { accent-color: var(--c-accent-2); }
