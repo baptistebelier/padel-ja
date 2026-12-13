@@ -514,6 +514,13 @@
   }
   /* aligne le premier intercalaire sur le bord gauche de la boîte (--ong-dx, décalage de la barre),
      et note si les intercalaires remplissent toute la largeur de la boîte (data-ong-plein) */
+  /* bord gauche d'un élément dans la page, d'après la mise en page seule (ni translate ni animation), défilements déduits */
+  function gauche(el) {
+    let x = 0;
+    for (let e = el; e; e = e.offsetParent) x += e.offsetLeft + (e !== el ? e.clientLeft : 0);
+    for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) x -= e.scrollLeft;
+    return x;
+  }
   function colleBoite(b, onglets, vues) {
     const boite = boiteDessous(b);
     if (!boite) return;
@@ -523,13 +530,17 @@
     const f = getComputedStyle(boite).backgroundColor;
     if (rgbOk(f) && b.style.getPropertyValue('--ong-fond') !== f) b.style.setProperty('--ong-fond', f);
     if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
-    const rb = boite.getBoundingClientRect(),
-      r0 = onglets[0].getBoundingClientRect(),
+    /* positions de mise en page (offsetLeft), insensibles aux transformations : mesurées avec getBoundingClientRect pendant
+       le glissement d'entrée d'une page, la barre et sa boîte n'étaient pas au même point de leur animation et le premier
+       intercalaire restait décalé de 40 px (téléphone, 13/12/2026) */
+    const g0 = gauche(onglets[0]),
+      gb = gauche(boite),
       dx0 = parseFloat(b.style.getPropertyValue('--ong-dx')) || 0,
-      dx = Math.round((dx0 + rb.left - r0.left) * 100) / 100;
+      dx = Math.round((gb - g0) * 100) / 100;
     if (Math.abs(dx - dx0) > 0.05) b.style.setProperty('--ong-dx', dx + 'px');
-    const fin = onglets[onglets.length - 1].getBoundingClientRect().right + (dx - dx0),
-      plein = fin >= rb.right - 1;
+    const dern = onglets[onglets.length - 1],
+      fin = gauche(dern) + dern.offsetWidth + dx,
+      plein = fin >= gb + boite.offsetWidth - 1;
     if (plein !== boite.hasAttribute('data-ong-plein')) boite.toggleAttribute('data-ong-plein', plein);
   }
   function prepare() {

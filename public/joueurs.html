@@ -92,8 +92,27 @@
       <span class="ps-lbl">Historique</span>
       <div class="ps-hist">${h.map(x => `<div class="ps-hrow"><div><b>${esc(x.tournament)}</b><small>${x.date ? new Date(x.date).toLocaleDateString('fr-FR') + ' · ' : ''}${x.partner ? 'avec ' + esc(x.partner) : 'avec —'}${x.mine ? '' : ' · <em>autre club</em>'}</small></div><strong>${place(x)}</strong>${x.points == null ? '' : `<span class="r-pastille">${x.points} pts</span>`}</div>`).join('') || '<p class="muted small">Aucun tournoi clôturé.</p>'}</div>
       <div class="btns"><a class="btn" href="/app"><svg class="pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Inscrire à un tournoi</a></div>`;
-    if (matchMedia('(max-width: 1023px)').matches) $('#pfiche').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // téléphone (maquette « Joueurs · fiche joueur ouverte ») : la fiche s'ouvre en panneau du bas, avec « Fermer »
+    if (matchMedia('(max-width: 720px)').matches) {
+      const f = $('#pfiche');
+      f.insertAdjacentHTML('afterbegin', '<button type="button" class="r-ib ps-ffermer" data-fiche-close aria-label="Fermer la fiche"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>');
+      f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true'); f.setAttribute('aria-label', 'Fiche de ' + p.first + ' ' + p.last);
+      document.body.classList.add('ps-fiche-ouverte'); f.scrollTop = 0;
+      f.querySelector('[data-fiche-close]').focus({ preventScroll: true });
+    } else if (matchMedia('(max-width: 1023px)').matches) $('#pfiche').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+  // téléphone : fermer la fiche (bouton, touche Échap, toucher en dehors du panneau)
+  const fermerFiche = () => {
+    if (!document.body.classList.contains('ps-fiche-ouverte')) return;
+    document.body.classList.remove('ps-fiche-ouverte');
+    const f = $('#pfiche'); f.removeAttribute('role'); f.removeAttribute('aria-modal');
+    const b = cur && document.querySelector('[data-p="' + cur + '"]'); if (b) b.focus({ preventScroll: true });
+  };
+  document.addEventListener('click', e => {
+    if (!document.body.classList.contains('ps-fiche-ouverte')) return;
+    if (e.target.closest('[data-fiche-close]') || !e.target.closest('#pfiche')) { if (!e.target.closest('[data-p]')) fermerFiche(); }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') fermerFiche(); });
   // export du tableau des joueurs (fichier CSV lisible par un tableur)
   $('#pexport').onclick = () => {
     if (!players.length) return alert('Aucun joueur à exporter pour l’instant.');

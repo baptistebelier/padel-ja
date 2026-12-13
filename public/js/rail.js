@@ -106,23 +106,141 @@
     };
     if (window.Donnees) window.Donnees.suivre('/api/tournaments', { rendre: pointer }); else fetch('/api/tournaments').then(r => r.json()).then(pointer).catch(() => {});
   }
-  /* téléphone : barre du bas à 5 entrées (r-bottom), « Plus » ouvre le volet du menu */
-  const BOTTOM = ['dashboard', 'encours', 'tournois', 'calendrier'];
-  const PLUS_OF = new Set(['joueurs', 'equipes', 'stats', 'admin', 'profil']);
+  /* téléphone : barre du bas à 5 entrées (r-bottom) : Tableau, Tournois, Calendrier, Joueurs, « … » (maquette Figma
+     « Mobile · Pista · Compte », 13/12/2026). « … » ouvre le panneau du compte (En direct, Championnats, Statistiques,
+     Profil, mode nuit, déconnexion). Un tournoi ouvert (page « encours ») allume « Tournois ». */
+  const BOTTOM = ['dashboard', 'tournois', 'calendrier', 'joueurs'];
+  const PLUS_OF = new Set(['equipes', 'stats', 'admin', 'profil']);
+  const bottomOf = page => (page === 'encours' ? 'tournois' : page);
   function bottomBar(page) {
     if (document.querySelector('.ps-bottom')) return;
     const bar = document.createElement('nav');
     bar.className = 'r-bottom ps-bottom'; bar.setAttribute('aria-label', 'Navigation principale (téléphone)');
-    bar.innerHTML = ITEMS.filter(([k]) => BOTTOM.includes(k)).map(([k, href, label]) =>
-      { const nom = label === 'Dashboard' ? 'Accueil' : label; return `<a class="r-rail__it" href="${href}" data-r="${k}" title="${nom}" aria-label="${nom}"${page === k ? ' aria-current="page"' : ''}>${ICONS[k]}<span>${nom}</span></a>`; }).join('')
-      + `<button type="button" class="r-rail__it" data-drawer-open data-r="plus"${PLUS_OF.has(page) ? ' aria-current="page"' : ''} aria-label="Plus : joueurs, équipes, statistiques, profil" title="Plus"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Plus</span></button>`;
+    const cur = bottomOf(page);
+    bar.innerHTML = '<i class="ps-bcur" aria-hidden="true"></i>' + ITEMS.filter(([k]) => BOTTOM.includes(k)).map(([k, href, label, title]) =>
+      { const nom = k === 'dashboard' ? 'Tableau de bord' : k === 'tournois' ? 'Tournois' : title; return `<a class="r-rail__it" href="${href}" data-r="${k}" title="${nom}" aria-label="${nom}"${cur === k ? ' aria-current="page"' : ''}>${ICONS[k]}<span>${nom}</span></a>`; }).join('')
+      + `<button type="button" class="r-rail__it" data-plus-sheet data-r="plus"${PLUS_OF.has(page) ? ' aria-current="page"' : ''} aria-haspopup="dialog" aria-label="Plus : en direct, championnats, statistiques, profil" title="Plus"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Plus</span></button>`;
     document.body.appendChild(bar);
+    bottomCursor(bar);
   }
   function markCurrent(page) {
-    document.querySelectorAll('.rail a[data-r], .ps-bottom [data-r]').forEach(a => {
-      const on = a.dataset.r === page || (a.dataset.r === 'plus' && PLUS_OF.has(page));
+    const cur = bottomOf(page);
+    document.querySelectorAll('.rail a[data-r]').forEach(a => { if (a.dataset.r === page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.querySelectorAll('.ps-bottom [data-r]').forEach(a => {
+      const on = a.dataset.r === cur || (a.dataset.r === 'plus' && PLUS_OF.has(page));
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+    const bar = document.querySelector('.ps-bottom'); if (bar && bar._place) bar._place();
+  }
+
+  /* téléphone : curseur rond de la barre du bas. Il se pose sous l'entrée active ; on peut le faire glisser au doigt :
+     il vient sous le doigt, le suit dans les limites de la barre, l'entrée survolée s'allume, et au lâcher il
+     s'aimante sur l'entrée la plus proche, qui s'ouvre. Un simple toucher marche toujours (clic natif). */
+  function bottomCursor(bar) {
+    const ind = bar.querySelector('.ps-bcur');
+    const mobile = () => matchMedia('(max-width: 720px)').matches;
+    const items = () => [...bar.querySelectorAll('.r-rail__it')];
+    const centre = el => el.offsetLeft + el.offsetWidth / 2;
+    const poser = (x, actif) => { ind.style.transform = `translateX(${Math.round(x - ind.offsetWidth / 2)}px)`; ind.classList.toggle('on', !!actif); };
+    const place = () => {
+      if (!mobile() || drag) return;
+      const a = items().find(b => b.getAttribute('aria-current') === 'page');
+      if (!a) { ind.classList.remove('on'); return; }
+      poser(centre(a), true);
+    };
+    // panneau « … » ouvert : le curseur va sur « … » ; fermé : il revient sur la page active
+    bar._sur = el => { poser(centre(el), true); items().forEach(b => b.classList.toggle('ps-survol', b === el)); bar.classList.add('ps-ouvert'); };
+    bar._place = () => { bar.classList.remove('ps-ouvert'); items().forEach(b => b.classList.remove('ps-survol')); place(); };
+    let drag = false, depart = 0, bouge = false, proche = null, ignorer = 0;
+    // le curseur reste dans la barre, à la même marge des bouts que l'entrée du bout
+    const borne = x => { const l = items(); return Math.max(centre(l[0]), Math.min(centre(l[l.length - 1]), x)); };
+    const xDans = cx => cx - bar.getBoundingClientRect().left;
+    const plusProche = x => items().reduce((m, b) => (Math.abs(centre(b) - x) < Math.abs(centre(m) - x) ? b : m));
+    const survol = x => {
+      const b = plusProche(x);
+      if (b !== proche) { if (proche) proche.classList.remove('ps-survol'); proche = b; b.classList.add('ps-survol'); if (bouge && navigator.vibrate) try { navigator.vibrate(8); } catch (e) {} }
+    };
+    bar.addEventListener('pointerdown', e => {
+      if (!mobile() || e.button > 0) return;
+      drag = true; bouge = false; depart = e.clientX; proche = null;
+      try { bar.setPointerCapture(e.pointerId); } catch (err) {}
+      bar.classList.add('ps-drag');
+    });
+    bar.addEventListener('pointermove', e => {
+      if (!drag) return;
+      if (!bouge && Math.abs(e.clientX - depart) < 6) return;
+      bouge = true;
+      const x = borne(xDans(e.clientX)); poser(x, true); survol(x);
+    });
+    const fin = (e, ouvrir) => {
+      if (!drag) return;
+      drag = false; bar.classList.remove('ps-drag');
+      items().forEach(b => b.classList.remove('ps-survol'));
+      if (!bouge || !ouvrir) { proche = null; return place(); }   // simple toucher : le clic natif ouvre l'entrée
+      const b = plusProche(borne(xDans(e.clientX))); proche = null;
+      poser(centre(b), true);
+      ignorer = Date.now() + 500;   // le clic natif qui suit le glissement ne compte pas
+      b.click();
+    };
+    // à la souris, le navigateur « tirait » le lien (glisser-déposer natif) et annulait le geste
+    bar.addEventListener('dragstart', e => e.preventDefault());
+    bar.addEventListener('pointerup', e => fin(e, true));
+    bar.addEventListener('pointercancel', e => fin(e, false));
+    bar.addEventListener('click', e => { if (Date.now() < ignorer && e.isTrusted) { e.preventDefault(); e.stopPropagation(); } }, true);
+    addEventListener('resize', place);
+    requestAnimationFrame(place);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+  }
+
+  /* téléphone : panneau du compte ouvert par « … » de la barre du bas (maquette « Menu du compte ») */
+  const SHEET_IC = {
+    close: I('<path d="M6 6l12 12M18 6L6 18"/>'),
+    ext: I('<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>'),
+    chev: I('<path d="M9 6l6 6-6 6"/>'),
+    profil: I('<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/>')
+  };
+  function plusSheet() {
+    let wrap = null, me = null;
+    const lire = () => (window.Donnees ? window.Donnees.lire('/api/me') : fetch('/api/me').then(r => r.json())).then(d => { me = d.user || null; return me; }).catch(() => null);
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const ini = u => (u ? (((u.first || '').trim()[0] || '') + ((u.last || '').trim()[0] || '')) || (u.guest ? 'D' : (u.email || 'JA').slice(0, 2)) : 'JA').toUpperCase();
+    function draw(page) {
+      const u = me, nuit = document.documentElement.dataset.mode === 'nuit';
+      const tuile = (k, href, titre, sous) => `<a class="ps-ptile" href="${href}" data-r="${k}"${page === k ? ' aria-current="page"' : ''}><span class="ps-ptile__ic">${ICONS[k] || SHEET_IC.profil}</span><b>${titre}</b><small>${sous}</small></a>`;
+      wrap.querySelector('.r-sheet').innerHTML = `<i class="grab" aria-hidden="true"></i>
+        <div class="ps-phead"><i class="avatar ps-pav">${esc(ini(u))}</i><span class="ps-phead__t"><b>${esc(u && !u.guest ? (u.name || 'Mon compte') : 'Visiteur (démo)')}</b><small>${esc(u && !u.guest ? (u.email || 'Juge-arbitre') : 'Compte démo · effacé dans 24 h')}</small></span>
+          <button type="button" class="r-ib ps-pclose" data-plus-close aria-label="Fermer">${SHEET_IC.close}</button></div>
+        <div class="ps-ptiles">${tuile('encours', '/en-cours', 'En direct', 'Tournoi en cours')}${tuile('equipes', '/championnats', 'Championnats', 'Équipes du club')}${tuile('stats', '/statistiques', 'Statistiques', 'Votre saison')}${tuile('profil', '/profil', 'Profil', 'Compte et apparence')}${u && u.admin ? tuile('admin', '/admin', 'Administration', 'Comptes et accès') : ''}</div>
+        <div class="ps-plist">
+          <button type="button" class="ps-pline" data-plus-nuit role="switch" aria-checked="${nuit}"><span class="ps-pline__ic">${ICONS.moon}</span><b>Mode nuit</b><i class="r-switch" aria-hidden="true"></i></button>
+          ${u && u.guest ? `<a class="ps-pline" href="/inscription"><span class="ps-pline__ic">${SHEET_IC.ext}</span><b>Créer mon compte gratuitement</b>${SHEET_IC.chev}</a>` : ''}
+          <a class="ps-pline" href="/deconnexion"><span class="ps-pline__ic">${ICONS.logout}</span><b>Se déconnecter</b>${SHEET_IC.chev}</a>
+        </div>`;
+    }
+    const close = () => { if (!wrap || wrap.hidden) return; wrap.hidden = true; document.body.classList.remove('ps-sheet-open'); const b = document.querySelector('.ps-bottom [data-plus-sheet]'); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); } const bar = document.querySelector('.ps-bottom'); if (bar && bar._place) bar._place(); };
+    const open = () => {
+      if (!wrap || !wrap.isConnected) {
+        wrap = document.createElement('div'); wrap.className = 'ps-plus'; wrap.hidden = true;
+        wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', 'Menu du compte');
+        wrap.innerHTML = '<div class="r-sheet"></div>';
+        document.body.appendChild(wrap);
+        wrap.addEventListener('click', e => {
+          if (e.target === wrap || e.target.closest('[data-plus-close]')) return close();
+          const n = e.target.closest('[data-plus-nuit]');
+          if (n) { e.preventDefault(); if (window.UITheme) window.UITheme.toggle(); n.setAttribute('aria-checked', String(document.documentElement.dataset.mode === 'nuit')); return; }
+          if (e.target.closest('a[href]')) setTimeout(close, 0);
+        });
+      }
+      draw(document.body.dataset.page || '');
+      wrap.hidden = false; document.body.classList.add('ps-sheet-open');
+      const b = document.querySelector('.ps-bottom [data-plus-sheet]'); if (b) { b.setAttribute('aria-expanded', 'true'); const bar = b.closest('.ps-bottom'); if (bar && bar._sur) bar._sur(b); }
+      const x = wrap.querySelector('[data-plus-close]'); if (x) x.focus({ preventScroll: true });
+      if (!me) lire().then(u => { if (u && !wrap.hidden) draw(document.body.dataset.page || ''); });
+    };
+    document.addEventListener('click', e => { if (e.target.closest('[data-plus-sheet]')) { e.preventDefault(); open(); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    // la navigation sans rechargement garde le panneau : on le referme en changeant de page
+    addEventListener('popstate', close);
   }
   /* bandeau d'accès : discret pendant l'essai, bien visible quand le compte est en lecture seule */
   function accessBar(a) {
@@ -387,6 +505,6 @@
       source: t => (t.length < 2 ? [] : fetch('/api/players?q=' + encodeURIComponent(t)).then(r => r.json()).then(d => (d.players || []).map(p => ({ id: 'p:' + p.id, v: [p.first, p.last].filter(Boolean).join(' '), l: [p.club, p.rank, p.licence ? 'lic. ' + p.licence : ''].filter(Boolean).join(' · '), d: p, pp: 1, ph: p.photo, ml: p.mail }))))
     });
   }
-  const start = () => { build(); suggestions(); clubList(); jaList(); navCursor(); softNav(); sideOut(); };
+  const start = () => { build(); plusSheet(); suggestions(); clubList(); jaList(); navCursor(); softNav(); sideOut(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

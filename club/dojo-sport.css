@@ -1236,3 +1236,211 @@ html[data-da="sport"][data-nuit="1"] #main .tbvide { background: var(--c-bg) !im
 html[data-da="sport"][data-nuit="1"] #main .rtsb { background: var(--c-surface); }
 /* Réglages : séparateurs entre les parties d'une même boîte au trait fin (l'ancien filet noir de 2 px gagnait en force) */
 html[data-da="sport"][data-ui="2"]:root #main .u2mebox > :is(.copc, .card:not(.cohero)) { border-bottom: 1px solid var(--sp-trait) !important; }
+
+/* ---------- 23. Glissement d'une page (téléphone et iPad en portrait) ----------
+   Chaque bloc de la page glissait de 100 % de SA largeur, par la propriété translate : la barre d'intercalaires et sa boîte
+   n'avançaient pas au même pas, et l'animation écrasait le décalage --ong-dx (intercalaires « au mauvais endroit puis
+   replacés », retour de Baptiste du 13/12). Désormais tout glisse d'une même distance (la largeur de l'écran), par transform,
+   et les intercalaires glissent avec leur boîte. */
+@media (max-width: 1023px) {
+  html[data-da="sport"] #main.pg-r > *, html[data-da="sport"] #main.sg-r > :is(:not(.seg), [data-onglets]) { animation: spSlR .26s cubic-bezier(.2, .8, .2, 1); }
+  html[data-da="sport"] #main.pg-l > *, html[data-da="sport"] #main.sg-l > :is(:not(.seg), [data-onglets]) { animation: spSlL .26s cubic-bezier(.2, .8, .2, 1); }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+  html[data-da="sport"] #main:is(.pg-r, .pg-l, .sg-r, .sg-l) > * { animation: none; }
+}
+@keyframes spSlR { from { transform: translateX(100vw); } }
+@keyframes spSlL { from { transform: translateX(-100vw); } }
+
+/* ---------- 24. Téléphone (moins de 768 px) : maquettes « Mobile · Dojo » et règles du 13/12 ----------
+   Rien ici ne s'applique à 768 px et plus (ordinateur et iPad inchangés). */
+@media (max-width: 767px) {
+  /* le cadre ne défile jamais en largeur : le motif du fond le dépasse, et un clic ou un focus pendant l'ouverture d'une
+     fenêtre pouvait le décaler de 20 px (overflow: hidden reste défilable par programme, clip non) */
+  html[data-da="sport"] #phone { overflow: clip; }
+  /* barre du bas flottante : hauteur = curseur + 2 marges, bouts en demi-cercle qui épousent le curseur rond,
+     même marge en haut, en bas et aux deux bouts (premier et dernier onglet) */
+  html[data-da="sport"] {
+    --nav-cur: 52px;
+    --nav-gap: 8px;
+    --nav-h: calc(var(--nav-cur) + 2 * var(--nav-gap));
+    --nav-bas: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  html[data-da="sport"] #phone .tabs, html[data-da="sport"]:root[style*='color-scheme: light'] #phone .tabs {
+    left: 10px;
+    right: 10px;
+    bottom: var(--nav-bas);
+    height: var(--nav-h);
+    padding: var(--nav-gap);
+    gap: 0;
+    justify-content: space-between;
+    align-items: center;
+    border: 0;
+    border-radius: calc(var(--nav-h) / 2);
+    touch-action: none;
+  }
+  html[data-da="sport"] #phone .tabs > button {
+    flex: 0 0 var(--nav-cur);
+    width: var(--nav-cur);
+    height: var(--nav-cur);
+    min-height: var(--nav-cur);
+    border-radius: 50%;
+  }
+  /* le curseur rond : il glisse d'un onglet à l'autre (app/8-demarrage.js) ; l'onglet actif n'a plus de fond à lui */
+  html[data-da="sport"] #phone .tabs .pill {
+    display: block;
+    top: var(--nav-gap);
+    bottom: auto;
+    height: var(--nav-cur);
+    border: 0;
+    border-radius: 50%;
+    box-shadow: none;
+    background: var(--menu-act);
+  }
+  html[data-da="sport"] #phone .tabs > button[aria-current="page"], html[data-da="sport"] #phone .tabs > button[aria-current="page"]:hover, html[data-da="sport"] #phone .tabs > button:hover { background: transparent; }
+  /* pendant le glissé : le picto sous le curseur prend la couleur du curseur, l'ancien actif redevient normal */
+  html[data-da="sport"] #phone .tabs.drag > button[aria-current="page"]:not(.hov) svg { color: var(--sp-nav-icone); stroke-width: 1.8; }
+  html[data-da="sport"] #phone .tabs > button.hov svg { color: var(--on-menu-act); stroke-width: 2.6; }
+  /* Groupes passe dans « Plus » */
+  html[data-da="sport"][data-ui]:root #phone .tabs > button:is([data-t="clubs"], [data-t="dash"], [data-t="tableau"], [data-t="asuivi"], [data-t="me"]) { display: none; }
+  /* (les pages hors menu, retirées après coup par coach/8-ui2.js, sont masquées dès l'affichage : le curseur se place sans décalage) */
+  html[data-da="sport"] #phone .tabs .cnt { top: 2px; left: calc(50% + 8px); }
+  /* place sous le contenu : la barre, sa marge du bas (zone sûre comprise) et un peu d'air */
+  html[data-da="sport"] #main, html[data-da="sport"] .phone.withfoot #main { padding-bottom: calc(var(--nav-h) + var(--nav-bas) + 20px); }
+  html[data-da="sport"] .phone.notabs #main { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+
+  /* Aujourd'hui (maquette) : plus de grand panneau ; chaque bloc (Prochaine séance, À faire, Cette semaine, Ce mois-ci) est
+     une carte principale, avec la seule ombre ; ses lignes deviennent des sous-boîtes au fond d'une autre valeur */
+  html[data-da="sport"] #phone #main .cobento.sppanneau { background: transparent; border: 0; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0; gap: 16px; }
+  html[data-da="sport"] #phone #main .cobento.sppanneau > :is(.cobmain, .cobside) { gap: 16px; }
+  html[data-da="sport"] #phone #main .cobento.sppanneau > :is(.cobmain, .cobside) > :is(.card, .u2c):not(.spnext) { background: var(--c-card) !important; box-shadow: var(--sh-card) !important; border: 0 !important; border-radius: var(--rad-box) !important; padding: 16px; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+  html[data-da="sport"] #main .sppanneau :is(.u2sem, .spafaire) > .item { background: var(--c-surface-2); }
+
+  /* sélecteur de vue du tableau de bord (Aujourd'hui / Statistiques / Tableau) : segments du socle, pleine largeur */
+  html[data-da="sport"] #main > .telvue { display: flex; margin: 4px 10px 12px; }
+  html[data-da="sport"] #main > .telvue > button { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 44px; padding: 0 6px; font: 600 13px/1.2 var(--f-body); }
+  html[data-da="sport"] #main > .telvue > button svg { width: 18px; height: 18px; flex: none; color: currentColor; }
+  html[data-da="sport"] #main > .telvue > button .lb { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* fiches en une page : sommaire collant en puces (navigation : sans contour), rubriques titrées */
+  html[data-da="sport"] #main .telsom {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 8px;
+    border: 0;
+    border-radius: var(--rad-pill);
+    background: var(--c-card);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    box-shadow: var(--sh-card);
+  }
+  html[data-da="sport"] #main .telsom::-webkit-scrollbar { display: none; }
+  html[data-da="sport"] #main .telsom > .chip {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--rad-pill);
+    background: var(--c-surface-2);
+    color: var(--c-text);
+    box-shadow: none;
+    font: 600 14px/1.1 var(--f-body);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  html[data-da="sport"] #main .telsom > .chip svg { width: 18px; height: 18px; color: currentColor; }
+  html[data-da="sport"] #main .telsom > .chip[aria-current="true"] { background: var(--c-accent); color: var(--c-on-accent); }
+  html[data-da="sport"] #main .telpart { scroll-margin-top: 76px; display: flex; flex-direction: column; gap: 12px; }
+  html[data-da="sport"] #main .telh { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; display: flex; align-items: center; gap: 10px; margin: 10px 2px 0; font: 700 26px/1.1 var(--f-display); color: var(--c-text); }
+  html[data-da="sport"] #main .telh svg { box-sizing: content-box; width: 20px; height: 20px; padding: 7px; border-radius: var(--rad-in); color: var(--c-accent-2); background: color-mix(in srgb, var(--c-accent-2) 14%, transparent); }
+  /* la boîte d'une rubrique : les coins de carte (plus d'intercalaires collés au-dessus) */
+  html[data-da="sport"] #main .telfiche .u2fb { border-radius: var(--rad-box) !important; margin: 0 !important; }
+
+  /* Planning, vue Semaine : bande de jours (sous-boîte de la carte de la semaine) et agenda jour par jour */
+  html[data-da="sport"] #main .telagenda { display: flex; flex-direction: column; gap: 14px; }
+  html[data-da="sport"] #main .teljbs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 6px; border-radius: var(--rad-box); background: var(--c-card); box-shadow: var(--sh-card); }
+  html[data-da="sport"] #main .teljb { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; padding: 6px 0; border: 0; border-radius: var(--rad-in); background: transparent; color: var(--c-text); box-shadow: none; }
+  html[data-da="sport"] #main .teljb span { font: 600 12px/1 var(--f-body); color: var(--c-muted); }
+  html[data-da="sport"] #main .teljb b { font: 700 22px/1 var(--f-display); }
+  html[data-da="sport"] #main .teljb i { width: 6px; height: 6px; border-radius: 50%; background: transparent; }
+  html[data-da="sport"] #main .teljb i.on { background: var(--c-accent-2); }
+  html[data-da="sport"] #main .teljb.today { background: var(--c-accent); color: var(--c-on-accent); box-shadow: inset 0 0 0 1.5px var(--c-sh); }
+  html[data-da="sport"] #main .teljb.today span { color: inherit; }
+  html[data-da="sport"] #main .teljb.today i.on { background: var(--c-on-accent); }
+  html[data-da="sport"] #main .teljour { scroll-margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  html[data-da="sport"] #main .teljt { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; display: flex; align-items: center; gap: 8px; margin: 4px 2px 0; font: 700 22px/1.1 var(--f-display); color: var(--c-text); }
+  html[data-da="sport"] #main .telrien { margin: 0 2px; }
+  html[data-da="sport"] #main .telses { display: flex !important; flex-direction: row !important; align-items: stretch; gap: 12px; width: 100%; padding: 14px; text-align: left; border: 0; border-radius: var(--rad-box); background: var(--c-card); box-shadow: var(--sh-card); color: var(--c-text); }
+  html[data-da="sport"] #main .telses.cx { opacity: .7; }
+  html[data-da="sport"] #main .telsh { flex: none; display: flex; flex-direction: column; gap: 2px; min-width: 58px; padding-right: 12px; border-right: 3px solid var(--c-accent-2); }
+  html[data-da="sport"] #main .telsh b { font: 700 22px/1 var(--f-display); }
+  html[data-da="sport"] #main .telsh span { font: 600 13px/1.2 var(--f-body); color: var(--c-muted); }
+  html[data-da="sport"] #main .telsb { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  html[data-da="sport"] #main .telsb .nm { font-weight: 700; }
+  html[data-da="sport"] #main .telsl { display: inline-flex; align-items: center; gap: 4px; }
+  html[data-da="sport"] #main .telsl svg { width: 14px; height: 14px; flex: none; }
+  html[data-da="sport"] #main .telsav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  html[data-da="sport"] #main .telsav .av { margin: 0; width: 32px; height: 32px; font-size: 12px; }
+  html[data-da="sport"] #main .telsav .muted { margin-left: 4px; }
+  html[data-da="sport"] #main .telsc { flex: none; align-self: center; display: grid; }
+  html[data-da="sport"] #main .telsc svg { width: 18px; height: 18px; transform: scaleX(-1); }
+
+  /* « Plus » et « Nouveau » : des tuiles sur deux colonnes (sous-boîtes : trait fin, fond d'une autre valeur que la fenêtre) */
+  html[data-da="sport"] .sheet .telsous { margin: -6px 0 12px; }
+  html[data-da="sport"] .sheet .teltuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  html[data-da="sport"] .sheet :is(.teltuile, .menu.u2new > button) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 6px;
+    min-height: 116px;
+    padding: 14px;
+    text-align: left;
+    border: var(--bw-fin) solid var(--sp-trait);
+    border-radius: var(--rad-box);
+    background: var(--c-surface-2);
+    color: var(--c-text);
+    box-shadow: none;
+  }
+  html[data-da="sport"] .sheet .teltuile b { font: 700 20px/1.1 var(--f-display); }
+  html[data-da="sport"] .sheet .teltic, html[data-da="sport"] .sheet .menu.u2new > button > svg {
+    box-sizing: content-box;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    padding: 7px;
+    border: var(--bw) solid var(--c-sh);
+    border-radius: var(--rad-in);
+    background: var(--c-accent);
+    color: var(--c-on-accent);
+  }
+  html[data-da="sport"] .sheet .teltic svg { width: 20px; height: 20px; color: currentColor; }
+  html[data-da="sport"] .sheet .menu.u2new { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border: 0; }
+  html[data-da="sport"] .sheet .menu.u2new > button .grow { display: flex; flex-direction: column; gap: 4px; }
+  html[data-da="sport"] .sheet .menu.u2new > button .grow > b { font: 700 19px/1.1 var(--f-display); }
+  html[data-da="sport"] .sheet .menu.u2new > button br { display: none; }
+  html[data-da="sport"] .sheet .menu.u2new > button .grow > .muted { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  /* Réglages, dans « Plus » : le chevron montre la droite */
+  html[data-da="sport"] .sheet .telplus .menu button > svg:last-child { transform: scaleX(-1); }
+  /* le premier choix (Cours individuel) : l'action principale, néo-brutaliste (contour et ombre dure du même jeton) */
+  html[data-da="sport"] .sheet .menu.u2new > button:first-child { background: var(--c-accent); color: var(--c-on-accent); border: var(--bw) solid var(--c-btn-edge); box-shadow: var(--sh); }
+  html[data-da="sport"] .sheet .menu.u2new > button:first-child .muted { color: inherit; opacity: .8; }
+  html[data-da="sport"] .sheet .menu.u2new > button:first-child > svg { background: var(--c-surface); color: var(--c-text); }
+}
+@media (max-width: 380px) {
+  /* 360 px : les trois vues tiennent sur une ligne, sans leurs pictos */
+  html[data-da="sport"] #main > .telvue > button svg { display: none; }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  html[data-da="sport"] #phone .tabs .pill { transition: none; }
+}

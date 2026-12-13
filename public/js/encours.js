@@ -34,10 +34,13 @@
     if (!ici || !liste) return;
     // menu : « En cours », ou « Tournois » pour un tournoi clôturé (.on et aria-current)
     const marque = (a, on) => { a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); };
-    document.querySelectorAll('.rail a[data-r], .ps-bottom a[data-r]').forEach(a => {
+    document.querySelectorAll('.rail a[data-r]').forEach(a => {
       if (a.dataset.r === 'encours') marque(a, !clos);
       if (a.dataset.r === 'tournois') marque(a, clos);
     });
+    // téléphone : la barre du bas n'a pas « En cours » ; un tournoi, en cours ou clôturé, allume « Tournois »
+    const bas = document.querySelector('.ps-bottom');
+    if (bas) { bas.querySelectorAll('a[data-r]').forEach(a => { if (a.dataset.r === 'tournois') { if (a.getAttribute('aria-current') !== 'page') a.setAttribute('aria-current', 'page'); } else if (a.hasAttribute('aria-current')) a.removeAttribute('aria-current'); }); if (bas._place) bas._place(); }
     const ey = document.querySelector('.side-t .side-ey');
     const lib = clos ? 'Tournoi clôturé' : 'Tournoi en cours';
     if (ey && ey.textContent !== lib) ey.textContent = lib;   // réécrire un texte identique relancerait l'observateur sans fin

@@ -3419,15 +3419,27 @@ test('Dojo ?ui=2 : 5 rubriques partout, Statistiques en sous-onglet, Réglages h
     page.on('pageerror', x => errs.push(x.message));
     await page.goto(JA + '/club/coach.html?ui=2');
     await page.waitForSelector('#tabs button[data-t]', { timeout: 8000 });
-    assert.deepEqual(await page.$$eval('#tabs button[data-t]', l => l.map(b => b.dataset.t)), ['today', 'planning', 'eleves', 'clubs', 'msgs'], 'les 5 rubriques');
-    assert.equal(await page.locator('#tabs button[data-t="clubs"]').isVisible(), true, 'Groupes visible');
-    assert.equal(await page.locator('#tabs .coplus').count(), 0, 'plus de « Plus »');
-    await page.click('.u2sous button[data-t="dash"]');
+    // téléphone (moins de 768 px, maquette « Mobile · Dojo ») : 4 rubriques et « Plus », qui ouvre Groupes, Statistiques, Tableau, Bilans, Réglages
+    const tel = w < 768, vus = await page.$$eval('#tabs button[data-t]', l => l.filter(b => b.offsetWidth).map(b => b.dataset.t));
+    assert.deepEqual(vus, tel ? ['today', 'planning', 'eleves', 'msgs', 'plus'] : ['today', 'planning', 'eleves', 'clubs', 'msgs'], 'les 5 rubriques');
+    if (tel) {
+      await page.click('#tabs button[data-t="plus"]');
+      await page.waitForSelector('.sheet [data-a="telVa"][data-t="clubs"]');
+      assert.equal(await page.locator('.sheet [data-a="telVa"][data-t="clubs"]').isVisible(), true, 'Groupes visible (dans « Plus »)');
+      await page.evaluate(() => closeSheet()); await page.waitForTimeout(400);
+    } else assert.equal(await page.locator('#tabs button[data-t="clubs"]').isVisible(), true, 'Groupes visible');
+    assert.equal(await page.locator('#tabs .coplus').count(), 0, 'plus de l’ancien « Plus »');
+    await page.click(':is(.u2sous, .telvue) button[data-t="dash"]');   // au téléphone, le sous-menu devient un sélecteur de vue (.telvue)
     await page.waitForTimeout(300);
     assert.equal(await page.evaluate(() => S.tab), 'dash', 'Statistiques depuis le sous-onglet');
     assert.equal(await page.getAttribute('#tabs button[data-t="today"]', 'aria-current'), 'page', 'Aujourd’hui reste allumé');
     assert.equal(await page.locator('#main [data-k="dashTab"]').count(), 0, 'plus d’intercalaire Paiements (activité seule)');
-    await page.click(w > 1000 ? '.rbot button[data-t="me"]' : '#top .u2gear');
+    if (tel) {   // au téléphone, Réglages est dans « Plus » (la roue quitte l'en-tête)
+      assert.equal(await page.locator('#top .u2gear').count(), 0, 'pas de roue dans l’en-tête au téléphone');
+      await page.click('#tabs button[data-t="plus"]');
+      await page.waitForSelector('.sheet [data-a="telVa"][data-t="me"]'); await page.waitForTimeout(300);
+      await page.click('.sheet [data-a="telVa"][data-t="me"]');
+    } else await page.click(w > 1000 ? '.rbot button[data-t="me"]' : '#top .u2gear');
     await page.waitForTimeout(300);
     assert.equal(await page.evaluate(() => S.tab), 'me', 'Réglages');
     await page.evaluate(() => { S.tab = 'eleves'; S.stack = []; render(); });
@@ -3648,9 +3660,18 @@ test('Dojo Aujourd’hui : appel direct sur la carte (Présent / Absent enregist
   assert.equal(await page.locator(`.u2ap .u2apb button.on.A[data-k="${cible.k}"]`).count() > 0, true, 'retour visuel sur le bouton');
   // intercalaires : collés à la carte, avec le dessin de l'ordinateur (onglet actif à liseré citron, pas de bandeau segmenté)
   // la carte collée est le contenu qui suit l'intercalaire (en DA sport, le panneau qui regroupe les cartes)
-  const seg = await page.evaluate(() => { const s = document.querySelector('#main > .seg.u2sous'), b = s.querySelector('button[aria-selected="true"]'), c = (() => { let n = s.nextElementSibling; while (n && !n.getBoundingClientRect().height) n = n.nextElementSibling; return (n || document.querySelector('#main .card')).getBoundingClientRect(); })(), r = b.getBoundingClientRect(), cs = getComputedStyle(s); return { ecart: Math.abs(c.top - r.bottom), fond: cs.backgroundColor, borderBottom: getComputedStyle(b).borderBottomWidth }; });
-  assert.ok(seg.ecart <= 2, 'intercalaire collé au haut de la carte : ' + seg.ecart);
-  assert.equal(seg.fond, 'rgba(0, 0, 0, 0)', 'plus de bandeau coloré derrière les onglets');
+  await page.waitForTimeout(500);   // fin du glissement de page
+  // au téléphone (maquette « Mobile · Dojo · Aujourd'hui », 13/12) : Aujourd'hui / Statistiques / Tableau deviennent un sélecteur de vue
+  // (segments du socle, .r-tabs.telvue) au-dessus de cartes séparées ; plus d'intercalaire ni de panneau qui les regroupe
+  const seg = await page.evaluate(() => {
+    const s = document.querySelector('#main > .telvue'), b = s.querySelector('button[aria-selected="true"]'), q = s.getBoundingClientRect(), bs = getComputedStyle(b);
+    return { intercalaire: s.hasAttribute('data-onglets') || !!s.querySelector('[data-onglet]'), socle: s.classList.contains('r-tabs'), actif: b.dataset.t, g: Math.round(q.left), d: Math.round(innerWidth - q.right), plein: [...s.children].every(x => x.scrollWidth <= x.clientWidth + 1), fondActif: bs.backgroundColor, borderBottom: bs.borderBottomWidth };
+  });
+  assert.equal(seg.intercalaire, false, 'plus d’intercalaire pour le choix de vue au téléphone');
+  assert.equal(seg.socle, true, 'sélecteur de vue du socle (r-tabs)');
+  assert.equal(seg.actif, 'today', 'Aujourd’hui sélectionné');
+  assert.ok(seg.g === 10 && seg.d === 10, `marges de 10 px (${seg.g} / ${seg.d})`);
+  assert.notEqual(seg.fondActif, 'rgba(0, 0, 0, 0)', 'l’actif est marqué par son fond');
   assert.equal(seg.borderBottom, '0px', 'onglet sans trait dessous');
   // Élèves : quatrième onglet « Abonnés », avec son compteur, qui liste les abonnés
   await page.evaluate(() => { const e = coEl(ELEVES[0].id); e.achats = [{ id: 'ab-test', t: 'abo', ref: 'x', d: isoIn(-10), nom: 'Abonnement', prix: 40 }]; S.tab = 'eleves'; S.stack = []; S.elF = 'all'; render(); });
@@ -3882,7 +3903,7 @@ test('Dojo : « Programmer une séance » accepte une date passée, propose de n
     assert.equal(await restantes(), avant - 1, 'décomptée du pack comme une séance faite');
     await page.evaluate(passe => { S.tab = 'planning'; S.stack = []; S.pl = Object.assign({}, S.pl, { v: '', w: Math.floor((Date.parse(passe) - Date.parse(monday(0))) / (7 * 864e5)) }); render(); }, passe);
     await page.waitForTimeout(300);
-    assert.ok(await page.locator('#main .cowb').filter({ hasText: 'Cours individuel' }).count() >= 1, 'un bloc de séance est affiché dans la semaine passée');
+    assert.ok(await page.locator('#main :is(.cowb, .telses)').filter({ hasText: 'Cours individuel' }).count() >= 1, 'un bloc de séance (une carte de l’agenda au téléphone) est affiché dans la semaine passée');
     assert.deepEqual(errs, []);
     await ctx.close();
   }
@@ -4141,15 +4162,115 @@ test('Intercalaires : collés au contenu (écart nul) à 390 et 1280 px, aucune 
           const b = s.querySelector('button[aria-selected="true"]') || s.querySelector('button'), r = b.getBoundingClientRect(), cs = getComputedStyle(s);
           let nx = s.nextElementSibling; while (nx && !nx.getBoundingClientRect().height) nx = nx.nextElementSibling;
           const m = cs.backgroundColor.match(/[\d.]+/g).map(Number), rouge = (m[3] === undefined || m[3] > 0.5) && m[0] > m[1] + 25 && m[0] > m[2] + 15;
-          return { ecart: nx ? nx.getBoundingClientRect().top - r.bottom : null, rouge, segL: s.getBoundingClientRect().left, cardL: nx ? nx.getBoundingClientRect().left + (nx.classList.contains('bvbox') || nx.hasAttribute('data-ong-boite') || (() => { const c = getComputedStyle(nx), f = (c.backgroundColor.match(/[\d.]+/g) || []).map(Number); return parseFloat(c.borderTopWidth) > 0 && f.length && (f[3] === undefined || f[3] > 0.3); })() ? 0 : parseFloat(getComputedStyle(nx).paddingLeft)) : null };   // DA sport : le contenu qui suit peut être la boîte elle-même (marquée data-ong-boite, sans trait depuis le 13/12, ou fond et trait) : on prend son bord
+          // le premier intercalaire prolonge le bord gauche de sa boîte (écart 0) : mesuré onglet par onglet, pas sur la barre
+          const bx = nx && (nx.hasAttribute('data-ong-boite') ? nx : nx.querySelector('[data-ong-boite]'));
+          const o1 = s.querySelector('[data-onglet]');
+          return { premier: bx && bx.hasAttribute('data-ong-boite') && o1 ? Math.round((o1.getBoundingClientRect().left - bx.getBoundingClientRect().left) * 10) / 10 : null, ecart: nx ? nx.getBoundingClientRect().top - r.bottom : null, rouge, segL: s.getBoundingClientRect().left, cardL: nx ? nx.getBoundingClientRect().left + (nx.classList.contains('bvbox') || nx.hasAttribute('data-ong-boite') || (() => { const c = getComputedStyle(nx), f = (c.backgroundColor.match(/[\d.]+/g) || []).map(Number); return parseFloat(c.borderTopWidth) > 0 && f.length && (f[3] === undefined || f[3] > 0.3); })() ? 0 : parseFloat(getComputedStyle(nx).paddingLeft)) : null };   // DA sport : le contenu qui suit peut être la boîte elle-même (marquée data-ong-boite, sans trait depuis le 13/12, ou fond et trait) : on prend son bord
         }));
         for (const s of l) {
           assert.ok(s.ecart !== null && Math.abs(s.ecart) <= 2, `${url} ${t} à ${largeur} px : l’intercalaire touche le contenu (écart ${s.ecart})`);
           assert.equal(s.rouge, false, `${url} ${t} à ${largeur} px : plus de bande rouge ou bordeaux`);
+          if (s.premier !== null) assert.ok(Math.abs(s.premier) <= 0.5, `${url} ${t} à ${largeur} px : le premier intercalaire part du bord gauche de sa boîte (écart ${s.premier} px)`);
           if (largeur < 700) assert.ok(Math.abs(s.segL - 10) <= 1 && Math.abs(s.cardL - 10) <= 1, `${url} ${t} : gouttière de 10 px (onglets ${s.segL}, cartes ${s.cardL})`);
         }
       }
     }
+    assert.deepEqual(errs, []);
+    await ctx.close();
+  }
+});
+
+/* ---------- /Dojo au téléphone : intercalaires bien placés dès la première image, après un changement de page par la barre du bas ----------
+   (retour iPhone de Baptiste, 13/12 : sur Élèves et Groupes, le premier onglet partait 40 px à droite du bord de sa boîte, et les
+   onglets apparaissaient au mauvais endroit pendant le glissement de la page) */
+test('Dojo à 390 px : par la barre du bas, Élèves et Groupes ont leur premier intercalaire au bord gauche de la boîte, dès la première image', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), page = await ctx.newPage(), errs = [];
+  page.on('pageerror', x => errs.push(x.message));
+  await page.goto(JA + '/club/coach.html');
+  await page.waitForSelector('#tabs button[data-t]', { timeout: 8000 });
+  await page.waitForTimeout(1200);
+  await page.evaluate(() => document.querySelector('.ram-splash')?.remove());
+  const mesure = () => page.evaluate(() => [...document.querySelectorAll('#main [data-onglets]')].filter(b => b.getClientRects().length).map(b => {
+    let n = b.nextElementSibling || b.parentElement.nextElementSibling;
+    if (n && !n.hasAttribute('data-ong-boite')) n = n.querySelector('[data-ong-boite]');
+    const o = b.querySelector('[data-onglet]');
+    return n && o ? { premier: Math.round((o.getBoundingClientRect().left - n.getBoundingClientRect().left) * 10) / 10, depasse: Math.round((b.lastElementChild.getBoundingClientRect().right - n.getBoundingClientRect().right) * 10) / 10 } : null;
+  }).filter(Boolean));
+  const vers = {
+    eleves: () => page.tap('#tabs button[data-t="eleves"]'),
+    // Groupes est dans « Plus » au téléphone
+    clubs: async () => { await page.tap('#tabs button[data-t="plus"]'); await page.waitForSelector('.sheet [data-a="telVa"][data-t="clubs"]'); await page.waitForTimeout(450); await page.tap('.sheet [data-a="telVa"][data-t="clubs"]'); }
+  };
+  for (const t of ['eleves', 'clubs', 'eleves', 'clubs']) {
+    await page.tap('#tabs button[data-t="today"]');
+    await page.waitForTimeout(400);
+    await vers[t]();
+    const tout = [await mesure()];
+    await page.waitForTimeout(120); tout.push(await mesure());
+    await page.waitForTimeout(600); tout.push(await mesure());
+    // Groupes n'a d'intercalaires (un par club) que s'il y a plusieurs clubs : les données d'essai n'en ont qu'un
+    if (t === 'eleves') assert.ok(tout[2].length, `${t} : des intercalaires collés à une boîte`);
+    for (const [i, l] of tout.entries()) for (const m of l) {
+      assert.ok(Math.abs(m.premier) <= 0.5, `${t}, image ${['immédiate', 'à 120 ms', 'à 720 ms'][i]} : premier intercalaire décalé de ${m.premier} px`);
+      assert.ok(m.depasse <= 0.5, `${t}, image ${['immédiate', 'à 120 ms', 'à 720 ms'][i]} : le dernier intercalaire déborde de ${m.depasse} px`);
+    }
+  }
+  assert.deepEqual(errs, []);
+  await ctx.close();
+});
+
+/* ---------- /Dojo au téléphone : barre du bas flottante, curseur rond qu'on fait glisser ---------- */
+test('Dojo à 390 et 360 px : barre du bas à marge égale autour du curseur, glisser le doigt ouvre l’onglet visé, la page défile toujours', async () => {
+  for (const largeur of [390, 360]) {
+    const ctx = await browser.newContext({ viewport: { width: largeur, height: 844 }, isMobile: true, hasTouch: true }), page = await ctx.newPage(), errs = [];
+    page.on('pageerror', x => errs.push(x.message));
+    await page.goto(JA + '/club/coach.html');
+    await page.waitForSelector('#tabs button[data-t]', { timeout: 8000 });
+    await page.waitForTimeout(1200);
+    await page.evaluate(() => document.querySelector('.ram-splash')?.remove());
+    const marges = () => page.evaluate(() => {
+      const t = document.getElementById('tabs').getBoundingClientRect(), p = document.getElementById('tpill').getBoundingClientRect();
+      return { haut: Math.round(p.top - t.top), bas: Math.round(t.bottom - p.bottom), gauche: Math.round(p.left - t.left), droite: Math.round(t.right - p.right), rond: getComputedStyle(document.getElementById('tpill')).borderRadius, rayon: parseFloat(getComputedStyle(document.getElementById('tabs')).borderTopLeftRadius), h: Math.round(t.height), boutons: [...document.querySelectorAll('#tabs > button')].filter(b => b.offsetWidth).map(b => b.dataset.t).join(',') };
+    });
+    let m = await marges();
+    assert.equal(m.boutons, 'today,planning,eleves,msgs,plus', `${largeur} px : Aujourd’hui, Planning, Élèves, Messages, Plus`);
+    assert.equal(m.haut, 8, `${largeur} px : marge du haut (${m.haut})`); assert.equal(m.bas, 8, `${largeur} px : marge du bas (${m.bas})`);
+    assert.equal(m.gauche, 8, `${largeur} px : premier onglet actif, marge du bout gauche (${m.gauche})`);
+    assert.equal(m.rayon, m.h / 2, `${largeur} px : bouts en demi-cercle`);
+    // un simple toucher ouvre l'onglet (fait avant le glissé : après un glissé simulé, Chrome n'émet plus de clic tactile, code d'origine compris)
+    await page.tap('#tabs button[data-t="planning"]'); await page.waitForTimeout(600);
+    assert.equal(await page.evaluate(() => S.tab), 'planning', `${largeur} px : un simple toucher ouvre Planning`);
+    const cdp = await ctx.newCDPSession(page);
+    // la page défile toujours : le geste de défilement simulé par Chrome n'agit pas ici (code d'origine compris), on vérifie donc
+    // qu'aucun réglage tactile du contenu ne le bloque et que la page défile bien
+    const def = await page.evaluate(() => {
+      const m = document.getElementById('main'), q = m.getBoundingClientRect();
+      let bloque = '';
+      for (let el = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); el && el !== document.documentElement; el = el.parentElement) {
+        const ta = getComputedStyle(el).touchAction;
+        if (ta === 'none' || ta === 'pan-x') bloque = el.id || el.className;
+      }
+      const a = m.scrollTop; m.scrollBy(0, 300);
+      return { bloque, haut: m.scrollHeight > m.clientHeight, bouge: m.scrollTop > a, oy: getComputedStyle(m).overflowY };
+    });
+    assert.equal(def.bloque, '', `${largeur} px : rien n'empêche le défilement tactile de la page`);
+    assert.ok(def.haut && def.bouge && /auto|scroll/.test(def.oy), `${largeur} px : la page défile (${JSON.stringify(def)})`);
+    await page.tap('#tabs button[data-t="today"]'); await page.waitForTimeout(600);
+    // glisser du premier onglet jusqu'à Messages : le curseur suit, puis Messages s'ouvre
+    const bar = await page.$('#tabs'), r = await bar.boundingBox(), y = r.y + r.height / 2;
+    const cible = await page.$eval('#tabs button[data-t="msgs"]', b => { const q = b.getBoundingClientRect(); return q.left + q.width / 2; });
+    const doigt = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    await doigt('touchStart', r.x + 34);
+    for (let x = r.x + 34; x <= cible; x += 20) await doigt('touchMove', x);
+    await doigt('touchMove', cible);
+    await doigt('touchEnd');
+    await page.waitForTimeout(700);
+    assert.equal(await page.evaluate(() => S.tab), 'msgs', `${largeur} px : le glissé ouvre Messages`);
+    assert.equal(await page.$eval('#tabs button[aria-current="page"]', b => b.dataset.t), 'msgs');
+    // Messages actif : marges toujours égales en haut et en bas
+    m = await marges(); assert.equal(m.haut, 8); assert.equal(m.bas, 8);
+    assert.equal(await page.$eval('#tabs', b => getComputedStyle(b).touchAction), 'none');
+    assert.notEqual(await page.$eval('#main', b => getComputedStyle(b).touchAction), 'none');
     assert.deepEqual(errs, []);
     await ctx.close();
   }
@@ -4228,7 +4349,7 @@ test('Dojo : planning en Semaine, intercalaire collé à sa carte, fiche élève
   await p2.goto(JA + '/club/coach.html');
   await p2.waitForSelector('#tabs button[data-t]', { timeout: 8000 });
   await p2.evaluate(() => { S.tab = 'planning'; S.stack = []; render(); });
-  assert.equal(await p2.locator('.u2vue [aria-selected="true"]').textContent(), 'Semaine', 'Semaine par défaut sur téléphone');
+  assert.equal(await p2.locator(':is(.u2vue, .telvue) [aria-selected="true"]').textContent(), 'Semaine', 'Semaine par défaut sur téléphone');   // au téléphone, le choix de vue est un sélecteur (.telvue)
   await tel.close();
   // fiche élève : une carte, onglets dedans ; l'historique en cartes empilées avec date et heure
   await page.evaluate(() => { S.tab = 'eleves'; S.stack = [{ v: 'eleve', id: ELEVES[0].id }]; S.elTab = 'fiche'; render(); });
@@ -4257,6 +4378,32 @@ test('Dojo : fiche de groupe en deux boîtes (identité + intercalaires collés)
     await page.goto(JA + '/club/coach.html');
     await page.waitForSelector('#tabs button[data-t]', { timeout: 8000 });
     await page.evaluate(() => { try { localStorage.removeItem('coach-groupe-onglet'); } catch (e) {} const g = coGroups('', true).find(g => coIsGrp(g) && !coOver(g)); window.__gid = g.id; delete S.grTab; S.tab = 'clubs'; S.stack = [{ v: 'cgroupe', id: g.id }]; render(); });
+    if (w < 768) {
+      // téléphone (maquette « Mobile · Dojo · Fiche groupe », 13/12) : une seule page qui défile, l'identité puis un sommaire collant
+      // et les cinq rubriques à la suite ; mêmes contenus qu'en intercalaires
+      await page.waitForTimeout(500);
+      assert.equal(await page.locator('#main .telfiche .u2gh [data-a="coPlan"], #main .telfiche .u2gh [data-a="coOffAdd"], #main .telfiche .u2gh [data-a="coGrpEdit"]').count(), 3, w + ' : actions principales dans l’identité');
+      assert.deepEqual(await page.$$eval('#main .telsom [data-a="telAncre"]', l => l.map(b => b.dataset.k)), ONG, w + ' : cinq rubriques au sommaire');
+      const contenu = { seances: '[data-a="coPlan"]', eleves: '[data-a="coAdd"]', formule: '[data-a="coGrpOf"]', discussion: '[data-a="coChanNew"], [data-a="coChanDel"], [data-a="open"][data-v="chan"]', reglages: '[data-a="coGrpDel"]' };
+      for (const k of ONG) {
+        assert.ok(await page.locator(contenu[k].split(', ').map(c => `#main #tel-${k} ${c}`).join(', ')).count() > 0, w + ' : ' + k + ' porte ' + contenu[k]);
+        await page.locator(`#main .telsom [data-k="${k}"]`).click();
+        await page.waitForTimeout(700);
+        const m = await page.evaluate(k => {
+          const nav = document.querySelector('#main .telsom').getBoundingClientRect(), s = document.getElementById('tel-' + k).getBoundingClientRect(), m = document.getElementById('main');
+          return { sel: document.querySelector('#main .telsom [aria-current="true"]')?.dataset.k, nav: Math.round(nav.bottom), haut: Math.round(s.top), fin: Math.ceil(m.scrollTop + m.clientHeight) >= m.scrollHeight - 2, debord: document.documentElement.scrollWidth - innerWidth, mask: getComputedStyle(document.querySelector('#main .telsom')).maskImage };
+        }, k);
+        assert.ok(m.sel === k || m.fin, w + ' : puce ' + k + ' allumée (' + m.sel + ')');
+        assert.ok(m.haut >= m.nav - 1 && (m.haut <= m.nav + 40 || m.fin), w + ' : la rubrique ' + k + ' vient sous le sommaire (' + m.haut + ' / ' + m.nav + ')');
+        assert.equal(m.mask, 'none', w + ' : pas de fondu');
+        assert.ok(m.debord <= 0, w + ' : pas de débordement horizontal (' + k + ') : ' + m.debord);
+      }
+      // l'onglet mémorisé pour l'ordinateur n'est pas touché par la page unique
+      assert.equal(await page.evaluate(() => S.grTab === undefined || typeof S.grTab === 'string'), true, w + ' : onglet mémorisé intact');
+      assert.deepEqual(errs, [], w + ' : aucune erreur');
+      await ctx.close();
+      continue;
+    }
     assert.equal(await page.locator('#main .pad.u2g > *').count(), 2, w + ' : deux boîtes seulement');
     assert.equal(await page.locator('#main .u2gh [data-a="coPlan"], #main .u2gh [data-a="coOffAdd"], #main .u2gh [data-a="coGrpEdit"]').count(), 3, w + ' : actions principales dans l’identité');
     assert.equal(await page.locator('#main .u2boite .u2itabs button').count(), 5, w + ' : cinq onglets');
@@ -4549,8 +4696,28 @@ test('Dojo : fiche élève en deux boîtes (identité / intercalaires collés au
     await page.goto(JA + '/club/coach.html?ui=2');
     await page.waitForSelector('#tabs button[data-t]', { timeout: 8000 });
     await page.evaluate(() => { const e = ELEVES.find(x => coInClub(x)); e.achats = [{ id: 'hab2', t: 'abo', ref: 'a1', d: isoIn(-5), fin: isoIn(60), nom: 'Abo mensuel', pm: 4, rat: { m: TODAY.slice(0, 7), n: 0 } }]; S.tab = 'eleves'; S.elTab = 'fiche'; S.stack = [{ v: 'eleve', id: e.id }]; render(true); });
-    await page.waitForSelector('#main .u2boite .u2fb');
-    for (const t of ['fiche', 'histo', 'prog', 'suivi']) {
+    await page.waitForSelector('#main :is(.u2boite, .telfiche) .u2fb');
+    if (mobile) {
+      // téléphone (maquette « Mobile · Dojo · Fiche élève », 13/12) : une page qui défile, identité puis sommaire collant et rubriques
+      await page.waitForTimeout(500);
+      const m = await page.evaluate(() => {
+        const r = e => e.getBoundingClientRect(), c1 = document.querySelector('#main .telfiche > .u2fiche'), nav = document.querySelector('#main .telsom'), parts = [...document.querySelectorAll('#main .telpart')];
+        return {
+          rubriques: parts.map(s => s.id.slice(4)), puces: [...nav.querySelectorAll('[data-k]')].map(b => b.dataset.k),
+          cartes: parts.every(s => s.querySelector(':scope > .u2fb.card')), horsIdentite: !c1.contains(nav) && !parts.some(s => c1.contains(s)),
+          marges: [c1, ...parts.map(s => s.querySelector('.u2fb'))].map(e => [Math.round(r(e).left), Math.round(innerWidth - r(e).right)]),
+          debord: document.documentElement.scrollWidth > innerWidth + 1,
+          identite: !!c1.querySelector('.u2fp') && !!c1.querySelector('.u2fa [data-a="u2Prog"]')
+        };
+      });
+      for (const t of ['fiche', 'histo', 'prog', 'suivi']) assert.ok(m.rubriques.includes(t) && m.puces.includes(t), w + ' ' + t + ' : rubrique et puce présentes');
+      assert.equal(m.cartes, true, w + ' : chaque rubrique est une carte');
+      assert.equal(m.horsIdentite, true, w + ' : sommaire et rubriques hors de la boîte d’identité');
+      assert.equal(m.identite, true, w + ' : identité et boutons dans la boîte 1');
+      assert.equal(m.debord, false, w + ' : pas de débordement');
+      for (const [g, d] of m.marges) assert.ok(Math.abs(g - 10) <= 1 && Math.abs(d - 10) <= 1, 'marge mobile de 10 px (' + g + ' / ' + d + ')');
+    }
+    for (const t of mobile ? [] : ['fiche', 'histo', 'prog', 'suivi']) {
       await page.evaluate(t => { S.elTab = t; render(true); }, t);
       const m = await page.evaluate(() => {
         const r = e => e.getBoundingClientRect(), pad = document.querySelector('#main > .pad'), c1 = document.querySelector('#main .u2fiche'), box = document.querySelector('#main .u2boite'), b2 = box.querySelector('.u2fb'), tabs = box.querySelector('.u2itabs'), on = tabs.querySelector('[aria-selected="true"]');
@@ -4631,10 +4798,12 @@ test('Dojo : page Élèves en une seule boîte sous ses intercalaires (écart 0,
     assert.ok(await page.locator('#main .u2elbox .cosearch').count() === 1, w + ' : Abonnés : même boîte, recherche en tête');
     // fiche ouverte depuis le Planning : intercalaires entiers, Élèves allumé, jauge d'un abonnement sans quota noté
     await page.evaluate(() => { const e = ELEVES.find(x => coInClub(x)); e.achats = [{ id: 'hsq', t: 'abo', ref: 'a1', d: isoIn(-5), fin: isoIn(60), nom: 'Academy Performance individuel (6 mois)' }]; S.tab = 'planning'; S.elTab = 'fiche'; S.stack = [{ v: 'eleve', id: e.id }]; render(true); });
-    await page.waitForSelector('#main .u2boite .u2itabs');
+    // au téléphone, la fiche est une page unique : son sommaire collant (.telsom) défile en largeur, seule la puce allumée doit être entière
+    await page.waitForSelector(mobile ? '#main .telsom' : '#main .u2boite .u2itabs');
+    await page.waitForTimeout(400);
     const f = await page.evaluate(() => {
-      const r = e => e.getBoundingClientRect(), t = document.querySelector('#main .u2itabs'), bs = [...t.querySelectorAll('button')];
-      return { coupes: bs.filter(b => r(b).right > r(t).right + 1 || r(b).left < r(t).left - 1).length, deborde: t.scrollWidth > t.clientWidth + 1,
+      const r = e => e.getBoundingClientRect(), t = document.querySelector('#main .u2itabs') || document.querySelector('#main .telsom'), bs = [...t.querySelectorAll(t.matches('.telsom') ? '[aria-current="true"]' : 'button')];
+      return { coupes: bs.filter(b => r(b).right > r(t).right + 1 || r(b).left < r(t).left - 1).length, deborde: t.matches('.telsom') ? r(t).right > innerWidth - 9 || r(t).left < 9 : t.scrollWidth > t.clientWidth + 1,
         courant: [...document.querySelectorAll('#tabs button[data-t][aria-current]')].map(b => b.dataset.t), segs: document.querySelectorAll('#main .coabocard .coabs i').length, txt: document.querySelector('#main .coabocard .coabsg').textContent };
     });
     if (w < 1000) { assert.equal(f.coupes, 0, w + ' : intercalaires de la fiche entiers'); assert.equal(f.deborde, false); assert.deepEqual(f.courant, ['eleves'], 'barre du bas : Élèves allumé sur une fiche'); }
@@ -4681,6 +4850,18 @@ test('Dojo : Messages (intercalaire collé aux deux onglets, « + » d’en-têt
       await page.evaluate(v => { S.tab = 'planning'; S.stack = []; S.pl.v = v; render(true); }, v);
       assert.equal(await page.locator('#top [data-a="coPlMore"], #main [data-a="coPlMore"]').count(), 0, w + ' : plus de « … » au Planning');
       assert.equal(await page.locator('#main .covue').count(), 0, 'plus de pastilles Jour / Semaine / Mois séparées');
+      if (mobile) {
+        // téléphone (maquette « Mobile · Dojo · Planning », 13/12) : Jour / Semaine / Mois en sélecteur de vue (segments du socle), pas en intercalaires
+        await page.waitForFunction(() => { const s = document.querySelector('#main > .telvue'); return s && !document.getAnimations().some(x => x.playState === 'running' && x.effect?.target?.closest?.('#main')); }, null, { timeout: 3000 }).catch(() => {});   // fin du glissement de page
+        const s = await page.evaluate(() => { const s = document.querySelector('#main > .telvue'), r = s && s.getBoundingClientRect(); return s && { nb: s.querySelectorAll(':scope > button').length, sel: s.querySelector('[aria-selected="true"]')?.dataset.v || s.querySelector('[aria-selected="true"]')?.textContent.trim().toLowerCase(), socle: s.matches('.r-tabs'), ong: s.hasAttribute('data-onglets'), g: Math.round(r.left), d: Math.round(innerWidth - r.right), mask: getComputedStyle(s).maskImage }; });
+        assert.ok(s, w + ' Planning ' + v + ' : sélecteur de vue');
+        assert.equal(s.nb, 3, w + ' Planning ' + v + ' : trois vues');
+        assert.equal(s.sel, v, w + ' Planning ' + v + ' : la vue choisie est marquée');
+        assert.ok(s.socle && !s.ong, w + ' Planning ' + v + ' : segments du socle, pas d’intercalaires');
+        assert.ok(s.g === 10 && s.d === 10, w + ' Planning ' + v + ' : marges de 10 px (' + s.g + ' / ' + s.d + ')');
+        assert.ok(!s.mask || s.mask === 'none');
+        continue;
+      }
       const e = await ecart();
       assert.equal(e.nb, 3, w + ' Planning ' + v + ' : trois intercalaires');
       assert.ok(e.e !== null && Math.abs(e.e) < 0.5, w + ' Planning ' + v + ' : écart nul (' + e.e + ')');
@@ -4688,8 +4869,17 @@ test('Dojo : Messages (intercalaire collé aux deux onglets, « + » d’en-têt
     }
     // Réglages : quatre intercalaires, historique des séances dedans
     await page.evaluate(() => { S.tab = 'me'; S.stack = []; S.meTab = 'profil'; render(true); });
-    let e = await ecart();
-    assert.equal(e.nb, 4, w + ' Réglages : quatre intercalaires'); assert.ok(Math.abs(e.e) < 0.5, w + ' Réglages : écart nul (' + e.e + ')');
+    if (mobile) {
+      // au téléphone, les quatre rubriques des Réglages sont un sélecteur de vue (segments du socle), comme Aujourd'hui et le Planning
+      await page.waitForTimeout(500);
+      const r = await page.evaluate(() => { const s = document.querySelector('#main > .telvue'), q = s && s.getBoundingClientRect(); return s && { nb: s.querySelectorAll(':scope > button').length, g: Math.round(q.left), d: Math.round(innerWidth - q.right), coupe: [...s.children].some(b => b.scrollWidth > b.clientWidth + 1) }; });
+      assert.ok(r, w + ' Réglages : sélecteur de vue');
+      assert.equal(r.nb, 4, w + ' Réglages : quatre rubriques'); assert.ok(r.g === 10 && r.d === 10, w + ' Réglages : marges de 10 px (' + r.g + ' / ' + r.d + ')');
+      assert.equal(r.coupe, false, w + ' Réglages : libellés entiers');
+    } else {
+      const e = await ecart();
+      assert.equal(e.nb, 4, w + ' Réglages : quatre intercalaires'); assert.ok(Math.abs(e.e) < 0.5, w + ' Réglages : écart nul (' + e.e + ')');
+    }
     assert.equal(await page.locator('#main .u2regl').count(), 0, 'la petite boîte « Réglages » a disparu');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, w + ' : pas de débordement');
     await page.click('#main [data-a="u2MeTab"][data-k="histo"]');
@@ -4702,7 +4892,7 @@ test('Dojo : Messages (intercalaire collé aux deux onglets, « + » d’en-têt
     // aucun fondu : Aujourd'hui, Élèves (390 px)
     if (w === 390) for (const t of ['today', 'eleves']) {
       await page.evaluate(t => { S.tab = t; S.stack = []; render(true); }, t);
-      const m = await page.evaluate(() => { const s = document.querySelector('#main > .seg'); const c = getComputedStyle(s); return c.maskImage || c.webkitMaskImage || 'none'; });
+      const m = await page.evaluate(() => { const s = document.querySelector('#main > :is(.seg, .telvue)'); const c = getComputedStyle(s); return c.maskImage || c.webkitMaskImage || 'none'; });
       assert.ok(m === 'none', t + ' : mask-image calculé « none » (' + m + ')');
     }
     assert.deepEqual(errs, []);

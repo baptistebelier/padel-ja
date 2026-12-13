@@ -41,18 +41,31 @@
   (function sectionPicker() {
     const appbar = $('#appbar');
     if (!appbar) return;
+    // téléphone (maquette « Mobile · Pista · Tournoi ») : retour à Mes tournois, nom du tournoi et sa fiche courte
+    const ttl = $('.ab-title', appbar);
+    if (ttl) {
+      ttl.insertAdjacentHTML('beforebegin', '<a class="ab-btn ab-back" href="/app" aria-label="Retour à Mes tournois"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>');
+      ttl.insertAdjacentHTML('beforeend', '<small class="ab-info" id="abInfo"></small>');
+    }
+    // sélecteur « Étape N sur 9 », barre de progression des 9 étapes, liens précédente / suivante
     const bar = document.createElement('div'); bar.className = 'ps-secbar';
-    bar.innerHTML = '<span class="r-selectw"><button type="button" class="r-select" id="psSec" aria-haspopup="dialog"></button></span>';
-    appbar.after(bar);
+    bar.innerHTML = '<span class="r-selectw"><button type="button" class="r-select" id="psSec" aria-haspopup="dialog"></button></span>'
+      + '<div class="ps-prog" id="psProg" aria-hidden="true">' + TABS.map(t => `<i data-prog="${t}"></i>`).join('') + '</div>'
+;
+    const pied = document.createElement('nav'); pied.className = 'ps-secnav'; pied.setAttribute('aria-label', 'Étapes voisines');
+    pied.innerHTML = '<button type="button" class="ps-secgo" id="psSecPrev" data-sec-go="-1"></button><button type="button" class="ps-secgo" id="psSecNext" data-sec-go="1"></button>';
+    appbar.after(bar); bar.after(pied);
+    const ICH = (d) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     const wrap = document.createElement('div'); wrap.className = 'ps-secwrap'; wrap.id = 'psSecs'; wrap.hidden = true;
-    wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-label', 'Sections du tournoi');
-    wrap.innerHTML = '<div class="r-sheet"><b>Sections</b><div class="r-list">' + $$('#nav button[data-tab]').map(b =>
-      `<button type="button" class="r-row" data-sec-tab="${b.dataset.tab}"><span class="r-row__ic">${secIcon(b)}</span><span class="r-row__txt"><b>${secLabel(b)}</b></span></button>`).join('') + '</div></div>';
+    wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', 'Sections du tournoi');
+    wrap.innerHTML = '<div class="r-sheet"><i class="grab" aria-hidden="true"></i><div class="ps-sech"><span><small id="psSecsName"></small><b>Sections du tournoi</b></span><button type="button" class="r-ib" data-sec-close aria-label="Fermer">' + ICH('<path d="M6 9l6 6 6-6"/>') + '</button></div><div class="r-list">' + $$('#nav button[data-tab]').map((b, i) =>
+      `<button type="button" class="r-row" data-sec-tab="${b.dataset.tab}"><span class="r-row__ic">${secIcon(b)}</span><span class="r-row__txt"><b>${String(i + 1).padStart(2, '0')} · ${secLabel(b)}</b><small data-sec-sub></small></span><span class="ps-sec-st" data-sec-st></span></button>`).join('') + '</div></div>';
     document.body.appendChild(wrap);
-    const close = () => { wrap.hidden = true; };
-    $('#psSec').onclick = () => { wrap.hidden = false; };
+    const close = () => { if (wrap.hidden) return; wrap.hidden = true; $('#psSec').focus({ preventScroll: true }); };
+    $('#psSec').onclick = () => { wrap.hidden = false; const c = $('[data-sec-close]', wrap); if (c) c.focus({ preventScroll: true }); };
+    $$('[data-sec-go]', pied).forEach(b => b.onclick = () => { const i = TABS.indexOf(tab) + +b.dataset.secGo; if (i >= 0 && i < TABS.length) { setTab(TABS[i]); scrollTo({ top: 0 }); } });
     wrap.addEventListener('click', e => {
-      if (e.target === wrap) return close();
+      if (e.target === wrap || e.target.closest('[data-sec-close]')) return close();
       const r = e.target.closest('[data-sec-tab]'); if (!r) return;
       close(); setTab(r.dataset.secTab); scrollTo({ top: 0 });
     });
@@ -127,8 +140,11 @@
   function psTitles(t) {
     $('#hTag').innerHTML = '<a href="/app">Mes tournois</a> <span aria-hidden="true">›</span> ' + esc(t.name || 'Tournoi');
     $('#hName').textContent = secName(tab);
-    $('#abTitle').textContent = secName(tab);
-    $('#abSub').textContent = t.name || 'Tournoi';
+    // barre du haut du téléphone : « Tournoi en cours », le nom du tournoi, puis catégorie · date · paires
+    $('#abTitle').textContent = t.name || 'Tournoi';
+    $('#abSub').textContent = t.closed ? 'Tournoi clôturé' : 'Tournoi en cours';
+    const abI = $('#abInfo');
+    if (abI && S) { const nP = S.pairs.filter(p => !p.withdrawn).length; abI.textContent = [t.category, t.gender, t.dateStart && new Date(t.dateStart).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }), nP + ' paire' + (nP > 1 ? 's' : '')].filter(Boolean).join(' · '); }
     const act = $('#psAct');
     // Tirage : « Lancer le tirage » reste dans la carte, sous ses réglages (pas de doublon dans l'en-tête)
     const lab = PS_ACT[tab];
@@ -270,9 +286,42 @@
     const btn = document.getElementById('psSec'), b = $('#nav button[data-tab="' + t + '"]');
     if (!btn || !b) return;
     const all = $$('#nav button[data-tab]'), i = all.indexOf(b) + 1;
-    btn.innerHTML = '<span class="ps-sec-t"><small>Section</small><b>' + secIcon(b) + secLabel(b) + '</b></span><em>' + i + '/' + all.length + '</em>';
-    btn.setAttribute('aria-label', 'Section : ' + (b.querySelector('.lg') || b).textContent.trim() + ', changer de section');
+    btn.innerHTML = '<span class="ps-sec-ic">' + secIcon(b) + '</span><span class="ps-sec-t"><small>Étape ' + i + ' sur ' + all.length + '</small><b>' + secLabel(b) + '</b></span>';
+    btn.setAttribute('aria-label', 'Étape ' + i + ' sur ' + all.length + ' : ' + (b.querySelector('.lg') || b).textContent.trim() + ', changer de section');
     $$('#psSecs [data-sec-tab]').forEach(r => { if (r.dataset.secTab === t) r.setAttribute('aria-current', 'true'); else r.removeAttribute('aria-current'); });
+    // liens précédente / suivante : nom de l'étape voisine (« Début » et « Fin » aux deux bouts, inactifs)
+    const pv = $('#psSecPrev'), nx = $('#psSecNext'), k = TABS.indexOf(t);
+    const nomDe = j => secName(TABS[j]);
+    const fl = d => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+    if (pv) { pv.disabled = k <= 0; pv.innerHTML = fl('M15 6l-6 6 6 6') + '<span>' + esc(k > 0 ? nomDe(k - 1) : 'Début') + '</span>'; pv.setAttribute('aria-label', k > 0 ? 'Étape précédente : ' + nomDe(k - 1) : 'Première étape'); }
+    if (nx) { nx.disabled = k >= TABS.length - 1; nx.innerHTML = '<span>' + esc(k < TABS.length - 1 ? nomDe(k + 1) : 'Fin') + '</span>' + fl('M9 6l6 6-6 6'); nx.setAttribute('aria-label', k < TABS.length - 1 ? 'Étape suivante : ' + nomDe(k + 1) : 'Dernière étape'); }
+    $$('#psProg [data-prog]').forEach(x => x.classList.toggle('cur', x.dataset.prog === t));
+  }
+  /* téléphone : état de chaque étape (coche, sous-titre, point « en direct ») dans le panneau des sections et la barre de progression */
+  function psSecEtat(etapes, nM, nD) {
+    if (!document.getElementById('psSecs')) return;
+    const t = S.tournament, nP = S.pairs.filter(p => !p.withdrawn).length, built = !!(S.draw && S.draw.built);
+    const live = S.matches.filter(m => R[m.id] && R[m.id].state === 'live').length, prog = S.matches.filter(m => m.court).length;
+    const pl = (n, m) => n + ' ' + m + (n > 1 ? 's' : '');
+    const info = {
+      tournoi: [!!(t.name && t.dateStart), t.name && t.dateStart ? 'Infos et format réglés' : 'Infos à compléter'],
+      inscriptions: [!!etapes.inscriptions, pl(nP, 'paire')],
+      convocations: [!!etapes.convocations, etapes.convocations ? 'Convocations préparées' : 'À préparer'],
+      tirage: [!!etapes.tirage, built ? 'Tirage fait' : 'À lancer'],
+      tableaux: [!!etapes.tableaux, built && nM ? `${nD} / ${pl(nM, 'match')} joué${nD > 1 ? 's' : ''}` : 'Après le tirage'],
+      programmation: [!!etapes.programmation, prog ? pl(prog, 'match') + ' programmé' + (prog > 1 ? 's' : '') : 'À programmer'],
+      direct: [false, live ? pl(live, 'match') + ' en direct' : 'Aucun match en cours'],
+      stats: [false, pl(nD, 'match') + ' joué' + (nD > 1 ? 's' : '')],
+      diffusion: [false, 'Écran TV et overlay']
+    };
+    const coche = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Étape faite"><path d="M5 12l4 4L19 6"/></svg>';
+    $('#psSecsName').textContent = t.name || 'Tournoi';
+    $$('#psSecs [data-sec-tab]').forEach(r => {
+      const k = r.dataset.secTab, [fait, sous] = info[k] || [false, ''];
+      $('[data-sec-sub]', r).textContent = sous;
+      $('[data-sec-st]', r).innerHTML = r.hasAttribute('aria-current') ? '<span class="r-tag">Ici</span>' : k === 'direct' && live ? '<i class="ps-sec-live" aria-label="Match en cours"></i>' : fait ? coche : '';
+    });
+    $$('#psProg [data-prog]').forEach(x => x.classList.toggle('fait', !!(info[x.dataset.prog] || [])[0]));
   }
 
   // état de la connexion : barre latérale + pastille visible partout (téléphone compris) quand on est hors ligne
@@ -309,6 +358,7 @@
     $('#hSub').textContent = [E.FORMULAS[t.formula || 'tf'], t.club, t.dateStart && new Date(t.dateStart).toLocaleDateString('fr-FR')].filter(Boolean).join(' · ');
     psTitles(t);
     const etapes = { inscriptions: !!S.draw || !!S.convoc, convocations: !!S.convoc, tirage: !!(S.draw && S.draw.built), tableaux: !!(S.draw && S.draw.built && S.matches.length), programmation: S.matches.some(m => m.court) };
+    psSecEtat(etapes, nM, nD);
     Object.keys(etapes).forEach(k => { const b = $('#nav [data-tab="' + k + '"]'); if (!b) return; const coche = $('.ps-etape-faite', b); if (etapes[k] && !coche) b.insertAdjacentHTML('beforeend', '<svg class="ps-etape-faite" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-label="Étape faite"><path d="M5 12l4 4L19 6"/></svg>'); else if (!etapes[k] && coche) coche.remove(); });
     // pastille du nombre de paires sur Inscriptions ; point citron sur Direct quand un match se joue
     const nIns = $('#nav [data-tab="inscriptions"]'), nDir = $('#nav [data-tab="direct"]');

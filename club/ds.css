@@ -600,6 +600,17 @@ button.rtfr-b, button.rtfr-m { cursor: pointer; }
    - les inactifs sont un peu plus foncés que la boîte. */
 :root[data-app="pista"] { --ong-lisere: var(--c-accent); }
 :root[data-app="dojo"] { --ong-lisere: var(--c-accent-2); }
+/* inactifs nettement visibles (Baptiste, 13/12, retour iPhone) : une teinte pâle de l'accent-2 de l'appli (violet /Dojo, pétrole /Pista),
+   posée sur le fond de la page le jour, sur celui des cartes la nuit. Mesuré à 390 px : jour /Dojo 1,45:1 contre la page et 1,74:1
+   contre la boîte, /Pista 1,52 et 1,80 ; nuit /Dojo 1,54 et 1,39, /Pista 1,89 et 1,60 ; texte et picto à 9:1 au moins */
+:root:is([data-app="pista"], [data-app="dojo"]) {
+  --ong-inactif: color-mix(in srgb, var(--c-accent-2) 26%, var(--c-bg));
+  --ong-inactif-survol: color-mix(in srgb, var(--c-accent-2) 36%, var(--c-bg));
+}
+:root:is([data-app="pista"], [data-app="dojo"])[data-mode="nuit"] {
+  --ong-inactif: color-mix(in srgb, var(--c-accent-2) 22%, var(--c-surface));
+  --ong-inactif-survol: color-mix(in srgb, var(--c-accent-2) 32%, var(--c-surface));
+}
 :root:is([data-app="pista"], [data-app="dojo"]) [data-onglets] {
   translate: var(--ong-dx, 0px) 0;
   z-index: 3 !important;
@@ -612,7 +623,7 @@ button.rtfr-b, button.rtfr-m { cursor: pointer; }
   font: 600 14px/1.2 var(--f-body) !important;
   letter-spacing: 0 !important;
   text-transform: none !important;
-  background: color-mix(in srgb, var(--ong-fond, var(--c-surface)) 90%, var(--c-sh)) !important;
+  background: var(--ong-inactif) !important;
   color: var(--c-text) !important;
   box-shadow: none !important;
   margin-bottom: 0 !important;
@@ -623,6 +634,13 @@ button.rtfr-b, button.rtfr-m { cursor: pointer; }
   z-index: 2;
 }
 :root:is([data-app="pista"], [data-app="dojo"]) [data-onglet] :is(span, svg, .lb) { color: inherit !important; }
+/* le fond des inactifs, plus fort que les anciennes règles des feuilles de DA (pista-sport.css : --sp-fond2) : poids d'un identifiant */
+:root:is([data-app="pista"], [data-app="dojo"]) :is([data-onglets], #ong-socle) > [data-onglet]:not([aria-selected="true"], [aria-current]:not([aria-current="false"]), .on, .cur) { background: var(--ong-inactif) !important; color: var(--c-text) !important; }
+/* survol (souris) et appui (doigt) d'un inactif : la teinte se renforce */
+@media (hover: hover) {
+  :root:is([data-app="pista"], [data-app="dojo"]) :is([data-onglets], #ong-socle) > [data-onglet]:not([aria-selected="true"], [aria-current]:not([aria-current="false"]), .on, .cur):hover { background: var(--ong-inactif-survol) !important; }
+}
+:root:is([data-app="pista"], [data-app="dojo"]) :is([data-onglets], #ong-socle) > [data-onglet]:not([aria-selected="true"], [aria-current]:not([aria-current="false"]), .on, .cur):active { background: var(--ong-inactif-survol) !important; }
 /* :is(…, #ong-socle×3) : poids de trois identifiants, plus fort que les règles #phone #main des cartes */
 :root:is([data-app="pista"], [data-app="dojo"]) :is([data-ong-boite], #ong-socle#ong-socle#ong-socle)[data-ong-boite] {
   border: 0 !important;
