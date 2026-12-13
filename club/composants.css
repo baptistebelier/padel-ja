@@ -129,22 +129,22 @@ html[data-da="sport"] .r-card--une,
 html[data-app="pista"] :is(.hero-t, .r-hero) { background: var(--c-hero); color: var(--c-on-hero); border: 1.5px solid var(--c-hero-sh); border-radius: var(--rad); box-shadow: var(--sh-card); }
 
 /* ---------- 4. Sous-boîte (r-box) : une carte dans une carte, et les boîtes posées par club/empilement.js ----------
-   Fond d'une autre valeur (--c-surface-2), trait fin, coins de 16 px, sans ombre ni flou.
+   Fond d'une autre valeur (--c-surface-2), trait fin, coins --rad-box (16 px), sans ombre ni flou.
    Les !important répondent à ceux que le moteur injecte (empilement.js) : ils ne servent pas contre une autre feuille. */
 html[data-da="sport"] .r-card .r-box,
 html[data-app="pista"] :is(.card, .tcard, .ucard, .lcard) :is(.card, .tcard, .kpi, .scard, .dcard, .lcard) {
   background: var(--c-surface-2);
-  border-radius: 16px;
+  border-radius: var(--rad-box);
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 html[data-da="sport"] [data-niv="a"] { background-color: var(--c-card) !important; }
 html[data-da="sport"] [data-niv="b"] { background-color: var(--c-surface-2) !important; }
-html[data-da="sport"] [data-niv-boite] { border: var(--bw-fin) solid var(--c-off) !important; border-radius: 16px; box-shadow: none !important; }
+html[data-da="sport"] [data-niv-boite] { border: var(--bw-fin) solid var(--c-off) !important; border-radius: var(--rad-box); box-shadow: none !important; }
 html[data-da="sport"] [data-niv-socle] { background-color: var(--c-card) !important; border: var(--bw-fin) solid var(--c-off) !important; border-radius: var(--rad-sm); }
-html[data-da="sport"] [data-niv-donnee] { border: var(--bw-fin) solid var(--c-off) !important; border-radius: 10px; }
-html[data-da="sport"] [data-niv-boite][data-niv-colle] { border-width: var(--bw-fin) !important; border-radius: 16px !important; }
+html[data-da="sport"] [data-niv-donnee] { border: var(--bw-fin) solid var(--c-off) !important; border-radius: var(--rad-in); }
+html[data-da="sport"] [data-niv-boite][data-niv-colle] { border-width: var(--bw-fin) !important; border-radius: var(--rad-box) !important; }
 
 /* ---------- 5. Fenêtre et panneau du bas (r-sheet) ----------
    Voile sombre flouté ; sur téléphone, panneau qui monte du bas (coins hauts 28 px, trait fin, ombre vers le haut) ;
@@ -189,3 +189,160 @@ html[data-app="pista"] :is(input, select, textarea, .r-select):focus-visible,
 html[data-app="dojo"] :is(input:not([type=checkbox]):not([type=radio]), select, textarea):focus { outline: 0; border-color: var(--c-accent-2); box-shadow: 0 0 0 3px var(--c-focus); }
 /* cases et boutons radio natifs : accent-2 (section 8 à venir : r-check, r-radio, r-switch) */
 html[data-app="pista"] :is(input[type=checkbox], input[type=radio]), html[data-app="dojo"] :is(.fld .chk input, .fld .radio input, input[type=checkbox], input[type=radio]) { accent-color: var(--c-accent-2); }
+
+/* ---------- 8. Case (r-check), bouton radio (r-radio) et interrupteur (r-switch) ----------
+   Interrupteur activé : accent-2 de l'appli (pétrole, violet), jamais l'accent. Radio : rond au contour noir,
+   point d'accent au centre. Le !important de l'interrupteur répond aux fonds que le moteur des boîtes pose en !important. */
+html:is([data-app="pista"], [data-app="dojo"]) .tg[aria-checked="true"]::before,
+html:is([data-app="pista"], [data-app="dojo"]) .r-switch[aria-checked="true"],
+html[data-app="pista"] input[type=checkbox]:checked { background: var(--c-accent-2) !important; }
+html[data-da="sport"] .r-radio { appearance: none; -webkit-appearance: none; flex: none; margin: 0; display: inline-grid; place-items: center; }
+html[data-da="sport"] .r-radio, html[data-app="pista"] .ps-radios input[type=radio] { width: 22px; height: 22px; border: var(--bw) solid var(--c-sh); border-radius: 50%; background: var(--c-surface); }
+html[data-da="sport"] .r-radio:checked, html[data-app="pista"] .ps-radios input[type=radio]:checked { background: var(--c-surface); }
+html[data-da="sport"] .r-radio:checked::after, html[data-app="pista"] .ps-radios input[type=radio]:checked::after { content: ''; width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--c-accent); transform: none; }
+html[data-da="sport"][data-mode="nuit"] .r-radio, html[data-app="pista"][data-mode="nuit"] .ps-radios input[type=radio] { border-color: color-mix(in srgb, var(--c-text) 55%, transparent); }
+
+/* ---------- 9. Segments (r-tabs) : sélecteur Tous / Padel / Tennis, Jour / Semaine… ----------
+   Rail en pilule sur le fond de sous-boîte, sans contour ni ombre ; choix séparés d'un petit espace ; actif sur l'accent
+   (sur le citron de /Dojo, un liseré noir intérieur pour qu'il se détache du fond clair).
+   Les intercalaires ([data-onglet]) ne sont pas des segments : ds.css, section 5.4. */
+html[data-da="sport"] .r-tabs:not(:has(> [data-onglet])),
+html[data-app="pista"] .seg:not(:has(> [data-onglet])),
+html[data-app="dojo"] #main .card .seg:not(.haut),
+html[data-app="dojo"] .sheet .seg:not(.haut) {
+  gap: 4px;
+  padding: 3px;
+  border: 0;
+  border-radius: var(--rad-row);
+  background: var(--c-surface-2);
+  box-shadow: none;
+}
+html[data-app="pista"] :is(.seg, .r-tabs):not(:has(> [data-onglet])) { display: inline-flex; }
+html[data-da="sport"] .r-tabs:not(:has(> [data-onglet])) > button,
+html[data-app="pista"] .seg:not(:has(> [data-onglet])) > button,
+html[data-app="dojo"] #main .card .seg:not(.haut) button,
+html[data-app="dojo"] .sheet .seg:not(.haut) button {
+  min-height: 40px;
+  border: 0;
+  border-radius: var(--rad-in);
+  background: transparent;
+  color: var(--c-text);
+  box-shadow: none;
+}
+html[data-app="dojo"] #main .card .seg:not(.haut) button,
+html[data-app="dojo"] .sheet .seg:not(.haut) button { padding: 0 14px; font: 600 14px/1.2 var(--f-body); text-transform: none; letter-spacing: 0; }
+html[data-app="dojo"] #main .card .seg:not(.haut) button svg { color: currentColor; }
+html[data-da="sport"] .r-tabs:not(:has(> [data-onglet])) > button:is(.on, [aria-selected="true"], [aria-pressed="true"]),
+html[data-app="pista"] .seg:not(:has(> [data-onglet])) > button:is(.on, [aria-selected="true"], [aria-pressed="true"]),
+html[data-app="dojo"] #main .card .seg:not(.haut) button:is([aria-selected="true"], [aria-pressed="true"], .on),
+html[data-app="dojo"] .sheet .seg:not(.haut) button:is([aria-selected="true"], [aria-pressed="true"], .on) { background: var(--c-accent); color: var(--c-on-accent); }
+html[data-app="dojo"] #main .card .seg:not(.haut) button:is([aria-selected="true"], [aria-pressed="true"], .on),
+html[data-app="dojo"] .sheet .seg:not(.haut) button:is([aria-selected="true"], [aria-pressed="true"], .on) { box-shadow: inset 0 0 0 1.5px var(--c-sh); }
+/* quand le moteur des boîtes prend un segment pour une boîte : il garde son dessin (réponse à ses !important) */
+html[data-app="pista"] :is(.seg, .r-tabs):not(:has(> [data-onglet])):is([data-niv], [data-niv-boite]) { border: 0 !important; border-radius: var(--rad-row) !important; background-color: var(--c-surface-2) !important; }
+html[data-app="pista"] :is(.seg, .r-tabs):not(:has(> [data-onglet])) > button:is([data-niv], [data-niv-boite], [data-niv-socle], [data-niv-donnee]) { border: 0 !important; box-shadow: none !important; background-color: transparent !important; }
+html[data-app="pista"] :is(.seg, .r-tabs):not(:has(> [data-onglet])) > button:is(.on, [aria-selected="true"], [aria-pressed="true"]):is([data-niv], [data-niv-boite], [data-niv-socle], [data-niv-donnee]) { background-color: var(--c-accent) !important; color: var(--c-on-accent) !important; }
+
+/* ---------- 10. Ligne de liste (r-row) ----------
+   Ligne simple : ds.css (r-list, r-row, __ic, __txt). Ligne encadrée dans une carte (r-row--boite) : fond de sous-boîte,
+   trait fin, coins --rad-row. Le !important répond au fond et au trait que le moteur des boîtes pose en !important. */
+html[data-da="sport"] .r-row--boite,
+html[data-app="pista"] .card .rows > .row,
+html[data-app="pista"] .ps-tpls .r-row,
+html[data-app="dojo"] #main .cobs .card.ecs .item {
+  border: var(--bw-fin) solid var(--c-off) !important;
+  border-radius: var(--rad-row);
+  background: var(--c-surface-2) !important;
+}
+
+/* ---------- 11. Chiffre clé (r-stat) ----------
+   Le chiffre : police d'affichage en gras, interligne 1, couleur du texte. La taille (--t-stat) reste celle de son contexte
+   (48 px tableau de bord /Pista, 40 px statistiques /Dojo, 32 à 36 px dans les fiches). */
+html[data-da="sport"] .r-stat__num,
+html[data-app="pista"] .kpi b,
+html[data-app="pista"] .ps-pfstats b,
+html[data-app="dojo"] #main .spstats .cotile b,
+html[data-app="dojo"] #main .stats b,
+html[data-app="dojo"] #main .u2mois .cokv b { font: 700 var(--t-stat, 40px)/1 var(--f-display); }
+html[data-da="sport"] .r-stat__num, html[data-app="pista"] .kpi b, html[data-app="dojo"] #main .u2mois .cokv b { color: var(--c-text); }
+
+/* ---------- 12. Toast avec Annuler (r-toast, r-toast__undo) ----------
+   Bandeau sombre au texte clair (clair au texte sombre la nuit), coins --rad-box, ombre douce de carte ;
+   « Annuler » : bouton accent de 44 px, contour noir. Erreur : rose vif. */
+html[data-da="sport"] .r-toast, html[data-app="pista"] .toast, html[data-app="dojo"] .nban.tst {
+  border: var(--bw-fin) solid var(--c-toast);
+  border-radius: var(--rad-box);
+  background: var(--c-toast);
+  color: var(--c-on-toast);
+  box-shadow: var(--sh-card);
+}
+html[data-da="sport"] .r-toast, html[data-app="pista"] .toast { font-family: var(--f-body); font-weight: 600; }
+html[data-da="sport"] .r-toast--err, html[data-app="pista"] .toast.err { background: var(--c-err); color: var(--c-dark); }
+html[data-da="sport"] .r-toast__undo, html[data-app="dojo"] .nban.tst .undo {
+  min-height: 44px;
+  padding: 0 14px;
+  border: var(--bw) solid var(--c-sh);
+  border-radius: var(--rad-sm);
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  text-decoration: none;
+}
+
+/* ---------- 13. État vide (r-empty, + r-empty__ko pour l'illustration de la mascotte) ----------
+   Sous-boîte centrée : picto dans un rond accent-2 pâle, titre, phrase, bouton. Classes des applis ramenées à ce dessin :
+   /Pista .etat-vide, .ps-fvide, .empty ; /Dojo .card > .empty. Lignes de texte seules (r-empty--ligne) : .ch-empty,
+   .vide-m, .rtvide, .rtfr-vide. L'emplacement .r-empty__ko reste caché tant qu'il est vide. */
+html[data-da="sport"] .r-empty,
+html[data-app="pista"] :is(.etat-vide, .ps-fvide, p.empty),
+html[data-app="dojo"] #main .card > .empty,
+html[data-app="dojo"] #main .card.cohdin > .empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 16px;
+  border: var(--bw-fin) solid var(--c-off);
+  border-radius: var(--rad-box);
+  background: var(--c-surface-2);
+  text-align: center;
+  color: var(--c-muted);
+}
+html[data-da="sport"] .r-empty > svg,
+html[data-app="pista"] :is(.etat-vide, .ps-fvide) > svg,
+html[data-app="dojo"] #main .empty > svg:first-child {
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  padding: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c-accent-2-pale);
+  color: var(--c-accent-2);
+}
+html[data-da="sport"] .r-empty > b, html[data-app="pista"] :is(.etat-vide, .ps-fvide) b, html[data-app="dojo"] #main .card > .empty > b { font: 700 20px/1.1 var(--f-display); color: var(--c-text); }
+html[data-da="sport"] .r-empty > :is(p, span), html[data-app="pista"] :is(.etat-vide > span, .ps-fvide p), html[data-app="pista"] p.empty { margin: 0; font-size: 14px; }
+html[data-da="sport"] .r-empty > :is(button, .btn, a.btnlike), html[data-app="pista"] .etat-vide > button { min-height: 44px; }
+/* emplacement de la mascotte Kō (bloc .r-ko de club/ko-scenes.js, dessin dans /css/ko.css : 160 px, 120 px sous 400 px) ;
+   aux trois applis, /Buvette comprise ; quand Kō est là, il remplace le picto */
+.r-empty__ko { display: block; }
+.r-empty__ko:empty { display: none; }
+html[data-da="sport"] .r-empty--ligne,
+html[data-app="pista"] :is(.ch-empty, .vide-m),
+html:is([data-app="pista"], [data-app="dojo"]) :is(.rtvide, .rtfr-vide) { color: var(--c-muted); }
+
+/* ---------- 14. Alerte (r-alert, --warn, --err) ----------
+   Bande d'information accent-2 pâle, trait fin, sans ombre ; avertissement rose pâle (bordeaux la nuit) ; erreur rose vif. */
+html[data-da="sport"] .r-alert, html[data-app="pista"] .alert {
+  border: var(--bw-fin) solid color-mix(in srgb, var(--c-accent-2) 25%, transparent);
+  border-radius: var(--rad-row);
+  box-shadow: none;
+  background: var(--c-accent-2-pale);
+  color: var(--c-text);
+}
+html[data-da="sport"] .r-alert--warn, html[data-app="pista"] .alert.warn { background: var(--c-warn-pale); color: var(--c-on-warn-pale); border-color: color-mix(in srgb, var(--c-accent) 35%, transparent); }
+html[data-da="sport"] .r-alert--err, html[data-app="pista"] .alert.err { background: var(--c-err); color: var(--c-on-err); border-color: var(--c-sh); }
+
+/* ---------- 15. Avatar (r-av, --xs, --sm, --lg) ----------
+   Rond ; tailles du socle dans ds.css ; très petit (32 px) pour les listes serrées. */
+html[data-da="sport"] .r-av, html[data-app="dojo"] .av { border-radius: 50%; }
+html[data-da="sport"] :where(.r-av--xs), html[data-app="dojo"] :where(.av.xs) { width: 32px; height: 32px; flex: none; font-size: 12px; }

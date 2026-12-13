@@ -179,14 +179,12 @@ html[data-da="sport"] .sheet .grab { background: color-mix(in srgb, var(--c-text
 
 /* ---------- 9. Messages flottants ---------- */
 html[data-da="sport"] .nban { border-radius: 16px; border: 1px solid var(--sp-trait); background: color-mix(in srgb, var(--c-surface) 92%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: var(--sp-ombre); }
-html[data-da="sport"] .nban.tst { background: var(--sp-noir); color: #F3F3EE; border-color: var(--sp-noir); }
-html[data-da="sport"] .nban.tst .undo { color: var(--sp-noir); background: var(--sp-lime); border: 2px solid var(--sp-noir); border-radius: 10px; text-decoration: none; padding: 0 12px; min-height: 36px; }
-html[data-da="sport"][data-nuit="1"] .nban.tst { background: #F3F3EE; color: var(--sp-noir); }
+/* toast avec Annuler (.nban.tst) : club/composants.css (section 12) */
 /* ligne supprimée en attente des 5 s : elle disparaît aussitôt, revient si on annule */
 html[data-da="sport"] .sp-parti { display: none !important; }
 
 /* ---------- 10. Avatars : ronds ---------- */
-html[data-da="sport"] .av { border-radius: 50%; }
+/* avatars : club/composants.css (section 15) */
 
 /* ---------- 11. Barre de navigation flottante ---------- */
 @media (min-width: 1024px) {
@@ -368,38 +366,8 @@ html[data-da="sport"] #phone .cohero {
 }
 html[data-da="sport"] #phone .cohero .kick, html[data-da="sport"] #phone .cohero .r-surtitre { color: var(--sp-lime); }
 
-/* ---------- 16. Sélecteur segmenté (dans une carte) : pastille arrondie, choix actif en lime ---------- */
-html[data-da="sport"] #main .card .seg:not(.haut), html[data-da="sport"] .sheet .seg:not(.haut) {
-  background: var(--sp-sous);
-  border: 1px solid var(--sp-trait);
-  border-radius: 14px;
-  padding: 3px;
-  gap: 3px;
-  box-shadow: none;
-  width: fit-content;
-  max-width: 100%;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-html[data-da="sport"] #main .card .seg:not(.haut) button, html[data-da="sport"] .sheet .seg:not(.haut) button {
-  min-height: 38px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 11px;
-  background: transparent;
-  color: var(--c-text);
-  box-shadow: none;
-  font: 600 14px/1.2 "Work Sans", system-ui, sans-serif;
-  text-transform: none;
-  letter-spacing: 0;
-}
-html[data-da="sport"] #main .card .seg:not(.haut) button:is([aria-selected="true"], [aria-pressed="true"], .on),
-html[data-da="sport"] .sheet .seg:not(.haut) button:is([aria-selected="true"], [aria-pressed="true"], .on) {
-  background: var(--sp-lime);
-  color: var(--sp-noir);
-  box-shadow: inset 0 0 0 1.5px var(--sp-noir);
-}
-html[data-da="sport"] #main .card .seg:not(.haut) button svg { color: currentColor; }
+/* ---------- 16. Sélecteur segmenté (dans une carte) : club/composants.css (section 9) ---------- */
+html[data-da="sport"] :is(#main .card, .sheet) .seg:not(.haut) { width: fit-content; max-width: 100%; -webkit-mask-image: none; mask-image: none; }
 /* séparateurs entre les parties d'une même carte : trait fin */
 html[data-da="sport"][data-ui="2"] #main .u2mebox > * { border-color: var(--sp-trait) !important; border-bottom-width: 1px !important; }
 /* téléphone : le contenu passe au-dessus de la barre flottante */
@@ -602,7 +570,7 @@ html[data-da="sport"] #main .u2mois .cokv {
   border-radius: 14px;
 }
 html[data-da="sport"] #main .u2mois .cokv span { font: 500 13px/1.2 "Work Sans", system-ui, sans-serif; color: var(--c-muted); }
-html[data-da="sport"] #main .u2mois .cokv b { font: 700 32px/1 var(--f-display); color: var(--c-text); }
+html[data-da="sport"] #main .u2mois .cokv b { --t-stat: 32px; }
 /* téléphone : panneau plus serré, heure un peu moins grande */
 @media (max-width: 640px) {
   html[data-da="sport"] #phone #main .cobento.sppanneau { padding: 14px; gap: 14px; border-radius: 0 20px 20px 20px; }
@@ -664,7 +632,7 @@ html[data-da="sport"] #main .spstats .cotile > svg {
   border-radius: 10px;
 }
 html[data-da="sport"] #main .spstats .cotile span { order: -1; font: 700 12px/1.2 var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--c-muted); padding-right: 54px; }
-html[data-da="sport"] #main .spstats .cotile b { font: 700 40px/1 var(--f-display); margin-top: 8px; }
+html[data-da="sport"] #main .spstats .cotile b { --t-stat: 40px; margin-top: 8px; }
 /* colonnes : les cartes deviennent des sous-boîtes du panneau */
 html[data-da="sport"] #phone #main .spstats .cobento > :is(.cobmain, .cobside) > :is(.card, .u2c) {
   background: var(--sp-sous) !important;
@@ -801,7 +769,7 @@ html[data-da="sport"] #main .spclub .costack .av + .av { margin-left: -8px !impo
 html[data-da="sport"] #main .cobs .calh { gap: 12px; margin-bottom: 14px; }
 html[data-da="sport"] #main .cobs .calh b { font: 700 22px/1.1 var(--f-display); }
 html[data-da="sport"] #main .cobs .calh > svg { box-sizing: content-box; width: 18px; height: 18px; padding: 8px; border-radius: 10px; background: var(--sp-sous); border: 1px solid var(--sp-trait); color: var(--c-text) !important; }
-html[data-da="sport"] #main .cobs .card.ecs .item { background: var(--sp-sous) !important; border: 1px solid var(--sp-trait) !important; border-radius: 14px; padding: 10px 12px; margin: 0 0 10px; }
+html[data-da="sport"] #main .cobs .card.ecs .item { padding: 10px 12px; margin: 0 0 10px; }   /* ligne encadrée : club/composants.css (section 10) */
 
 /* ---------- 20.8 Messages et discussion ---------- */
 /* séparateur de jour : dans le flux, entre deux traits, 16 px au-dessus et au-dessous */
@@ -873,8 +841,7 @@ html[data-da="sport"][data-nuit="1"] #main [data-a="coRappelBil"]::after { borde
 html[data-da="sport"][data-nuit="1"] #main [data-a="coRappelBil"][aria-pressed="true"]::after { background-color: var(--sp-lime); }
 html[data-da="sport"] #main [data-a="coRappelBil"]:focus-visible { outline: 3px solid var(--sp-second); outline-offset: 2px; }
 /* état vide : dans une sous-boîte, coche noire dans un rond lime */
-html[data-da="sport"] #main .card > .empty, html[data-da="sport"] #main .card.cohdin > .empty { background: var(--sp-sous); border: 1px solid var(--sp-trait); border-radius: 16px; padding: 28px 16px; }
-html[data-da="sport"] #main .empty > svg:first-child { box-sizing: content-box; width: 22px; height: 22px; padding: 12px; border-radius: 50%; background: var(--sp-lime); border: 2px solid var(--sp-noir); color: var(--sp-noir) !important; }
+/* états vides : club/composants.css (section 13) */
 
 /* ---------- 20.10 Réglages : intercalaires avec titre, en-tête sans surtitre en double, photo dans son cadre ---------- */
 @media (min-width: 1200px) {
@@ -893,7 +860,7 @@ html[data-da="sport"] #phone .cohero .avedit { display: block; position: relativ
 html[data-da="sport"] #phone .cohero .cam { right: -4px; bottom: -4px; width: 34px; height: 34px; border-radius: 10px; border: 2px solid var(--sp-noir); box-shadow: none; background: #FFFFFF; }
 html[data-da="sport"] #phone .cohero .cam svg { color: var(--sp-noir); }
 html[data-da="sport"] #main .stats > div { border-radius: 16px !important; padding: 18px 12px; }
-html[data-da="sport"] #main .stats b { font: 700 36px/1 var(--f-display); }
+html[data-da="sport"] #main .stats b { --t-stat: 36px; }
 html[data-da="sport"] #main .stats span { font-size: 13px; color: var(--c-muted); }
 /* tuiles de la fiche publique : picto à gauche, dans un carré */
 html[data-da="sport"] #main .ptile { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; padding: 14px; border-radius: 14px !important; background: var(--c-surface) !important; }
@@ -1245,7 +1212,6 @@ html[data-da="sport"] .dblk { border: 1px solid var(--sp-trait) !important; bord
 html[data-da="sport"] .dblk b { font-family: var(--f-display); font-weight: 700; }
 
 /* ---------- 22.13 Avatars : taille fixe dans les listes (plus de décalage selon les initiales) ---------- */
-html[data-da="sport"] :where(.av.xs) { width: 32px; height: 32px; flex: none; font-size: 12px; }
 html[data-da="sport"] .sheet .menu .av { width: 40px; height: 40px; flex: none; font-size: 14px; }
 
 /* ---------- 22.14 Types de créneaux : pastilles de couleur arrondies ---------- */
@@ -1257,7 +1223,6 @@ html[data-da="sport"] .cogauge { gap: 10px; }
 html[data-da="sport"] .coscale { gap: 10px; }
 
 /* ---------- 22.16 Dernières cibles sous 44 px et finitions (contrôle automatique du 12/12) ---------- */
-html[data-da="sport"] .nban.tst .undo { min-height: 44px; padding: 0 14px; border-radius: 12px; }
 html[data-da="sport"] #main .ib.fovis { width: 44px; height: 44px; }
 html[data-da="sport"] .sheet .crt-x { height: 44px; min-height: 44px; }
 html[data-da="sport"] .codadd { border-width: 2px; }

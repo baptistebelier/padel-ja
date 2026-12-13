@@ -101,8 +101,9 @@ const stPill = r =>
     : r.st === 'done'
       ? '<span class="bd">Terminé</span>'
       : '<span class="bd">À venir</span>';
-const empty = (icn, t, s) =>
-  `<div class="empty">${ic(icn)}<span class="nm" style="color:var(--fg)">${t}</span><span class="small">${s || ''}</span></div>`;
+// Kō, la mascotte des états vides (club/ko-etats.js), remplace le picto quand l’état vide a sa scène
+const empty = (icn, t, s, ko = typeof koBloc === 'function' ? koBloc(t, s) : '') =>
+  `<div class="empty">${ko ? `<span class="r-empty__ko">${ko}</span>` : ic(icn)}<span class="nm" style="color:var(--fg)">${t}</span><span class="small">${s || ''}</span></div>`;
 const emptyCard = (icn, t, s) => `<div class="card">${empty(icn, t, s)}</div>`;
 const gallery = ph =>
   ph && ph.length

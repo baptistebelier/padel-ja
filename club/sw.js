@@ -1,6 +1,6 @@
 /* ---------- Service worker de l'appli du club : hors connexion + notifications push ----------
    Changer VERSION à chaque mise en ligne : l'ancien cache est supprimé à l'activation. */
-const VERSION = '2026-12-13-socle-2';
+const VERSION = '2026-12-13-socle-3';
 /* /Dojo (coach.html) enregistre ce même fichier avec « ?app=coach » : sa page et ses fichiers à lui */
 const APP = new URL(location.href).searchParams.get('app') === 'coach' ? 'coach' : 'club';
 const SHELL = APP === 'coach' ? 'coach.html' : 'index.html';
@@ -34,6 +34,8 @@ const CORE = [
   'regles.js',
   'fil-notif.js',
   'data.js',
+  'ko-scenes.js',
+  'ko-etats.js',
   'ui/1-briques.js',
   'ui/2-publications.js',
   'ui/3-rencontres.js',

@@ -128,9 +128,7 @@ html[data-da="sport"] :is(.btns, .top-actions, .sc-acts, .side-btns, .r-strip) {
 
 /* ---------- 8. Fenêtres et messages ---------- */
 /* voile, fenêtre, panneau du bas : club/composants.css (section 5) */
-html[data-da="sport"] .toast { border-radius: 16px; border: 1px solid var(--sp-noir); background: var(--sp-noir); color: #F3F3EE; box-shadow: var(--sp-ombre); font-family: var(--f-body); font-weight: 600; }
-html[data-da="sport"] .toast.err { background: var(--sp-eclat); color: var(--c-dark); }
-html[data-da="sport"][data-mode="nuit"] .toast { background: #F3F3EE; color: var(--sp-noir); }
+/* toast : club/composants.css (section 12) */
 html[data-da="sport"] :is(.avatar, .r-av) { border-radius: 50%; }
 
 /* ---------- 9. Barre de navigation flottante (ordinateur et iPad) ---------- */
@@ -268,25 +266,7 @@ html[data-da="sport"] [data-niv-boite][data-niv-colle~="d"] { margin-right: 8px 
 html[data-da="sport"] .ps-quick > button:first-child { background: var(--sp-rouge); color: var(--sp-sur-rouge); box-shadow: var(--sh); }
 html[data-da="sport"] .ps-quick > :is(button, label) { border-radius: 16px; }
 html[data-da="sport"] .quick .ic { border-radius: 10px; background: var(--sp-rouge); color: var(--c-on-accent); }
-/* sélecteurs segmentés (Tous / Padel / Tennis…) : pastille, choix séparés d'un espace, actif en rouge */
-html[data-da="sport"] :is(.seg, .r-tabs):not(:has(> [data-onglet])) {
-  display: inline-flex;
-  gap: 4px;
-  padding: 3px;
-  border: 0;   /* navigation sans contour (club/composants.css, section 0) */
-  border-radius: 14px;
-  background: var(--sp-sous);
-  box-shadow: none;
-}
-html[data-da="sport"] :is(.seg, .r-tabs):not(:has(> [data-onglet])) > button {
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--fg);
-  box-shadow: none;
-  min-height: 36px;
-}
-html[data-da="sport"] :is(.seg, .r-tabs):not(:has(> [data-onglet])) > button:is(.on, [aria-selected="true"], [aria-pressed="true"]) { background: var(--sp-rouge); color: var(--c-on-accent); }
+/* sélecteurs segmentés : club/composants.css (section 9) */
 /* calendrier : cases séparées, trait fin, aujourd'hui en rose pâle ; tournois en pastilles rouges */
 html[data-da="sport"] .cal { gap: 6px !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
 html[data-da="sport"] .cal .day { border: 1px solid var(--sp-trait) !important; border-radius: 12px !important; background: var(--sp-sous) !important; box-shadow: none !important; }
@@ -333,36 +313,20 @@ html[data-da="sport"] .top-t .tag a { color: inherit; }
 html[data-da="sport"] :is([data-niv="b"], .ps-sub, .alert, .etat-vide, .fic-box, .ps-pfhero, .rgpd-note, .ps-grp, .tpl, .ps-pfsec, .ps-bandeau, .ps-fvide) :where(button, .btn, a.btnlike, label.btn):not(.accent):not(.primary):not(.danger):not([aria-selected="true"]) { background: var(--card); }
 /* champs : 6 à 8 px entre le libellé et le champ */
 html[data-da="sport"] label:not(.chk):not(.inline) { gap: 7px; }
-/* interrupteur activé : pétrole clair, jamais rouge ni jaune */
-html[data-da="sport"] input[type=checkbox]:checked { background: #63C7D3; }
-/* bandes d'information : pétrole pâle, sans ombre ni contour noir */
-html[data-da="sport"] .alert { border: 1px solid color-mix(in srgb, var(--sp-second) 25%, transparent); border-radius: 14px; box-shadow: none; background: var(--sp-second-pale); color: var(--fg); }
-html[data-da="sport"] .alert.warn { background: #F6DDE3; color: #3A0B16; border-color: color-mix(in srgb, var(--sp-rouge) 35%, transparent); }
-html[data-da="sport"][data-mode="nuit"] .alert.warn { background: #3A0B16; color: #F6DDE3; }
-html[data-da="sport"] .alert.err { background: var(--sp-eclat); color: #1A0509; border-color: var(--sp-noir); }
+/* interrupteurs et alertes : club/composants.css (sections 8 et 14) */
 /* intercalaires inactifs : gris-bleu #DCE4E6, titre visible quand la place le permet */
 html[data-da="sport"] [data-onglet]:not([aria-selected="true"]):not(.on):not(.cur):not([aria-current="page"]):not([aria-current="true"]) { background: var(--sp-fond2) !important; color: var(--muted) !important; }
 @media (min-width: 721px) {
   html[data-da="sport"] :is(.ps-itabs, .r-itabs):not(.tsec-tabs)[data-compact] > [data-onglet] .lb { display: inline !important; }
   html[data-da="sport"] :is(.ps-itabs, .r-itabs):not(.tsec-tabs)[data-compact] > [data-onglet] { padding-left: 16px !important; padding-right: 16px !important; }
 }
-/* état vide standard : pictogramme dans un rond pétrole pâle, titre, phrase, bouton à droite */
-html[data-da="sport"] .etat-vide { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; grid-template-areas: "ic t b" "ic s b"; align-items: center; gap: 2px 16px; padding: 16px; border: 1px solid var(--sp-trait); border-radius: 16px; background: var(--sp-sous); text-align: left; }
-html[data-da="sport"] .etat-vide > svg { grid-area: ic; width: 48px; height: 48px; padding: 12px; box-sizing: border-box; border-radius: 50%; background: var(--sp-second-pale); color: var(--sp-second); }
-html[data-da="sport"] .etat-vide > b { grid-area: t; font: 700 20px/1.1 var(--f-display); color: var(--fg); }
-html[data-da="sport"] .etat-vide > span { grid-area: s; color: var(--muted); font-size: 14px; }
-html[data-da="sport"] .etat-vide > button { grid-area: b; min-height: 44px; }
-@media (max-width: 720px) {
-  html[data-da="sport"] .etat-vide { grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "ic t" "ic s" "b b"; }
-  html[data-da="sport"] .etat-vide > svg { width: 44px; height: 44px; }
-  html[data-da="sport"] .etat-vide > button { justify-self: start; margin-top: 10px; }
-}
+/* états vides : club/composants.css (section 13) */
 
 /* ---------- chiffres clés (Tableau de bord, Statistiques) : picto sur carré pétrole pâle, grand chiffre ---------- */
 html[data-da="sport"] .kpi small { display: flex; align-items: center; gap: 10px; color: var(--fg); letter-spacing: .1em; }
 html[data-da="sport"] .kpi :is(.kpi-ic, .ps-sq) { flex: none; width: 30px; height: 30px; padding: 6px; box-sizing: border-box; border: 0; border-radius: 9px; background: var(--sp-second-pale); color: var(--sp-second); }
 html[data-da="sport"] .kpi .ps-sq svg { display: block; width: 18px; height: 18px; }
-html[data-da="sport"] .kpi b { margin: 12px 0 8px; font: 700 48px/1 var(--f-display); color: var(--fg); }
+html[data-da="sport"] .kpi b { margin: 12px 0 8px; --t-stat: 48px; }   /* chiffre : club/composants.css (section 11) */
 html[data-da="sport"] .kpi > div > span { color: var(--muted); }
 
 /* ---------- Tableau de bord ---------- */
@@ -386,15 +350,10 @@ html[data-da="sport"] .ps-quick > button:first-child { background: var(--sp-roug
 html[data-da="sport"][data-mode="nuit"] .ps-quick > :is(button, label):not(:first-child) { border-color: color-mix(in srgb, var(--fg) 45%, transparent) !important; }
 /* prochains tournois (et Mes tournois) : sous-boîtes séparées de 8 px */
 html[data-da="sport"] .card .rows { gap: 8px; }
-html[data-da="sport"] .card .rows > .row { padding: 12px 14px; border: 1px solid var(--sp-trait) !important; border-radius: 16px; background: var(--sp-sous); }
+html[data-da="sport"] .card .rows > .row { padding: 12px 14px; }   /* ligne encadrée : club/composants.css (section 10) */
 html[data-da="sport"] .rows .row .d { border: 2px solid var(--sp-noir); border-radius: 10px; background: var(--card); }
 html[data-da="sport"] .rows .row .d.ps-next1 { background: var(--sp-rouge); color: var(--c-on-accent); }
 html[data-da="sport"] .rows .row .chip { border: 2px solid var(--sp-noir); background: var(--card); }
-/* joueurs fidèles, sans données : état vide centré */
-html[data-da="sport"] .ps-fvide { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 16px; border: 1px solid var(--sp-trait); border-radius: 16px; background: var(--sp-sous); text-align: center; color: var(--muted); }
-html[data-da="sport"] .ps-fvide > svg { width: 48px; height: 48px; padding: 12px; box-sizing: border-box; border-radius: 50%; background: var(--sp-second-pale); color: var(--sp-second); }
-html[data-da="sport"] .ps-fvide p { margin: 0; font-size: 14px; }
-html[data-da="sport"] .ps-fvide b { font: 700 20px/1.1 var(--f-display); color: var(--fg); }
 
 /* ---------- Mes tournois : jauge de remplissage, modèles groupés, « … » de 44 px ---------- */
 html[data-da="sport"] .ps-trow { grid-template-columns: 56px minmax(0, 1fr) minmax(140px, 180px) auto; align-items: center; column-gap: 16px; }
@@ -405,13 +364,15 @@ html[data-da="sport"] .ps-tgauge > span em { font-style: normal; color: var(--mu
 html[data-da="sport"] .ps-tgauge > i { display: block; height: 8px; border-radius: 999px; background: var(--sp-trait); overflow: hidden; border: 0 !important; }
 html[data-da="sport"] .ps-tgauge > i > s { display: block; height: 100%; border-radius: inherit; background: var(--sp-rouge); text-decoration: none; border: 0 !important; }
 html[data-da="sport"] .ps-tact summary.sq { display: inline-grid; place-items: center; box-sizing: border-box; width: 44px; min-width: 44px; height: 44px; min-height: 44px; border: 2px solid var(--sp-noir); border-radius: 12px; background: var(--card); }
+/* « … » (ou chevron) toujours dans la dernière colonne, collé à droite, même sans jauge de remplissage */
+html[data-da="sport"] .ps-trow > :is(.ps-tact, .ps-chev) { grid-column: -2; grid-row: 1; justify-self: end; }
 html[data-da="sport"] .ps-tname .tag { border: 2px solid var(--sp-noir); background: var(--card); }
 html[data-da="sport"] .ps-tname .tag.ps-live { background: var(--sp-eclat); color: #1A0509; }
 html[data-da="sport"] .ps-tname .tag.ps-etat { border-color: transparent; background: var(--sp-second-pale); color: var(--sp-second); }
 html[data-da="sport"] .ps-tgrp { display: block; margin: 14px 0 2px; color: var(--muted); letter-spacing: .2em; }
 html[data-da="sport"] .ps-tgrp:first-child { margin-top: 0; }
 html[data-da="sport"] .ps-tpls { gap: 8px; }
-html[data-da="sport"] .ps-tpls .r-row { min-height: 56px; padding: 8px 14px; border: 1px solid var(--sp-trait) !important; border-radius: 14px; background: var(--sp-sous); }
+html[data-da="sport"] .ps-tpls .r-row { min-height: 56px; padding: 8px 14px; }
 @media (max-width: 720px) {
   html[data-da="sport"] .ps-trow { grid-template-columns: 52px minmax(0, 1fr) auto; }
   html[data-da="sport"] .ps-tgauge { grid-column: 2 / -1; grid-row: 2; }
@@ -475,7 +436,7 @@ html[data-da="sport"] .ps-pf :is(.ps-pfhero, .ps-pfr > .ps-pfsec, .ps-pftrio > .
 html[data-da="sport"] .ps-pfhero :is(.avatar, .av-edit) { border-radius: 50% !important; }
 html[data-da="sport"] .ps-pfhero > .eyebrow { color: var(--muted); }
 html[data-da="sport"] .ps-pfstats > div { border: 1px solid var(--sp-trait) !important; border-radius: 14px; background: var(--sp-sous); box-shadow: none; text-align: left; padding: 14px 16px; }
-html[data-da="sport"] .ps-pfstats b { font: 700 32px/1 var(--f-display); }
+html[data-da="sport"] .ps-pfstats b { --t-stat: 32px; }
 html[data-da="sport"] .ps-pbox .ps-ppane .ps-pfsec > h2 { font: 700 24px/1.1 var(--f-display); margin: 0 0 12px; }
 html[data-da="sport"] .ps-pfsec > .eyebrow { display: none; }
 html[data-da="sport"] .ps-pf .ps-lbl { color: var(--fg); letter-spacing: .14em; }
@@ -501,9 +462,7 @@ html[data-da="sport"] .ps-grp :is(input, select, textarea) { background-color: v
 html[data-da="sport"] .ps-radios { gap: 8px; }
 html[data-da="sport"] .ps-radios label { min-height: 48px; padding: 8px 14px; box-sizing: border-box; border: 1px solid var(--sp-trait); border-radius: 12px; background: var(--sp-sous); }
 html[data-da="sport"] .ps-radios label:has(input:checked) { border: 2px solid var(--sp-noir); background: var(--card); font-weight: 600; }
-html[data-da="sport"] .ps-radios input[type=radio] { width: 22px; height: 22px; border: 2px solid var(--sp-noir); border-radius: 50%; background: var(--card); }
-html[data-da="sport"] .ps-radios input[type=radio]:checked { background: var(--card); }
-html[data-da="sport"] .ps-radios input[type=radio]:checked::after { content: ''; width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--sp-rouge); transform: none; }
+/* bouton radio : club/composants.css (section 8) */
 /* formats préenregistrés : titre et « Appliquer » sur la même ligne, une sous-boîte par format */
 html[data-da="sport"] .ps-fside .tpl-list { gap: 10px; }
 html[data-da="sport"] .ps-fside .tpl { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: 14px; border: 1px solid var(--sp-trait) !important; border-radius: 14px; background: var(--sp-sous); }
@@ -608,7 +567,7 @@ html[data-da="sport"] #tab-direct > .card:has(#liveList > .etat-vide) { justify-
 /* Mes tournois au téléphone : la colonne ne s'élargit pas à la barre d'intercalaires (elle défile) */
 html[data-da="sport"] .ps-tbento > *, html[data-da="sport"] .ps-tmain { min-width: 0; }
 html[data-da="sport"] .ps-tmain > .ps-itabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-html[data-da="sport"][data-mode="nuit"] :is(.ps-step > i, .rows .row .d, .ps-radios input[type=radio]) { border-color: color-mix(in srgb, var(--fg) 55%, transparent); }
+html[data-da="sport"][data-mode="nuit"] :is(.ps-step > i, .rows .row .d) { border-color: color-mix(in srgb, var(--fg) 55%, transparent); }
 
 /* ---------- 16. En-têtes sans fond (11/12) ----------
    L'en-tête est posé directement sur l'arrière-plan de l'appli, comme dans Figma, et reste collé en haut :
@@ -723,10 +682,6 @@ html[data-da="sport"] .agd-now, html[data-da="sport"] .agd-now i { background: v
 html[data-da="sport"] .agd-now span { top: -10px; padding: 1px 4px; border-radius: 6px; background: var(--sp-rouge); color: var(--c-on-accent); }
 
 /* Profil : réglages en segments, sans boutons encadrés à l'intérieur (le moteur des boîtes les encadrait un par un) */
-html[data-da="sport"] :is(.seg, .r-tabs):not(:has(> [data-onglet])):is([data-niv], [data-niv-boite]) { border: 0 !important; border-radius: 14px !important; background-color: var(--sp-sous) !important; }
-html[data-da="sport"] :is(.seg, .r-tabs):not(:has(> [data-onglet])) > button:is([data-niv], [data-niv-boite], [data-niv-socle], [data-niv-donnee]) { border: 0 !important; box-shadow: none !important; background-color: transparent !important; }
-html[data-da="sport"] :is(.seg, .r-tabs):not(:has(> [data-onglet])) > button:is(.on, [aria-selected="true"], [aria-pressed="true"]):is([data-niv], [data-niv-boite], [data-niv-socle], [data-niv-donnee]) { background-color: var(--sp-rouge) !important; color: var(--c-on-accent) !important; }
-html[data-da="sport"] :is(.seg, .r-tabs):not(:has(> [data-onglet])) > button { min-height: 40px; }
 
 /* Animation : boutons-icônes « Absent / Retirer » aux coins de 12 px et de 44 px ; types d'animation lisibles la nuit */
 html[data-da="sport"] :is(.acct .an-p .ib2, .ib2) { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; padding: 6px 10px; border: 2px solid var(--sp-noir); border-radius: 12px; background: var(--card); color: var(--fg); font: 600 13px var(--f-body); letter-spacing: 0; text-transform: none; }

@@ -1,0 +1,67 @@
+/* Kō, la mascotte des états vides (/Pista, /Dojo, /Buvette).
+   Servi aux trois applis à l'adresse /css/ko.css (public/css est partagé par le serveur) ; images dans /css/ko/.
+   Balisage (décoratif : le texte de l'état vide reste, d'où aria-hidden) :
+     <span class="r-ko" data-ko="02" aria-hidden="true"><span class="r-ko__pinceau"></span><span class="r-ko__sujet"></span></span>
+   Le coup de pinceau prend la couleur de l'appli (--c-accent) ; Kō et ses accessoires ne changent pas.
+   La nuit, un liseré crème d'environ 3 px entoure Kō et le pinceau, comme un autocollant.
+   Images refaites par : node mascotte-import/decouper-ko.cjs ; table état vide → scène : club/ko-scenes.js */
+
+.r-ko { --ko-taille: 160px; --ko-lisere: #FDF3E0; position: relative; display: block; flex: none; width: var(--ko-taille); height: var(--ko-taille); margin-inline: auto; pointer-events: none; user-select: none; }
+.r-ko__pinceau, .r-ko__sujet { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.r-ko__pinceau { background: var(--c-accent, #ED254E); -webkit-mask: no-repeat center / 100% 100%; mask: no-repeat center / 100% 100%; }
+.r-ko__sujet { background: no-repeat center / 100% 100%; object-fit: contain; }
+@media (max-width: 399px) { .r-ko { --ko-taille: 120px; } }
+
+/* nuit : le liseré est posé sur le bloc entier, pour suivre à la fois Kō et le pinceau */
+html[data-mode="nuit"] .r-ko, html[data-nuit="1"] .r-ko {
+  filter: drop-shadow(1.5px 0 0 var(--ko-lisere)) drop-shadow(-1.5px 0 0 var(--ko-lisere)) drop-shadow(0 1.5px 0 var(--ko-lisere)) drop-shadow(0 -1.5px 0 var(--ko-lisere))
+          drop-shadow(1.5px 0 0 var(--ko-lisere)) drop-shadow(-1.5px 0 0 var(--ko-lisere)) drop-shadow(0 1.5px 0 var(--ko-lisere)) drop-shadow(0 -1.5px 0 var(--ko-lisere));
+}
+
+/* scènes : data-ko="01" à "23" */
+.r-ko[data-ko="01"] .r-ko__pinceau { -webkit-mask-image: url(ko/ko-01-banc-telephone-pinceau.webp); mask-image: url(ko/ko-01-banc-telephone-pinceau.webp); }
+.r-ko[data-ko="01"] .r-ko__sujet { background-image: url(ko/ko-01-banc-telephone.webp); }
+.r-ko[data-ko="02"] .r-ko__pinceau { -webkit-mask-image: url(ko/ko-02-terrain-desert-pinceau.webp); mask-image: url(ko/ko-02-terrain-desert-pinceau.webp); }
+.r-ko[data-ko="02"] .r-ko__sujet { background-image: url(ko/ko-02-terrain-desert.webp); }
+.r-ko[data-ko="03"] .r-ko__pinceau { -webkit-mask-image: url(ko/ko-03-agenda-vierge-pinceau.webp); mask-image: url(ko/ko-03-agenda-vierge-pinceau.webp); }
+.r-ko[data-ko="03"] .r-ko__sujet { background-image: url(ko/ko-03-agenda-vierge.webp); }
+.r-ko[data-ko="04"] .r-ko__pinceau { -webkit-mask-image: url(ko/ko-04-tableau-de-tirage-pinceau.webp); mask-image: url(ko/ko-04-tableau-de-tirage-pinceau.webp); }
+.r-ko[data-ko="04"] .r-ko__sujet { background-image: url(ko/ko-04-tableau-de-tirage.webp); }
+.r-ko[data-ko="05"] .r-ko__pinceau { -webkit-mask-image: url(ko/ko-05-etagere-trophees-pinceau.webp); mask-image: url(ko/ko-05-etagere-trophees-pinceau.webp); }
+.r-ko[data-ko="05"] .r-ko__sujet { background-image: url(ko/ko-05-etagere-trophees.webp); }
+.r-ko[data-ko="06"] .r-ko__pinceau { -webkit-mask-image: url(ko/ko-06-banc-vide-pinceau.webp); mask-image: url(ko/ko-06-banc-vide-pinceau.webp); }
+.r-ko[data-ko="06"] .r-ko__sujet { background-image: url(ko/ko-06-banc-vide.webp); }
+.r-ko[data-ko="07"] .r-ko__pinceau { -webkit-mask-image: url(ko/ko-07-comptoir-du-bar-pinceau.webp); mask-image: url(ko/ko-07-comptoir-du-bar-pinceau.webp); }
+.r-ko[data-ko="07"] .r-ko__sujet { background-image: url(ko/ko-07-comptoir-du-bar.webp); }
+.r-ko[data-ko="08"] .r-ko__pinceau { -webkit-mask-image: url(ko/ko-08-tout-est-fait-pinceau.webp); mask-image: url(ko/ko-08-tout-est-fait-pinceau.webp); }
+.r-ko[data-ko="08"] .r-ko__sujet { background-image: url(ko/ko-08-tout-est-fait.webp); }
+.r-ko[data-ko="09"] .r-ko__pinceau { -webkit-mask-image: url(ko/ko-09-carton-archives-pinceau.webp); mask-image: url(ko/ko-09-carton-archives-pinceau.webp); }
+.r-ko[data-ko="09"] .r-ko__sujet { background-image: url(ko/ko-09-carton-archives.webp); }
+.r-ko[data-ko="10"] .r-ko__pinceau { -webkit-mask-image: url(ko/ko-10-boite-a-idees-pinceau.webp); mask-image: url(ko/ko-10-boite-a-idees-pinceau.webp); }
+.r-ko[data-ko="10"] .r-ko__sujet { background-image: url(ko/ko-10-boite-a-idees.webp); }
+.r-ko[data-ko="11"] .r-ko__pinceau { -webkit-mask-image: url(ko/ko-11-carnet-vierge-pinceau.webp); mask-image: url(ko/ko-11-carnet-vierge-pinceau.webp); }
+.r-ko[data-ko="11"] .r-ko__sujet { background-image: url(ko/ko-11-carnet-vierge.webp); }
+.r-ko[data-ko="12"] .r-ko__pinceau { -webkit-mask-image: url(ko/ko-12-questionnaire-pinceau.webp); mask-image: url(ko/ko-12-questionnaire-pinceau.webp); }
+.r-ko[data-ko="12"] .r-ko__sujet { background-image: url(ko/ko-12-questionnaire.webp); }
+.r-ko[data-ko="13"] .r-ko__pinceau { -webkit-mask-image: url(ko/ko-13-dossier-joueur-pinceau.webp); mask-image: url(ko/ko-13-dossier-joueur-pinceau.webp); }
+.r-ko[data-ko="13"] .r-ko__sujet { background-image: url(ko/ko-13-dossier-joueur.webp); }
+.r-ko[data-ko="14"] .r-ko__pinceau { -webkit-mask-image: url(ko/ko-14-imprimante-pinceau.webp); mask-image: url(ko/ko-14-imprimante-pinceau.webp); }
+.r-ko[data-ko="14"] .r-ko__sujet { background-image: url(ko/ko-14-imprimante.webp); }
+.r-ko[data-ko="15"] .r-ko__pinceau { -webkit-mask-image: url(ko/ko-15-podium-etoile-pinceau.webp); mask-image: url(ko/ko-15-podium-etoile-pinceau.webp); }
+.r-ko[data-ko="15"] .r-ko__sujet { background-image: url(ko/ko-15-podium-etoile.webp); }
+.r-ko[data-ko="16"] .r-ko__pinceau { -webkit-mask-image: url(ko/ko-16-graphique-plat-pinceau.webp); mask-image: url(ko/ko-16-graphique-plat-pinceau.webp); }
+.r-ko[data-ko="16"] .r-ko__sujet { background-image: url(ko/ko-16-graphique-plat.webp); }
+.r-ko[data-ko="17"] .r-ko__pinceau { -webkit-mask-image: url(ko/ko-17-porte-de-club-pinceau.webp); mask-image: url(ko/ko-17-porte-de-club-pinceau.webp); }
+.r-ko[data-ko="17"] .r-ko__sujet { background-image: url(ko/ko-17-porte-de-club.webp); }
+.r-ko[data-ko="18"] .r-ko__pinceau { -webkit-mask-image: url(ko/ko-18-transat-ferme-pinceau.webp); mask-image: url(ko/ko-18-transat-ferme-pinceau.webp); }
+.r-ko[data-ko="18"] .r-ko__sujet { background-image: url(ko/ko-18-transat-ferme.webp); }
+.r-ko[data-ko="19"] .r-ko__pinceau { -webkit-mask-image: url(ko/ko-19-tv-debranchee-pinceau.webp); mask-image: url(ko/ko-19-tv-debranchee-pinceau.webp); }
+.r-ko[data-ko="19"] .r-ko__sujet { background-image: url(ko/ko-19-tv-debranchee.webp); }
+.r-ko[data-ko="20"] .r-ko__pinceau { -webkit-mask-image: url(ko/ko-20-chrono-sifflet-pinceau.webp); mask-image: url(ko/ko-20-chrono-sifflet-pinceau.webp); }
+.r-ko[data-ko="20"] .r-ko__sujet { background-image: url(ko/ko-20-chrono-sifflet.webp); }
+.r-ko[data-ko="21"] .r-ko__pinceau { -webkit-mask-image: url(ko/ko-21-caisse-vide-pinceau.webp); mask-image: url(ko/ko-21-caisse-vide-pinceau.webp); }
+.r-ko[data-ko="21"] .r-ko__sujet { background-image: url(ko/ko-21-caisse-vide.webp); }
+.r-ko[data-ko="22"] .r-ko__pinceau { -webkit-mask-image: url(ko/ko-22-affiche-de-stage-pinceau.webp); mask-image: url(ko/ko-22-affiche-de-stage-pinceau.webp); }
+.r-ko[data-ko="22"] .r-ko__sujet { background-image: url(ko/ko-22-affiche-de-stage.webp); }
+.r-ko[data-ko="23"] .r-ko__pinceau { -webkit-mask-image: url(ko/ko-23-main-tendue-pinceau.webp); mask-image: url(ko/ko-23-main-tendue-pinceau.webp); }
+.r-ko[data-ko="23"] .r-ko__sujet { background-image: url(ko/ko-23-main-tendue.webp); }

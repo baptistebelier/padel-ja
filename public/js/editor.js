@@ -117,7 +117,8 @@
     return '';
   };
   /* état vide standard (revue design, 26/11) : pictogramme, titre, une phrase, un bouton qui mène à l'étape utile */
-  const psVide = (titre, texte, bouton, vers) => `<div class="etat-vide"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg><b>${titre}</b><span>${texte}</span>${bouton ? `<button type="button" class="ghost" data-aller="${vers}">${bouton}</button>` : ''}</div>`;
+  const psVide = (titre, texte, bouton, vers) => { const ko = window.koBloc ? koBloc(titre, texte) : '';   // Kō, la mascotte, remplace le picto quand l'état vide a sa scène
+    return `<div class="etat-vide r-empty"><span class="r-empty__ko">${ko}</span>${ko ? '' : '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>'}<b>${titre}</b><span>${texte}</span>${bouton ? `<button type="button" class="ghost" data-aller="${vers}">${bouton}</button>` : ''}</div>`; };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-aller]'); if (!b) return; const n = document.querySelector('#nav button[data-tab="' + b.dataset.aller + '"]'); if (n) n.click(); });
   /* ---------- en-tête, intercalaires et colonnes de droite (maquette « Refonte /Pista ») ---------- */
   const secName = t => { const b = $('#nav button[data-tab="' + t + '"] .lg'); return b ? b.textContent : t; };

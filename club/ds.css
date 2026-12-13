@@ -87,6 +87,11 @@
 html:is([data-app="pista"], [data-app="dojo"]) {
   /* mesures communes de la DA sport */
   --bw: 2px; --rad: 24px; --rad-sm: 12px; --rad-pill: 999px;
+  --rad-box: 16px; --rad-row: 14px; --rad-in: 10px;   /* sous-boîte, ligne de liste encadrée, donnée dans une boîte */
+  /* retours : toast sombre (clair la nuit), alertes pâles ; voir club/composants.css, sections 12 et 14 */
+  --c-toast: #0B0B0B; --c-on-toast: #F3F3EE;
+  --c-warn-pale: #F6DDE3; --c-on-warn-pale: #3A0B16;
+  --c-err: #FF7A93; --c-on-err: #1A0509;
   --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
   --f-label: "Barlow Condensed", "Arial Narrow", sans-serif;
   --f-body: "Work Sans", system-ui, sans-serif;
@@ -119,6 +124,7 @@ html[data-app="pista"] { --sh-volet: -12px 0 32px rgba(0, 42, 50, .16); }
 html[data-app="pista"][data-mode="nuit"] { --sh-volet: -12px 0 40px rgba(0, 0, 0, .55); }
 html[data-app="dojo"] { --sh-volet: -12px 0 40px rgba(0, 0, 0, .18); }
 html[data-app="dojo"][data-mode="nuit"] { --sh-volet: -12px 0 40px #000000; }
+html:is([data-app="pista"], [data-app="dojo"])[data-mode="nuit"] { --c-toast: #F3F3EE; --c-on-toast: #0B0B0B; --c-warn-pale: #3A0B16; --c-on-warn-pale: #F6DDE3; }
 /* champs (club/composants.css, section 7) : contour noir 2 px le jour, trait clair 1 px la nuit ; anneau de focus accent-2 */
 html:is([data-app="pista"], [data-app="dojo"]) { --c-field-edge: var(--c-sh); --bw-field: var(--bw); --c-focus: color-mix(in srgb, var(--c-accent-2) 40%, transparent); }
 html:is([data-app="pista"], [data-app="dojo"])[data-mode="nuit"] { --c-field-edge: color-mix(in srgb, var(--c-text) 30%, transparent); --bw-field: var(--bw-fin); }
@@ -581,9 +587,7 @@ button.rtfr-b, button.rtfr-m { cursor: pointer; }
 }
 
 /* ---------- 5.3 Interrupteurs, jauges et compteurs : accent-2 de chaque appli (pétrole, violet) (point 5) ---------- */
-:root:is([data-app="pista"], [data-app="dojo"]) .tg[aria-checked="true"]::before,
-:root:is([data-app="pista"], [data-app="dojo"]) .r-switch[aria-checked="true"],
-:root[data-app="pista"] input[type=checkbox]:checked { background: var(--c-accent-2) !important; }
+/* interrupteurs : club/composants.css (section 8) */
 :root:is([data-app="pista"], [data-app="dojo"]) :is(.r-gauge > i, .prog > i, .bar > i, .ps-bar.on i, .ps-bar.ps-plein i) { background: var(--c-accent-2) !important; }
 /* compteurs : club/composants.css (section 6) */
 

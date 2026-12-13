@@ -4,6 +4,13 @@ Relevé du 12/12/2026, fait par script (extraction des classes dans toutes les f
 But : recenser tout ce qui compose l'interface avant de la rendre modulaire (un style, un seul endroit).
 Les chiffres sont des mesures, pas des estimations, sauf quand « ≈ » est écrit. Deux limites : les classes fabriquées par concaténation en JS (`'a-' + x`) ne sont pas vues, et deux autres agents modifient `pista-sport.css` et `dojo-sport.css` pendant ce relevé (les tailles peuvent bouger de quelques Ko).
 
+## Fait le 13/12/2026 : socle, lot 3 (composants communs 8 à 15, et Kō)
+
+- `club/composants.css`, sections 8 à 15 : case, radio et interrupteur (`r-check`, `r-radio`, `r-switch`, `.tg`), segments (`r-tabs`, `.seg` hors intercalaires), ligne de liste encadrée (`r-row--boite`), chiffre clé (`r-stat__num`, taille par `--t-stat`), toast avec Annuler (`r-toast`, `r-toast__undo`, /Dojo `.nban.tst .undo`), état vide (`r-empty`, `r-empty--ligne`, emplacement `r-empty__ko`), alerte (`r-alert`, `--warn`, `--err`), avatar (`r-av`, `--xs`).
+- Nouveaux jetons (`ds.css`) : `--rad-box` (16), `--rad-row` (14), `--rad-in` (10), `--c-toast`, `--c-on-toast`, `--c-warn-pale`, `--c-on-warn-pale`, `--c-err`, `--c-on-err`.
+- États vides : les classes des applis (`.etat-vide`, `.ps-fvide`, `.empty` de /Pista et des cartes /Dojo, `.ch-empty`, `.vide-m`, `.rtvide`, `.rtfr-vide`) prennent le dessin `r-empty`. Les `.vide` des cases, du planning et de l'impression ne sont pas des états vides : laissés tels quels.
+- Kō : `/css/ko.css` chargé après `composants.css` dans les 3 applis ; `club/ko-scenes.js` (scènes) et `club/ko-etats.js` (texte de l'état vide → code P/D/B, table tirée de `docs/etats-vides.md`). Kō remplace le picto dans `empty()` (/Buvette, /Dojo), `psVide()` (/Pista), Mes tournois (P01 à P03), joueurs fidèles (P06) et championnats (P29).
+
 ## Fait le 13/12/2026 : socle, lot 2 (composants communs 1 à 7)
 
 - Nouvelle feuille `club/composants.css`, chargée par les 3 applis après leurs feuilles et avant leur feuille de DA (/Pista : `theme.js` ; /Dojo : `coach.html` ; /Buvette : `index.html`, aucune règle ne la vise encore). Elle porte, sur les jetons de `ds.css`, un seul dessin pour : bouton (`r-btn` + `--sec`, `--danger`, `--sm`, `--full`, désactivé), bouton-icône (`r-ib`), carte et carte « à la une » (`r-card`, `r-card--une`), sous-boîte et moteur des boîtes (`r-box`, `data-niv*`), fenêtre, panneau du bas et volet (`r-sheet`), étiquette et compteur (`r-tag`, `r-count`), champ, liste déroulante, zone de texte (`r-input`, `r-select`, `r-textarea`). Les classes des applis (`.btn`, `.ib`, `.card`, `.sheet`, `.modal-box`…) y sont groupées à la même spécificité qu'avant.
