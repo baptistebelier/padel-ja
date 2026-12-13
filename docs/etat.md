@@ -2,12 +2,12 @@
 
 À lire au début de chaque session (Claude ou Codex), puis à tenir à jour à la fin : ce qui est fait, ce qui reste,
 les décisions prises. Court et factuel ; le détail est dans le code et l'historique git.
-Dernière mise à jour : 10/12/2026.
+Dernière mise à jour : 13/12/2026.
 
 ## Comment on travaille
 - Applis : /Pista (juges-arbitres, `public/`), /Buvette (club, `club/index.html`), /Dojo (enseignants, `club/coach.html`).
   Un seul serveur `server.js` (Render, service `srv-dbb2bpm7bikc73bfu7s0`), données Supabase.
-- Copie de travail de Claude : `padel-ja/.claude/worktrees/post-prod-6090b3`. Mise en ligne :
+- Copie de travail de Claude : `padel-ja/.claude/worktrees/da-sport`. Mise en ligne :
   `git fetch -q origin && git rebase -q origin/main && git push -q origin HEAD:main` (Render déploie tout seul).
 - Avant chaque envoi : `npm test` ; si changement de fonctionnement, aussi
   `SUPABASE_URL=https://exemple.invalid SUPABASE_SERVICE_KEY=sb_secret_essai npm test` et `npm run test:ecrans`.
@@ -19,6 +19,28 @@ Dernière mise à jour : 10/12/2026.
 - Économie de jetons (décision du 27/11) : sessions courtes (une par sujet) ; Codex fait le travail mécanique
   (chercher, modifier, tester) sur une consigne précise de Claude, Claude relit, vérifie et met en ligne ;
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
+
+## Fait du 11 au 13/12 — socle commun, Kō, version téléphone
+
+- Revues ordinateur /Pista (bbc01f6) et /Dojo (5e388e5) ; anciens styles `?ds=0`/`?da=0` supprimés (e07757c).
+- Socle commun (planche Figma « Socle commun », page 160:2) : jetons dans `club/ds.css` (par `data-app` et `data-mode`),
+  15 composants `r-*` dans `club/composants.css` (lots 1141736, 371fb39, 7060ff2). Inventaire : `docs/inventaire-composants.md`.
+- Règles tranchées : navigation flottante en pictos seuls, curseur rond, barre = curseur + 2 × marge (52 + 2×8) ;
+  aucune bordure sur navigation, sous-menus, intercalaires et leur boîte ; intercalaire actif à liseré, inactifs bien contrastés ;
+  premier onglet collé au bord (coin anguleux) ; contour = couleur de l'ombre dure (boutons principaux, cartes néo-brutalistes), jour et nuit.
+- Mascotte Kō (23 scènes) dans tous les états vides : `public/css/ko.css` + `ko/`, `club/ko-scenes.js`, `club/ko-etats.js`
+  (liste `docs/etats-vides.md`, 173 états). Pinceau à la couleur de l'appli, liseré crème la nuit. Absent de la démo GitHub Pages.
+- Version téléphone /Pista et /Dojo (3630ccb) : barre du bas flottante, curseur glissable au doigt, menus « … » / « Plus »,
+  étapes du tournoi /Pista, fiches /Dojo en une page avec sommaire collant ; `club/coach/14-mobile.js`.
+
+### Reste à faire
+- /Buvette en DA sport bleu (#2467D6, menu #0B2A5C, ciel #6FB7FF ; nuit #6FB7FF texte foncé) + contour = ombre.
+- Passer dans le socle : barre du bas (`--nav-cur/-gap/-h`, geste `public/js/rail.js` et `club/app/8-demarrage.js` à fusionner),
+  sommaire collant, tuiles « Plus »/« Nouveau », panneau d'étapes.
+- Mobile : refontes non faites (agenda du calendrier /Pista, liste alphabétique des joueurs, cartes de Mes tournois ;
+  /Dojo Statistiques, Tableau, Messages, Bilans, Séance, Formules) ; décalage de 4 px des intercalaires « Tableaux » de l'éditeur.
+- Kō sur les `p.empty` du tableau de bord / profil /Pista et l'impression. Planche Figma du socle : règle « sans contour » à reporter.
+- Bouton drapeau carré (sans arrondi) dans l'en-tête Élèves de /Dojo à harmoniser.
 
 ## Fait le 10/12 — /Pista dans la DA « sport » (rouges, pétrole, sans jaune)
 
