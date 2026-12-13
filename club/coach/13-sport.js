@@ -62,23 +62,36 @@ const LIME = '#C6FF34';
       p = SPORT[dk],
       r = document.documentElement.style,
       set = (k, v) => r.setProperty('--' + k, v);
-    ['bg', 'card', 'card2', 'field', 'off', 'line', 'fg', 'muted', 'ink'].forEach(k => set(k, p[k]));
+    // socle commun (13/12/2026) : fonds, textes, traits, accent, carte « une » et menu viennent des jetons de ds.css
+    // (html[data-app="dojo"], jour et nuit selon data-mode) ; on retire les valeurs du club posées par setTheme
+    [
+      'bg',
+      'card',
+      'card2',
+      'field',
+      'off',
+      'line',
+      'fg',
+      'muted',
+      'ink',
+      'kick',
+      'accent-bg',
+      'on-accent-bg',
+      'hero',
+      'on-hero',
+      'hero-sh',
+      'menu',
+      'menu2',
+      'on-menu',
+      'menu-act',
+      'on-menu-act',
+      'sp-second',
+      'sp-second-pale'
+    ].forEach(k => r.removeProperty('--' + k));
+    document.documentElement.dataset.mode = dk ? 'nuit' : 'jour';
     set('accent', p.accent);
     set('on-accent', p.onAccent);
-    set('accent-bg', LIME);
-    set('on-accent-bg', '#0B0B0B');
     set('accent2', p.second);
-    set('kick', p.second);
-    set('hero', '#0B0B0B');
-    set('on-hero', '#F3F3EE');
-    set('hero-sh', LIME);
-    set('menu', p.nav);
-    set('menu2', dk ? '#A8DB1F' : '#141416');
-    set('on-menu', dk ? '#0B0B0B' : '#F3F3EE');
-    set('menu-act', p.navCurseur);
-    set('on-menu-act', p.navActif);
-    set('sp-second', p.second);
-    set('sp-second-pale', p.secondPale);
     set('sp-nav-icone', p.navIcone);
     set('sp-nav-logo', p.navLogo);
     set('stage', dk ? '#050506' : p.line);

@@ -232,7 +232,7 @@ function render(keep) {
       actif = typeof window.tabActif === 'function' ? window.tabActif() : S.tab,
       tb = (k, i, l) => {
         const n = cnt(k);
-        return `<button data-a="tab" data-t="${k}" ${actif === k ? 'aria-current="page"' : ''} aria-label="${l}${n ? ` (${n} nouveauté${n > 1 ? 's' : ''})` : ''}">${ic(i)}${l}${n ? `<span class="cnt">${n > 99 ? '99+' : n}</span>` : ''}</button>`;
+        return `<button data-a="tab" data-t="${k}" ${actif === k ? 'aria-current="page"' : ''} title="${l}" aria-label="${l}${n ? ` (${n} nouveauté${n > 1 ? 's' : ''})` : ''}">${ic(i)}${l}${n ? `<span class="cnt">${n > 99 ? '99+' : n}</span>` : ''}</button>`;
       };
     tabs.innerHTML = TABBAR.map(x => tb(x[0], x[1], x[2])).join('');
     tabs.insertAdjacentHTML('afterbegin', '<span class="pill" id="tpill" aria-hidden="true"></span>');

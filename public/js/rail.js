@@ -43,11 +43,11 @@
     // le nom de l'appli en Anton citron (maquette « Refonte /Pista ») et « Accueil » pour le tableau de bord
     nav.innerHTML = `<a class="rail-logo" href="/dashboard" title="/Pista — tableau de bord"><img class="rl-ic" src="/img/pista-picto-blanc.png" alt="/Pista"><img class="rl-full" src="/img/pista-detoure-blanc.png?v=ja3" alt="/Pista"></a>
       <div class="rail-group">${ITEMS.map(([k, href, label, title]) =>
-        `<a href="${href}" data-r="${k}" class="r-rail__it${page === k ? ' on' : ''}"${page === k ? ' aria-current="page"' : ''} title="${title}" ${k === 'admin' ? 'hidden' : ''}>${ICONS[k]}<span class="r-sh">${k === 'dashboard' ? 'Accueil' : label}</span><span class="r-lg">${title}</span></a>`).join('')}</div>
+        `<a href="${href}" data-r="${k}" class="r-rail__it${page === k ? ' on' : ''}"${page === k ? ' aria-current="page"' : ''} title="${title}" aria-label="${title}" ${k === 'admin' ? 'hidden' : ''}>${ICONS[k]}<span class="r-sh">${k === 'dashboard' ? 'Accueil' : label}</span><span class="r-lg">${title}</span></a>`).join('')}</div>
       <div class="rail-group rail-bottom"><i class="sep"></i>
-        <button type="button" class="r-rail__it" data-theme-toggle title="Mode jour / nuit">${ICONS.moon}${ICONS.sun}<span class="r-sh">Thème</span><span class="r-lg">Mode jour / nuit</span></button>
-        <a href="/profil" data-r="profil" class="r-rail__it${page === 'profil' ? ' on' : ''}"${page === 'profil' ? ' aria-current="page"' : ''} title="Mon profil"><i class="avatar" id="railAvatar">JA</i><span class="r-sh">Profil</span><span class="r-lg" id="railWho">Mon profil</span></a>
-        <a href="/deconnexion" class="r-rail__it" data-r="logout" title="Se déconnecter">${ICONS.logout}<span class="r-sh">Sortir</span><span class="r-lg">Se déconnecter</span></a></div>`;
+        <button type="button" class="r-rail__it" data-theme-toggle title="Mode jour / nuit" aria-label="Mode jour / nuit">${ICONS.moon}${ICONS.sun}<span class="r-sh">Thème</span><span class="r-lg">Mode jour / nuit</span></button>
+        <a href="/profil" data-r="profil" class="r-rail__it${page === 'profil' ? ' on' : ''}"${page === 'profil' ? ' aria-current="page"' : ''} title="Mon profil" aria-label="Mon profil"><i class="avatar" id="railAvatar">JA</i><span class="r-sh">Profil</span><span class="r-lg" id="railWho">Mon profil</span></a>
+        <a href="/deconnexion" class="r-rail__it" data-r="logout" title="Se déconnecter" aria-label="Se déconnecter">${ICONS.logout}<span class="r-sh">Sortir</span><span class="r-lg">Se déconnecter</span></a></div>`;
     document.body.prepend(nav);
     document.body.classList.add('has-rail');
     bottomBar(page);
@@ -114,8 +114,8 @@
     const bar = document.createElement('nav');
     bar.className = 'r-bottom ps-bottom'; bar.setAttribute('aria-label', 'Navigation principale (téléphone)');
     bar.innerHTML = ITEMS.filter(([k]) => BOTTOM.includes(k)).map(([k, href, label]) =>
-      `<a class="r-rail__it" href="${href}" data-r="${k}"${page === k ? ' aria-current="page"' : ''}>${ICONS[k]}<span>${label === 'Dashboard' ? 'Accueil' : label}</span></a>`).join('')
-      + `<button type="button" class="r-rail__it" data-drawer-open data-r="plus"${PLUS_OF.has(page) ? ' aria-current="page"' : ''} aria-label="Plus : joueurs, équipes, statistiques, profil"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Plus</span></button>`;
+      { const nom = label === 'Dashboard' ? 'Accueil' : label; return `<a class="r-rail__it" href="${href}" data-r="${k}" title="${nom}" aria-label="${nom}"${page === k ? ' aria-current="page"' : ''}>${ICONS[k]}<span>${nom}</span></a>`; }).join('')
+      + `<button type="button" class="r-rail__it" data-drawer-open data-r="plus"${PLUS_OF.has(page) ? ' aria-current="page"' : ''} aria-label="Plus : joueurs, équipes, statistiques, profil" title="Plus"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Plus</span></button>`;
     document.body.appendChild(bar);
   }
   function markCurrent(page) {

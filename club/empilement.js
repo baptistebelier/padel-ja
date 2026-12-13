@@ -499,7 +499,42 @@
     }
     return '';
   }
+  /* socle commun (13/12/2026, /Pista et /Dojo) : l'intercalaire prolonge la bordure de sa boîte.
+     La boîte : l'élément qui suit la barre (ou qui suit son parent) ; s'il n'a ni fond ni trait (simple enveloppe),
+     son premier enfant, jusqu'à trois niveaux. */
+  const SOCLE = '[data-app="pista"], [data-app="dojo"]';
+  function boiteDessous(barre) {
+    let n = barre.nextElementSibling || (barre.parentElement && barre.parentElement.nextElementSibling);
+    for (let i = 0; n && i < 3; i++) {
+      const cs = getComputedStyle(n);
+      if (n.hasAttribute('data-ong-boite') || rgbOk(cs.backgroundColor) || parseFloat(cs.borderTopWidth) > 0) return n;
+      n = n.firstElementChild;
+    }
+    return null;
+  }
+  /* aligne le premier intercalaire sur le bord gauche de la boîte (--ong-dx, décalage de la barre),
+     et note si les intercalaires remplissent toute la largeur de la boîte (data-ong-plein) */
+  function colleBoite(b, onglets, vues) {
+    const boite = boiteDessous(b);
+    if (!boite) return;
+    vues.add(boite);
+    if (!boite.hasAttribute('data-ong-boite')) boite.setAttribute('data-ong-boite', '');
+    // le fond des intercalaires suit celui de la boîte une fois marquée (fond opaque du socle)
+    const f = getComputedStyle(boite).backgroundColor;
+    if (rgbOk(f) && b.style.getPropertyValue('--ong-fond') !== f) b.style.setProperty('--ong-fond', f);
+    if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
+    const rb = boite.getBoundingClientRect(),
+      r0 = onglets[0].getBoundingClientRect(),
+      dx0 = parseFloat(b.style.getPropertyValue('--ong-dx')) || 0,
+      dx = Math.round((dx0 + rb.left - r0.left) * 100) / 100;
+    if (Math.abs(dx - dx0) > 0.05) b.style.setProperty('--ong-dx', dx + 'px');
+    const fin = onglets[onglets.length - 1].getBoundingClientRect().right + (dx - dx0),
+      plein = fin >= rb.right - 1;
+    if (plein !== boite.hasAttribute('data-ong-plein')) boite.toggleAttribute('data-ong-plein', plein);
+  }
   function prepare() {
+    const socle = document.documentElement.matches(SOCLE),
+      vues = new Set();
     document.querySelectorAll(BARRES).forEach(b => {
       if (b.closest(HORS) || !b.getClientRects().length) return;
       const onglets = [...b.children].filter(x => x.matches('button, a, [role="tab"]'));
@@ -533,7 +568,13 @@
         }
         if (!o.querySelector('svg')) o.prepend(picto(o.getAttribute('aria-label') || o.textContent || ''));
       });
+      if (socle) colleBoite(b, onglets, vues);
     });
+    // une boîte qui n'a plus d'intercalaires au-dessus d'elle retrouve ses coins
+    if (socle)
+      document.querySelectorAll('[data-ong-boite]').forEach(x => {
+        if (!vues.has(x)) (x.removeAttribute('data-ong-boite'), x.removeAttribute('data-ong-plein'));
+      });
   }
   /* un intercalaire touché : l'appli ne fait pas glisser la page (voir app/1-affichage.js) */
   document.addEventListener(

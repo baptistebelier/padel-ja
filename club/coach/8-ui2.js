@@ -741,6 +741,12 @@ if (UI2) {
       tabs.querySelectorAll('.coplus').forEach(b => b.remove());
       // l'entrée allumée (Élèves pour une fiche élève, Aujourd'hui pour Statistiques) est choisie par window.tabActif
     }
+    // barre de navigation sans texte (socle commun, 13/12/2026) : chaque bouton garde son nom en aria-label et en infobulle
+    document.querySelectorAll('#tabs > button, #rbot button').forEach(b => {
+      const n = b.getAttribute('aria-label') || b.textContent.trim();
+      if (n && !b.getAttribute('aria-label')) b.setAttribute('aria-label', n);
+      if (n && b.title !== n) b.title = n;
+    });
     // grand écran : Réglages en bas du menu (à la place de Profil)
     const rb = $('rbot');
     if (rb) {

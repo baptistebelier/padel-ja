@@ -12,27 +12,22 @@
    ========================================================================= */
 
 /* ---------- 1. Jetons ---------- */
+/* couleurs, traits, coins, polices, ombres : jetons du socle commun (club/ds.css, html[data-app="dojo"], jour et nuit) ;
+   ici seulement les noms propres à /Dojo, en renvois vers les jetons quand ils en ont un */
 html[data-da="sport"] {
-  --sp-lime: #C6FF34;
+  --sp-lime: var(--c-accent);
   --sp-noir: #0B0B0B;
+  --sp-second: var(--c-accent-2);
+  --sp-second-pale: var(--c-accent-2-pale);
   --sp-carte: color-mix(in srgb, var(--c-surface) 78%, transparent);
   --sp-sous: var(--c-surface-2);
-  --sp-trait: var(--off, #DDD6C8);
+  --sp-trait: var(--c-off);
   --sp-ombre: 0 12px 32px color-mix(in srgb, #000000 10%, transparent);
-  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
-  --f-sub: "Barlow Condensed", "Arial Narrow", sans-serif;
-  --f-label: "Barlow Condensed", "Arial Narrow", sans-serif;
-  --bw: 2px;
-  --sh: 3px 3px 0 var(--sp-noir);
-  --sh-sm: 2px 2px 0 var(--sp-noir);
-  --r: 24px;
-  --rb: 12px;
-  --rpill: 999px;
-  --rad: 24px;
-  --rad-sm: 12px;
-  --rad-pill: 999px;
+  --f-sub: var(--f-label);
+  --r: var(--rad);
+  --rb: var(--rad-sm);
+  --rpill: var(--rad-pill);
   --co-lime: var(--sp-lime);
-  --c-lime: var(--sp-lime);
   --lime: var(--sp-lime);
   --niv-a: var(--sp-carte);
   --niv-b: var(--sp-sous);
@@ -269,7 +264,7 @@ html[data-da="sport"] .av { border-radius: 50%; }
   html[data-da="sport"] #phone .tabs, html[data-da="sport"]:root[style*='color-scheme: light'] #phone .tabs {
     background: var(--menu);
     border: 0;
-    border-radius: 28px;
+    border-radius: 38px;   /* pilule : demi-largeur */
     top: calc(14px + env(safe-area-inset-top, 0px));
     bottom: 14px;
     left: 14px;
@@ -350,23 +345,9 @@ html[data-da="sport"] .av { border-radius: 50%; }
   html[data-da="sport"] .rbot .av.sm { width: 34px; height: 34px; box-shadow: 0 0 0 2px var(--menu-act); }
 }
 
-/* ---------- 12. Intercalaires (maquette « Intercalaire ») : coins arrondis en haut, contour noir,
-   liseré lime en haut de l'actif, inactifs un peu plus foncés ---------- */
+/* ---------- 12. Intercalaires : la règle commune est dans club/ds.css (5.4) ; ici le contour de /Dojo ---------- */
 html[data-da="sport"] { --sp-contour: var(--sp-noir); }
 html[data-da="sport"][data-nuit="1"] { --sp-contour: color-mix(in srgb, var(--c-text) 28%, transparent); }
-html[data-da="sport"] [data-onglet] {
-  border: 1.5px solid var(--sp-contour) !important;
-  border-bottom: 0 !important;
-  border-radius: 14px 14px 0 0 !important;
-  font: 600 14px/1.2 "Work Sans", system-ui, sans-serif !important;
-  letter-spacing: 0 !important;
-  text-transform: none !important;
-  background: color-mix(in srgb, var(--ong-fond, var(--c-surface)) 90%, var(--c-text)) !important;
-}
-html[data-da="sport"] [data-onglet]:is([aria-selected="true"], [aria-current]:not([aria-current="false"]), .on, .cur) {
-  background: var(--ong-fond, var(--c-surface)) !important;
-  box-shadow: inset 0 3px 0 var(--sp-lime) !important;
-}
 html[data-da="sport"] #main > .seg.haut button[aria-selected="true"] svg { color: var(--c-text) !important; }
 @media (min-width: 1024px) {
   html[data-da="sport"] #phone .tabs > button[data-t] { width: 52px !important; margin: 0 !important; }
@@ -531,18 +512,16 @@ html[data-da="sport"] #phone :not(.cobmain, .cobside) > [data-niv-boite][data-ni
 
 /* ---------- 18. Barre du bas (téléphone) : pictogrammes seuls, bouts en demi-cercle ---------- */
 @media (max-width: 1023px) {
-  html[data-da="sport"] #phone .tabs { border-radius: 999px; padding: 6px; gap: 4px; }
-  html[data-da="sport"] #phone .tabs > button { min-height: 52px; border-radius: 999px; font-size: 0; gap: 0; padding: 0; }
+  html[data-da="sport"] #phone .tabs { border-radius: 999px; padding: 6px; gap: 4px; justify-content: space-around; }
+  /* curseur rond (socle commun, 13/12/2026) : un cercle de 52 px derrière le picto ; le nom reste en aria-label et title */
+  html[data-da="sport"] #phone .tabs > button { flex: 0 0 52px; width: 52px; height: 52px; min-height: 52px; border-radius: 50%; font-size: 0; gap: 0; padding: 0; }
   html[data-da="sport"] #phone .tabs > button svg { width: 24px; height: 24px; }
 }
-/* intercalaires posés exactement sur le trait (1 px) de la boîte qui suit */
-html[data-da="sport"] #main > .seg { margin-bottom: -1px !important; }
 /* dernières boîtes que l'ancienne présentation collait au bord de leur boîte : un espace partout */
 html[data-da="sport"] #main .splitchat .card.svc { margin-bottom: 10px; }
 html[data-da="sport"] #main .card.prof .pof { margin-bottom: 10px; }
 html[data-da="sport"] #main .pof { border: 1px solid var(--sp-trait); border-radius: 16px; box-shadow: none; }
 html[data-da="sport"] #main .card.tbpage .tbcol:last-child { margin-right: 10px; }
-html[data-da="sport"] #main :is(.seg, .r-itabs):has(> [data-onglet]) { margin-bottom: -1px !important; }
 
 /* ---------- 19. Jamais deux boutons collés (Baptiste, 10/12) ---------- */
 html[data-da="sport"] #phone :is(.ecacts, .cotools) { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -560,8 +539,6 @@ html[data-da="sport"] #phone .card.colist { grid-template-columns: minmax(0, 1fr
    ========================================================================= */
 
 /* ---------- 20.1 Partout ---------- */
-/* liseré de l'intercalaire actif : violet (décision du chef de projet) */
-html[data-da="sport"] [data-onglet]:is([aria-selected="true"], [aria-current]:not([aria-current="false"]), .on, .cur) { box-shadow: inset 0 3px 0 var(--sp-second) !important; }
 /* boutons : rayon 12 */
 html[data-da="sport"] .btn { border-radius: 12px; }
 /* titres de carte : ni souligné, ni ombre, ni contour ; picto dans un petit carré */
