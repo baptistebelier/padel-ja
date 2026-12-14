@@ -31,7 +31,7 @@ html[data-app="buvette"] #phone #main .bvbox:not(.bvagb) .lis {
   background-color: var(--c-surface-2) !important; border: var(--bw-fin) solid var(--c-off) !important; border-radius: var(--rad-box) !important; box-shadow: none !important;
 }
 /* boîte principale (en-tête du club) : couleur de la barre, contour et ombre dure de l'autre accent */
-html[data-app="buvette"] #phone .bvclubh { background: var(--c-hero); color: var(--c-on-hero); border: var(--bw) solid var(--c-hero-sh); border-radius: var(--rad); box-shadow: 4px 4px 0 var(--c-hero-sh); }
+html[data-app="buvette"] #phone .bvclubh { background: var(--c-hero); color: var(--c-on-hero); border: var(--bw) solid var(--c-hero-sh); border-radius: var(--rad); box-shadow: var(--sh-hero); }
 
 /* ---------- 3. Boutons : contour partout, ombre dure seulement sur les principaux ---------- */
 html[data-app="buvette"] .btn { border: var(--bw) solid var(--c-btn-edge); border-radius: var(--rad-sm); box-shadow: var(--sh); font-family: var(--f-label); font-weight: 700; min-height: 44px; }
@@ -65,3 +65,22 @@ html[data-app="buvette"] #phone #main .card.bvbox { background-color: var(--c-ca
 html[data-app="buvette"] .poster:not(.photo) :is(.kicker, .coey) { color: var(--c-dark) !important; }
 /* intercalaires collés à la boîte : la boîte a un trait fin (1 px), l'intercalaire descend d'autant */
 html[data-app="buvette"] #phone #main > .seg.seg { margin-bottom: calc(-1 * var(--bw-fin)); }
+
+/* ---------- 7. Lot V1 (14/12) : plus aucune boîte carrée ----------
+   Les vieilles feuilles remettent tous les coins à zéro (club.css : « *, *::before, *::after { border-radius: 0 } ») ;
+   chaque boîte encore carrée reçoit ici le jeton de rayon de son rôle (squircle via ds.css). */
+/* modes de l'agenda (Événements / Semaine / Jour) : rail en pilule, comme les segments du socle (composants.css, section 9) */
+html[data-app="buvette"] #main .plan-modes:has(> [data-a="planMode"]) { gap: 4px !important; padding: 3px; border-radius: var(--rad-row); background: var(--c-surface-2); }
+html[data-app="buvette"] #main .plan-modes > [data-a="planMode"] { margin: 0 !important; border: 0 !important; border-radius: var(--rad-in) !important; box-shadow: none !important; min-height: 40px; }
+html[data-app="buvette"] #main .plan-modes > [data-a="planMode"][aria-pressed="false"] { background: transparent !important; }
+html[data-app="buvette"] #main .plan-modes > [data-a="planMode"] + [data-a="planMode"] { margin-left: 0 !important; }
+html[data-app="buvette"] #main .plan-modes > .fbtn { border-radius: 999px !important; }
+/* bandeau du jour dans l'agenda, encart « aider à l'organisation », étiquette de sport au coin d'une publication, direct */
+html[data-app="buvette"] .evday { border-radius: var(--rad-row); }
+html[data-app="buvette"] .volu { border-radius: var(--rad-box); }
+html[data-app="buvette"] #main .post > .sp { border-radius: 0 calc(var(--rad) - var(--bw-fin)) 0 var(--rad-in); }
+html[data-app="buvette"] .live { border-radius: 999px; padding-left: 10px; padding-right: 10px; }
+html[data-app="buvette"] .live i { border-radius: 50%; }
+/* filtres en pilule : marge intérieure optique (le texte ne rentre plus dans la courbe des bouts), règle 26 */
+html[data-app="buvette"] .chip { padding-left: 16px; padding-right: 16px; }
+html[data-app="buvette"] #main .plan-modes > [data-a="planMode"] { padding-left: 12px; padding-right: 12px; }

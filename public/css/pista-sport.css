@@ -648,7 +648,7 @@ html[data-da="sport"] .ps-mh [data-close] { width: 44px; height: 44px; min-width
 /* Menus « … » (cartes, paires, terrains) : une boîte opaque à contour, des lignes sans contour */
 html[data-da="sport"] .r-menu.ps-pop { padding: 6px; gap: 2px; border: 2px solid var(--sp-noir); border-radius: 16px; background: var(--card); box-shadow: 0 12px 32px rgba(0, 42, 50, .18); }
 html[data-da="sport"][data-mode="nuit"] .r-menu.ps-pop { border-color: color-mix(in srgb, var(--fg) 30%, transparent); box-shadow: 0 16px 40px rgba(0, 0, 0, .6); }
-html[data-da="sport"] .r-menu.ps-pop > button { border: 0 !important; border-radius: 10px; background: transparent !important; color: var(--fg); box-shadow: none !important; }
+html[data-da="sport"] .r-menu.ps-pop > button { border: 0 !important; border-radius: 8px; /* rayon concentrique : 16 - 2 (trait) - 6 (marge) */ background: transparent !important; color: var(--fg); box-shadow: none !important; }
 html[data-da="sport"] .r-menu.ps-pop > button + button { border-top: 0 !important; }
 html[data-da="sport"] .r-menu.ps-pop > button:is(:hover, :focus-visible) { background: var(--sp-sous) !important; }
 html[data-da="sport"] .r-menu.ps-pop > button.danger { color: var(--c-danger); }
@@ -656,7 +656,7 @@ html[data-da="sport"] .r-menu.ps-pop > button.danger { color: var(--c-danger); }
 @media (min-width: 721px) {
   html[data-da="sport"] #moreSheet .sheet-box { padding: 6px; border: 2px solid var(--sp-noir); border-radius: 20px; background: var(--card); box-shadow: 0 16px 40px rgba(0, 42, 50, .2); }
   html[data-da="sport"][data-mode="nuit"] #moreSheet .sheet-box { border-color: color-mix(in srgb, var(--fg) 30%, transparent); box-shadow: 0 16px 40px rgba(0, 0, 0, .6); }
-  html[data-da="sport"] #moreSheet .sh-item { min-height: 44px; border: 0 !important; border-radius: 10px; background: transparent !important; color: var(--fg); box-shadow: none !important; }
+  html[data-da="sport"] #moreSheet .sh-item { min-height: 44px; border: 0 !important; border-radius: 12px; /* concentrique : 20 - 2 - 6 */ background: transparent !important; color: var(--fg); box-shadow: none !important; }
   html[data-da="sport"] #moreSheet .sh-item:is(:hover, :focus-visible) { background: var(--sp-sous) !important; }
   html[data-da="sport"] #moreSheet .sh-item .ic { color: var(--kick); }
   html[data-da="sport"] #moreSheet .sh-sep { height: 1px; margin: 6px 8px; border: 0; background: var(--sp-trait); }

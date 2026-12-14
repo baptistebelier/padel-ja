@@ -124,9 +124,10 @@ html[data-app="dojo"] :is(.card, .u2c) {
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
 }
-/* « à la une » (prochain match, tournoi en cours) : fond --c-hero, liseré --c-hero-sh */
+/* « à la une » = boîte principale (prochain match, tournoi en cours) : fond --c-hero, néo-brutaliste : contour et ombre dure
+   du même jeton --c-hero-sh (décision du 14/12 : ombre dure réservée aux boîtes et boutons principaux) */
 html[data-da="sport"] .r-card--une,
-html[data-app="pista"] :is(.hero-t, .r-hero) { background: var(--c-hero); color: var(--c-on-hero); border: 1.5px solid var(--c-hero-sh); border-radius: var(--rad); box-shadow: var(--sh-card); }
+html[data-app="pista"] :is(.hero-t, .r-hero) { background: var(--c-hero); color: var(--c-on-hero); border: var(--bw) solid var(--c-hero-sh); border-radius: var(--rad); box-shadow: var(--sh-hero); }
 
 /* ---------- 4. Sous-boîte (r-box) : une carte dans une carte, et les boîtes posées par club/empilement.js ----------
    Fond d'une autre valeur (--c-surface-2), trait fin, coins --rad-box (16 px), sans ombre ni flou.

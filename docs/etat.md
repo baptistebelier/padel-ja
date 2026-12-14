@@ -20,6 +20,21 @@ Dernière mise à jour : 13/12/2026.
   (chercher, modifier, tester) sur une consigne précise de Claude, Claude relit, vérifie et met en ligne ;
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
+## Fait le 15/12 — lot V1 de l'audit des 30 règles : formes et profondeur (3 applis)
+Décisions de Baptiste (14/12) : ombre dure néo-brutaliste (contour du même jeton) seulement pour les boîtes et boutons
+principaux ; les autres cartes en trois couches ; onglets « dossier » à la place du coin anguleux ; le visuel d'abord,
+le serveur ensuite. Rapport et plan : `AUDIT-REGLES-UI.md` (racine du worktree da-sport, non versionné).
+- Ombres (`club/ds.css`) : `--sh-card` = reflet de bord + ombre de contact + ombre ambiante (`--sh-card-ombre` par appli) ;
+  boîte principale `--sh-hero` 5 px dure + contour `--c-hero-sh` (/Pista tournoi en cours, /Dojo prochaine séance,
+  /Buvette en-tête du club).
+- Onglets dossier (`ds.css` 5.4 + `club/empilement.js`) : maintenant aussi dans /Buvette ; coins inversés de l'actif
+  (dégradé radial du fond de la boîte) ; le moteur pose `data-ong-g` / `data-ong-d` quand l'actif est le premier ou le
+  dernier d'une barre pleine : ce coin de la boîte devient droit, les autres restent arrondis.
+- Plus de boîtes carrées : /Buvette (modes de l'agenda en rail, bandeau du jour, encart bénévoles, étiquette de sport,
+  direct) ; page publique de réservation de /Dojo (rayons par rôle et squircle à la place du verrou `border-radius:0`).
+- Rayons concentriques des menus « … » de /Pista ; marge optique des pilules de /Buvette.
+- Captures avant / après : `node tools/captures-lot.mjs <dossier>` (3 applis, téléphone et ordinateur, jour et nuit).
+
 ## Fait le 14/12 (nuit, fin) — /Dojo : séances du jour en pile de cartes
 
 - **Aujourd'hui** (téléphone et tablette) : chaque carte de séance se colle en haut (sticky), un liseré de 14 px de plus

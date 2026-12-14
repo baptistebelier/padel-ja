@@ -1459,8 +1459,8 @@ html[data-da="sport"][data-ui="2"]:root #main .u2mebox > :is(.copc, .card:not(.c
 
 /* Règle commune du 13/12 : la boîte principale (prochaine séance) prend la couleur de la barre (--c-hero = --c-menu, club/ds.css) :
    noire le jour, lime la nuit. Sur le lime, rien de clair : textes, heure et pastille en noir, boutons noirs ou au trait noir. */
-html[data-da="sport"] #phone #main .cobento.sppanneau > .cobmain > .card.spnext { background: var(--c-hero) !important; border-color: var(--c-hero) !important; }
-html[data-app="dojo"][data-mode="nuit"] #phone #main .cobento.sppanneau > .cobmain > .card.spnext { color: var(--c-on-hero); box-shadow: 0 12px 32px #000000 !important; }
+html[data-da="sport"] #phone #main .cobento.sppanneau > .cobmain > .card.spnext { background: var(--c-hero) !important; border: var(--bw) solid var(--c-hero-sh) !important; box-shadow: var(--sh-hero) !important; }
+html[data-app="dojo"][data-mode="nuit"] #phone #main .cobento.sppanneau > .cobmain > .card.spnext { color: var(--c-on-hero); }
 html[data-app="dojo"][data-mode="nuit"] .spnext :is(.kick, .spheure b, .spheure span, .spquoi .h3, .spquoi p, .u2avs .small) { background: none !important; border: 0 !important; padding-left: 0; padding-right: 0; color: var(--c-on-hero) !important; }
 html[data-app="dojo"][data-mode="nuit"] .spnext .spquoi p { opacity: .75; }
 html[data-app="dojo"][data-mode="nuit"] .spnext .spheure { border-right-color: color-mix(in srgb, var(--c-on-hero) 30%, transparent); }
