@@ -33,6 +33,17 @@ Dernière mise à jour : 13/12/2026.
   les vainqueurs, médailles d'argent et de bronze en SVG maison, marches 1 / 2 / 3), le reste du classement listé à
   droite sur deux colonnes. Le titre devient « Classement final » quand toutes les places sont connues
   (`public/js/tv.js` `renderStandings`, `public/css/tv.css` « podium »).
+- **Statistiques /Dojo, sélecteur « Tous mes clubs »** : une seule bordure, même cadre que la barre des périodes, flèche.
+- **Google Agenda /Pista** : un tournoi clôturé reste dans l'agenda (avant : clôturé le jour même, il disparaissait) ;
+  le « P100 Hommes Après-midi » du 14/12 a été remis. `lib/google-agenda.js` `synchroniserPista`, test ajouté.
+- **Club principal de Baptiste** : Chiquita Padel (changé dans /Buvette le 14/12 ; TC Test devient secondaire).
+- **Suppression de séance de collectif** : le chemin serveur marche (vérifié par le connecteur : séances des 2
+  collectifs du 14/12 supprimées, date retirée). Depuis l'iPad, la suppression n'était pas partie (ancienne version en
+  cache, probablement). À revérifier par Baptiste sur l'iPad après deux rechargements.
+- **Reste à faire, par ordre** : /Buvette en DA sport bleue (maquettes Figma d'abord) ; refontes téléphone (Pista :
+  calendrier, joueurs, Mes tournois ; Dojo : Statistiques, Tableau, Messages, Bilans, Séance, Formules) ; décalage de
+  4 px des intercalaires « Tableaux » ; Kō (écrans vides /Pista, impression, succès du contact Shopify) ; socle commun ;
+  périodes administratives et éditeur de séance /Dojo.
 
 ## Fait le 14/12 — deux règles communes, tournois des autres clubs dans /Dojo
 
