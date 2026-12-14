@@ -1530,3 +1530,17 @@ html[data-da="sport"] .u2ap > .u2hs { width: auto; max-width: calc(100% - 16px);
 html[data-da="sport"] .avedit { width: fit-content; flex: none; }
 /* Planning, vue Jour : les heures ne collent plus au bord gauche de la carte */
 html[data-da="sport"] .cogrid > .cogh span { padding: 3px 0 0 12px; }
+
+/* ---------- Pile de cartes : séances du jour (Aujourd'hui), téléphone et tablette ----------
+   coach/15-pile.js pose la classe .pile et --pile-top (un liseré de plus par carte) quand la liste dépasse l'écran ;
+   il règle aussi la réduction et l'assombrissement de la carte recouverte. Le reste du design des cartes ne change pas :
+   seule une ombre vers le haut détache la carte qui arrive de celle du dessous. */
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  html[data-da="sport"] #main .u2apw.pile-on > .u2ap.pile {
+    position: sticky;
+    top: var(--pile-top, 10px);
+    transform-origin: 50% 0;
+    will-change: transform, filter;
+    box-shadow: 0 -10px 24px rgba(0, 0, 0, .16), 0 2px 6px rgba(0, 0, 0, .06);
+  }
+}

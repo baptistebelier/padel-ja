@@ -20,6 +20,14 @@ Dernière mise à jour : 13/12/2026.
   (chercher, modifier, tester) sur une consigne précise de Claude, Claude relit, vérifie et met en ligne ;
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
+## Fait le 14/12 (nuit, fin) — /Dojo : séances du jour en pile de cartes
+
+- **Aujourd'hui** (téléphone et tablette) : chaque carte de séance se colle en haut (sticky), un liseré de 14 px de plus
+  par carte, la suivante se pose dessus ; la carte recouverte rétrécit (0,95) et s'assombrit (0,85) selon le défilement.
+  `club/coach/15-pile.js` (réglages `PILE`) + `dojo-sport.css` (« Pile de cartes »). Pas d'effet sous 3 séances, si
+  la liste tient dans l'écran, sur ordinateur ou avec « réduire les animations ». Carte plus haute que l'écran : collée
+  par le bas, rien n'est caché.
+
 ## Fait le 14/12 (nuit, suite) — pastille de la barre du bas à vrai ressort (3 applis)
 
 - **Ressort physique** calculé image par image (Web Animations) : la pastille part de sa position vue et de sa vitesse
