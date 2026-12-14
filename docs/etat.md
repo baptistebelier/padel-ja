@@ -20,6 +20,26 @@ Dernière mise à jour : 13/12/2026.
   (chercher, modifier, tester) sur une consigne précise de Claude, Claude relit, vérifie et met en ligne ;
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
+## Fait le 14/12 — deux règles communes, tournois des autres clubs dans /Dojo
+
+- **Boîte principale = couleur de la barre** (règle de Baptiste) : `--c-hero` = `--c-menu` dans `club/ds.css`
+  (/Pista bordeaux #74102A, #A30F35 la nuit ; /Dojo noir le jour, lime la nuit avec contenu noir ; /Buvette : couleur
+  du menu dans `app/2-couleurs.js`). /Pista : terrains en rouge plus sombre, pictos en rose pâle (`pista-sport.css`, fin) ;
+  /Dojo : carte « prochaine séance » (`.spnext`, fin de `dojo-sport.css`). Commit e4766c5.
+- **En-têtes ni figées ni colorées** : section 16 de `club/composants.css` (/Pista : `.top`, `.appbar`, `.acct .phead`,
+  `.acct .page-h` dans le flux, transparentes) ; /Buvette et /Dojo : `#top` reste posée sur `#main` et monte avec lui
+  (fin de `app/8-demarrage.js`). Le test d'écran des en-têtes vérifie la nouvelle règle.
+- **Tournois /Pista absents de /Dojo** : /Dojo ouvre le club principal (TC Test) et jetait les publications des autres
+  clubs ; les tournois de Chiquita Padel n'apparaissaient plus. `coApply` garde les « jatour »/« jaint » des autres clubs
+  (`CO_EXT[club].tours`, `coTournoisPosts`), lus par le planning, le rétroplanning et l'écran publication (lecture seule). Commit 2306ebe.
+- Tests d'écran : 3 échecs anciens, sans rapport (filtres « (0) » et étape repliée de la page de réservation, paires fictives).
+- Prévisualisation : un ancien serveur d'une autre copie occupe le port 4877 ; config `da-sport` dans `.claude/launch.json`.
+
+### Reste à faire (ajouts du 14/12)
+- Kō sur le site /RiseAndMove (Shopify) : 12 illustrations (zip « Ko-12-illustrations-site-web », consignes dans Lisez-moi.txt),
+  sur une copie non publiée du thème, avec l'accord de Baptiste avant d'écrire.
+- Remettre à jour les 3 tests d'écran anciens.
+
 ## Fait du 11 au 13/12 — socle commun, Kō, version téléphone
 
 - Revues ordinateur /Pista (bbc01f6) et /Dojo (5e388e5) ; anciens styles `?ds=0`/`?da=0` supprimés (e07757c).
