@@ -42,6 +42,21 @@ test('Pista : un événement par jour du tournoi, de l’heure de début à l’
   assert.deepEqual(await m.gag.pista.synchroniser('u1'), { ajoutes: 0, modifies: 2, retires: 1 }, 'heure de fin changée, animation supprimée');
 });
 
+test('Pista : un tournoi clôturé le jour même reste dans l’agenda', async () => {
+  let l = [T({ dateStart: '2026-11-02', dateEnd: '' })];
+  const m = monde(() => l);
+  await m.gag.pista.relier('u1', CAL_PISTA);
+  assert.deepEqual(await m.gag.pista.synchroniser('u1'), { ajoutes: 1, modifies: 0, retires: 0 });
+  l = [T({ dateStart: '2026-11-02', dateEnd: '', closed: true })];
+  assert.deepEqual(await m.gag.pista.synchroniser('u1'), { ajoutes: 0, modifies: 0, retires: 0 }, 'clôturé : rien de retiré');
+  assert.equal(m.ev.size, 1);
+  l = [];
+  assert.deepEqual(await m.gag.pista.synchroniser('u1'), { ajoutes: 0, modifies: 0, retires: 1 }, 'supprimé : retiré');
+  // déjà retiré par l'ancienne règle : le tournoi du jour, clôturé, revient
+  l = [T({ dateStart: '2026-11-02', dateEnd: '', closed: true })];
+  assert.deepEqual(await m.gag.pista.synchroniser('u1'), { ajoutes: 1, modifies: 0, retires: 0 }, 'clôturé du jour : remis');
+});
+
 test('Pista : pas le même agenda que /Dojo, et un tournoi enregistré relance la mise à jour', async () => {
   const m = monde(() => [T()]);
   await m.gag.relier('u1', CAL_DOJO);
