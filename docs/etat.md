@@ -32,6 +32,9 @@ Dernière mise à jour : 13/12/2026.
 - **Tournois /Pista absents de /Dojo** : /Dojo ouvre le club principal (TC Test) et jetait les publications des autres
   clubs ; les tournois de Chiquita Padel n'apparaissaient plus. `coApply` garde les « jatour »/« jaint » des autres clubs
   (`CO_EXT[club].tours`, `coTournoisPosts`), lus par le planning, le rétroplanning et l'écran publication (lecture seule). Commit 2306ebe.
+- /Dojo (3e0344c) : drapeau du choix de club et boutons Présent / Absent arrondis ; séance de la carte d'appel qui ne
+  dépasse plus ; **planning Semaine au téléphone : grille d'une colonne par jour rétablie** (Baptiste préfère l'ancienne vue ;
+  la liste « agenda » de 14-mobile.js, ajoutée le 13/12, est retirée).
 - Tests d'écran : 3 échecs anciens, sans rapport (filtres « (0) » et étape repliée de la page de réservation, paires fictives).
 - Prévisualisation : un ancien serveur d'une autre copie occupe le port 4877 ; config `da-sport` dans `.claude/launch.json`.
 
@@ -56,7 +59,7 @@ Dernière mise à jour : 13/12/2026.
 ### Reste à faire
 - /Buvette en DA sport bleu (#2467D6, menu #0B2A5C, ciel #6FB7FF ; nuit #6FB7FF texte foncé) + contour = ombre.
 - Passer dans le socle : barre du bas (`--nav-cur/-gap/-h`, geste `public/js/rail.js` et `club/app/8-demarrage.js` à fusionner),
-  sommaire collant, tuiles « Plus »/« Nouveau », panneau d'étapes.
+  sommaire collant, tuiles « Plus »/« Nouveau », panneau d'étapes. (Bouton drapeau carré de /Dojo : fait le 14/12.)
 - Mobile : refontes non faites (agenda du calendrier /Pista, liste alphabétique des joueurs, cartes de Mes tournois ;
   /Dojo Statistiques, Tableau, Messages, Bilans, Séance, Formules) ; décalage de 4 px des intercalaires « Tableaux » de l'éditeur.
 - Kō sur les `p.empty` du tableau de bord / profil /Pista et l'impression. Planche Figma du socle : règle « sans contour » à reporter.
