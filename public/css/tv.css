@@ -447,6 +447,25 @@ body.pointer { cursor: default; }
 /* classement live */
 .stand-grid { inset: 4px 44px 14px; columns: var(--scols, 4); }
 
+/* podium du classement (1re et 2e place connues) : trois marches à gauche, le reste du classement à droite */
+.stand-grid.avec-podium { columns: auto; display: flex; gap: 44px; }
+.pod { flex: none; width: 960px; height: 100%; display: flex; align-items: flex-end; gap: 16px; }
+.pod-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.pod-pic svg { display: block; width: 150px; height: 150px; filter: drop-shadow(0 8px 0 #0006); }
+.pod-col.r1 .pod-pic svg { width: 210px; height: 210px; }
+.pod-noms { width: 100%; display: flex; flex-direction: column; gap: 10px; margin: 14px 0 18px; text-align: center; }
+.pod-paire { display: flex; flex-direction: column; font-family: var(--label); font-weight: 800; text-transform: uppercase; font-size: 34px; line-height: 1.15; }
+.pod-paire span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pod-col.r1 .pod-paire { font-size: 42px; }
+.pod-marche { width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 14px; color: var(--ink); border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--accent2); }
+.pod-marche b { font-family: var(--display); font-weight: 400; font-size: 150px; line-height: 1; }
+.pod-marche small { font-family: var(--label); font-weight: 800; font-size: 24px; text-transform: uppercase; letter-spacing: .06em; }
+.pod-col.r1 .pod-marche { height: 380px; background: var(--accent); }
+.pod-col.r2 .pod-marche { height: 290px; background: #C7CDD4; }
+.pod-col.r3 .pod-marche { height: 220px; background: #C8834A; }
+.pod-col.r3 .pod-marche b { font-size: 96px; }
+.pod-reste { flex: 1 1 auto; min-width: 0; height: 100%; columns: var(--scols, 2); column-gap: 22px; column-fill: auto; font-size: var(--fs, 24px); }
+
 /* stats du club */
 .sx-kpi span { font-size: 22px; }
 .sx-rk { font-size: 38px; }

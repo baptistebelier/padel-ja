@@ -125,6 +125,7 @@
     if (v === 'month') loadMonth();
     let title = TITLES[v] || '';
     if (v === 'poules' && !S.poules.length) title = 'Qualifications';
+    if (v === 'standings') { const gs = E.liveStandings(S, R).groups; if (gs.length && gs.every(g => g.exact)) title = 'Classement final'; }
     A.setText($('#viewTitle'), title, 'slide');
   }
 
@@ -439,24 +440,53 @@
   /* =====================================================================
      CLASSEMENT
      ===================================================================== */
+  // pictos du podium : trophée doré pour les vainqueurs, médailles d'argent et de bronze avec leur ruban
+  const TROPHEE = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M19 9h-7a8 8 0 0 0 9 12M45 9h7a8 8 0 0 1-9 12" fill="none" stroke="#E0A81E" stroke-width="4" stroke-linecap="round"/>'
+    + '<path d="M18 5h28v15a14 14 0 0 1-28 0z" fill="#F2C230"/><path d="M24 9h4v12a6 6 0 0 1-4-5z" fill="#FFE590"/>'
+    + '<path d="M28 33h8v9h-8z" fill="#E0A81E"/><path d="M21 42h22v6H21z" fill="#F2C230"/><path d="M17 48h30v9H17z" fill="#8A5A12"/><path d="M24 51h16v3H24z" fill="#F2C230"/></svg>';
+  const medaille = r => {
+    const [fond, clair, ombre, ruban] = r === 2 ? ['#C7CDD4', '#EEF1F4', '#8D959E', '#3D6FD8'] : ['#C8834A', '#EBB585', '#8A5229', '#D23B3B'];
+    return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 3h11l8 21H25z" fill="${ruban}"/><path d="M47 3H36l-8 21h11z" fill="${ruban}" opacity=".8"/>`
+      + `<circle cx="32" cy="41" r="19" fill="${ombre}"/><circle cx="32" cy="40" r="18" fill="${fond}"/><circle cx="32" cy="40" r="12.5" fill="none" stroke="${clair}" stroke-width="2.5"/>`
+      + `<text x="32" y="47.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="800" fill="${ombre}">${r}</text></svg>`;
+  };
   function renderStandings() {
     const el = $('#standGrid');
     // classement en temps réel : blocs de places qui se scindent au fil des tours, avec les points FFT
     const LS = E.liveStandings(S, R);
     const pts = g => (g.ptsHi == null ? '' : g.exact || g.ptsHi === g.ptsLo ? `${g.ptsHi} pts` : `${g.ptsLo} à ${g.ptsHi} pts`);
-    el.style.setProperty('--fs', LS.N > 24 ? '22px' : LS.N > 16 ? '26px' : LS.N > 8 ? '30px' : '36px');
-    keyed(el, 'st:' + JSON.stringify(LS.groups.map(g => [g.lo, g.hi, g.pairs])), () => LS.groups.length ? LS.groups.map(g => `
+    const bloc = g => `
       <div class="rkb ${g.exact ? 'exact' : ''} ${g.exact && g.lo <= 3 ? 'p' + g.lo : ''}">
         <div class="rkb-h"><b>${g.exact ? g.lo + (g.lo === 1 ? 'er' : 'e') : `Places ${g.lo}–${g.hi}`}</b><span>${pts(g)}</span></div>
-        <div class="rkb-p">${g.pairs.map(p => `<div>${esc(A.pairName(p, 'initial'))}</div>`).join('')}</div></div>`).join('')
-      : '<div class="empty"><span class="band lime">Classement</span><small>après le tirage au sort</small></div>', () => ({}));
-    // autant de colonnes que de blocs (4 au plus), puis le texte le plus grand qui tienne dans l'écran
-    if (!LS.groups.length) return;
-    el.style.setProperty('--scols', Math.min(4, LS.groups.length));
-    const over = () => el.scrollWidth > el.clientWidth + 4;
+        <div class="rkb-p">${g.pairs.map(p => `<div>${esc(A.pairName(p, 'initial'))}</div>`).join('')}</div></div>`;
+    // podium (Baptiste, 14/12) : dès que la 1re et la 2e place sont connues, les trois premières places montent sur un
+    // podium (trophée, médailles d'argent et de bronze) ; le reste du classement est listé sur la place qui reste
+    const g1 = LS.groups.find(g => g.exact && g.lo === 1), g2 = LS.groups.find(g => g.exact && g.lo === 2), g3 = LS.groups.find(g => g.lo === 3);
+    const podium = !!(g1 && g2), reste = podium ? LS.groups.filter(g => g.lo > 3) : LS.groups;
+    const fini = LS.groups.length > 0 && LS.groups.every(g => g.exact);
+    if (view === 'standings') A.setText($('#viewTitle'), fini ? 'Classement final' : TITLES.standings);
+    const marche = (g, rang) => {
+      const pic = rang === 1 ? TROPHEE : medaille(rang);
+      const noms = g ? g.pairs.map(p => `<div class="pod-paire">${A.pairName(p, 'initial').split(' / ').map(n => `<span>${esc(n)}</span>`).join('')}</div>`).join('') : '';
+      return `<div class="pod-col r${rang}"><div class="pod-pic">${pic}</div><div class="pod-noms">${noms}</div>
+        <div class="pod-marche"><b>${rang}</b>${g && pts(g) ? `<small>${pts(g)}</small>` : ''}</div></div>`;
+    };
+    el.classList.toggle('avec-podium', podium);
+    el.style.setProperty('--fs', LS.N > 24 ? '22px' : LS.N > 16 ? '26px' : LS.N > 8 ? '30px' : '36px');
+    keyed(el, 'st:' + podium + JSON.stringify(LS.groups.map(g => [g.lo, g.hi, g.pairs])), () => !LS.groups.length
+      ? '<div class="empty"><span class="band lime">Classement</span><small>après le tirage au sort</small></div>'
+      : podium ? `<div class="pod">${marche(g2, 2)}${marche(g1, 1)}${marche(g3, 3)}</div><div class="pod-reste" id="standRest">${reste.map(bloc).join('')}</div>`
+      : reste.map(bloc).join(''), () => ({}));
+    // autant de colonnes que de blocs (4 au plus ; 2 à côté du podium), puis le texte le plus grand qui tienne dans l'écran
+    if (!reste.length) return;
+    const zone = podium ? $('#standRest') : el;
+    el.style.setProperty('--scols', Math.min(podium ? 2 : 4, reste.length));
+    const over = () => zone.scrollWidth > zone.clientWidth + 4;
     let f = parseInt(el.style.getPropertyValue('--fs'), 10) || 26;
-    for (let i = 0; i < 10 && over() && f > 18; i++) el.style.setProperty('--fs', (f -= 2) + 'px');
-    for (let i = 0; i < 12 && f < 44 && !over(); i++) { el.style.setProperty('--fs', (f + 2) + 'px'); if (over()) { el.style.setProperty('--fs', f + 'px'); break; } f += 2; }
+    for (let i = 0; i < 10 && over() && f > 16; i++) el.style.setProperty('--fs', (f -= 2) + 'px');
+    const max = podium ? 30 : 44;   // à côté du podium, la liste reste plus petite que les noms des vainqueurs
+    if (f > max) el.style.setProperty('--fs', (f = max) + 'px');
+    for (let i = 0; i < 12 && f < max && !over(); i++) { el.style.setProperty('--fs', (f + 2) + 'px'); if (over()) { el.style.setProperty('--fs', f + 'px'); break; } f += 2; }
   }
 
   /* =====================================================================
