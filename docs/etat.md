@@ -20,6 +20,17 @@ Dernière mise à jour : 13/12/2026.
   (chercher, modifier, tester) sur une consigne précise de Claude, Claude relit, vérifie et met en ligne ;
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
+## Fait le 14/12 (nuit) — /Buvette en DA sport bleue, barre du bas retirée quand on écrit
+
+- **/Buvette bleue** (maquette Figma « Buvette · DA sport bleue », page 196:2, validée) : `club/buvette-sport.css` chargée
+  en dernier (`<html data-app="buvette" data-da="sport">`), jetons du socle `club/ds.css` ouverts à Buvette (jour/nuit
+  par `data-mode`, posé par `setTheme`). Club sans couleur réglée : bleus de la maquette (`BLEU` dans
+  `app/2-couleurs.js`) ; un club avec ses couleurs les garde. Cartes translucides au trait fin, ombre douce ; boutons à
+  contour, ombre dure seulement sur les principaux ; sur-titre noir sur les affiches lime ; intercalaires descendus de
+  1 px (trait fin de la boîte).
+- **Barre du bas** (`club/composants.css`, section 18) : cachée quand on écrit. Conversation /Dojo (la barre restait
+  par-dessus la zone de texte) et panneau des commentaires au téléphone.
+
 ## Fait le 14/12 (soir) — en-tête de /Dojo sur iPad, titre sans boîte, podium sur l'écran TV de /Pista
 
 - **Bande vide au-dessus de l'en-tête de /Dojo sur iPad (Safari)** : Safari annonçait une zone réservée en haut
@@ -40,7 +51,7 @@ Dernière mise à jour : 13/12/2026.
 - **Suppression de séance de collectif** : le chemin serveur marche (vérifié par le connecteur : séances des 2
   collectifs du 14/12 supprimées, date retirée). Depuis l'iPad, la suppression n'était pas partie (ancienne version en
   cache, probablement). À revérifier par Baptiste sur l'iPad après deux rechargements.
-- **Reste à faire, par ordre** : /Buvette en DA sport bleue (maquettes Figma d'abord) ; refontes téléphone (Pista :
+- **Reste à faire, par ordre** : refontes téléphone (Pista :
   calendrier, joueurs, Mes tournois ; Dojo : Statistiques, Tableau, Messages, Bilans, Séance, Formules) ; décalage de
   4 px des intercalaires « Tableaux » ; Kō (écrans vides /Pista, impression, succès du contact Shopify) ; socle commun ;
   périodes administratives et éditeur de séance /Dojo.
