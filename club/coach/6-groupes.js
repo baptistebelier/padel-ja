@@ -479,6 +479,7 @@ const coDiCren = (du, au) =>
   `<div class="row codic" style="gap:8px;align-items:flex-end"><div class="fld grow"><label>De<input class="codid" type="time" required value="${du}"></label></div><div class="fld grow"><label>À<input class="codia" type="time" required value="${au}"></label></div><button type="button" class="ib" data-a="coDiMoins" aria-label="Retirer ce créneau">${ic('x')}</button></div>`;
 /* ---------- Réglages > Agenda (maquette validée le 23/11/2026) : chaque période se modifie, avec picto et durée ---------- */
 if (!I.copy) I.copy = '<rect x="8" y="8" width="12" height="12"/><path d="M4 16V4h12"/>';
+if (!I.medal) I.medal = '<path d="M8 3h8l-2 6h-4zM12 9a6 6 0 100 12 6 6 0 000-12zM12 13v4M10 15h4"/>'; // Statistiques du jour : picto « Tournoi »
 const coNbJours = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5) + 1;
 const coVacPC = (ey, h, body) => coPCard(ey, h, body).replace('class="card copc"', 'class="card copc copc-vac"');
 const coVacAttr = (kind, o) => `data-k="${kind}" data-du="${o.du}" data-au="${o.au}"`;

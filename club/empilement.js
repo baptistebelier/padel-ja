@@ -506,6 +506,10 @@
   function boiteDessous(barre) {
     let n = barre.nextElementSibling || (barre.parentElement && barre.parentElement.nextElementSibling);
     for (let i = 0; n && i < 3; i++) {
+      // boîte masquée (contenu d'un autre intercalaire, ex. « Ordre des matchs » /Pista) : on prend la suivante,
+      // sinon sa position nulle décalait toute la barre de 410 px par-dessus le menu (14/12/2026)
+      while (n && !n.getClientRects().length) n = n.nextElementSibling;
+      if (!n) break;
       const cs = getComputedStyle(n);
       if (n.hasAttribute('data-ong-boite') || rgbOk(cs.backgroundColor) || parseFloat(cs.borderTopWidth) > 0) return n;
       n = n.firstElementChild;

@@ -46,9 +46,20 @@ Dernière mise à jour : 13/12/2026.
   « (0) », titres d'étape en capitales) ; le test « outils de réservation » attend la mise en page téléphone avant de vérifier.
 - Prévisualisation : un ancien serveur d'une autre copie occupe le port 4877 ; config `da-sport` dans `.claude/launch.json`.
 
-### Reste à faire (ajouts du 14/12)
-- Kō sur le site /RiseAndMove (Shopify) : 12 illustrations (zip « Ko-12-illustrations-site-web », consignes dans Lisez-moi.txt),
-  sur une copie non publiée du thème, avec l'accord de Baptiste avant d'écrire.
+- Kō sur le site /RiseAndMove (14/12) : copie NON PUBLIÉE « FullStack /RAM — Kō 12 illustrations (14/12) »
+  (thème 206855373147). 12 WebP dans Fichiers Shopify ; bloc modifiable `blocks/ram-ko.liquid` (image, largeurs, alignement,
+  marges) dans 404, À propos (modèle manifeste, « Qui je suis »), Coaching padel (« Je débute »), Coaching (formats),
+  Academy (analyses vidéo), Créneau des profs, Studio (sous la méthode), Partenariat (contact), accueil (newsletter) ;
+  `snippets/ram-ko-etat.liquid` pour panier vide (tiroir et page), recherche et collection vides, T-shirt Hashiru.
+  Publié (thème en ligne) le 14/12 à la demande de Baptiste. Reste : « succès du formulaire de contact » non fait.
+- Revue design /Dojo et /Pista (14/12) : intercalaires de Programmation /Pista décalés de 410 px sur le menu (empilement.js
+  ne prend plus une boîte masquée), picto « Tournoi » vide des statistiques du jour /Dojo, heures collées au bord en vue Jour,
+  semaine au téléphone (noms coupés à la syllabe, pile d'avatars masquée), cadre de la photo du profil.
+- Coins en squircle (14/12) dans les 3 applis : bloc généré à la fin de club/ds.css (tools/coins-squircle.js), ronds et
+  pilules exclus ; vérifié page par page à 390 et 1280 px. Safari garde l'arrondi rond.
+- Suppression d'une séance /Dojo (14/12) : les groupes, cours et séances retirés partent enfin au serveur (coPush, les miens
+  seulement) ; une séance de collectif supprimée retire aussi sa date du collectif (lib/reservation.js retireDate), sinon le
+  cours était recréé.
 
 ## Fait du 11 au 13/12 — socle commun, Kō, version téléphone
 

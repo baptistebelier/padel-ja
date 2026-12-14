@@ -15,6 +15,15 @@ Mêmes règles que /Dojo ci-dessous, avec la palette /Pista : tout en rouges et 
 - Suppression immédiate avec « Annuler » 5 s. Nuit selon l'appareil par défaut. Fond au choix de chaque enseignant.
 - Barre du bas sur téléphone : pictogrammes seuls, bouts en demi-cercle.
 
+## Coins en squircle (Baptiste, 14/12/2026) — règle commune aux 3 applis
+- Tous les coins arrondis sont des squircles (courbe continue, « super-ellipse »), jamais un arc de cercle simple :
+  boutons, cartes, boîtes, sections, champs, intercalaires, pastilles de la barre, fenêtres, listes déroulantes.
+- Un coin à angle droit voulu reste droit (premier intercalaire collé au bord de sa boîte) ; un cercle reste un cercle
+  (avatars, points, ronds d'étapes) ; une pilule reste une pilule (curseur et barre du bas).
+- Écrit une seule fois à la fin de `club/ds.css` (feuille commune) par `node tools/coins-squircle.js`, à relancer après
+  l'ajout d'un rond ou d'une pilule (exceptions relevées dans les feuilles ; liste EN_PLUS pour les arrondis calculés).
+  Safari ne connaît pas encore `corner-shape` : il garde l'arrondi rond, sans rien casser.
+
 ## Boîtes et couleurs
 - Rien n'est posé directement sur l'arrière-plan de l'appli (Baptiste, 27/11/2026) : aucun texte, titre, bouton ou
   lien en contact avec le fond (le motif et ses illustrations le rendraient illisible). Chaque élément est dans au moins

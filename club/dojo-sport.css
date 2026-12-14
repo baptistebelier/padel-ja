@@ -1507,3 +1507,14 @@ html[data-da="sport"] .u2ap > .u2hs { width: auto; max-width: calc(100% - 16px);
   }
   html[data-da="sport"] #phone.notabs::after { content: none; }
 }
+
+/* 26. Revue du 14/12 — semaine au téléphone : colonnes trop étroites pour la pile d'avatars (rognée) ;
+   noms coupés à la syllabe avec un tiret plutôt qu'au milieu des mots. */
+@media (max-width: 767px) {
+  html[data-da="sport"] .cowb .sppile { display: none; }
+  html[data-da="sport"] .cowb .cogt { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
+}
+/* Réglages > Profil : le cadre de la photo épouse la pastille (elle le dépassait de 8 px) */
+html[data-da="sport"] .avedit { width: fit-content; flex: none; }
+/* Planning, vue Jour : les heures ne collent plus au bord gauche de la carte */
+html[data-da="sport"] .cogrid > .cogh span { padding: 3px 0 0 12px; }

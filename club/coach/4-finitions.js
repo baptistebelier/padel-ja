@@ -320,6 +320,20 @@ async function coPush() {
         if (k.startsWith('suivi/') && !seen.has(k) && JSON.parse(v).by === c.key)
           ops.push({ coll: 'suivi', id: k.slice(6), op: 'del', _j: null });
       });
+      // un groupe, un cours ou une séance retirés dans /Dojo : supprimés aussi dans leur club ; avant, rien ne partait
+      // et la séance revenait au rechargement (séance d'un collectif récurrent, 14/12/2026). Seulement les miens.
+      const aMoi = gid =>
+        ['group/', 'cours/'].some(p => {
+          const b = c.base.get(p + gid);
+          return b && JSON.parse(b).coach === c.key;
+        });
+      c.base.forEach((v, k) => {
+        const coll = k.slice(0, k.indexOf('/'));
+        if (seen.has(k) || !['group', 'cours', 'seance'].includes(coll)) return;
+        const o = JSON.parse(v),
+          id = k.slice(coll.length + 1);
+        if (coll === 'seance' ? aMoi(o.g) : o.coach === c.key) ops.push({ coll, id, op: 'del', _j: null });
+      });
       if (!ops.length) continue;
       const r = await fetch('/api/ram/c/' + cid + '/ops', {
           method: 'POST',
@@ -333,7 +347,8 @@ async function coPush() {
       const bad = new Set((res.rejected || []).map(x => x.coll + '/' + x.id));
       ops.forEach(o => {
         const k = o.coll + '/' + o.id;
-        if (bad.has(k)) return;
+        // une suppression refusée n'est pas renvoyée à chaque enregistrement
+        if (bad.has(k)) return o._j == null && c.base.delete(k);
         if (o._j == null) {
           c.base.delete(k);
           c.items.delete(k);
