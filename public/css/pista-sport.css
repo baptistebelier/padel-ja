@@ -250,7 +250,7 @@ html[data-da="sport"] :is(.avatar, .r-av) { border-radius: 50%; }
     position: absolute; left: 0; top: var(--nav-gap); z-index: 0;
     width: var(--nav-cur); height: var(--nav-cur); border-radius: 50%;
     background: var(--menu-act); opacity: 0; pointer-events: none;
-    transition: transform .24s cubic-bezier(.2, .9, .3, 1), opacity .15s;
+    transition: opacity .15s;   /* le glissement à ressort est joué par /js/rail.js (RESSORT) */
   }
   html[data-da="sport"] .ps-bcur.on { opacity: 1; }
   html[data-da="sport"] .ps-bottom.ps-drag .ps-bcur { transition: none; }
@@ -268,6 +268,7 @@ html[data-da="sport"] :is(.avatar, .r-av) { border-radius: 50%; }
     background: transparent;
     box-shadow: none;
     -webkit-tap-highlight-color: transparent;
+    transition: color .2s;
   }
   html[data-da="sport"] .ps-bottom .r-rail__it .r-lg, html[data-da="sport"] .ps-bottom .r-rail__it > span:not(.r-sh):not(.r-count) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   html[data-da="sport"] .ps-bottom .r-rail__it svg { width: 24px; height: 24px; }

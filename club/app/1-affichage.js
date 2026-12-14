@@ -234,7 +234,13 @@ function render(keep) {
         const n = cnt(k);
         return `<button data-a="tab" data-t="${k}" ${actif === k ? 'aria-current="page"' : ''} title="${l}" aria-label="${l}${n ? ` (${n} nouveauté${n > 1 ? 's' : ''})` : ''}">${ic(i)}${l}${n ? `<span class="cnt">${n > 99 ? '99+' : n}</span>` : ''}</button>`;
       };
-    tabs.innerHTML = TABBAR.map(x => tb(x[0], x[1], x[2])).join('');
+    // la pastille en plein trajet : sa position vue est retenue, le nouveau trajet repartira de là
+    if (typeof pillMemo === 'function') pillMemo();
+    // /Buvette : les pages hors menu (École, Moi) n'ont pas de case ; les écarter ici, avant que la pastille mesure sa cible
+    // (retirées après coup, la pastille visait une case de la barre à sept)
+    tabs.innerHTML = TABBAR.filter(x => !(typeof bvHors === 'function' && bvHors(x[0])))
+      .map(x => tb(x[0], x[1], x[2]))
+      .join('');
     tabs.insertAdjacentHTML('afterbegin', '<span class="pill" id="tpill" aria-hidden="true"></span>');
     // grand écran : l'écusson du club en tête du menu (son logo, ou son sigle)
     tabs.insertAdjacentHTML(

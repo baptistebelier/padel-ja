@@ -99,10 +99,121 @@ const tabBtns = () => [...$('tabs').querySelectorAll(':scope > button')].filter(
 const tabCalme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Sur ordinateur (1024 px et plus), la barre devient un menu latéral : le curseur se déplace à la verticale */
 const sideNav = () => matchMedia('(min-width:1024px)').matches;
-function pillSet(l, w, anim) {
+/* Pastille glissante à ressort (barre du bas, téléphone et tablette). Un vrai ressort amorti, calculé image par image :
+   - la pastille part de là où elle est, avec la vitesse qu'elle avait (un nouveau toucher en plein trajet repart sans saut) ;
+   - elle s'étire avec la vitesse, se tasse quand elle freine, dépasse sa case puis revient (le rebond du ressort) ;
+   - contre le bout de la barre, elle s'écrase au lieu d'en sortir ;
+   - le picto de l'onglet atteint s'allume avec un petit « pop » (et une vibration brève sur Android) au moment où la
+     pastille touche sa case. « Réduire les animations » : elle saute à sa place.
+   Réglages (même valeurs dans /Pista, public/js/rail.js) : raideur (vitesse du ressort), amorti (plus bas = plus de
+   rebonds ; 26 avec 420 : un dépassement net, un petit retour), etire / etireMax (étirement par px/s, plafond),
+   tasse / tasseMax (tassement au freinage), mur (px de marge au bout de la barre), pop (ms), vibre (ms, 0 = jamais). */
+const RESSORT = {
+  raideur: 420,
+  amorti: 26,
+  etire: 1e-4,
+  etireMax: 0.14,
+  tasse: 4e-6,
+  tasseMax: 0.1,
+  mur: 3,
+  pop: 320,
+  vibre: 6
+};
+/* trajet de x0 à x1 (largeur w0 → w1), vitesse de départ v0 (px/s), dans [lo, hi] : images, durée et instant d'arrivée (ms) */
+function ressortTrajet(x0, x1, w0, w1, v0, lo, hi) {
+  const R = RESSORT,
+    d = x1 - x0 || 0.001,
+    dt = 1 / 240,
+    pts = [];
+  let x = 0,
+    v = v0 / d,
+    t = 0,
+    n = 0,
+    arrivee = 0;
+  for (;;) {
+    const a = -R.raideur * (x - 1) - R.amorti * v;
+    if (n++ % 4 === 0) {
+      const ww = w0 + (w1 - w0) * Math.min(1, Math.max(0, x));
+      let px = x0 + x * d,
+        sx =
+          1 +
+          Math.min(R.etireMax, Math.abs(v * d) * R.etire) -
+          (a * v < 0 ? Math.min(R.tasseMax, Math.abs(a * d) * R.tasse) : 0);
+      // contre le bout de la barre : la pastille s'écrase au lieu d'en sortir
+      const bord = Math.max(lo - px, px - hi, 0);
+      if (bord > 0) {
+        px = Math.min(hi, Math.max(lo, px));
+        sx -= Math.min(0.12, (2 * bord) / ww);
+      }
+      pts.push([t, px, ww, Math.max(0.84, sx)]);
+    }
+    if (!arrivee && x >= 1) arrivee = t;
+    v += a * dt;
+    x += v * dt;
+    t += dt;
+    if ((t > 0.15 && Math.abs(x - 1) < 0.002 && Math.abs(v) < 0.05) || t > 1.4) break;
+  }
+  pts.push([t, x1, w1, 1]);
+  return {
+    duree: t * 1000,
+    arrivee: (arrivee || t) * 1000,
+    pts: pts.map(([tt, px]) => [tt * 1000, px]),
+    images: pts.map(([tt, px, ww, sx]) => ({
+      offset: tt / t,
+      transform: `translateX(${px.toFixed(2)}px)`,
+      width: ww.toFixed(2) + 'px',
+      // un coussin : ce qu'elle gagne en largeur, elle le perd un peu en hauteur
+      scale: `${sx.toFixed(4)} ${(1 - (sx - 1) * 0.5).toFixed(4)}`
+    }))
+  };
+}
+/* vitesse (px/s) d'un trajet en cours, à l'instant ms */
+function ressortVitesse(tr, ms) {
+  if (!tr || ms <= 0 || ms >= tr.duree) return 0;
+  const p = tr.pts,
+    i = Math.max(
+      1,
+      p.findIndex(q => q[0] >= ms)
+    );
+  return ((p[i][1] - p[i - 1][1]) / (p[i][0] - p[i - 1][0] || 1)) * 1000;
+}
+let pillFin = 0;
+/* position vue à l'écran (pendant un trajet, le milieu du trajet) : un nouveau clic repart de là, sans saut */
+function pillVue(p) {
+  const cs = getComputedStyle(p),
+    m = cs.transform && cs.transform !== 'none' ? new DOMMatrixReadOnly(cs.transform) : null;
+  return { l: m ? m.m41 : 0, w: parseFloat(cs.width) || 0 };
+}
+/* juste avant que la barre soit redessinée (app/1-affichage.js) : retient où la pastille en est de son trajet */
+function pillMemo() {
+  const p = $('tpill');
+  if (p && !sideNav() && p.getAnimations && p.getAnimations().length) pillPos = pillVue(p);
+}
+let pillTrajet = null;
+/* joue le trajet ; rend l'instant d'arrivée (ms), ou 0 s'il n'y a rien à faire */
+function pillRessort(p, de, l, w) {
+  const cours =
+      pillTrajet && pillTrajet.anim.playState === 'running'
+        ? ressortVitesse(pillTrajet.tr, pillTrajet.anim.currentTime)
+        : 0,
+    bs = tabBtns();
+  p.getAnimations().forEach(a => a.cancel());
+  if (Math.abs(l - de.l) < 1 && Math.abs(w - de.w) < 1) return 0;
+  const lo = (bs[0] ? bs[0].offsetLeft : 0) - RESSORT.mur,
+    hi = (bs.length ? bs[bs.length - 1].offsetLeft : l) + RESSORT.mur,
+    tr = ressortTrajet(de.l, l, de.w, w, cours, lo, hi);
+  pillTrajet = { tr, anim: p.animate(tr.images, { duration: tr.duree, easing: 'linear' }) };
+  return tr.arrivee;
+}
+function pillSet(l, w, anim, b) {
   const p = $('tpill');
   if (!p) return;
-  p.style.transition = anim && !tabCalme() ? '' : 'none';
+  const t = $('tabs'),
+    ressort = anim && !tabCalme() && !sideNav() && !!p.animate;
+  // le ressort est joué par p.animate ; la transition CSS ne sert plus qu'au menu latéral (ordinateur)
+  p.style.transition = anim && !tabCalme() && sideNav() ? '' : 'none';
+  const de = ressort && p.style.opacity === '1' ? pillVue(p) : null;
+  if (!ressort && p.getAnimations) p.getAnimations().forEach(a => a.cancel());
   p.style.opacity = '1';
   if (sideNav()) {
     p.style.transform = `translateY(${l}px)`;
@@ -114,20 +225,46 @@ function pillSet(l, w, anim) {
     p.style.height = '';
   }
   pillPos = { l, w };
+  const arrivee = de ? pillRessort(p, de, l, w) : 0;
+  if (!arrivee || !b) {
+    if (t && b) t.classList.remove('glisse');
+    return;
+  }
+  // l'onglet atteint garde sa couleur normale pendant le trajet, puis s'allume avec un petit pop à l'arrivée
+  t.classList.add('glisse');
+  const fin = ++pillFin;
+  setTimeout(() => {
+    if (fin !== pillFin) return;
+    t.classList.remove('glisse');
+    const ic = t.querySelector(':scope > button[aria-current="page"] svg');
+    if (ic && ic.animate)
+      ic.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1.12)', offset: 0.45 }, { transform: 'scale(1)' }], {
+        duration: RESSORT.pop,
+        easing: 'cubic-bezier(.3,1.4,.5,1)'
+      });
+    // vibration brève (Android) : seulement après un vrai toucher, jamais au chargement
+    if (RESSORT.vibre && navigator.vibrate && navigator.userActivation && navigator.userActivation.isActive)
+      try {
+        navigator.vibrate(RESSORT.vibre);
+      } catch (_) {}
+  }, arrivee);
 }
-function pillTo(b, fromLast) {
+/* fromLast : la barre vient d'être redessinée, la pastille repart de sa dernière place (aucune au tout premier affichage :
+   elle se pose directement) ; net : posée sans animation (premier affichage, polices chargées, rotation, redimensionnement) */
+function pillTo(b, fromLast, net) {
   const p = $('tpill');
   if (!p) return;
   if (!b) {
     p.style.opacity = '0';
     return;
   }
-  if (fromLast && pillPos) {
-    pillSet(pillPos.l, pillPos.w, false);
-    void p.offsetWidth;
+  let anim = !net;
+  if (fromLast) {
+    if (pillPos) pillSet(pillPos.l, pillPos.w, false);
+    else anim = false;
   }
-  if (sideNav()) pillSet(b.offsetTop, b.offsetHeight, true);
-  else pillSet(b.offsetLeft, b.offsetWidth, true);
+  if (sideNav()) pillSet(b.offsetTop, b.offsetHeight, anim);
+  else pillSet(b.offsetLeft, b.offsetWidth, anim, b);
 }
 const nearestTab = x => {
   let best = null,
@@ -1014,8 +1151,12 @@ A.logout = () => {
 (() => {
   const recaler = () => {
     const t = $('tabs');
-    if (t && !t.classList.contains('drag')) pillTo(t.querySelector('[aria-current]'));
+    if (t && !t.classList.contains('drag')) pillTo(t.querySelector('[aria-current]'), false, true);
   };
+  // rotation, fenêtre redimensionnée : la pastille se recale sans glisser
+  // (seulement si la largeur change : sur téléphone, la barre d'adresse qui se replie ne compte pas)
+  let large = innerWidth;
+  addEventListener('resize', () => innerWidth !== large && ((large = innerWidth), recaler()));
   addEventListener('load', () => [0, 400].forEach(d => setTimeout(recaler, d)));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(recaler);
 })();

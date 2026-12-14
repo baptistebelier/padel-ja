@@ -384,6 +384,9 @@ html[data-app="pista"] .ps-secbar { top: env(safe-area-inset-top, 0px); }
   html[data-app="buvette"] #phone .tabs > button[aria-current="page"], html[data-app="buvette"] #phone .tabs > button:hover { background: transparent; border: 0; box-shadow: none; }
   html[data-app="buvette"] #phone .tabs > button[aria-current="page"] svg, html[data-app="buvette"] #phone .tabs > button.hov svg { color: var(--c-on-menu-act); stroke-width: 2.6; }
   html[data-app="buvette"] #phone .tabs.drag > button[aria-current="page"]:not(.hov) svg { color: var(--c-on-menu); stroke-width: 2; }
+  /* pastille à ressort (app/8-demarrage.js, RESSORT) : l'onglet atteint s'allume à l'arrivée, en 200 ms */
+  html[data-app="buvette"] #phone .tabs.glisse > button[aria-current="page"] svg { color: var(--c-on-menu); stroke-width: 2; }
+  html[data-app="buvette"] #phone .tabs > button svg { transition: color .2s, stroke-width .2s; }
   html[data-app="buvette"] #phone .tabs .pill { display: block; top: var(--nav-gap); bottom: auto; height: var(--nav-cur); border: 0; border-radius: 999px; box-shadow: none; background: var(--c-menu-act); }
   html[data-app="buvette"] #phone .tabs .cnt { top: 2px; left: calc(50% + 8px); font-size: 12px; }
   html[data-app="buvette"] #main, html[data-app="buvette"] .phone.withfoot #main { padding-bottom: calc(var(--nav-h) + var(--nav-bas) + 20px); }

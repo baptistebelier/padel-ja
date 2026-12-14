@@ -1310,6 +1310,9 @@ html[data-da="sport"][data-ui="2"]:root #main .u2mebox > :is(.copc, .card:not(.c
   /* pendant le glissé : le picto sous le curseur prend la couleur du curseur, l'ancien actif redevient normal */
   html[data-da="sport"] #phone .tabs.drag > button[aria-current="page"]:not(.hov) svg { color: var(--sp-nav-icone); stroke-width: 1.8; }
   html[data-da="sport"] #phone .tabs > button.hov svg { color: var(--on-menu-act); stroke-width: 2.6; }
+  /* pastille à ressort (app/8-demarrage.js, RESSORT) : l'onglet atteint s'allume à l'arrivée, en 200 ms */
+  html[data-da="sport"] #phone .tabs.glisse > button[aria-current="page"] svg { color: var(--sp-nav-icone); stroke-width: 1.8; }
+  html[data-da="sport"] #phone .tabs > button svg { transition: color .2s, stroke-width .2s; }
   /* Groupes passe dans « Plus » */
   html[data-da="sport"][data-ui]:root #phone .tabs > button:is([data-t="clubs"], [data-t="dash"], [data-t="tableau"], [data-t="asuivi"], [data-t="me"]) { display: none; }
   /* (les pages hors menu, retirées après coup par coach/8-ui2.js, sont masquées dès l'affichage : le curseur se place sans décalage) */

@@ -143,17 +143,84 @@
     const mobile = () => matchMedia('(max-width: 720px)').matches;
     const items = () => [...bar.querySelectorAll('.r-rail__it')];
     const centre = el => el.offsetLeft + el.offsetWidth / 2;
-    // curseur ovale de la largeur d'une case (façon Instagram, 14/12)
-    const poser = (x, actif) => { const w = items()[0] ? items()[0].offsetWidth : 0; if (w) ind.style.width = w + 'px'; ind.style.transform = `translateX(${Math.round(x - ind.offsetWidth / 2)}px)`; ind.classList.toggle('on', !!actif); };
-    const place = () => {
+    /* Pastille glissante à ressort : un vrai ressort amorti, calculé image par image. Elle part de là où elle est, avec
+       la vitesse qu'elle avait (un toucher en plein trajet repart sans saut), s'étire avec la vitesse, se tasse en
+       freinant, dépasse sa case puis revient ; contre le bout de la barre elle s'écrase au lieu d'en sortir. Le picto
+       atteint fait un petit « pop » (et une vibration brève sur Android) quand elle touche sa case.
+       Copie du ressort de /Buvette et /Dojo (club/app/8-demarrage.js, RESSORT) : raideur (vitesse), amorti (plus bas =
+       plus de rebonds), etire / etireMax (étirement par px/s), tasse / tasseMax (tassement au freinage), mur (px de marge
+       au bout de la barre), pop (ms), vibre (ms, 0 = jamais). « Réduire les animations » : la pastille saute à sa place. */
+    const RESSORT = { raideur: 420, amorti: 26, etire: 1e-4, etireMax: 0.14, tasse: 4e-6, tasseMax: 0.1, mur: 3, pop: 320, vibre: 6 };
+    const trajet = (x0, x1, w, v0, lo, hi) => {
+      const R = RESSORT, d = x1 - x0 || 0.001, dt = 1 / 240, pts = [];
+      let x = 0, v = v0 / d, t = 0, n = 0, arr = 0;
+      for (;;) {
+        const a = -R.raideur * (x - 1) - R.amorti * v;
+        if (n++ % 4 === 0) {
+          let px = x0 + x * d, sx = 1 + Math.min(R.etireMax, Math.abs(v * d) * R.etire) - (a * v < 0 ? Math.min(R.tasseMax, Math.abs(a * d) * R.tasse) : 0);
+          const bord = Math.max(lo - px, px - hi, 0);
+          if (bord > 0) { px = Math.min(hi, Math.max(lo, px)); sx -= Math.min(0.12, 2 * bord / w); }
+          pts.push([t, px, Math.max(0.84, sx)]);
+        }
+        if (!arr && x >= 1) arr = t;
+        v += a * dt; x += v * dt; t += dt;
+        if ((t > 0.15 && Math.abs(x - 1) < 0.002 && Math.abs(v) < 0.05) || t > 1.4) break;
+      }
+      pts.push([t, x1, 1]);
+      return { duree: t * 1000, arrivee: (arr || t) * 1000, pts: pts.map(([tt, px]) => [tt * 1000, px]),
+        images: pts.map(([tt, px, sx]) => ({ offset: tt / t, transform: `translateX(${px.toFixed(2)}px)`, scale: `${sx.toFixed(4)} ${(1 - (sx - 1) * 0.5).toFixed(4)}` })) };
+    };
+    let enCours = null;   // { tr, anim } : le trajet joué, pour repartir avec sa vitesse
+    const vitesse = () => {
+      if (!enCours || enCours.anim.playState !== 'running') return 0;
+      const ms = enCours.anim.currentTime, p = enCours.tr.pts, i = Math.max(1, p.findIndex(q => q[0] >= ms));
+      return i > 0 && p[i] ? (p[i][1] - p[i - 1][1]) / (p[i][0] - p[i - 1][0] || 1) * 1000 : 0;
+    };
+    const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const vue = () => { const m = getComputedStyle(ind).transform; return m && m !== 'none' ? new DOMMatrixReadOnly(m).m41 : 0; };
+    const pop = el => {
+      const ic = el && el.querySelector('svg'); if (!ic || !ic.animate || calme()) return;
+      ic.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1.12)', offset: .45 }, { transform: 'scale(1)' }], { duration: RESSORT.pop, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+      if (RESSORT.vibre && navigator.vibrate && navigator.userActivation && navigator.userActivation.isActive) try { navigator.vibrate(RESSORT.vibre); } catch (e) {}
+    };
+    // curseur ovale de la largeur d'une case (façon Instagram, 14/12) ; anim : glisse avec le ressort, sinon se pose net.
+    // Rend l'instant d'arrivée (ms) si un trajet a commencé, sinon 0
+    const poser = (x, actif, anim) => {
+      const l0 = items(), w = l0[0] ? l0[0].offsetWidth : 0; if (w) ind.style.width = w + 'px';
+      const l = Math.round(x - (w || ind.offsetWidth) / 2), de = anim && ind.animate && !calme() && ind.classList.contains('on') ? vue() : null, v0 = de === null ? 0 : vitesse();
+      if (ind.getAnimations) ind.getAnimations().forEach(a => a.cancel());
+      ind.style.transform = `translateX(${l}px)`; ind.classList.toggle('on', !!actif);
+      if (de === null || Math.abs(l - de) < 1) { enCours = null; return 0; }
+      const tr = trajet(de, l, w || ind.offsetWidth, v0, l0[0].offsetLeft - RESSORT.mur, l0[l0.length - 1].offsetLeft + RESSORT.mur);
+      enCours = { tr, anim: ind.animate(tr.images, { duration: tr.duree, easing: 'linear' }) };
+      return tr.arrivee;
+    };
+    // net : premier affichage, polices chargées, rotation (sans glisser)
+    const place = net => {
       if (!mobile() || drag) return;
       const a = items().find(b => b.getAttribute('aria-current') === 'page');
       if (!a) { ind.classList.remove('on'); return; }
-      poser(centre(a), true);
+      poser(centre(a), true, !net);
+    };
+    // vers une entrée : pendant le trajet seule elle est visée ; elle s'allume avec un pop quand la pastille la touche,
+    // puis « ensuite » (ouvrir la page) un peu après, le temps de voir le rebond
+    let arrivee = 0;
+    const glisser = (el, ensuite) => {
+      const n = ++arrivee, va = poser(centre(el), true, true);
+      bar.classList.add('ps-ouvert'); items().forEach(b => b.classList.remove('ps-survol'));
+      const finir = () => { if (n !== arrivee) return; el.classList.add('ps-survol'); if (va) pop(el); if (ensuite) setTimeout(() => n === arrivee && ensuite(), va ? 140 : 0); };
+      if (va) setTimeout(finir, va); else finir();
     };
     // panneau « … » ouvert : le curseur va sur « … » ; fermé : il revient sur la page active
-    bar._sur = el => { poser(centre(el), true); items().forEach(b => b.classList.toggle('ps-survol', b === el)); bar.classList.add('ps-ouvert'); };
-    bar._place = () => { bar.classList.remove('ps-ouvert'); items().forEach(b => b.classList.remove('ps-survol')); place(); };
+    bar._sur = el => glisser(el);
+    bar._place = () => { arrivee++; bar.classList.remove('ps-ouvert'); items().forEach(b => b.classList.remove('ps-survol')); place(); };
+    // simple toucher sur une autre page : la pastille glisse jusqu'à elle, la page s'ouvre à l'arrivée
+    bar.addEventListener('click', e => {
+      const a = e.target.closest('a.r-rail__it[href]');
+      if (!a || !e.isTrusted || !mobile() || calme() || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.getAttribute('aria-current') === 'page') return;
+      e.preventDefault();
+      glisser(a, () => { location.href = a.href; });
+    });
     let drag = false, depart = 0, bouge = false, proche = null, ignorer = 0;
     // le curseur reste dans la barre, à la même marge des bouts que l'entrée du bout
     const borne = x => { const l = items(); return Math.max(centre(l[0]), Math.min(centre(l[l.length - 1]), x)); };
@@ -173,15 +240,26 @@
       if (!drag) return;
       if (!bouge && Math.abs(e.clientX - depart) < 6) return;
       bouge = true;
-      const x = borne(xDans(e.clientX)); poser(x, true); survol(x);
+      arrivee++; const x = borne(xDans(e.clientX)); poser(x, true, false); survol(x);
     });
     const fin = (e, ouvrir) => {
       if (!drag) return;
       drag = false; bar.classList.remove('ps-drag');
       items().forEach(b => b.classList.remove('ps-survol'));
-      if (!bouge || !ouvrir) { proche = null; return place(); }   // simple toucher : le clic natif ouvre l'entrée
-      const b = plusProche(borne(xDans(e.clientX))); proche = null;
-      poser(centre(b), true);
+      proche = null;
+      if (!ouvrir) return place();
+      // simple toucher : la barre a capturé le doigt, le clic natif tombe sur la barre et non sur l'entrée ; l'entrée touchée
+      // est donc retrouvée ici. Une autre page : la pastille glisse jusqu'à elle, la page s'ouvre à l'arrivée
+      if (!bouge) {
+        const t = items().find(it => { const r = it.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right; });
+        if (!t || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return place();
+        ignorer = Date.now() + 500;
+        if (t.dataset.plusSheet !== undefined || calme()) { place(); return t.click(); }
+        if (t.getAttribute('aria-current') === 'page') return place();
+        return glisser(t, () => t.click());
+      }
+      const b = plusProche(borne(xDans(e.clientX)));
+      poser(centre(b), true, true);
       ignorer = Date.now() + 500;   // le clic natif qui suit le glissement ne compte pas
       b.click();
     };
@@ -190,9 +268,10 @@
     bar.addEventListener('pointerup', e => fin(e, true));
     bar.addEventListener('pointercancel', e => fin(e, false));
     bar.addEventListener('click', e => { if (Date.now() < ignorer && e.isTrusted) { e.preventDefault(); e.stopPropagation(); } }, true);
-    addEventListener('resize', place);
-    requestAnimationFrame(place);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+    let large = innerWidth;   // la barre d'adresse qui se replie (hauteur seule) ne compte pas
+    addEventListener('resize', () => { if (innerWidth !== large) { large = innerWidth; place(true); } });
+    requestAnimationFrame(() => place(true));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => place(true));
   }
 
   /* téléphone : panneau du compte ouvert par « … » de la barre du bas (maquette « Menu du compte ») */
