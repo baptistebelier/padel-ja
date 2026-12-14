@@ -84,3 +84,11 @@ html[data-app="buvette"] .live i { border-radius: 50%; }
 /* filtres en pilule : marge intérieure optique (le texte ne rentre plus dans la courbe des bouts), règle 26 */
 html[data-app="buvette"] .chip { padding-left: 16px; padding-right: 16px; }
 html[data-app="buvette"] #main .plan-modes > [data-a="planMode"] { padding-left: 12px; padding-right: 12px; }
+
+/* ---------- 8. Lot V2 (15/12) : 60/30/10 ----------
+   Le citron #E0F50A (club/ds.css, --c-lime) était une 4e couleur posée en dur : étiquettes tennis, affiches, étiquettes de
+   sport des publications. Il prend l'accent clair du club (--c-hero-sh, bleu ciel #6FB7FF pour /Buvette sans couleur réglée),
+   avec texte foncé : tout reste dans la famille du club, le rose ne sert qu'au direct et au danger. */
+html[data-app="buvette"] { --c-lime: var(--c-hero-sh, #6FB7FF); }
+html[data-app="buvette"] .poster:not(.photo) :is(.big, .big em, .kicker, .coey, p) { color: #06122A !important; }
+html[data-app="buvette"] :is(.tag.tennis, .rt.tennis, .sp:not(.padel)) { color: #06122A; }

@@ -43,11 +43,12 @@ const SPORT = {
     onAccent: '#0B0B0B',
     second: '#A47BF7',
     secondPale: '#2B2140',
-    nav: '#C6FF34',
-    navIcone: '#4A5C00',
-    navCurseur: '#000000',
-    navActif: '#A47BF7',
-    navLogo: '#0B0B0B'
+    // barre violet très sombre la nuit (60/30/10, 14/12/2026) : le citron ne reste que sur le curseur de l'actif
+    nav: '#221A33',
+    navIcone: '#B5A9CC',
+    navCurseur: '#C6FF34',
+    navActif: '#000000',
+    navLogo: '#E0F50A'
   }
 };
 const LIME = '#C6FF34';
