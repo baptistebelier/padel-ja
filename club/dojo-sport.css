@@ -42,9 +42,9 @@ html[data-da="sport"] :is(.top h1, .sheet header .h3, .h3, h2, h3, .coh3, .tilt)
   text-transform: none;
   letter-spacing: 0;
 }
-html[data-da="sport"] .top h1 { font-size: clamp(30px, 4vw, 40px); line-height: 1; }
+html[data-da="sport"] .top h1 { font-size: clamp(1.875rem, 4vw, 2.5rem); line-height: 1; }
 html[data-da="sport"] .top h1 .sub {
-  font: 500 12px/1.3 "Work Sans", system-ui, sans-serif;
+  font: 500 .75rem/1.3 "Work Sans", system-ui, sans-serif;
   letter-spacing: 0;
   text-transform: none;
   color: var(--c-muted);
@@ -112,8 +112,8 @@ html[data-da="sport"][data-motif="plain"] .motif { background: none; }
 /* curseur « Intensité du motif de fond » : piste à contour noir, partie remplie lime, poignée lime contour noir 2 px, cible 44 px */
 html[data-da="sport"] .co-range { margin: 16px 0 4px; }
 html[data-da="sport"] .co-range-t { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-html[data-da="sport"] .co-range-t label { font: 700 12px/1.2 "Work Sans", system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--c-text); }
-html[data-da="sport"] .co-range-t output { font: 700 18px/1 "Work Sans", system-ui, sans-serif; color: var(--c-text); font-variant-numeric: tabular-nums; min-width: 4ch; text-align: right; }
+html[data-da="sport"] .co-range-t label { font: 700 .75rem/1.2 "Work Sans", system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--c-text); }
+html[data-da="sport"] .co-range-t output { font: 700 1.125rem/1 "Work Sans", system-ui, sans-serif; color: var(--c-text); font-variant-numeric: tabular-nums; min-width: 4ch; text-align: right; }
 html[data-da="sport"] .co-range input[type="range"] {
   --pct: 45%;
   -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 2px 0 0; padding: 0;
@@ -134,7 +134,7 @@ html[data-da="sport"] .co-range input[type="range"]:focus-visible { outline: non
 html[data-da="sport"] .co-range input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--sp-second, #7F3AED); outline-offset: 2px; }
 html[data-da="sport"] .co-range input[type="range"]:focus-visible::-moz-range-thumb { outline: 3px solid var(--sp-second, #7F3AED); outline-offset: 2px; }
 html[data-da="sport"] .motifs { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
-html[data-da="sport"] .motifs button { border-radius: 14px; border: 1px solid var(--sp-trait); background: var(--sp-sous); box-shadow: none; font: 600 12px/1.2 "Work Sans", system-ui, sans-serif; }
+html[data-da="sport"] .motifs button { border-radius: 14px; border: 1px solid var(--sp-trait); background: var(--sp-sous); box-shadow: none; font: 600 .75rem/1.2 "Work Sans", system-ui, sans-serif; }
 html[data-da="sport"] .motifs button[aria-pressed="true"] { background: var(--sp-lime); color: var(--sp-noir); border: 2px solid var(--sp-noir); box-shadow: none; }
 html[data-da="sport"] .motifs i { border-radius: 10px; border: 1px solid var(--sp-trait); height: 52px; background-color: var(--c-bg); --mc: color-mix(in srgb, var(--c-text) 22%, transparent); --ma: color-mix(in srgb, var(--sp-second) 35%, transparent); position: relative; overflow: hidden; }
 html[data-da="sport"] .motifs i::before { content: none; }
@@ -160,7 +160,7 @@ html[data-da="sport"] .addfab { background: var(--sp-lime); color: var(--sp-noir
 
 /* ---------- 6. Intercalaires et sélecteurs ---------- */
 html[data-da="sport"] .seg button, html[data-da="sport"] .chip {
-  font: 600 14px/1.2 "Work Sans", system-ui, sans-serif;
+  font: 600 .875rem/1.2 "Work Sans", system-ui, sans-serif;
   letter-spacing: 0;
   text-transform: none;
   border-radius: 12px;
@@ -174,7 +174,7 @@ html[data-da="sport"] .fld .radio label { border-radius: 12px; }
 
 /* ---------- 8. Fenêtres : centrées sur grand écran, panneau qui monte du bas sur téléphone ---------- */
 /* voile, panneau du bas, fenêtre centrée, volet : club/composants.css (section 5) */
-html[data-da="sport"] .sheet header .h3 { font-size: 24px; }
+html[data-da="sport"] .sheet header .h3 { font-size: 1.5rem; }
 html[data-da="sport"] .sheet .grab { background: color-mix(in srgb, var(--c-text) 25%, transparent); border-radius: 999px; }
 
 /* ---------- 9. Messages flottants ---------- */
@@ -249,7 +249,7 @@ html[data-da="sport"] .sp-parti { display: none !important; }
     border-radius: 20px;
     min-height: 52px;
     color: var(--sp-nav-icone);
-    font: 600 11px/1.1 "Work Sans", system-ui, sans-serif;
+    font: 600 .6875rem/1.1 "Work Sans", system-ui, sans-serif;
     letter-spacing: 0;
     text-transform: none;
   }
@@ -281,7 +281,7 @@ html[data-da="sport"] #main > .seg.haut button[aria-selected="true"] svg { color
 }
 /* cases de date (Cette semaine, séances à venir) : petites sous-boîtes arrondies */
 html[data-da="sport"][data-ui="2"] .u2d { border: 1px solid var(--sp-trait); border-radius: 12px; background: var(--sp-sous); min-width: 56px; }
-html[data-da="sport"][data-ui="2"] .u2d span { font-family: var(--f-display); font-size: 17px; }
+html[data-da="sport"][data-ui="2"] .u2d span { font-family: var(--f-display); font-size: 1.0625rem; }
 
 /* ---------- 13. Planning (maquette « Planning semaine ») ---------- */
 /* séances : fond violet pâle, barre violette à gauche, sans contour ni ombre */
@@ -331,7 +331,7 @@ html[data-da="sport"] .schf { border-color: var(--sp-trait); }
     gap: 4px;
   }
   html[data-da="sport"] #subnav > .seg .segt span { color: var(--sp-second); letter-spacing: .1em; font-family: var(--f-display); }
-  html[data-da="sport"] #subnav > .seg .segt b { color: var(--c-text); font: 700 26px/1 var(--f-display); text-transform: none; }
+  html[data-da="sport"] #subnav > .seg .segt b { color: var(--c-text); font: 700 1.625rem/1 var(--f-display); text-transform: none; }
   html[data-da="sport"] #subnav > .seg button {
     flex: none;
     justify-content: flex-start;
@@ -341,7 +341,7 @@ html[data-da="sport"] .schf { border-color: var(--sp-trait); }
     background: transparent;
     border: 0;
     border-radius: 12px;
-    font: 600 14px/1.2 "Work Sans", system-ui, sans-serif;
+    font: 600 .875rem/1.2 "Work Sans", system-ui, sans-serif;
     text-transform: none;
     letter-spacing: 0;
   }
@@ -443,7 +443,7 @@ html[data-da="sport"] #main .cohd {
   padding: 0;
   margin: 4px 0 12px;
   min-height: 36px;
-  font: 700 22px/1.1 var(--f-display);
+  font: 700 1.375rem/1.1 var(--f-display);
   letter-spacing: 0;
   text-transform: none;
   color: var(--c-text);
@@ -463,8 +463,8 @@ html[data-da="sport"] #main .u2c .calh > svg:first-child {
   flex: none;
 }
 html[data-da="sport"] #main .u2c .calh { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-html[data-da="sport"] #main .u2c .calh b { font: 700 22px/1.1 var(--f-display); flex: 1; min-width: 0; }
-html[data-da="sport"] #main .u2c .calh .sphx, html[data-da="sport"] #main .sphx { font: 500 13px/1.2 "Work Sans", system-ui, sans-serif; color: var(--c-muted); flex: none; }
+html[data-da="sport"] #main .u2c .calh b { font: 700 1.375rem/1.1 var(--f-display); flex: 1; min-width: 0; }
+html[data-da="sport"] #main .u2c .calh .sphx, html[data-da="sport"] #main .sphx { font: 500 .8125rem/1.2 "Work Sans", system-ui, sans-serif; color: var(--c-muted); flex: none; }
 /* compteurs : ronds ; violets, noirs sur l'élément actif */
 html[data-da="sport"] :is(#main, #subnav, .sheet) .cnt, html[data-da="sport"] .spcnt {
   display: inline-grid;
@@ -476,7 +476,7 @@ html[data-da="sport"] :is(#main, #subnav, .sheet) .cnt, html[data-da="sport"] .s
   border: 0 !important;
   border-radius: 999px !important;
   /* couleurs : club/composants.css (section 6) */
-  font: 700 12px/1 "Work Sans", system-ui, sans-serif;
+  font: 700 .75rem/1 "Work Sans", system-ui, sans-serif;
   box-shadow: none !important;
   position: static !important;
 }
@@ -538,14 +538,14 @@ html[data-da="sport"] #main .sppanneau .spafaire .tile svg { color: var(--sp-sec
 html[data-da="sport"] #phone #main .cobento.sppanneau > .cobmain > .card.spnext { background: var(--sp-noir) !important; border-color: var(--sp-noir) !important; color: #F3F3EE; padding: 24px; }
 html[data-da="sport"][data-nuit="1"] #phone #main .cobento.sppanneau > .cobmain > .card.spnext { border-color: color-mix(in srgb, var(--sp-lime) 45%, transparent) !important; }
 html[data-da="sport"] .spnext .sphaut { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
-html[data-da="sport"] .spnext .kick { color: var(--sp-lime) !important; font: 700 13px/1 var(--f-display); letter-spacing: .12em; text-transform: uppercase; }
-html[data-da="sport"] .spnext .sppil { background: var(--sp-lime); color: var(--sp-noir); border-radius: 999px; padding: 4px 10px; font: 700 12px/1.1 var(--f-display); letter-spacing: .06em; text-transform: uppercase; }
+html[data-da="sport"] .spnext .kick { color: var(--sp-lime) !important; font: 700 .8125rem/1 var(--f-display); letter-spacing: .12em; text-transform: uppercase; }
+html[data-da="sport"] .spnext .sppil { background: var(--sp-lime); color: var(--sp-noir); border-radius: 999px; padding: 4px 10px; font: 700 .75rem/1.1 var(--f-display); letter-spacing: .06em; text-transform: uppercase; }
 html[data-da="sport"] .spnext .spcorps { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; margin-bottom: 22px; }
 html[data-da="sport"] .spnext .spheure { display: flex; flex-direction: column; gap: 6px; padding-right: 28px; border-right: 1px solid color-mix(in srgb, #FFFFFF 35%, transparent); }
-html[data-da="sport"] .spnext .spheure b { font: 700 64px/0.9 var(--f-display); color: var(--sp-lime); white-space: nowrap; }
-html[data-da="sport"] .spnext .spheure span { font: 500 14px/1.2 "Work Sans", system-ui, sans-serif; color: #F3F3EE; }
+html[data-da="sport"] .spnext .spheure b { font: 700 4rem/0.9 var(--f-display); color: var(--sp-lime); white-space: nowrap; }
+html[data-da="sport"] .spnext .spheure span { font: 500 .875rem/1.2 "Work Sans", system-ui, sans-serif; color: #F3F3EE; }
 html[data-da="sport"] .spnext .spquoi { flex: 1; min-width: 180px; }
-html[data-da="sport"] .spnext .spquoi .h3 { display: block; font: 700 30px/1.05 var(--f-display); color: #FFFFFF; margin: 0 0 8px; }
+html[data-da="sport"] .spnext .spquoi .h3 { display: block; font: 700 1.875rem/1.05 var(--f-display); color: #FFFFFF; margin: 0 0 8px; }
 html[data-da="sport"] .spnext .spquoi p { color: color-mix(in srgb, #FFFFFF 75%, transparent); margin: 0 0 8px; }
 html[data-da="sport"] .spnext .u2avs { margin: 0; gap: 0; }
 html[data-da="sport"] .spnext .u2avs .av { margin-right: -6px; box-shadow: 0 0 0 2px var(--sp-noir); }
@@ -569,7 +569,7 @@ html[data-da="sport"] #main .u2mois .cokv {
   border: 1px solid var(--sp-trait) !important;
   border-radius: 14px;
 }
-html[data-da="sport"] #main .u2mois .cokv span { font: 500 13px/1.2 "Work Sans", system-ui, sans-serif; color: var(--c-muted); }
+html[data-da="sport"] #main .u2mois .cokv span { font: 500 .8125rem/1.2 "Work Sans", system-ui, sans-serif; color: var(--c-muted); }
 html[data-da="sport"] #main .u2mois .cokv b { --t-stat: 32px; }
 /* téléphone : panneau plus serré, heure un peu moins grande */
 @media (max-width: 640px) {
@@ -577,7 +577,7 @@ html[data-da="sport"] #main .u2mois .cokv b { --t-stat: 32px; }
   html[data-da="sport"] #phone #main .cobento.sppanneau > :is(.cobmain, .cobside) { gap: 14px; }
   html[data-da="sport"] #phone #main .cobento.sppanneau > :is(.cobmain, .cobside) > :is(.card, .u2c) { padding: 14px; }
   html[data-da="sport"] .spnext .spheure { border-right: 0; padding-right: 0; }
-  html[data-da="sport"] .spnext .spheure b { font-size: 52px; }
+  html[data-da="sport"] .spnext .spheure b { font-size: 3.25rem; }
   html[data-da="sport"] .spnext .spcorps { gap: 14px; }
 }
 html[data-da="sport"] #main .sppanneau :is(.u2sem, .spafaire) > .item, html[data-da="sport"] #main .u2mois .cokv { background: var(--c-surface) !important; }
@@ -600,7 +600,7 @@ html[data-da="sport"] #main .spfiltres .cotopclub { position: static; margin: 0;
    la liste à l'intérieur sans bordure à elle ; avant, deux bordures noires l'une dans l'autre (Baptiste, 14/12) */
 html[data-da="sport"] .cotopclub select { border: 0 !important; background-color: transparent !important; box-shadow: none !important; outline-offset: -4px; }
 html[data-da="sport"] #main .spfiltres .cotopclub { height: 56px; max-width: 280px; border: 2px solid var(--sp-noir) !important; border-radius: 14px !important; background: var(--c-surface) !important; display: flex; align-items: center; }
-html[data-da="sport"] #main .spfiltres .cotopclub select { height: 100%; min-height: 0; padding: 0 36px 0 16px; font-weight: 600; font-size: 15px; color: var(--c-text); }
+html[data-da="sport"] #main .spfiltres .cotopclub select { height: 100%; min-height: 0; padding: 0 36px 0 16px; font-weight: 600; font-size: .9375rem; color: var(--c-text); }
 html[data-da="sport"] #main .spfiltres .cotopclub { position: relative; }
 html[data-da="sport"] #main .spfiltres .cotopclub::after { content: '' !important; display: block !important; position: absolute !important; right: 16px; top: 50%; width: 8px !important; height: 8px !important; margin-top: -6px; border: solid var(--c-text) !important; border-width: 0 2px 2px 0 !important; background: none !important; transform: rotate(45deg); pointer-events: none; }
 html[data-da="sport"] #main .spfiltres .cotopclub select { -webkit-appearance: none; appearance: none; background-image: none !important; }
@@ -640,7 +640,7 @@ html[data-da="sport"] #main .spstats .cotile > svg {
   border: 2px solid var(--sp-noir);
   border-radius: 10px;
 }
-html[data-da="sport"] #main .spstats .cotile span { order: -1; font: 700 12px/1.2 var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--c-muted); padding-right: 54px; }
+html[data-da="sport"] #main .spstats .cotile span { order: -1; font: 700 .75rem/1.2 var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--c-muted); padding-right: 54px; }
 html[data-da="sport"] #main .spstats .cotile b { --t-stat: 40px; margin-top: 8px; }
 /* colonnes : les cartes deviennent des sous-boîtes du panneau */
 html[data-da="sport"] #phone #main .spstats .cobento > :is(.cobmain, .cobside) > :is(.card, .u2c) {
@@ -671,13 +671,13 @@ html[data-da="sport"] #phone #main > .pad.spstats { margin: 0 24px 40px; }
   html[data-da="sport"] #main .card.tbpage .tbcol:last-child { margin-right: 0; }
 }
 html[data-da="sport"] #main .tbseg { border-radius: 14px; overflow: hidden; box-shadow: none; padding: 3px; gap: 3px; background: var(--c-surface); }
-html[data-da="sport"] #main .tbseg button { border: 0 !important; border-radius: 10px; font: 600 14px/1.2 "Work Sans", system-ui, sans-serif; }
+html[data-da="sport"] #main .tbseg button { border: 0 !important; border-radius: 10px; font: 600 .875rem/1.2 "Work Sans", system-ui, sans-serif; }
 html[data-da="sport"] #main .tbseg button svg { display: none; }
 html[data-da="sport"] #main .tbseg button[aria-pressed="true"] { background: var(--sp-lime); color: var(--sp-noir); box-shadow: inset 0 0 0 1.5px var(--sp-noir); }
 html[data-da="sport"] #main .tbaide { padding: 12px 16px; border-radius: 12px; background: var(--sp-second-pale); color: var(--c-text); margin: 12px 0 20px; }
 html[data-da="sport"] #main .tbcol { background: var(--sp-sous) !important; border: 1px solid var(--sp-trait) !important; border-radius: 16px; box-shadow: none !important; }
 html[data-da="sport"] #main .tbcolh { padding: 16px 16px 12px; }
-html[data-da="sport"] #main .tbcolh b { flex: none; font: 700 22px/1 var(--f-display); letter-spacing: 0; }
+html[data-da="sport"] #main .tbcolh b { flex: none; font: 700 1.375rem/1 var(--f-display); letter-spacing: 0; }
 html[data-da="sport"] #main .tbcolh .ib { margin-left: auto; width: 44px; height: 44px; }
 html[data-da="sport"] #main .tbn { min-width: 22px; height: 22px; display: inline-grid; place-items: center; padding: 0 6px; box-sizing: border-box; border: 0; border-radius: 999px; background: var(--sp-noir); color: #FFFFFF; }
 html[data-da="sport"][data-nuit="1"] #main .tbn { background: var(--sp-lime); color: var(--sp-noir); }
@@ -699,12 +699,12 @@ html[data-da="sport"] .cogb { overflow: hidden; }
 html[data-da="sport"] .cogb .cogt { display: block; }
 html[data-da="sport"] .cogel.sppile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 6px; }
 html[data-da="sport"] .sppile .costack { display: flex; flex-wrap: nowrap; align-items: center; }
-html[data-da="sport"] .sppile .costack .av { width: 28px; height: 28px; font-size: 12px; margin-left: -8px; box-shadow: 0 0 0 1.5px var(--sp-second-pale); }
+html[data-da="sport"] .sppile .costack .av { width: 28px; height: 28px; font-size: .75rem; margin-left: -8px; box-shadow: 0 0 0 1.5px var(--sp-second-pale); }
 html[data-da="sport"] .sppile .costack .av:first-child { margin-left: 0; }
-html[data-da="sport"] .sppile .cogplus { margin-left: 4px; font-size: 12px; color: var(--c-muted); }
-html[data-da="sport"] .sppile .cogn { font: 500 12px/1.2 "Work Sans", system-ui, sans-serif; color: var(--c-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+html[data-da="sport"] .sppile .cogplus { margin-left: 4px; font-size: .75rem; color: var(--c-muted); }
+html[data-da="sport"] .sppile .cogn { font: 500 .75rem/1.2 "Work Sans", system-ui, sans-serif; color: var(--c-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 html[data-da="sport"] .cogb .cogt { font-weight: 600; }
-html[data-da="sport"] #main .cowj { font-family: var(--f-display); font-weight: 700; font-size: 22px; }
+html[data-da="sport"] #main .cowj { font-family: var(--f-display); font-weight: 700; font-size: 1.375rem; }
 
 /* ---------- 20.6 Élèves : loupe dans le champ, ligne choisie en violet pâle, aperçu enrichi ---------- */
 html[data-da="sport"] #main .cosq { position: relative; display: flex; align-items: center; flex: 1; min-width: 0; }
@@ -721,18 +721,18 @@ html[data-da="sport"] #main .colist .item[aria-current="true"] {
 html[data-da="sport"] #main .colist .item[aria-current="true"]::before { content: none !important; }
 /* aperçu */
 html[data-da="sport"] #main .spprev { display: flex; flex-direction: column; gap: 14px; padding: 24px; }
-html[data-da="sport"] #main .spprev > .row .av.lg { width: 56px; height: 56px; font-size: 20px; }
-html[data-da="sport"] #main .spprev .h3 { font: 700 28px/1.05 var(--f-display); }
+html[data-da="sport"] #main .spprev > .row .av.lg { width: 56px; height: 56px; font-size: 1.25rem; }
+html[data-da="sport"] #main .spprev .h3 { font: 700 1.75rem/1.05 var(--f-display); }
 html[data-da="sport"] #main .spprev .spchifs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 html[data-da="sport"] #main .spprev .spchif { display: flex; flex-direction: column; gap: 4px; padding: 12px; background: var(--sp-sous); border: 1px solid var(--sp-trait); border-radius: 14px; min-width: 0; }
-html[data-da="sport"] #main .spprev .spchif b { font: 700 26px/1 var(--f-display); }
-html[data-da="sport"] #main .spprev .spchif span { font-size: 12px; color: var(--c-muted); }
+html[data-da="sport"] #main .spprev .spchif b { font: 700 1.625rem/1 var(--f-display); }
+html[data-da="sport"] #main .spprev .spchif span { font-size: .75rem; color: var(--c-muted); }
 html[data-da="sport"] #main .spprev .spsous { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 16px; width: 100%; text-align: left; color: var(--c-text); cursor: pointer; min-height: 44px; }
 html[data-da="sport"] #main .spprev .spsous.sprow { flex-direction: row; align-items: center; gap: 12px; }
-html[data-da="sport"] #main .spprev .spsous .kick { font: 700 12px/1.2 var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--c-muted); }
-html[data-da="sport"] #main .spprev .spsous b { font: 600 15px/1.3 "Work Sans", system-ui, sans-serif; }
+html[data-da="sport"] #main .spprev .spsous .kick { font: 700 .75rem/1.2 var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--c-muted); }
+html[data-da="sport"] #main .spprev .spsous b { font: 600 .9375rem/1.3 "Work Sans", system-ui, sans-serif; }
 html[data-da="sport"] #main .spprev .spsous .u2d { background: var(--c-surface); }
-html[data-da="sport"] #main .spprev .spnonlus { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--sp-second); border-radius: 14px; background: var(--sp-second-pale); color: var(--c-text); font: 600 15px/1.2 "Work Sans", system-ui, sans-serif; text-align: left; cursor: pointer; }
+html[data-da="sport"] #main .spprev .spnonlus { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--sp-second); border-radius: 14px; background: var(--sp-second-pale); color: var(--c-text); font: 600 .9375rem/1.2 "Work Sans", system-ui, sans-serif; text-align: left; cursor: pointer; }
 html[data-da="sport"] #main .spprev .spnonlus svg { width: 20px; height: 20px; flex: none; color: var(--sp-second); }
 html[data-da="sport"] #main .spprev .spnonlus svg:last-child { transform: scaleX(-1); color: var(--c-text); }
 html[data-da="sport"] #main .spprev .ecacts { margin: 4px 0 0; }
@@ -741,7 +741,7 @@ html[data-da="sport"] #main .spprev .btn.full { margin: 0; }
 /* ---------- 20.7 Groupes : une carte par club, les groupes en sous-boîtes ---------- */
 html[data-da="sport"] #main .spclub { padding: 24px; }
 html[data-da="sport"] #main .spclub > .cohd { display: flex; align-items: center; gap: 10px; }
-html[data-da="sport"] .sppil { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; background: var(--sp-lime); color: var(--sp-noir); border: 1.5px solid var(--sp-noir); font: 700 12px/1 var(--f-display); letter-spacing: .06em; text-transform: uppercase; flex: none; }
+html[data-da="sport"] .sppil { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; background: var(--sp-lime); color: var(--sp-noir); border: 1.5px solid var(--sp-noir); font: 700 .75rem/1 var(--f-display); letter-spacing: .06em; text-transform: uppercase; flex: none; }
 html[data-da="sport"] #main .spclub > .cohd .sppil { margin-left: auto; }
 html[data-da="sport"] #main .spclub .cogrid2 { display: flex; flex-direction: column; gap: 14px; }
 html[data-da="sport"] #main .spclub .cogcard {
@@ -758,7 +758,7 @@ html[data-da="sport"] #main .spclub .cogcard {
 }
 html[data-da="sport"] #main .spclub .cogcard > .tile { width: 52px; height: 52px; border-radius: 12px; border: 0 !important; background: var(--sp-second-pale) !important; display: grid; place-items: center; flex: none; box-shadow: none !important; }
 html[data-da="sport"] #main .spclub .cogcard > .tile svg { width: 24px; height: 24px; color: var(--sp-second) !important; }
-html[data-da="sport"] #main .spclub .cogcard .nm { display: block; font: 700 24px/1.1 var(--f-display); margin-bottom: 6px; }
+html[data-da="sport"] #main .spclub .cogcard .nm { display: block; font: 700 1.5rem/1.1 var(--f-display); margin-bottom: 6px; }
 html[data-da="sport"] #main .spclub .cogcard .co-list-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 html[data-da="sport"] #main .spclub .cogcard .sppro { display: block; margin-top: 8px; }
 html[data-da="sport"] #main .spclub .spfin { display: flex; align-items: center; gap: 14px; flex: none; margin-left: auto; }
@@ -776,7 +776,7 @@ html[data-da="sport"] #main .spclub .costack { gap: 0; }
 html[data-da="sport"] #main .spclub .costack .av + .av { margin-left: -8px !important; }
 /* colonne de droite (historique, autre club) : titres au picto encadré, lignes en sous-boîtes */
 html[data-da="sport"] #main .cobs .calh { gap: 12px; margin-bottom: 14px; }
-html[data-da="sport"] #main .cobs .calh b { font: 700 22px/1.1 var(--f-display); }
+html[data-da="sport"] #main .cobs .calh b { font: 700 1.375rem/1.1 var(--f-display); }
 html[data-da="sport"] #main .cobs .calh > svg { box-sizing: content-box; width: 18px; height: 18px; padding: 8px; border-radius: 10px; background: var(--sp-sous); border: 1px solid var(--sp-trait); color: var(--c-text) !important; }
 html[data-da="sport"] #main .cobs .card.ecs .item { padding: 10px 12px; margin: 0 0 10px; }   /* ligne encadrée : club/composants.css (section 10) */
 
@@ -784,7 +784,7 @@ html[data-da="sport"] #main .cobs .card.ecs .item { padding: 10px 12px; margin: 
 /* séparateur de jour : dans le flux, entre deux traits, 16 px au-dessus et au-dessous */
 html[data-da="sport"] #main .daysep { position: static; display: flex; align-items: center; gap: 12px; margin: 16px 0; }
 html[data-da="sport"] #main .daysep::before, html[data-da="sport"] #main .daysep::after { content: ''; flex: 1; height: 1px; background: var(--sp-trait); }
-html[data-da="sport"] #main .daysep span { border: 1px solid var(--sp-trait) !important; border-radius: 999px !important; background: var(--sp-sous) !important; box-shadow: none !important; padding: 4px 12px; font: 700 12px/1.2 var(--f-display); letter-spacing: .08em; }
+html[data-da="sport"] #main .daysep span { border: 1px solid var(--sp-trait) !important; border-radius: 999px !important; background: var(--sp-sous) !important; box-shadow: none !important; padding: 4px 12px; font: 700 .75rem/1.2 var(--f-display); letter-spacing: .08em; }
 /* étoile des favoris : sans ombre */
 html[data-da="sport"] #main .costar { box-shadow: none !important; width: 44px; height: 44px; border: 2px solid var(--sp-noir); border-radius: 12px; background: var(--c-surface); }
 html[data-da="sport"][data-nuit="1"] #main .costar { border-color: color-mix(in srgb, var(--c-text) 55%, transparent); background: var(--sp-sous); }
@@ -829,7 +829,7 @@ html[data-da="sport"] #main [data-a="coRappelBil"] {
   background: transparent !important;
   box-shadow: none !important;
   color: var(--c-text);
-  font: 600 13px/1.2 "Work Sans", system-ui, sans-serif;
+  font: 600 .8125rem/1.2 "Work Sans", system-ui, sans-serif;
   text-transform: none;
   letter-spacing: 0;
   cursor: pointer;
@@ -859,25 +859,25 @@ html[data-da="sport"] #main [data-a="coRappelBil"]:focus-visible { outline: 3px 
 }
 html[data-da="sport"] #phone .cohero > .coey { display: none; }
 html[data-da="sport"] #phone .cohero { padding: 24px 28px; border-radius: 20px !important; }
-html[data-da="sport"] #phone .cohero .coname { font: 700 44px/1 var(--f-display); text-transform: none; letter-spacing: 0; color: #FFFFFF; }
+html[data-da="sport"] #phone .cohero .coname { font: 700 2.75rem/1 var(--f-display); text-transform: none; letter-spacing: 0; color: #FFFFFF; }
 html[data-da="sport"] #phone .cohero .tags { gap: 8px; flex-wrap: wrap; }
 html[data-da="sport"] #phone .cohero .tag { border-radius: 999px; }
 html[data-da="sport"] #phone .cohero .tag.copink { background: var(--sp-lime) !important; color: var(--sp-noir) !important; border-color: var(--sp-lime) !important; }
 html[data-da="sport"] #phone .cohero .avedit { width: 84px; height: 84px; }
-html[data-da="sport"] #phone .cohero .avedit .av { width: 84px !important; height: 84px !important; font-size: 28px !important; }
+html[data-da="sport"] #phone .cohero .avedit .av { width: 84px !important; height: 84px !important; font-size: 1.75rem !important; }
 html[data-da="sport"] #phone .cohero .avedit { display: block; position: relative; }
 html[data-da="sport"] #phone .cohero .cam { right: -4px; bottom: -4px; width: 34px; height: 34px; border-radius: 10px; border: 2px solid var(--sp-noir); box-shadow: none; background: #FFFFFF; }
 html[data-da="sport"] #phone .cohero .cam svg { color: var(--sp-noir); }
 html[data-da="sport"] #main .stats > div { border-radius: 16px !important; padding: 18px 12px; }
 html[data-da="sport"] #main .stats b { --t-stat: 36px; }
-html[data-da="sport"] #main .stats span { font-size: 13px; color: var(--c-muted); }
+html[data-da="sport"] #main .stats span { font-size: .8125rem; color: var(--c-muted); }
 /* tuiles de la fiche publique : picto à gauche, dans un carré */
 html[data-da="sport"] #main .ptile { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; padding: 14px; border-radius: 14px !important; background: var(--c-surface) !important; }
 html[data-da="sport"] #main .ptile > svg { grid-row: 1 / span 2; box-sizing: content-box; width: 20px; height: 20px; padding: 10px; border-radius: 10px; background: var(--sp-sous); margin: 0; }
 html[data-da="sport"] #main .ptile > b { align-self: end; }
 html[data-da="sport"] #main .ptile > span { align-self: start; }
 html[data-da="sport"] #main .copc > .coey { color: var(--sp-second); }
-html[data-da="sport"] #main .copc > .coh2 { font: 700 26px/1.1 var(--f-display); text-transform: none; }
+html[data-da="sport"] #main .copc > .coh2 { font: 700 1.625rem/1.1 var(--f-display); text-transform: none; }
 html[data-da="sport"] #main details.prof > summary .chev { width: 44px; height: 44px; display: grid; place-items: center; border: 2px solid var(--sp-noir); border-radius: 12px; background: var(--c-surface); }
 
 /* ---------- 20.11 Fiche élève : identité à gauche, intercalaires à droite (grand écran) ---------- */
@@ -886,13 +886,13 @@ html[data-da="sport"] #main .u2fiche .u2cti { border-radius: 10px; border: 2px s
 html[data-da="sport"] #main .u2fiche .u2cti svg { color: var(--sp-noir) !important; }
 html[data-da="sport"] #main .u2fiche .spchifs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 html[data-da="sport"] #main .u2fiche .spchif { display: flex; flex-direction: column; gap: 4px; padding: 12px; background: var(--sp-sous); border: 1px solid var(--sp-trait); border-radius: 14px; min-width: 0; }
-html[data-da="sport"] #main .u2fiche .spchif b { font: 700 26px/1 var(--f-display); white-space: nowrap; }
-html[data-da="sport"] #main .u2fiche .spchif span { font-size: 12px; color: var(--c-muted); }
+html[data-da="sport"] #main .u2fiche .spchif b { font: 700 1.625rem/1 var(--f-display); white-space: nowrap; }
+html[data-da="sport"] #main .u2fiche .spchif span { font-size: .75rem; color: var(--c-muted); }
 /* niveau : une sous-boîte comme les autres, avec une pastille lime (plus de tuile colorée) */
 html[data-da="sport"] #main .u2fb .cotile { background: var(--sp-sous) !important; color: var(--c-text) !important; border: 1px solid var(--sp-trait) !important; border-radius: 16px !important; box-shadow: none !important; }
 html[data-da="sport"] #main .u2fb .cotile > svg { display: none; }
-html[data-da="sport"] #main .u2fb .cotile span { order: -1; font: 700 12px/1.2 var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--c-muted); }
-html[data-da="sport"] #main .u2fb .cotile b { font: 700 30px/1.1 var(--f-display); color: var(--c-text); margin-top: 6px; }
+html[data-da="sport"] #main .u2fb .cotile span { order: -1; font: 700 .75rem/1.2 var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--c-muted); }
+html[data-da="sport"] #main .u2fb .cotile b { font: 700 1.875rem/1.1 var(--f-display); color: var(--c-text); margin-top: 6px; }
 html[data-da="sport"] #main .u2fb .cotile.cotile-hi b { display: inline-flex; align-items: center; gap: 10px; }
 html[data-da="sport"] #main .u2fb .cotile.cotile-hi b::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--sp-lime); border: 2px solid var(--sp-noir); flex: none; }
 @media (min-width: 1200px) {
@@ -902,12 +902,12 @@ html[data-da="sport"] #main .u2fb .cotile.cotile-hi b::before { content: ''; wid
   html[data-da="sport"] #main > .pad.u2f:not(.u2g) > :not(.u2fiche, .u2boite) { grid-column: 1 / -1; }
   html[data-da="sport"] #main .u2fiche .u2fh { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "av nm" "ch ch" "ct ct" "ac ac"; padding: 24px; gap: 16px; }
   html[data-da="sport"] #main .u2fiche .spchifs { grid-area: ch; }
-  html[data-da="sport"] #main .u2fiche .u2fn > .u2fp, html[data-da="sport"] #main .u2fiche .u2fn > .u2fl { display: inline; font: 700 28px/1.05 var(--f-display); }
+  html[data-da="sport"] #main .u2fiche .u2fn > .u2fp, html[data-da="sport"] #main .u2fiche .u2fn > .u2fl { display: inline; font: 700 1.75rem/1.05 var(--f-display); }
   html[data-da="sport"] #main .u2fiche .u2fc { flex-direction: column; gap: 10px; }
   html[data-da="sport"] #main .u2fiche .u2fc .u2ct { width: 100%; }
   html[data-da="sport"] #main .u2fiche .u2fa { flex-direction: column; justify-content: flex-start; gap: 10px; }
   html[data-da="sport"] #main .u2fiche .u2fa .btn { width: 100%; }
-  html[data-da="sport"] #main .u2fiche .u2fh > .av { width: 64px; height: 64px; font-size: 22px; }
+  html[data-da="sport"] #main .u2fiche .u2fh > .av { width: 64px; height: 64px; font-size: 1.375rem; }
 }
 @media (min-width: 1200px) {
   html[data-da="sport"] #main .u2itabs[data-compact] > [data-onglet] .lb { display: inline !important; }
@@ -945,14 +945,14 @@ html[data-da="sport"][data-ui="2"] #main .u2hd {
   padding: 6px;
   align-self: center;
 }
-html[data-da="sport"][data-ui="2"] #main .u2hd b { font-size: 13px; }
+html[data-da="sport"][data-ui="2"] #main .u2hd b { font-size: .8125rem; }
 html[data-da="sport"][data-ui="2"] #main .u2hs.next { border: 2px solid var(--sp-noir) !important; }
 html[data-da="sport"][data-ui="2"] #main .u2hs.next .u2hd { background: var(--sp-lime) !important; color: var(--sp-noir) !important; border: 2px solid var(--sp-noir) !important; }
 html[data-da="sport"][data-ui="2"] #main .u2hs.ab .u2hd { color: var(--c-muted) !important; }
 html[data-da="sport"][data-ui="2"] #main button.u2hs::after { content: ''; flex: none; width: 8px; height: 8px; border: solid var(--c-text); border-width: 2px 2px 0 0; transform: rotate(45deg); margin: 0 4px 0 auto; }
 html[data-da="sport"][data-ui="2"] #main .u2hb { flex: 1; min-width: 0; }
 /* étiquettes d'état (bilan, thème) : pastilles douces ; « Bilan à écrire » en violet */
-html[data-da="sport"] #main .u2ht .tag { border: 0 !important; border-radius: 8px; background: var(--sp-sous) !important; color: var(--c-muted) !important; font: 600 12px/1.2 "Work Sans", system-ui, sans-serif; text-transform: none; letter-spacing: 0; padding: 4px 10px; }
+html[data-da="sport"] #main .u2ht .tag { border: 0 !important; border-radius: 8px; background: var(--sp-sous) !important; color: var(--c-muted) !important; font: 600 .75rem/1.2 "Work Sans", system-ui, sans-serif; text-transform: none; letter-spacing: 0; padding: 4px 10px; }
 html[data-da="sport"] #main .u2ht .tag.todo { background: var(--sp-second-pale) !important; color: var(--sp-second) !important; }
 html[data-da="sport"] #main .u2ht .tag.ok { background: var(--sp-sous) !important; color: var(--c-text) !important; }
 /* résumé du groupe : les chiffres en sous-boîtes */
@@ -974,7 +974,7 @@ html[data-da="sport"] #main .pea button {
   background: var(--c-surface) !important;
   color: var(--c-text) !important;
   box-shadow: none !important;
-  font: 600 13px/1 "Work Sans", system-ui, sans-serif;
+  font: 600 .8125rem/1 "Work Sans", system-ui, sans-serif;
 }
 html[data-da="sport"][data-nuit="1"] #main .pea button { border-color: color-mix(in srgb, var(--c-text) 55%, transparent) !important; background: var(--sp-sous) !important; }
 html[data-da="sport"] #main .pea button svg { width: 16px; height: 16px; }
@@ -1022,10 +1022,10 @@ html[data-da="sport"] #main .fot tbody td { background: var(--c-surface) !import
 }
 @media (max-width: 640px) {
   html[data-da="sport"] #phone .cohero { padding: 18px; }
-  html[data-da="sport"] #phone .cohero .coname { font-size: 30px; }
-  html[data-da="sport"] #phone .cohero .avedit, html[data-da="sport"] #phone .cohero .avedit .av { width: 64px !important; height: 64px !important; font-size: 22px !important; }
+  html[data-da="sport"] #phone .cohero .coname { font-size: 1.875rem; }
+  html[data-da="sport"] #phone .cohero .avedit, html[data-da="sport"] #phone .cohero .avedit .av { width: 64px !important; height: 64px !important; font-size: 1.375rem !important; }
   html[data-da="sport"] #main .stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  html[data-da="sport"] #main .stats b { font-size: 30px; }
+  html[data-da="sport"] #main .stats b { font-size: 1.875rem; }
 }
 html[data-da="sport"] #main .stats > div { border: 1px solid var(--sp-trait) !important; box-shadow: none !important; }
 @media (max-width: 640px) { html[data-da="sport"] #phone .cohero .cam { width: 28px; height: 28px; right: -8px; bottom: -8px; } html[data-da="sport"] #phone .cohero .cam svg { width: 14px; height: 14px; } }
@@ -1113,7 +1113,7 @@ html[data-da="sport"] .codadd:hover { border-color: var(--sp-second); }
 /* lien « Supprimer le groupe » : coins 12 */
 html[data-da="sport"] .u2dng { border-radius: 12px; min-height: 44px; }
 /* étiquette « Formule à choisir » (bouton) : bouton d'alerte au contour noir, 44 px, coins 12 */
-html[data-da="sport"][data-ui="2"] .u2gfo { min-height: 44px; border-radius: 12px; border: 2px solid var(--sp-noir); box-shadow: none; font: 600 13px/1.2 "Work Sans", system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
+html[data-da="sport"][data-ui="2"] .u2gfo { min-height: 44px; border-radius: 12px; border: 2px solid var(--sp-noir); box-shadow: none; font: 600 .8125rem/1.2 "Work Sans", system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
 /* appel : 10 px entre Présent / Excusé / Absent, et entre « Tout le monde présent » et « Ajouter un participant » */
 html[data-da="sport"] #main .pea { gap: 10px; }
 html[data-da="sport"] #main :has(> [data-a="coAllP"]) { gap: 10px; }
@@ -1142,7 +1142,7 @@ html[data-da="sport"] :is(.coseg, .covtabs) button {
   background: transparent;
   color: var(--c-text);
   box-shadow: none;
-  font: 600 14px/1.2 "Work Sans", system-ui, sans-serif;
+  font: 600 .875rem/1.2 "Work Sans", system-ui, sans-serif;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -1184,11 +1184,11 @@ html[data-da="sport"] :is(#main, #layer) :is(input:not([type=checkbox]):not([typ
 html[data-da="sport"] .fld { gap: 7px; }
 
 /* ---------- 22.7 Textes sous 12 px ---------- */
-html[data-da="sport"][data-ui="2"] .u2ctt small { font-size: 12px; }
-html[data-da="sport"] .rtfr-mo span, html[data-da="sport"] .rtfr-se span { font-size: 12px; }
-html[data-da="sport"] .cogk .av { width: 22px !important; height: 22px !important; font-size: 12px !important; letter-spacing: -.02em; }
-html[data-da="sport"] .tbqui .av { font-size: 12px; }
-html[data-da="sport"] .tbetq { font-size: 12px; border-radius: 999px; }
+html[data-da="sport"][data-ui="2"] .u2ctt small { font-size: .75rem; }
+html[data-da="sport"] .rtfr-mo span, html[data-da="sport"] .rtfr-se span { font-size: .75rem; }
+html[data-da="sport"] .cogk .av { width: 22px !important; height: 22px !important; font-size: .75rem !important; letter-spacing: -.02em; }
+html[data-da="sport"] .tbqui .av { font-size: .75rem; }
+html[data-da="sport"] .tbetq { font-size: .75rem; border-radius: 999px; }
 html[data-da="sport"] .tbetq.e-citron, html[data-da="sport"] .tbcarte.c-citron::before, html[data-da="sport"] .tbcoul.c-citron span::before { background: var(--sp-lime); }
 
 /* ---------- 22.8 Rétroplanning (fiche élève › Saison) : barres et repères arrondis ---------- */
@@ -1213,7 +1213,7 @@ html[data-da="sport"][data-nuit="1"] .cobars i b { color: var(--sp-noir); }
 html[data-da="sport"] .cotimer .tmset { gap: 14px; }
 html[data-da="sport"] .cotimer .tmset > div { background: var(--sp-sous); border: 1px solid var(--sp-trait); border-radius: 16px; padding: 12px 8px; gap: 8px; }
 html[data-da="sport"] .cotimer .tmset .row { gap: 10px; }
-html[data-da="sport"] .cotimer .tmset b { min-width: 3ch; text-align: center; font: 700 22px/1 var(--f-display); }
+html[data-da="sport"] .cotimer .tmset b { min-width: 3ch; text-align: center; font: 700 1.375rem/1 var(--f-display); }
 html[data-da="sport"] .cotimer .tmn { font-family: var(--f-display); font-weight: 700; }
 
 /* ---------- 22.12 Échelles de niveaux : numéro dans une sous-boîte ---------- */
@@ -1221,7 +1221,7 @@ html[data-da="sport"] .dblk { border: 1px solid var(--sp-trait) !important; bord
 html[data-da="sport"] .dblk b { font-family: var(--f-display); font-weight: 700; }
 
 /* ---------- 22.13 Avatars : taille fixe dans les listes (plus de décalage selon les initiales) ---------- */
-html[data-da="sport"] .sheet .menu .av { width: 40px; height: 40px; flex: none; font-size: 14px; }
+html[data-da="sport"] .sheet .menu .av { width: 40px; height: 40px; flex: none; font-size: .875rem; }
 
 /* ---------- 22.14 Types de créneaux : pastilles de couleur arrondies ---------- */
 html[data-da="sport"] .crt-s { border-radius: 10px; }
@@ -1330,7 +1330,7 @@ html[data-da="sport"][data-ui="2"]:root #main .u2mebox > :is(.copc, .card:not(.c
 
   /* sélecteur de vue du tableau de bord (Aujourd'hui / Statistiques / Tableau) : segments du socle, pleine largeur */
   html[data-da="sport"] #main > .telvue { display: flex; margin: 4px 10px 12px; }
-  html[data-da="sport"] #main > .telvue > button { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 44px; padding: 0 6px; font: 600 13px/1.2 var(--f-body); }
+  html[data-da="sport"] #main > .telvue > button { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 44px; padding: 0 6px; font: 600 .8125rem/1.2 var(--f-body); }
   html[data-da="sport"] #main > .telvue > button svg { width: 18px; height: 18px; flex: none; color: currentColor; }
   html[data-da="sport"] #main > .telvue > button .lb { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -1364,14 +1364,14 @@ html[data-da="sport"][data-ui="2"]:root #main .u2mebox > :is(.copc, .card:not(.c
     background: var(--c-surface-2);
     color: var(--c-text);
     box-shadow: none;
-    font: 600 14px/1.1 var(--f-body);
+    font: 600 .875rem/1.1 var(--f-body);
     text-transform: none;
     letter-spacing: 0;
   }
   html[data-da="sport"] #main .telsom > .chip svg { width: 18px; height: 18px; color: currentColor; }
   html[data-da="sport"] #main .telsom > .chip[aria-current="true"] { background: var(--c-accent); color: var(--c-on-accent); }
   html[data-da="sport"] #main .telpart { scroll-margin-top: 76px; display: flex; flex-direction: column; gap: 12px; }
-  html[data-da="sport"] #main .telh { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; display: flex; align-items: center; gap: 10px; margin: 10px 2px 0; font: 700 26px/1.1 var(--f-display); color: var(--c-text); }
+  html[data-da="sport"] #main .telh { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; display: flex; align-items: center; gap: 10px; margin: 10px 2px 0; font: 700 1.625rem/1.1 var(--f-display); color: var(--c-text); }
   html[data-da="sport"] #main .telh svg { box-sizing: content-box; width: 20px; height: 20px; padding: 7px; border-radius: var(--rad-in); color: var(--c-accent-2); background: color-mix(in srgb, var(--c-accent-2) 14%, transparent); }
   /* la boîte d'une rubrique : les coins de carte (plus d'intercalaires collés au-dessus) */
   html[data-da="sport"] #main .telfiche .u2fb { border-radius: var(--rad-box) !important; margin: 0 !important; }
@@ -1380,27 +1380,27 @@ html[data-da="sport"][data-ui="2"]:root #main .u2mebox > :is(.copc, .card:not(.c
   html[data-da="sport"] #main .telagenda { display: flex; flex-direction: column; gap: 14px; }
   html[data-da="sport"] #main .teljbs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 6px; border-radius: var(--rad-box); background: var(--c-card); box-shadow: var(--sh-card); }
   html[data-da="sport"] #main .teljb { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; padding: 6px 0; border: 0; border-radius: var(--rad-in); background: transparent; color: var(--c-text); box-shadow: none; }
-  html[data-da="sport"] #main .teljb span { font: 600 12px/1 var(--f-body); color: var(--c-muted); }
-  html[data-da="sport"] #main .teljb b { font: 700 22px/1 var(--f-display); }
+  html[data-da="sport"] #main .teljb span { font: 600 .75rem/1 var(--f-body); color: var(--c-muted); }
+  html[data-da="sport"] #main .teljb b { font: 700 1.375rem/1 var(--f-display); }
   html[data-da="sport"] #main .teljb i { width: 6px; height: 6px; border-radius: 50%; background: transparent; }
   html[data-da="sport"] #main .teljb i.on { background: var(--c-accent-2); }
   html[data-da="sport"] #main .teljb.today { background: var(--c-accent); color: var(--c-on-accent); box-shadow: inset 0 0 0 1.5px var(--c-sh); }
   html[data-da="sport"] #main .teljb.today span { color: inherit; }
   html[data-da="sport"] #main .teljb.today i.on { background: var(--c-on-accent); }
   html[data-da="sport"] #main .teljour { scroll-margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
-  html[data-da="sport"] #main .teljt { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; display: flex; align-items: center; gap: 8px; margin: 4px 2px 0; font: 700 22px/1.1 var(--f-display); color: var(--c-text); }
+  html[data-da="sport"] #main .teljt { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; display: flex; align-items: center; gap: 8px; margin: 4px 2px 0; font: 700 1.375rem/1.1 var(--f-display); color: var(--c-text); }
   html[data-da="sport"] #main .telrien { margin: 0 2px; }
   html[data-da="sport"] #main .telses { display: flex !important; flex-direction: row !important; align-items: stretch; gap: 12px; width: 100%; padding: 14px; text-align: left; border: 0; border-radius: var(--rad-box); background: var(--c-card); box-shadow: var(--sh-card); color: var(--c-text); }
   html[data-da="sport"] #main .telses.cx { opacity: .7; }
   html[data-da="sport"] #main .telsh { flex: none; display: flex; flex-direction: column; gap: 2px; min-width: 58px; padding-right: 12px; border-right: 3px solid var(--c-accent-2); }
-  html[data-da="sport"] #main .telsh b { font: 700 22px/1 var(--f-display); }
-  html[data-da="sport"] #main .telsh span { font: 600 13px/1.2 var(--f-body); color: var(--c-muted); }
+  html[data-da="sport"] #main .telsh b { font: 700 1.375rem/1 var(--f-display); }
+  html[data-da="sport"] #main .telsh span { font: 600 .8125rem/1.2 var(--f-body); color: var(--c-muted); }
   html[data-da="sport"] #main .telsb { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
   html[data-da="sport"] #main .telsb .nm { font-weight: 700; }
   html[data-da="sport"] #main .telsl { display: inline-flex; align-items: center; gap: 4px; }
   html[data-da="sport"] #main .telsl svg { width: 14px; height: 14px; flex: none; }
   html[data-da="sport"] #main .telsav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-  html[data-da="sport"] #main .telsav .av { margin: 0; width: 32px; height: 32px; font-size: 12px; }
+  html[data-da="sport"] #main .telsav .av { margin: 0; width: 32px; height: 32px; font-size: .75rem; }
   html[data-da="sport"] #main .telsav .muted { margin-left: 4px; }
   html[data-da="sport"] #main .telsc { flex: none; align-self: center; display: grid; }
   html[data-da="sport"] #main .telsc svg { width: 18px; height: 18px; transform: scaleX(-1); }
@@ -1423,7 +1423,7 @@ html[data-da="sport"][data-ui="2"]:root #main .u2mebox > :is(.copc, .card:not(.c
     color: var(--c-text);
     box-shadow: none;
   }
-  html[data-da="sport"] .sheet .teltuile b { font: 700 20px/1.1 var(--f-display); }
+  html[data-da="sport"] .sheet .teltuile b { font: 700 1.25rem/1.1 var(--f-display); }
   html[data-da="sport"] .sheet .teltic, html[data-da="sport"] .sheet .menu.u2new > button > svg {
     box-sizing: content-box;
     display: grid;
@@ -1439,7 +1439,7 @@ html[data-da="sport"][data-ui="2"]:root #main .u2mebox > :is(.copc, .card:not(.c
   html[data-da="sport"] .sheet .teltic svg { width: 20px; height: 20px; color: currentColor; }
   html[data-da="sport"] .sheet .menu.u2new { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border: 0; }
   html[data-da="sport"] .sheet .menu.u2new > button .grow { display: flex; flex-direction: column; gap: 4px; }
-  html[data-da="sport"] .sheet .menu.u2new > button .grow > b { font: 700 19px/1.1 var(--f-display); }
+  html[data-da="sport"] .sheet .menu.u2new > button .grow > b { font: 700 1.1875rem/1.1 var(--f-display); }
   html[data-da="sport"] .sheet .menu.u2new > button br { display: none; }
   html[data-da="sport"] .sheet .menu.u2new > button .grow > .muted { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   /* Réglages, dans « Plus » : le chevron montre la droite */

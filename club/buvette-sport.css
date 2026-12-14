@@ -14,8 +14,8 @@ html[data-app="buvette"] body { font-family: var(--f-body); }
 
 /* ---------- 1. Titres : Barlow Condensed grasse ---------- */
 html[data-app="buvette"] :is(.top h1, .tilt, .tilt em, .sheet header .h3, .poster .big) { font-family: var(--f-display); font-weight: 700; letter-spacing: 0; }
-html[data-app="buvette"] #phone .top h1 { font-size: clamp(32px, 9vw, 40px); line-height: 1; }
-html[data-app="buvette"] #phone .top h1 .sub { font: 600 12px/1.3 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--c-kick); }
+html[data-app="buvette"] #phone .top h1 { font-size: clamp(2rem, 9vw, 2.5rem); line-height: 1; }
+html[data-app="buvette"] #phone .top h1 .sub { font: 600 .75rem/1.3 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--c-kick); }
 html[data-app="buvette"] .kicker { font-family: var(--f-body); font-weight: 600; letter-spacing: .08em; }
 
 /* ---------- 2. Cartes : translucides, trait fin, ombre douce ---------- */
