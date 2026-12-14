@@ -20,6 +20,17 @@ Dernière mise à jour : 13/12/2026.
   (chercher, modifier, tester) sur une consigne précise de Claude, Claude relit, vérifie et met en ligne ;
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
+## Fait le 14/12 (nuit, suite) — pastille de la barre du bas à vrai ressort (3 applis)
+
+- **Ressort physique** calculé image par image (Web Animations) : la pastille part de sa position vue et de sa vitesse
+  (clics rapides sans saut), s'étire avec la vitesse, se tasse en freinant, dépasse puis revient, s'écrase contre le
+  bout de la barre ; picto atteint : couleur en 200 ms + pop, vibration brève (Android). Premier affichage, rotation :
+  posée net. « Réduire les animations » : saut direct. Réglages `RESSORT` dans `club/app/8-demarrage.js` (/Buvette,
+  /Dojo) et `public/js/rail.js` (/Pista), mêmes valeurs.
+- **/Buvette** : les cases hors menu (École, Moi) ne sont plus créées puis retirées : la pastille visait une barre à 7.
+- **/Pista** : la barre capture le doigt, le clic natif tombait sur la barre ; l'entrée touchée est retrouvée au lâcher,
+  la pastille glisse et la page s'ouvre à l'arrivée.
+
 ## Fait le 14/12 (nuit) — /Buvette en DA sport bleue, barre du bas retirée quand on écrit
 
 - **/Buvette bleue** (maquette Figma « Buvette · DA sport bleue », page 196:2, validée) : `club/buvette-sport.css` chargée
