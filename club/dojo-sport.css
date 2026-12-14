@@ -1466,3 +1466,44 @@ html[data-da="sport"] .u2apb button { border-radius: var(--rad-sm, 12px) !import
 /* 14/12 : une boîte ne dépasse jamais de sa boîte mère. La séance posée dans la carte d'appel a des marges :
    elle prend la largeur qui reste, pas 100 % en plus des marges. */
 html[data-da="sport"] .u2ap > .u2hs { width: auto; max-width: calc(100% - 16px); box-sizing: border-box; }
+
+/* ---------- 25. Barre du bas au téléphone façon Instagram (14/12, demande de Baptiste) ----------
+   Barre décollée des bords de l'écran ; cases égales, picto centré dans sa case (les pictos des bouts ne touchent plus le
+   bord) ; curseur ovale (stade) de la largeur d'une case, même marge interne tout autour ; voile discret (couleur du fond,
+   sombre la nuit, clair le jour) derrière la barre pour estomper le contenu qui passe dessous. */
+@media (max-width: 767px) {
+  html[data-da="sport"] {
+    --nav-cur: 48px;
+    --nav-gap: 6px;
+    --nav-cote: 22px;
+  }
+  html[data-da="sport"] #phone .tabs, html[data-da="sport"]:root[style*='color-scheme: light'] #phone .tabs {
+    left: calc(var(--nav-cote) + env(safe-area-inset-left, 0px));
+    right: calc(var(--nav-cote) + env(safe-area-inset-right, 0px));
+    justify-content: stretch;
+    overflow: visible;
+  }
+  html[data-da="sport"] #phone .tabs > button, html[data-da="sport"] #phone .tabs > button[data-t] {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0;
+    border-radius: 999px;
+  }
+  html[data-da="sport"] #phone .tabs .pill { border-radius: 999px; }
+}
+@media (max-width: 767px) {
+  /* le voile : posé sur le cadre, juste sous la barre (z-index 8) ; du bas de l'écran à un peu au-dessus de la barre,
+     opaque en bas, transparent en haut. Absent quand la barre est masquée. */
+  html[data-da="sport"] #phone::after {
+    content: '';
+    position: fixed;
+    z-index: 7;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--nav-h) + var(--nav-bas) + 36px);
+    pointer-events: none;
+    background: linear-gradient(to top, color-mix(in srgb, var(--c-bg) 90%, transparent) 0%, color-mix(in srgb, var(--c-bg) 72%, transparent) 50%, transparent 100%);
+  }
+  html[data-da="sport"] #phone.notabs::after { content: none; }
+}

@@ -4231,8 +4231,9 @@ test('Dojo à 390 et 360 px : barre du bas à marge égale autour du curseur, gl
     });
     let m = await marges();
     assert.equal(m.boutons, 'today,planning,eleves,msgs,plus', `${largeur} px : Aujourd’hui, Planning, Élèves, Messages, Plus`);
-    assert.equal(m.haut, 8, `${largeur} px : marge du haut (${m.haut})`); assert.equal(m.bas, 8, `${largeur} px : marge du bas (${m.bas})`);
-    assert.equal(m.gauche, 8, `${largeur} px : premier onglet actif, marge du bout gauche (${m.gauche})`);
+    // barre façon Instagram (14/12) : 6 px tout autour du curseur ovale
+    assert.equal(m.haut, 6, `${largeur} px : marge du haut (${m.haut})`); assert.equal(m.bas, 6, `${largeur} px : marge du bas (${m.bas})`);
+    assert.equal(m.gauche, 6, `${largeur} px : premier onglet actif, marge du bout gauche (${m.gauche})`);
     assert.equal(m.rayon, m.h / 2, `${largeur} px : bouts en demi-cercle`);
     // un simple toucher ouvre l'onglet (fait avant le glissé : après un glissé simulé, Chrome n'émet plus de clic tactile, code d'origine compris)
     await page.tap('#tabs button[data-t="planning"]'); await page.waitForTimeout(600);
@@ -4265,7 +4266,7 @@ test('Dojo à 390 et 360 px : barre du bas à marge égale autour du curseur, gl
     assert.equal(await page.evaluate(() => S.tab), 'msgs', `${largeur} px : le glissé ouvre Messages`);
     assert.equal(await page.$eval('#tabs button[aria-current="page"]', b => b.dataset.t), 'msgs');
     // Messages actif : marges toujours égales en haut et en bas
-    m = await marges(); assert.equal(m.haut, 8); assert.equal(m.bas, 8);
+    m = await marges(); assert.equal(m.haut, 6); assert.equal(m.bas, 6);
     assert.equal(await page.$eval('#tabs', b => getComputedStyle(b).touchAction), 'none');
     assert.notEqual(await page.$eval('#main', b => getComputedStyle(b).touchAction), 'none');
     assert.deepEqual(errs, []);
@@ -4321,9 +4322,10 @@ test('En-tête sur deux rangées à 390 px avec zone sûre : le contenu commence
       await page.waitForTimeout(500);
       const r = await page.evaluate(() => {
         const top = document.getElementById('top'), m = document.getElementById('main'), hb = top.getBoundingClientRect().bottom;
-        const first = [...m.children].find(e => !e.matches('.seg-out') && e.getBoundingClientRect().height > 0);
-        return { hb, ft: first.getBoundingClientRect().top, h: top.offsetHeight, rows: top.querySelectorAll('.ib, .cotopclub').length };
+        const first = [...m.children].find(e => e !== top && !e.matches('.seg-out') && e.getBoundingClientRect().height > 0);
+        return { dedans: m.firstElementChild === top, hb, ft: first.getBoundingClientRect().top, h: top.offsetHeight, rows: top.querySelectorAll('.ib, .cotopclub').length };
       });
+      assert.ok(r.dedans, `${url} ${t} : l’en-tête est le premier bloc de la page qui défile (règle du 14/12)`);
       assert.ok(r.ft >= r.hb - 1, `${url} ${t} : le contenu (${Math.round(r.ft)}) commence sous l’en-tête (${Math.round(r.hb)})`);
       assert.ok(r.h > 100, `${url} ${t} : l’en-tête fait bien deux rangées (${r.h} px)`);
     }
@@ -4448,7 +4450,8 @@ test('/Buvette Agenda : colonne mini-calendrier à 360 px comme avant, calendrie
       const l0 = await larg();
       assert.equal(l0.side, 360, w + ' ' + mode + ' : colonne mini-calendrier inchangée (360 px)');
       if (w >= 1180) assert.ok(l0.cal >= AVANT[w] + 40 && l0.cal <= AVANT[w] + 80, w + ' ' + mode + ' : calendrier de 40 à 80 px plus large : ' + l0.cal + ' contre ' + AVANT[w]);
-      else assert.ok(l0.cal >= AVANT[w], w + ' ' + mode + ' : calendrier pas plus étroit : ' + l0.cal);
+      // -8 : l'en-tête est dans la page (14/12), la barre de défilement peut apparaître
+      else assert.ok(l0.cal >= AVANT[w] - 8, w + ' ' + mode + ' : calendrier pas plus étroit : ' + l0.cal);
       const trois = w >= 1540;
       assert.equal(await page.locator('#main .bvag > #agcard').count(), trois ? 1 : 0, w + ' : 3e colonne seulement si la carte est lisible');
       if (trois) assert.ok(l0.carte >= 300, w + ' : carte lisible (' + l0.carte + ' px)');
@@ -4913,7 +4916,7 @@ test('Buvette : une seule boîte sous les intercalaires (Agenda, Jouer, Messages
         const r = e => e.getBoundingClientRect(), main = document.getElementById('main'), seg = document.querySelector('#main > .seg, #subnav > .seg'), box = main.querySelector('.card.bvbox'), on = seg.querySelector('[aria-selected="true"]'), c = getComputedStyle(seg);
         return { colonne: r(seg).height > 90, e: r(box).top + parseFloat(getComputedStyle(box).borderTopWidth) - r(on).bottom, mask: c.maskImage || c.webkitMaskImage || 'none',
           deborde: seg.scrollWidth > seg.clientWidth + 1, coupes: [...seg.querySelectorAll(':scope > button')].filter(b => r(b).right > r(seg).right + 1).length,
-          autres: [...main.children].filter(x => !x.matches('.seg, .bvbox, .bvag, .seg-out') && r(x).height > 0 && !x.matches('.segt')).length,
+          autres: [...main.children].filter(x => x.id !== 'top' && !x.matches('.seg, .bvbox, .bvag, .seg-out') && r(x).height > 0 && !x.matches('.segt')).length,
           cartes: box.querySelectorAll('.card:not(.bvbox)').length > -1, gauche: r(box).left, debord: document.documentElement.scrollWidth > innerWidth + 1 };
       });
       assert.equal(m.autres, 0, w + ' ' + nom + ' : tout le contenu est dans la boîte');

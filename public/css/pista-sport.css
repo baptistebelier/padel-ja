@@ -881,3 +881,20 @@ html[data-da="sport"] :is(.ps-secnav, .ps-plus) { display: none; }
 /* Règle commune du 13/12 : la boîte principale prend la couleur de la barre (--c-hero = --c-menu, club/ds.css).
    Sur ce rouge, les pictos passent au rose pâle des pictos de la barre ; les sous-boîtes (terrains) sont un rouge plus sombre. */
 html[data-da="sport"] .hero-t .hero-stats .hs-ic { color: var(--c-on-menu); }
+
+/* ---------- Barre du bas au téléphone façon Instagram (14/12, demande de Baptiste) ----------
+   Décollée des bords ; cases égales, picto centré (les pictos des bouts ne touchent plus le bord) ; curseur ovale (stade)
+   de la largeur d'une case (largeur posée par /js/rail.js), même marge interne tout autour ; voile discret de la couleur du
+   fond sous la barre (sombre la nuit, clair le jour). */
+@media (max-width: 720px) {
+  html[data-da="sport"] { --nav-cur: 48px; --nav-gap: 6px; }
+  html[data-da="sport"] .ps-bottom { left: calc(22px + env(safe-area-inset-left, 0px)); right: calc(22px + env(safe-area-inset-right, 0px)); justify-content: stretch; }
+  html[data-da="sport"] .ps-bottom .r-rail__it { flex: 1 1 0; width: auto; min-width: 0; border-radius: 999px; }
+  html[data-da="sport"] .ps-bcur { border-radius: 999px; }
+  html[data-da="sport"] .ps-voile {
+    display: block; position: fixed; z-index: 79; left: 0; right: 0; bottom: 0; pointer-events: none;
+    height: calc(var(--nav-h) + 46px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(to top, color-mix(in srgb, var(--bg) 90%, transparent) 0%, color-mix(in srgb, var(--bg) 72%, transparent) 50%, transparent 100%);
+  }
+}
+.ps-voile { display: none; }

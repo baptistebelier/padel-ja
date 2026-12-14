@@ -39,26 +39,42 @@ setInterval(() => {
   if (['home', 'chans'].includes(v.v) && !$('sheet')) render(true);
 }, 24000);
 
-/* Le bandeau du haut reste toujours affiché (demande de Baptiste) : il flotte au-dessus de la page, fond opaque,
-   et le contenu défile dessous ; la zone qui défile commence juste sous lui */
+/* Règle commune du 14/12 (Baptiste) : plus d'en-tête posée au-dessus de la page. Le titre et ses boutons sont le premier
+   bloc de la page qui défile (#main) : ils montent avec le contenu, sans bandeau ni marge qui coupe le contenu en haut.
+   #main est réécrit à chaque affichage (innerHTML) : on intercepte cette réécriture pour remettre aussitôt l'en-tête en tête,
+   si bien que $('top') la trouve toujours, dans tous les scripts. */
+const TOP_EL = $('top');
+(() => {
+  const m = $('main'),
+    d = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+  if (!m || !TOP_EL || !d) return;
+  Object.defineProperty(m, 'innerHTML', {
+    configurable: true,
+    get() {
+      return d.get.call(this);
+    },
+    set(v) {
+      d.set.call(this, v);
+      this.prepend(TOP_EL);
+    }
+  });
+  m.prepend(TOP_EL);
+})();
 function topPad() {
-  const t = $('top'),
+  const t = TOP_EL,
     m = $('main');
   if (!t || !m) return;
-  const h = Math.ceil(t.getBoundingClientRect().height) + 'px';
-  /* La marge du haut est une BORDURE transparente, pas un padding : la zone qui défile commence sous l'en-tête, donc le contenu
-     ET tout ce qui reste collé en haut (sticky, top: 0) se placent sous lui, dans tous les navigateurs. Avec un padding, Safari (iPhone,
-     appli installée) collait ces éléments derrière l'en-tête alors que Chrome les décalait de la marge. */
-  m.style.paddingTop = '0px';
-  m.style.borderTop = h + ' solid transparent';
-  m.style.scrollPaddingTop = '0px';
-  /* --top-h : hauteur réelle de l'en-tête (zone sûre de l'iPhone comprise, une ou deux rangées), lisible par les styles */
-  document.documentElement.style.setProperty('--top-h', h);
+  if (m.firstElementChild !== t) m.prepend(t);
+  m.style.paddingTop = '';
+  m.style.borderTop = '';
+  m.style.scrollPaddingTop = '';
+  // --top-h : plus rien n'est posé en haut de l'écran ; les éléments collants se calent tout en haut
+  document.documentElement.style.setProperty('--top-h', '0px');
   m.style.setProperty('--segt', '0px');
 }
 /* recalcul à chaque changement de taille de l'en-tête (retour à la ligne, bouton ajouté), au chargement des polices (le titre
    change de largeur), à la rotation, au redimensionnement et à chaque changement de page */
-new ResizeObserver(topPad).observe($('top'), { box: 'border-box' });
+if (TOP_EL) new ResizeObserver(topPad).observe(TOP_EL, { box: 'border-box' });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(topPad);
 addEventListener('resize', topPad);
 addEventListener('load', () => [0, 300, 1000, 2500].forEach(t => setTimeout(topPad, t))); // en-tête recomposé après coup (polices, sélecteur de club)
@@ -993,17 +1009,13 @@ A.logout = () => {
       location.href = (location.pathname.startsWith('/club/') ? '/club/' : '/') + 'connexion';
     });
 };
-/* Règle commune du 14/12 : l'en-tête n'est plus figée. Posée au-dessus de #main (qui défile), elle monte avec la page :
-   décalée de la hauteur défilée, elle sort de l'écran comme le reste du contenu (/Buvette et /Dojo). */
+/* Curseur de la barre du bas : replacé une fois la page et les polices chargées (au tout premier affichage, les cases
+   n'avaient pas encore leur largeur finale et le curseur restait plus étroit que sa case) */
 (() => {
-  const m = $('main'),
-    top = $('top');
-  if (!m || !top) return;
-  let lu = null;
-  const suivre = () => {
-    lu = null;
-    const y = Math.min(m.scrollTop, top.offsetHeight + 40);
-    top.style.transform = y > 0 ? `translateY(${-y}px)` : '';
+  const recaler = () => {
+    const t = $('tabs');
+    if (t && !t.classList.contains('drag')) pillTo(t.querySelector('[aria-current]'));
   };
-  m.addEventListener('scroll', () => lu || (lu = requestAnimationFrame(suivre)), { passive: true });
+  addEventListener('load', () => [0, 400].forEach(d => setTimeout(recaler, d)));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(recaler);
 })();

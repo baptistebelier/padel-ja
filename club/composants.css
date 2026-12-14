@@ -349,8 +349,37 @@ html[data-da="sport"] :where(.r-av--xs), html[data-app="dojo"] :where(.av.xs) { 
 
 /* ---------- 16. En-tête de page (règle commune du 14/12) ----------
    Plus figée, plus aucun fond : entièrement transparente, elle défile avec la page.
-   /Pista : les en-têtes collantes repassent dans le flux. /Buvette et /Dojo : #top reste posée au-dessus de #main
-   et monte avec lui (app/8-demarrage.js) ; ici, seulement le fond, le flou et l'ombre retirés. */
+   /Pista : les en-têtes collantes repassent dans le flux. /Buvette et /Dojo : #top devient le premier bloc de #main,
+   la page qui défile (app/8-demarrage.js, topPad) : un bloc ordinaire, sans position, fond, flou ni ombre. */
 html[data-app="pista"] :is(.top, .appbar, .acct .phead, .acct .page-h) { position: relative !important; top: auto !important; background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; }
 html[data-app="pista"] .ps-secbar { top: env(safe-area-inset-top, 0px); }
-#phone #top.top { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; border-bottom-color: transparent !important; }
+#phone #top.top { position: relative !important; inset: auto !important; transform: none !important; z-index: auto !important; background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; border-bottom-color: transparent !important; }
+
+/* ---------- 17. /Buvette : barre du bas au téléphone façon Instagram (règle commune du 14/12) ----------
+   Comme /Pista et /Dojo : barre flottante décollée des bords (22 px), pictos seuls dans des cases égales, curseur ovale
+   (stade) de la largeur d'une case avec 6 px de marge interne, voile discret de la couleur du fond sous la barre. */
+@media (max-width: 767px) {
+  html[data-app="buvette"] { --nav-cur: 48px; --nav-gap: 6px; --nav-h: calc(var(--nav-cur) + 2 * var(--nav-gap)); --nav-bas: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  html[data-app="buvette"] #phone .tabs, html[data-app="buvette"]:root[style*='color-scheme: light'] #phone .tabs {
+    left: calc(22px + env(safe-area-inset-left, 0px)); right: calc(22px + env(safe-area-inset-right, 0px)); bottom: var(--nav-bas);
+    height: var(--nav-h); padding: var(--nav-gap); gap: 0; align-items: center; justify-content: stretch;
+    background: var(--c-menu); border: 0; border-radius: calc(var(--nav-h) / 2); box-shadow: 0 12px 32px rgba(0, 0, 0, .28); transform: none;
+  }
+  html[data-app="buvette"] #phone .tabs > button {
+    flex: 1 1 0; width: auto; min-width: 0; height: var(--nav-cur); min-height: var(--nav-cur); padding: 0; margin: 0;
+    font-size: 0; gap: 0; border: 0; border-radius: 999px; background: transparent; box-shadow: none;
+  }
+  html[data-app="buvette"] #phone .tabs > button svg { width: 24px; height: 24px; color: var(--c-on-menu); }
+  html[data-app="buvette"] #phone .tabs > button[aria-current="page"], html[data-app="buvette"] #phone .tabs > button:hover { background: transparent; border: 0; box-shadow: none; }
+  html[data-app="buvette"] #phone .tabs > button[aria-current="page"] svg, html[data-app="buvette"] #phone .tabs > button.hov svg { color: var(--c-on-menu-act); stroke-width: 2.6; }
+  html[data-app="buvette"] #phone .tabs.drag > button[aria-current="page"]:not(.hov) svg { color: var(--c-on-menu); stroke-width: 2; }
+  html[data-app="buvette"] #phone .tabs .pill { display: block; top: var(--nav-gap); bottom: auto; height: var(--nav-cur); border: 0; border-radius: 999px; box-shadow: none; background: var(--c-menu-act); }
+  html[data-app="buvette"] #phone .tabs .cnt { top: 2px; left: calc(50% + 8px); font-size: 12px; }
+  html[data-app="buvette"] #main, html[data-app="buvette"] .phone.withfoot #main { padding-bottom: calc(var(--nav-h) + var(--nav-bas) + 20px); }
+  html[data-app="buvette"] #phone::after {
+    content: ''; position: fixed; z-index: 7; left: 0; right: 0; bottom: 0; pointer-events: none;
+    height: calc(var(--nav-h) + var(--nav-bas) + 36px);
+    background: linear-gradient(to top, color-mix(in srgb, var(--c-bg) 90%, transparent) 0%, color-mix(in srgb, var(--c-bg) 72%, transparent) 50%, transparent 100%);
+  }
+  html[data-app="buvette"] #phone:is(.notabs, .kb)::after { content: none; }
+}

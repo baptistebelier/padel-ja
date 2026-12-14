@@ -35,6 +35,13 @@ Dernière mise à jour : 13/12/2026.
 - /Dojo (3e0344c) : drapeau du choix de club et boutons Présent / Absent arrondis ; séance de la carte d'appel qui ne
   dépasse plus ; **planning Semaine au téléphone : grille d'une colonne par jour rétablie** (Baptiste préfère l'ancienne vue ;
   la liste « agenda » de 14-mobile.js, ajoutée le 13/12, est retirée).
+- **En-tête dans la page** (/Buvette, /Dojo) : #top n'est plus posée au-dessus de #main ; elle devient son premier bloc
+  (app/8-demarrage.js : TOP_EL remis en tête à chaque réécriture de #main.innerHTML). Plus de bordure transparente en haut de
+  #main, donc plus de bandeau qui coupait le contenu sur iPhone.
+- **Barre du bas façon Instagram** (/Dojo : dojo-sport.css section 25 ; /Pista : pista-sport.css fin + js/rail.js) : barre à
+  22 px des bords, cases égales, curseur ovale de la largeur d'une case (6 px de marge), voile dégradé couleur du fond
+  sous la barre (#phone::after dans /Dojo et /Buvette, .ps-voile dans /Pista). /Buvette : composants.css section 17 (pictos seuls). Règle
+  commune aux 3 applis (Baptiste, 14/12).
 - Tests d'écran : 3 échecs anciens, sans rapport (filtres « (0) » et étape repliée de la page de réservation, paires fictives).
 - Prévisualisation : un ancien serveur d'une autre copie occupe le port 4877 ; config `da-sport` dans `.claude/launch.json`.
 
