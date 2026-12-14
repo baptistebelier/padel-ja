@@ -203,8 +203,8 @@ document.addEventListener('submit', e => {
    dans l'agenda Google de /Dojo, qui ne prend que les séances). */
 const CR_PISTA = { id: 'pista', nom: 'Tournoi /Pista', coul: '#8C1D40' };
 function crPistaDu(d) {
-  if (typeof posts === 'undefined') return [];
-  return posts
+  const tous = typeof coTournoisPosts === 'function' ? coTournoisPosts() : typeof posts === 'undefined' ? [] : posts;
+  return tous
     .filter(
       p =>
         p.kind === 'jatour' &&

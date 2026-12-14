@@ -199,8 +199,11 @@ const V = {
     return `<div class="pad">${c ? champBody(c, isAdmin() && CHAMPS.includes(c)) : empty('folder', 'Championnat clôturé', 'Il se trouve dans les archives de la saison.')}</div>`;
   },
   post(id) {
-    const p = posts.find(p => p.id === id);
-    return `<div class="feed" style="padding-top:8px">${p ? postHTML(p) : empty('home', 'Publication supprimée', '')}</div>`;
+    const p = posts.find(p => p.id === id),
+      // /Dojo : tournoi d'un autre club où l'enseignant travaille, montré en lecture seule (pas de réaction ni de commentaire
+      // qui partirait vers le club principal)
+      ext = !p && typeof coTournoisPosts === 'function' ? coTournoisPosts().find(x => x.id === id) : null;
+    return `<div class="feed" style="padding-top:8px">${p ? postHTML(p) : ext ? `<article class="card post">${postBody(ext)}</article>` : empty('home', 'Publication supprimée', '')}</div>`;
   },
   club: clubView,
   list: listView,

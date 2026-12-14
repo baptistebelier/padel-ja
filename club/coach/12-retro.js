@@ -62,7 +62,7 @@ A.rtEdit = d => {
   else if (k === 'objectifs')
     champs = `<label>Objectif<textarea id="rt-txt" required maxlength="300" rows="3">${esc(x.txt || '')}</textarea></label><label>Type<select id="rt-type">${RT_TYPES.map(([v, n]) => rtOpt(v, n, x.type || d.type || 'tech')).join('')}</select></label><label>Mésocycle<select id="rt-meso">${rtOpt('', 'Toute la saison', x.meso || '')}${(r.mesos || []).map(m => rtOpt(m.id, m.nom, x.meso)).join('')}</select></label>`;
   else {
-    const connus = posts
+    const connus = (typeof coTournoisPosts === 'function' ? coTournoisPosts() : posts)
       .filter(p => (p.kind === 'jatour' || p.kind === 'jaint') && !p.arch && p.d >= r.debut && p.d <= r.fin)
       .sort((a, b) => String(a.d).localeCompare(String(b.d)));
     champs = `${connus.length ? `<label>Tournoi du club<select id="rt-source">${rtOpt('', 'Autre tournoi (saisie libre)', '')}${connus.map(p => rtOpt(p.id, (p.title || 'Tournoi') + ' · ' + rtFr(p.d), (x.src || '').split(':').slice(1).join(':'))).join('')}</select></label>` : ''}<label>Nom<input id="rt-nom" maxlength="80" value="${esc(x.nom || '')}"></label><div class="row" style="gap:8px"><label class="grow">Date${date('rt-date', x.date)}</label><label class="grow">Lieu<input id="rt-lieu" maxlength="60" value="${esc(x.lieu || '')}"></label></div><label>Type<select id="rt-type">${rtOpt('prepa', 'Préparation', x.type || 'prepa')}${rtOpt('perf', 'Performance', x.type)}</select></label>`;
@@ -135,7 +135,9 @@ document.addEventListener('submit', e => {
       });
     else if (k === 'objectifs') Object.assign(x, { txt: v('rt-txt'), type: v('rt-type'), meso: v('rt-meso') });
     else {
-      const p = v('rt-source') && posts.find(p => p.id === v('rt-source'));
+      const p =
+        v('rt-source') &&
+        (typeof coTournoisPosts === 'function' ? coTournoisPosts() : posts).find(p => p.id === v('rt-source'));
       Object.assign(x, {
         nom: p ? p.title || 'Tournoi' : v('rt-nom'),
         date: p ? p.d : v('rt-date'),

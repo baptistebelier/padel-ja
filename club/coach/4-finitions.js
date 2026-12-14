@@ -182,6 +182,15 @@ function coApply(cid, it) {
     else c.chans.add(it.id);
     return;
   }
+  // les tournois /Pista et internes de ce club (publications « jatour » / « jaint ») : gardés à part pour le planning
+  // et le rétroplanning ; sans eux, un enseignant dont le club principal n'organise pas les tournois n'en voyait aucun
+  if (it.coll === 'post') {
+    c.tours = c.tours || new Map();
+    const p = it.data;
+    if (it.del || !p || (p.kind !== 'jatour' && p.kind !== 'jaint')) c.tours.delete(it.id);
+    else c.tours.set(it.id, Object.assign(JSON.parse(JSON.stringify(p)), { id: it.id, _club: cid }));
+    return;
+  }
   if (!CO_COLL[it.coll] || (it.coll === 'group' && it.data && (it.data.type !== 'train' || it.data.old))) return;
   const L = CO_COLL[it.coll](),
     cur = L.find(o => o._club === cid && o.id === it.id);
@@ -738,3 +747,8 @@ addEventListener('load', () =>
   nVis = n => !!n.coach && seen(n);
   for (let i = NOTIFS.length - 1; i >= 0; i--) if (!NOTIFS[i].coach) NOTIFS.splice(i, 1);
 })();
+/* les tournois de tous mes clubs : publications du club principal, plus celles des autres clubs où j'enseigne (coApply) */
+const coTournoisPosts = () =>
+  (typeof posts === 'undefined' ? [] : posts).concat(
+    ...Object.values(CO_EXT).map(c => (c.tours ? [...c.tours.values()] : []))
+  );
