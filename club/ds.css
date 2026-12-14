@@ -84,7 +84,7 @@
      de la barre garde --sp-nav-icone), --c-hero de nuit (#0B0B0B).
    - --c-btn-edge : contour ET ombre dure des boutons principaux, toujours le même jeton (Baptiste, 13/12) ; la nuit,
      une couleur claire qui va avec l'accent (rose pâle /Pista, violet /Dojo). */
-html:is([data-app="pista"], [data-app="dojo"]) {
+html:is([data-app="pista"], [data-app="dojo"], [data-app="buvette"]) {
   /* mesures communes de la DA sport */
   --bw: 2px; --rad: 24px; --rad-sm: 12px; --rad-pill: 999px;
   --rad-box: 16px; --rad-row: 14px; --rad-in: 10px;   /* sous-boîte, ligne de liste encadrée, donnée dans une boîte */
@@ -108,26 +108,28 @@ html:is([data-app="pista"], [data-app="dojo"]) {
 html[data-app="pista"][data-mode="nuit"] { --c-btn-edge-sec: color-mix(in srgb, var(--c-text) 45%, transparent); }
 html[data-app="dojo"][data-mode="nuit"] { --c-btn-edge-sec: color-mix(in srgb, var(--c-text) 55%, transparent); --c-btn-sec: var(--c-surface-2); }
 /* cartes (club/composants.css, section 3) : fond translucide, ombre douce, trait fin */
-html:is([data-app="pista"], [data-app="dojo"]) { --bw-fin: 1px; }
+html:is([data-app="pista"], [data-app="dojo"], [data-app="buvette"]) { --bw-fin: 1px; }
 html[data-app="pista"] { --c-card: rgba(255, 255, 255, .8); --sh-card: 0 12px 32px rgba(0, 42, 50, .10); }
 html[data-app="pista"][data-mode="nuit"] { --c-card: rgba(3, 39, 46, .84); --sh-card: 0 12px 32px rgba(0, 0, 0, .45); }
 html[data-app="dojo"] { --c-card: color-mix(in srgb, var(--c-surface) 78%, transparent); --sh-card: 0 12px 32px color-mix(in srgb, #000000 10%, transparent); }
 html[data-app="dojo"][data-mode="nuit"] { --c-card: color-mix(in srgb, var(--c-surface) 82%, transparent); --sh-card: 0 12px 32px color-mix(in srgb, #000000 40%, transparent); }
+html[data-app="buvette"] { --c-card: color-mix(in srgb, var(--c-surface) 85%, transparent); --sh-card: 0 12px 32px rgba(10, 31, 68, .10); --sh-volet: -12px 0 32px rgba(10, 31, 68, .16); }
+html[data-app="buvette"][data-mode="nuit"] { --c-card: color-mix(in srgb, var(--c-surface) 84%, transparent); --sh-card: 0 12px 32px rgba(0, 0, 0, .45); --sh-volet: -12px 0 40px #000000; --c-btn-edge: var(--c-menu); --c-btn-edge-sec: color-mix(in srgb, var(--c-text) 45%, transparent); }
 /* fenêtres (club/composants.css, section 5) : voile, fenêtre centrée (contour = ombre dure le jour), panneau du bas, volet */
-html:is([data-app="pista"], [data-app="dojo"]) {
+html:is([data-app="pista"], [data-app="dojo"], [data-app="buvette"]) {
   --c-voile: rgba(0, 0, 0, .45);
   --c-sheet-edge: var(--c-sh); --sh-sheet: 6px 6px 0 var(--c-sh);
   --sh-panneau: 0 -12px 40px rgba(0, 0, 0, .25);
 }
-html:is([data-app="pista"], [data-app="dojo"])[data-mode="nuit"] { --c-sheet-edge: color-mix(in srgb, var(--c-text) 30%, transparent); --sh-sheet: 0 24px 60px #000000; }
+html:is([data-app="pista"], [data-app="dojo"], [data-app="buvette"])[data-mode="nuit"] { --c-sheet-edge: color-mix(in srgb, var(--c-text) 30%, transparent); --sh-sheet: 0 24px 60px #000000; }
 html[data-app="pista"] { --sh-volet: -12px 0 32px rgba(0, 42, 50, .16); }
 html[data-app="pista"][data-mode="nuit"] { --sh-volet: -12px 0 40px rgba(0, 0, 0, .55); }
 html[data-app="dojo"] { --sh-volet: -12px 0 40px rgba(0, 0, 0, .18); }
 html[data-app="dojo"][data-mode="nuit"] { --sh-volet: -12px 0 40px #000000; }
-html:is([data-app="pista"], [data-app="dojo"])[data-mode="nuit"] { --c-toast: #F3F3EE; --c-on-toast: #0B0B0B; --c-warn-pale: #3A0B16; --c-on-warn-pale: #F6DDE3; }
+html:is([data-app="pista"], [data-app="dojo"], [data-app="buvette"])[data-mode="nuit"] { --c-toast: #F3F3EE; --c-on-toast: #0B0B0B; --c-warn-pale: #3A0B16; --c-on-warn-pale: #F6DDE3; }
 /* champs (club/composants.css, section 7) : contour noir 2 px le jour, trait clair 1 px la nuit ; anneau de focus accent-2 */
-html:is([data-app="pista"], [data-app="dojo"]) { --c-field-edge: var(--c-sh); --bw-field: var(--bw); --c-focus: color-mix(in srgb, var(--c-accent-2) 40%, transparent); }
-html:is([data-app="pista"], [data-app="dojo"])[data-mode="nuit"] { --c-field-edge: color-mix(in srgb, var(--c-text) 30%, transparent); --bw-field: var(--bw-fin); }
+html:is([data-app="pista"], [data-app="dojo"], [data-app="buvette"]) { --c-field-edge: var(--c-sh); --bw-field: var(--bw); --c-focus: color-mix(in srgb, var(--c-accent-2) 40%, transparent); }
+html:is([data-app="pista"], [data-app="dojo"], [data-app="buvette"])[data-mode="nuit"] { --c-field-edge: color-mix(in srgb, var(--c-text) 30%, transparent); --bw-field: var(--bw-fin); }
 /* anciens noms : renvois (sélecteur plus fort que les :root[data-mode='nuit'] de ds.css et pista.css) */
 html:root:is([data-app="pista"], [data-app="dojo"]) {
   --bg: var(--c-bg); --card: var(--c-surface); --card2: var(--c-surface-2); --field: var(--c-field); --off: var(--c-off);

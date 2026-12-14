@@ -80,7 +80,63 @@ const BUV_MAIN = '#2467D6',
    Un ancien club sans couleur principale réglée garde sa « couleur du club » comme principale ; le citron d’origine compte comme non réglé. */
 const clubCouleurs = c => {
   const vierge = !c.main && (!c.accent || c.accent.toUpperCase() === '#E0F50A');
-  return vierge ? { main: BUV_MAIN, accent: BUV_ACC } : { main: c.main || c.accent, accent: c.accent || BUV_ACC };
+  return vierge
+    ? { main: BUV_MAIN, accent: BUV_ACC, bleu: true }
+    : { main: c.main || c.accent, accent: c.accent || BUV_ACC };
+};
+/* bleus /Buvette de la maquette « Buvette · DA sport bleue » (Figma, collection Applis, mode Buvette, validée le 14/12/2026),
+   pour un club sans couleur réglée : [nuit] → valeurs posées telles quelles sur <html> */
+const BLEU = {
+  false: {
+    bg: '#E6EBF1',
+    card: '#FFFFFF',
+    card2: '#EEF2F7',
+    field: '#FFFFFF',
+    off: '#C7D1DD',
+    line: '#C7D1DD',
+    fg: '#0A1F44',
+    muted: '#4D5E78',
+    kick: '#1F5BC4',
+    accent: '#1F5BC4',
+    'accent-bg': '#2467D6',
+    'on-accent-bg': '#FFFFFF',
+    'on-accent': '#FFFFFF',
+    accent2: '#0077B6',
+    hero: '#0A1F44',
+    'on-hero': '#FFFFFF',
+    'hero-sh': '#6FB7FF',
+    menu: '#0B2A5C',
+    menu2: '#071C3F',
+    'on-menu': '#A9C4EE',
+    'menu-act': '#6FB7FF',
+    'on-menu-act': '#06122A',
+    ink: '#0B0B0B'
+  },
+  true: {
+    bg: '#06122A',
+    card: '#0E2350',
+    card2: '#16306A',
+    field: '#06122A',
+    off: '#22407F',
+    line: '#22407F',
+    fg: '#EEF3FF',
+    muted: '#A9B8D6',
+    kick: '#6FB7FF',
+    accent: '#6FB7FF',
+    'accent-bg': '#6FB7FF',
+    'on-accent-bg': '#06122A',
+    'on-accent': '#06122A',
+    accent2: '#5CD6F0',
+    hero: '#020A1A',
+    'on-hero': '#FFFFFF',
+    'hero-sh': '#6FB7FF',
+    menu: '#2467D6',
+    menu2: '#1A4FA8',
+    'on-menu': '#D7E3F6',
+    'menu-act': '#06122A',
+    'on-menu-act': '#6FB7FF',
+    ink: '#000000'
+  }
 };
 /* couleur du menu : la couleur principale du club si elle est assez foncée pour un texte blanc, sinon le bleu /Buvette */
 const menuOf = main => (main && lum(main) < 0.2 ? main : BUV_MAIN);
@@ -157,6 +213,10 @@ function setTheme(i) {
   r.setProperty('--padel', PADEL);
   r.setProperty('--stage', dk ? mix(b.bg, '#000000', 0.25) : b.line);
   r.colorScheme = c.dark ? 'dark' : 'light';
+  // club sans couleur réglée : les bleus de la maquette DA sport ; une couleur réglée par le club garde la priorité
+  if (cc.bleu) Object.entries(BLEU[dk]).forEach(([k, v]) => !(k in BASE[dk] && c[k]) && r.setProperty('--' + k, v));
+  // jour ou nuit pour les jetons du socle commun (club/ds.css : html[data-app][data-mode])
+  document.documentElement.dataset.mode = dk ? 'nuit' : 'jour';
   try {
     localStorage.setItem('club-theme', i);
   } catch (e) {}

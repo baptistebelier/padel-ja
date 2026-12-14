@@ -1,0 +1,67 @@
+/* =========================================================================
+   /Buvette · direction artistique « sport » bleue (maquette Figma « Buvette · DA sport bleue », validée le 14/12/2026)
+   Chargée en dernier par club/index.html (<html data-app="buvette" data-da="sport">).
+   Mêmes règles que /Dojo et /Pista (docs/regles-design.md) :
+   - cartes légèrement translucides, trait fin, une seule ombre douce ; sous-boîte : fond d'une autre valeur, sans ombre ;
+   - contour sur TOUS les boutons ; ombre dure seulement sur les boutons principaux, contour = ombre (--c-btn-edge) ;
+   - titre de l'en-tête posé sur le fond ; barre du bas flottante (club/composants.css, section 17) ;
+   - coins en squircle (club/composants.css) ; couleurs : celles du club, bleus /Buvette par défaut (app/2-couleurs.js).
+   Les mesures (coins, polices, ombres, champs, fenêtres) viennent du socle commun : club/ds.css, bloc 1 bis.
+   ========================================================================= */
+
+html[data-app="buvette"] { --r: var(--rad); --rb: var(--rad-sm); --rpill: var(--rad-pill); --f-sub: var(--f-label); }
+html[data-app="buvette"] body { font-family: var(--f-body); }
+
+/* ---------- 1. Titres : Barlow Condensed grasse ---------- */
+html[data-app="buvette"] :is(.top h1, .tilt, .tilt em, .sheet header .h3, .poster .big) { font-family: var(--f-display); font-weight: 700; letter-spacing: 0; }
+html[data-app="buvette"] #phone .top h1 { font-size: clamp(32px, 9vw, 40px); line-height: 1; }
+html[data-app="buvette"] #phone .top h1 .sub { font: 600 12px/1.3 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--c-kick); }
+html[data-app="buvette"] .kicker { font-family: var(--f-body); font-weight: 600; letter-spacing: .08em; }
+
+/* ---------- 2. Cartes : translucides, trait fin, ombre douce ---------- */
+html[data-app="buvette"] #phone :is(.post, .card:not([class*="cf"]):not(.bvbox), .note, .story, .rec, .tsec, .lis, .bvsc, .bvtile, .bvpar, .bvmoi > .card:not([class*="cf"]), .mehead, .bpr .meclub, .splitchat, #plan .grid, .card.bvpm, .card.msb),
+html[data-app="buvette"] #phone #main > .seg + :is(.lis, .empty, .card, .note) {
+  background-color: var(--c-card) !important; border: var(--bw-fin) solid var(--c-off) !important; border-radius: var(--rad) !important; box-shadow: var(--sh-card) !important;
+}
+html[data-app="buvette"] #phone .poster { border: 0 !important; border-radius: var(--rad) !important; box-shadow: var(--sh-card) !important; }
+/* une carte dans une carte : sous-boîte, fond d'une autre valeur, sans ombre */
+html[data-app="buvette"] #phone :is(.card, .post, .lis, .note) :is(.card:not([class*="cf"]), .post, .note):not(.poster),
+html[data-app="buvette"] #phone #main .bvbox:not(.bvagb) :is(.card, .post),
+html[data-app="buvette"] #phone #main .bvbox:not(.bvagb) .lis {
+  background-color: var(--c-surface-2) !important; border: var(--bw-fin) solid var(--c-off) !important; border-radius: var(--rad-box) !important; box-shadow: none !important;
+}
+/* boîte principale (en-tête du club) : couleur de la barre, contour et ombre dure de l'autre accent */
+html[data-app="buvette"] #phone .bvclubh { background: var(--c-hero); color: var(--c-on-hero); border: var(--bw) solid var(--c-hero-sh); border-radius: var(--rad); box-shadow: 4px 4px 0 var(--c-hero-sh); }
+
+/* ---------- 3. Boutons : contour partout, ombre dure seulement sur les principaux ---------- */
+html[data-app="buvette"] .btn { border: var(--bw) solid var(--c-btn-edge); border-radius: var(--rad-sm); box-shadow: var(--sh); font-family: var(--f-label); font-weight: 700; min-height: 44px; }
+html[data-app="buvette"] .btn.sm { min-height: 40px; box-shadow: var(--sh-sm); }
+html[data-app="buvette"] :is(.btn.ghost, .btn.sec, .btn.on, .btn.line, .promo-more) { background: var(--c-btn-sec); color: var(--c-text); border-color: var(--c-btn-edge-sec); box-shadow: none; }
+html[data-app="buvette"] :is(.btn.ext, .btn[disabled], .btn:disabled) { box-shadow: none; border-color: var(--c-off); }
+html[data-app="buvette"] .btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--c-btn-edge); }
+html[data-app="buvette"] :is(.btn.ghost, .btn.sec, .btn.on, .btn.line):active { transform: none; box-shadow: none; }
+/* boutons-icônes de l'en-tête : carré à contour, sans ombre ; le profil en rond */
+html[data-app="buvette"] #phone .top .ib { background: var(--c-btn-sec); color: var(--c-text); border: var(--bw) solid var(--c-btn-edge-sec); border-radius: var(--rad-row); box-shadow: none; }
+html[data-app="buvette"] #phone .top .ib svg { color: currentColor; }
+html[data-app="buvette"] #phone .top .ib.bvme { border-radius: 999px; padding: 0; overflow: hidden; }
+html[data-app="buvette"] #phone .top .ib .dot { border-radius: 999px; background: var(--c-danger); border: 2px solid var(--c-bg); }
+html[data-app="buvette"] .addfab { border-color: var(--c-btn-edge); border-radius: var(--rad-pill); box-shadow: var(--sh); }
+
+/* ---------- 4. Étiquettes, pastilles, filtres : sans ombre ---------- */
+html[data-app="buvette"] :is(.tag, .bd, .datepill, .stamp) { box-shadow: none; border-width: 1.5px; border-radius: var(--rad-in); }
+html[data-app="buvette"] .chip { box-shadow: none; border-width: 1.5px; border-radius: var(--rad-pill); background: var(--c-btn-sec); color: var(--c-text); }
+html[data-app="buvette"] .chip:is([aria-pressed="true"], .on) { background: var(--c-accent-2-pale); color: var(--c-text); }
+html[data-app="buvette"] :is(.av, .crest) { box-shadow: none; }
+
+/* ---------- 5. Panneau du bas et fenêtres ---------- */
+html[data-app="buvette"] .sheet { border: var(--bw-fin) solid var(--c-off) !important; border-bottom: 0 !important; border-radius: var(--rad) var(--rad) 0 0 !important; box-shadow: var(--sh-panneau) !important; background: var(--c-surface); }
+
+/* ---------- 6. Champs ---------- */
+html[data-app="buvette"] #phone :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), select, textarea, .ta) { border: var(--bw-field) solid var(--c-field-edge); border-radius: var(--rad-sm); box-shadow: none; }
+html[data-app="buvette"] #phone :is(input, select, textarea, .ta):focus-visible { outline: 0; box-shadow: 0 0 0 4px var(--c-focus); }
+/* boîte collée sous les intercalaires : garde son trait (écart nul avec l'onglet actif), prend le fond translucide et l'ombre douce */
+html[data-app="buvette"] #phone #main .card.bvbox { background-color: var(--c-card) !important; box-shadow: var(--sh-card) !important; }
+/* affiche sur le lime : jamais de texte clair, sur-titre en noir comme le titre */
+html[data-app="buvette"] .poster:not(.photo) :is(.kicker, .coey) { color: var(--c-dark) !important; }
+/* intercalaires collés à la boîte : la boîte a un trait fin (1 px), l'intercalaire descend d'autant */
+html[data-app="buvette"] #phone #main > .seg.seg { margin-bottom: calc(-1 * var(--bw-fin)); }
