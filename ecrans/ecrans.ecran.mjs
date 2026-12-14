@@ -1273,6 +1273,8 @@ test('Coach : mes outils de réservation ; élève : chercher des partenaires ; 
   assert.equal(await pp.locator('.slot[aria-pressed=true]').count(), 1);
   // téléphone : bande de jours, barre du bas fixe, pas de débordement
   await pp.setViewportSize({ width: 360, height: 780 });
+  // la page se redessine au changement de largeur : attendre la mise en page du téléphone
+  await pp.waitForFunction(() => !document.querySelector('.etape') && !!document.querySelector('.cn.on .cn-in .slot'), null, { timeout: 5000 }).catch(() => {});
   assert.ok(await pp.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'page publique sans débordement (téléphone)');
   assert.ok(await pp.locator('.cn-pied').isVisible() && await pp.evaluate(() => getComputedStyle(document.querySelector('.cn-pied')).position === 'fixed' && !document.querySelector('.etape') && !!document.querySelector('.cn.on .cn-in .slot')), 'téléphone : barre de validation fixe en bas, étape ouverte dans le carnet');
   await pp.click('.cn-pied [data-a=suite]');
@@ -1451,9 +1453,8 @@ test('Page publique : filtres de formules combinés, compteur, effacement, état
   await fl('j', '2').click();
   assert.match(await compte(p), /^2 sur 9/i);
   assert.equal(await p.locator('.fo').count(), 2, 'duo : la formule et le pack');
-  assert.equal(await fl('d', '90').isDisabled(), true, 'une valeur sans résultat est signalée (0) et refusée');
-  assert.match(await fl('d', '90').innerText(), /\(0\)/);
-  assert.ok(await fl('t', 'a').isDisabled(), 'type sans résultat désactivé, son compteur à 0');
+  assert.equal(await fl('d', '90').isDisabled(), true, 'une valeur sans résultat est grisée et refusée (plus de compteur affiché)');
+  assert.ok(await fl('t', 'a').isDisabled(), 'type sans résultat désactivé');
   await fl('s', '10').click();
   assert.match(await compte(p), /^1 sur 9/i);
   await fl('s', '').click();
@@ -1529,7 +1530,7 @@ test('Page de réservation : rien de présélectionné, puis formule, jour, hora
     assert.equal(await p.locator('.fo[aria-pressed=true]').count(), 1);
     assert.equal(await continuer().isDisabled(), false);
     await continuer().click();
-    assert.match(await p.locator('.cn.fait').first().innerText(), /Formule[\s\S]*Cours individuel/, 'étape faite repliée en résumé');
+    assert.match(await p.locator('.cn.fait').first().innerText(), /Formule[\s\S]*Cours individuel/i, 'étape faite repliée en résumé');
     assert.ok(await p.locator('button.dj:visible').count() > 0, 'jours proposés');
     assert.equal(await p.locator('button.dj[aria-pressed=true]').count(), 0, 'aucun jour choisi d’office');
     assert.equal(await p.locator('.slot').count(), 0, 'pas d’horaires avant le jour');

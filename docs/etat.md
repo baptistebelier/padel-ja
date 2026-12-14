@@ -42,13 +42,13 @@ Dernière mise à jour : 13/12/2026.
   22 px des bords, cases égales, curseur ovale de la largeur d'une case (6 px de marge), voile dégradé couleur du fond
   sous la barre (#phone::after dans /Dojo et /Buvette, .ps-voile dans /Pista). /Buvette : composants.css section 17 (pictos seuls). Règle
   commune aux 3 applis (Baptiste, 14/12).
-- Tests d'écran : 3 échecs anciens, sans rapport (filtres « (0) » et étape repliée de la page de réservation, paires fictives).
+- Tests d'écran : 125/125 au vert (14/12). Les anciens échecs suivaient des choix déjà faits (filtres sans compteur
+  « (0) », titres d'étape en capitales) ; le test « outils de réservation » attend la mise en page téléphone avant de vérifier.
 - Prévisualisation : un ancien serveur d'une autre copie occupe le port 4877 ; config `da-sport` dans `.claude/launch.json`.
 
 ### Reste à faire (ajouts du 14/12)
 - Kō sur le site /RiseAndMove (Shopify) : 12 illustrations (zip « Ko-12-illustrations-site-web », consignes dans Lisez-moi.txt),
   sur une copie non publiée du thème, avec l'accord de Baptiste avant d'écrire.
-- Remettre à jour les 3 tests d'écran anciens.
 
 ## Fait du 11 au 13/12 — socle commun, Kō, version téléphone
 
