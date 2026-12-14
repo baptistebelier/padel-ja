@@ -24,6 +24,12 @@ Mêmes règles que /Dojo ci-dessous, avec la palette /Pista : tout en rouges et 
   l'ajout d'un rond ou d'une pilule (exceptions relevées dans les feuilles ; liste EN_PLUS pour les arrondis calculés).
   Safari ne connaît pas encore `corner-shape` : il garde l'arrondi rond, sans rien casser.
 
+## En-tête de page (Baptiste, 14/12/2026) — règle commune aux 3 applis
+- Le titre de l'en-tête est posé directement sur l'arrière-plan, jamais dans une boîte (exception à « rien posé sur
+  le fond » : `libres` de `club/empilement.js`).
+- En haut de l'écran, pas de bande vide : dans le navigateur, la page commence sous la barre de Safari, sans marge en
+  plus. La zone de l'heure et de la batterie ne compte que pour l'appli installée (`var(--sat)` dans /Buvette et /Dojo).
+
 ## Boîtes et couleurs
 - Rien n'est posé directement sur l'arrière-plan de l'appli (Baptiste, 27/11/2026) : aucun texte, titre, bouton ou
   lien en contact avec le fond (le motif et ses illustrations le rendraient illisible). Chaque élément est dans au moins

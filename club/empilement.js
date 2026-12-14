@@ -18,8 +18,9 @@
       racines: '#main, .sheet, main, .modal-box, dialog[open]',
       ignore: '#tabs, #subnav, .seg.haut, .rl, .tabs, .rbot, .rail, .r-rail, .r-itabs, .tsec-tabs, .ps-side',
       // exceptions à « rien posé sur l'arrière-plan » (Baptiste, 30/11) : les raccourcis colorés (favoris, déjà des carrés
-      // pleins) et le repère « Tu es à jour » du mur restent posés sur le fond, sans boîte autour
-      libres: '.story, .ajour'
+      // pleins) et le repère « Tu es à jour » du mur restent posés sur le fond, sans boîte autour ;
+      // le titre de l'en-tête de page aussi, directement sur l'arrière-plan (Baptiste, 14/12)
+      libres: '.story, .ajour, .top h1, .appbar h1'
     },
     window.RamEmpilement || {}
   );

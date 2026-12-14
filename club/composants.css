@@ -353,6 +353,17 @@ html[data-da="sport"] :where(.r-av--xs), html[data-app="dojo"] :where(.av.xs) { 
    la page qui défile (app/8-demarrage.js, topPad) : un bloc ordinaire, sans position, fond, flou ni ombre. */
 html[data-app="pista"] :is(.top, .appbar, .acct .phead, .acct .page-h) { position: relative !important; top: auto !important; background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; }
 html[data-app="pista"] .ps-secbar { top: env(safe-area-inset-top, 0px); }
+/* zone du haut réservée par le système (--sat) : seulement pour l'appli installée sur l'écran d'accueil (plein écran, sous
+   l'heure et la batterie). Dans Safari, la page commence déjà sous la barre du navigateur : sur iPad, compter en plus
+   env(safe-area-inset-top) ajoutait une bande vide d'environ 50 px au-dessus de l'en-tête de /Dojo (Baptiste, 14/12).
+   /Buvette et /Dojo utilisent var(--sat) partout à la place de env(safe-area-inset-top). */
+:root { --sat: 0px; }
+@media (display-mode: standalone), (display-mode: fullscreen) { :root { --sat: env(safe-area-inset-top, 0px); } }
+/* appli installée : l'en-tête défile sous l'heure et la batterie ;
+   la bande .phone::before couvre cette zone et se fond sur 24 px, au lieu de couper net la boîte d'en-tête.
+   Sans zone réservée (ordinateur), la bande fait 0 px. */
+#phone.phone::before { height: calc(var(--sat, 0px) + min(24px, var(--sat, 0px) * 100)); background: linear-gradient(to bottom, var(--c-bg) var(--sat, 0px), color-mix(in srgb, var(--c-bg) 0%, transparent)); }
+@media (min-width: 1024px) { #phone.phone::before { left: calc(var(--side, 0px) + env(safe-area-inset-left, 0px)); } }
 #phone #top.top { position: relative !important; inset: auto !important; transform: none !important; z-index: auto !important; background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; border-bottom-color: transparent !important; }
 
 /* ---------- 17. /Buvette : barre du bas au téléphone façon Instagram (règle commune du 14/12) ----------

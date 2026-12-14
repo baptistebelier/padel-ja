@@ -20,6 +20,20 @@ Dernière mise à jour : 13/12/2026.
   (chercher, modifier, tester) sur une consigne précise de Claude, Claude relit, vérifie et met en ligne ;
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
+## Fait le 14/12 (soir) — en-tête de /Dojo sur iPad, titre sans boîte, podium sur l'écran TV de /Pista
+
+- **Bande vide au-dessus de l'en-tête de /Dojo sur iPad (Safari)** : Safari annonçait une zone réservée en haut
+  (`env(safe-area-inset-top)`, environ 50 px) alors que la page commence déjà sous sa barre. /Buvette et /Dojo utilisent
+  maintenant `var(--sat)` (`club/composants.css`, section 16) : 0 dans le navigateur, la vraie zone seulement pour
+  l'appli installée sur l'écran d'accueil. Dans ce cas, la bande `.phone::before` couvre la zone et se fond sur 24 px.
+  /Pista n'est pas touché (il se calait déjà bien). À vérifier sur le vrai iPad, et sur iPhone avec l'appli installée.
+- **Titre de l'en-tête directement sur le fond, sans boîte** (Baptiste) : `club/empilement.js`, `libres` ajoute
+  `.top h1, .appbar h1` ; vaut pour les 3 applis.
+- **Écran TV /Pista, vue Classement** : dès que la 1re et la 2e place sont connues, podium à gauche (trophée doré pour
+  les vainqueurs, médailles d'argent et de bronze en SVG maison, marches 1 / 2 / 3), le reste du classement listé à
+  droite sur deux colonnes. Le titre devient « Classement final » quand toutes les places sont connues
+  (`public/js/tv.js` `renderStandings`, `public/css/tv.css` « podium »).
+
 ## Fait le 14/12 — deux règles communes, tournois des autres clubs dans /Dojo
 
 - **Boîte principale = couleur de la barre** (règle de Baptiste) : `--c-hero` = `--c-menu` dans `club/ds.css`
