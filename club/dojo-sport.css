@@ -1456,3 +1456,13 @@ html[data-app="dojo"][data-mode="nuit"] .spnext .sppil { background: var(--c-on-
 html[data-app="dojo"][data-mode="nuit"] .spnext .u2avs .av { box-shadow: 0 0 0 2px var(--c-hero); background: #FFFFFF; color: #0B0B0B; }
 html[data-app="dojo"][data-mode="nuit"] .spnext .btn:not(.ghost) { background: var(--c-on-hero) !important; color: var(--c-hero) !important; border-color: var(--c-on-hero) !important; }
 html[data-app="dojo"][data-mode="nuit"] .spnext .btn.ghost { background: transparent; color: var(--c-on-hero); border-color: var(--c-on-hero); }
+
+/* 14/12 : plus aucun bouton carré. Le choix du club (drapeau de l'en-tête) prend l'allure des boutons-icônes voisins ;
+   les boutons Présent / Absent de l'appel prennent les coins des boutons secondaires. */
+html[data-da="sport"] .cotopclub { border-radius: var(--rad-sm, 12px) !important; border: var(--bw, 2px) solid var(--c-btn-edge-sec) !important; background: var(--c-btn-sec) !important; box-shadow: none !important; overflow: visible; }
+html[data-da="sport"] .cotopclub select { border-radius: inherit; }
+html[data-da="sport"] .cotopclub .cotc-d { border-radius: 50%; }
+html[data-da="sport"] .u2apb button { border-radius: var(--rad-sm, 12px) !important; }
+/* 14/12 : une boîte ne dépasse jamais de sa boîte mère. La séance posée dans la carte d'appel a des marges :
+   elle prend la largeur qui reste, pas 100 % en plus des marges. */
+html[data-da="sport"] .u2ap > .u2hs { width: auto; max-width: calc(100% - 16px); box-sizing: border-box; }

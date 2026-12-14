@@ -108,52 +108,7 @@ if (UI2) {
     return `<button class="card telses${cx ? ' cx' : ''}" data-a="open" data-v="seance" data-id="${sesKey(g, d)}"><span class="telsh"><b>${esc(hAt(g, d))}</b><span>${hMinTxt(du + durMin(durAt(g, d)))}</span></span><span class="telsb"><span class="nm">${esc(g.name)}${cx ? ' <span class="tag cost cx">Annulée</span>' : ''}</span><span class="muted small telsl">${ic('pin')}${esc(loc)}</span>${avs}</span><span class="telsc">${ic('back')}</span></button>`;
   };
   const TEL_J = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
-  const telPlan = V.planning;
-  V.planning = (...a) => {
-    const h = telPlan(...a);
-    if (!coTel() || (S.pl.v || 'semaine') !== 'semaine' || S.stack.length) return h;
-    const t = document.createElement('template');
-    t.innerHTML = h;
-    const grille = t.content.querySelector('.cowg');
-    if (!grille) return h;
-    const from = monday(S.pl.w),
-      jours = Array.from({ length: 7 }, (_, i) => isoIn(i, from)),
-      l = coSessions(from, isoIn(6, from), '', 1),
-      bande = jours
-        .map((d, i) => {
-          const n = l.filter(x => x.d === d && !isCx(x.g, x.d)).length;
-          return `<button class="teljb${d === TODAY ? ' today' : ''}" data-a="telJour" data-d="${d}" aria-label="${TEL_J[new Date(d + 'T12:00').getDay()]} ${+d.slice(8)}${n ? ', ' + plural(n, 'séance') : ''}"><span>${['L', 'M', 'M', 'J', 'V', 'S', 'D'][i]}</span><b>${+d.slice(8)}</b><i${n ? ' class="on"' : ''}></i></button>`;
-        })
-        .join(''),
-      agenda = jours
-        .map(d => {
-          const ses = l
-              .filter(x => x.d === d)
-              .sort((p, q) => hMin(hAt(p.g, p.d)) - hMin(hAt(q.g, q.d)))
-              .map(telSes)
-              .join(''),
-            crs = typeof crCartes === 'function' ? crCartes(d) : '',
-            quand =
-              d === TODAY
-                ? '<span class="tag ok">Aujourd’hui</span>'
-                : d < TODAY
-                  ? '<span class="muted small">Passé</span>'
-                  : '';
-          return `<section class="teljour" id="tel-j-${d}"><h3 class="teljt">${TEL_J[new Date(d + 'T12:00').getDay()]} ${+d.slice(8)}${quand}</h3>${
-            ses || crs
-              ? `<div class="stack">${ses}${crs ? `<div class="card colist">${crs}</div>` : ''}</div>`
-              : `<p class="muted small telrien">Pas de cours</p>`
-          }</section>`;
-        })
-        .join('');
-    const box = document.createElement('div');
-    box.className = 'telagenda';
-    box.innerHTML = `<div class="teljbs" role="group" aria-label="Jours de la semaine">${bande}</div>${agenda}`;
-    grille.replaceWith(box);
-    const d = document.createElement('div');
-    d.append(t.content);
-    return d.innerHTML;
-  };
+  /* Semaine au téléphone : la grille par jour reste (choix de Baptiste, 14/12) ; la liste « agenda » du 13/12 est retirée. */
   A.telJour = d => {
     const s = document.getElementById('tel-j-' + d.d);
     if (s)
