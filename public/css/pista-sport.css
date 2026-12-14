@@ -358,7 +358,7 @@ html[data-da="sport"] .kpi > div > span { color: var(--muted); }
 /* carte noire : les terrains en 3 tuiles sombres, « Ouvrir le tournoi » avec l'ombre rose */
 html[data-da="sport"] .hero-t .ps-courts { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 18px; padding: 0; border: 0 !important; background: transparent !important; color: inherit; }
 html[data-da="sport"] .hero-t .ps-courts > .eyebrow { grid-column: 1 / -1; color: #FFFFFF; opacity: .85; letter-spacing: .2em; }
-html[data-da="sport"] .hero-t .ps-crow { justify-content: space-between; min-height: 56px; padding: 10px 14px; box-sizing: border-box; border: 1px solid rgba(255, 255, 255, .16) !important; border-radius: 14px; background: #1A1A1A !important; color: #FFFFFF; }
+html[data-da="sport"] .hero-t .ps-crow { justify-content: space-between; min-height: 56px; padding: 10px 14px; box-sizing: border-box; border: 1px solid rgba(255, 255, 255, .16) !important; border-radius: 14px; background: color-mix(in srgb, var(--c-hero) 62%, #000000) !important; color: #FFFFFF; }
 html[data-da="sport"] .hero-t .ps-crow b { display: inline; white-space: nowrap; width: auto; height: auto; border: 0 !important; background: none; color: #FFFFFF; font: 600 15px/1.2 var(--f-body); }
 html[data-da="sport"] .hero-t .ps-crow b::before { content: 'Terrain '; }
 html[data-da="sport"] .hero-t .ps-crow b.on { color: var(--sp-eclat); background: none; }
@@ -877,3 +877,7 @@ html[data-da="sport"] :is(.ps-secnav, .ps-plus) { display: none; }
   html[data-da="sport"] #pfiche .ps-pfh { padding-right: 56px; }
 }
 @media (max-width: 720px) and (prefers-reduced-motion: reduce) { html[data-da="sport"] body.ps-fiche-ouverte #pfiche, html[data-da="sport"] .ps-plus .r-sheet { animation: none; } }
+
+/* Règle commune du 13/12 : la boîte principale prend la couleur de la barre (--c-hero = --c-menu, club/ds.css).
+   Sur ce rouge, les pictos passent au rose pâle des pictos de la barre ; les sous-boîtes (terrains) sont un rouge plus sombre. */
+html[data-da="sport"] .hero-t .hero-stats .hs-ic { color: var(--c-on-menu); }

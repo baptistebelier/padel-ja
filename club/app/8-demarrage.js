@@ -993,3 +993,17 @@ A.logout = () => {
       location.href = (location.pathname.startsWith('/club/') ? '/club/' : '/') + 'connexion';
     });
 };
+/* Règle commune du 14/12 : l'en-tête n'est plus figée. Posée au-dessus de #main (qui défile), elle monte avec la page :
+   décalée de la hauteur défilée, elle sort de l'écran comme le reste du contenu (/Buvette et /Dojo). */
+(() => {
+  const m = $('main'),
+    top = $('top');
+  if (!m || !top) return;
+  let lu = null;
+  const suivre = () => {
+    lu = null;
+    const y = Math.min(m.scrollTop, top.offsetHeight + 40);
+    top.style.transform = y > 0 ? `translateY(${-y}px)` : '';
+  };
+  m.addEventListener('scroll', () => lu || (lu = requestAnimationFrame(suivre)), { passive: true });
+})();

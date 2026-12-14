@@ -144,7 +144,7 @@ html[data-app="pista"] {
   --c-accent: #ED254E; --c-accent-2: #0B5563; --c-accent-2-pale: #D6EBEE; --c-on-accent-2: #FFFFFF;
   /* danger : orange brûlé, distinct du rouge d'action (point 1) */
   --c-danger: #C2410C; --c-on-danger: #FFFFFF; --c-info: #0B5563;
-  --c-hero: #0B0B0B; --c-hero-sh: #ED254E;
+  --c-hero: #74102A; --c-hero-sh: #ED254E;
   --c-menu: #74102A; --c-menu-act: #ED254E; --c-on-menu-act: #000000;
 }
 html[data-app="pista"][data-mode="nuit"] {
@@ -155,7 +155,7 @@ html[data-app="pista"][data-mode="nuit"] {
   --c-ink: #000000; --c-sh: #0B0B0B; --c-btn-edge: #F6DDE3;
   --c-accent: #FF3D62; --c-accent-2: #63C7D3; --c-accent-2-pale: #0D3B44; --c-on-accent-2: #0B0B0B;
   --c-ok: #3DD68C; --c-warn: #FF8A4C; --c-danger: #FB8A4C; --c-on-danger: #0B0B0B; --c-info: #63C7D3;
-  --c-hero: #000000; --c-hero-sh: #FF3D62;
+  --c-hero: #A30F35; --c-hero-sh: #FF3D62;
   --c-menu: #A30F35; --c-menu-act: #F6DDE3; --c-on-menu-act: #74102A;
 }
 html[data-app="dojo"] {
@@ -171,11 +171,11 @@ html[data-app="dojo"] {
 html[data-app="dojo"][data-mode="nuit"] {
   --c-bg: #0A0A0B; --c-surface: #17171A; --c-surface-2: #202024; --c-field: #141416; --c-off: #2C2C31;
   --c-text: #F3F3EE; --c-muted: #A5A5A0; --c-kick: #A47BF7;
-  --c-on-accent: #0B0B0B; --c-on-hero: #F3F3EE; --c-on-menu: #0B0B0B;
+  --c-on-accent: #0B0B0B; --c-on-hero: #0B0B0B; --c-on-menu: #0B0B0B;
   --c-ink: #000000; --c-sh: #0B0B0B; --c-btn-edge: #A47BF7;
   --c-accent: #C6FF34; --c-accent-2: #A47BF7; --c-accent-2-pale: #2B2140; --c-on-accent-2: #0B0B0B;
   --c-ok: #3DD68C; --c-warn: #FF8A4C; --c-danger: #FF6B5E; --c-on-danger: #0B0B0B; --c-info: #A47BF7;
-  --c-hero: #0B0B0B; --c-hero-sh: #C6FF34;
+  --c-hero: #C6FF34; --c-hero-sh: #A47BF7;
   --c-menu: #C6FF34; --c-menu-2: #A8DB1F; --c-menu-act: #000000; --c-on-menu-act: #A47BF7;
 }
 

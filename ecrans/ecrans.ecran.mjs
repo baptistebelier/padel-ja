@@ -2692,21 +2692,19 @@ test('JA : Saisir un score (panneau), +1 jeu et +1 set ; menu « … » d’une 
   await ctx.close();
 });
 
-/* ---------- Les trois applis : l'en-tête reste en haut après un défilement, fond opaque ; les intercalaires défilent avec leur carte ---------- */
-test('Trois applis : en-tête fixe (opaque ou flouté) après un défilement, intercalaires non collants', async () => {
-  // couleur calculée sans transparence : rgb(...), rgba(..., 1) ou color(srgb ...) sans « / alpha » inférieur à 1
-  const opaque = c => c !== 'transparent' && !/rgba\([^)]*,\s*0?\.\d+\)|rgba\([^)]*,\s*0\)|\/\s*0?\.\d+\)|\/\s*0\)/.test(c);
+/* ---------- Les trois applis : en-tête ni figée ni colorée (règle commune du 14/12) ; les intercalaires défilent avec leur carte ---------- */
+test('Trois applis : en-tête transparente qui défile avec la page, intercalaires non collants', async () => {
   const verifier = async (page, sel, scroller, quoi) => {
-    await page.evaluate(([s]) => { const el = s ? document.querySelector(s) : document.scrollingElement; el.scrollTop = 900; }, [scroller]);
+    // en haut de page : l'en-tête est là, entièrement transparente (ni fond, ni flou)
+    const r0 = await page.evaluate(h => { const el = document.querySelector(h); if (!el) return null; const b = el.getBoundingClientRect(), cs = getComputedStyle(el); return { bg: cs.backgroundColor, bf: cs.backdropFilter || cs.webkitBackdropFilter || 'none', vis: cs.visibility !== 'hidden' && cs.display !== 'none' && b.height > 0 }; }, sel);
+    assert.ok(r0 && r0.vis, quoi + ' : en-tête présente');
+    assert.match(r0.bg, /rgba\(0, 0, 0, 0\)|transparent/, quoi + ' : en-tête sans fond (' + r0.bg + ')');
+    assert.ok(!/blur/.test(r0.bf), quoi + ' : en-tête sans flou (' + r0.bf + ')');
+    // après le défilement, elle est partie avec le contenu
+    await page.evaluate(([s]) => { const el = s ? document.querySelector(s) : document.scrollingElement; el.scrollTop = 900; el.dispatchEvent(new Event('scroll')); }, [scroller]);
     await page.waitForTimeout(500);
-    const r = await page.evaluate(h => { const el = document.querySelector(h); if (!el) return null; const b = el.getBoundingClientRect(), cs = getComputedStyle(el); return { top: b.top, bas: b.bottom, bg: cs.backgroundColor, bf: cs.backdropFilter || cs.webkitBackdropFilter || '', vis: cs.visibility !== 'hidden' && cs.display !== 'none' && b.height > 0 }; }, sel);
-    assert.ok(r && r.vis, quoi + ' : en-tête présent');
-    assert.ok(r.top <= 1 && r.bas > 20, quoi + ' : en-tête visible en haut après le défilement (haut à ' + r.top + ' px)');
-    // DA sport (11/12) : en-tête sans fond plein, posé sur l'arrière-plan, mais flouté pour que le contenu qui passe dessous ne gêne pas
-    assert.ok(opaque(r.bg) || /blur/.test(r.bf), quoi + ' : fond opaque ou flouté (' + r.bg + ' · ' + r.bf + ')');
-    // la carte ne se voit pas à travers : l'élément au milieu de l'en-tête appartient à l'en-tête
-    const dessus = await page.evaluate(h => { const el = document.querySelector(h), b = el.getBoundingClientRect(), x = document.elementFromPoint(b.left + b.width / 2, b.top + Math.min(b.height - 4, 30)); return !!x && el.contains(x); }, sel);
-    assert.ok(dessus, quoi + ' : en-tête au premier plan');
+    const bas = await page.evaluate(h => document.querySelector(h).getBoundingClientRect().bottom, sel);
+    assert.ok(bas <= 1, quoi + ' : en-tête sortie de l’écran après le défilement (bas à ' + bas + ' px)');
   };
   // /Pista : pages du compte (en-tête de page) et éditeur (barre du haut), sur ordinateur et téléphone
   for (const [w, h] of [[1440, 900], [360, 760]]) {
@@ -2729,7 +2727,6 @@ test('Trois applis : en-tête fixe (opaque ou flouté) après un défilement, in
     await page.waitForSelector('#top', { state: 'attached', timeout: 10000 });
     await page.evaluate(() => { document.querySelector('.ram-splash')?.remove(); const s = document.createElement('div'); s.style.height = '2400px'; document.getElementById('main').appendChild(s); });
     await page.waitForTimeout(400);
-    await page.evaluate(() => { const m = document.getElementById('main'); m.scrollTop = 300; m.dispatchEvent(new Event('scroll')); m.scrollTop = 900; m.dispatchEvent(new Event('scroll')); });
     await verifier(page, '#top', '#main', (url.includes('coach') ? '/Dojo' : '/Buvette') + (pc ? ' ordinateur' : ' téléphone'));
     assert.ok(!(await page.evaluate(() => document.getElementById('top').classList.contains('hide'))), 'en-tête jamais retiré');
     assert.deepEqual(errors, []);

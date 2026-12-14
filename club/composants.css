@@ -346,3 +346,11 @@ html[data-da="sport"] .r-alert--err, html[data-app="pista"] .alert.err { backgro
    Rond ; tailles du socle dans ds.css ; très petit (32 px) pour les listes serrées. */
 html[data-da="sport"] .r-av, html[data-app="dojo"] .av { border-radius: 50%; }
 html[data-da="sport"] :where(.r-av--xs), html[data-app="dojo"] :where(.av.xs) { width: 32px; height: 32px; flex: none; font-size: 12px; }
+
+/* ---------- 16. En-tête de page (règle commune du 14/12) ----------
+   Plus figée, plus aucun fond : entièrement transparente, elle défile avec la page.
+   /Pista : les en-têtes collantes repassent dans le flux. /Buvette et /Dojo : #top reste posée au-dessus de #main
+   et monte avec lui (app/8-demarrage.js) ; ici, seulement le fond, le flou et l'ombre retirés. */
+html[data-app="pista"] :is(.top, .appbar, .acct .phead, .acct .page-h) { position: relative !important; top: auto !important; background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; }
+html[data-app="pista"] .ps-secbar { top: env(safe-area-inset-top, 0px); }
+#phone #top.top { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; border-bottom-color: transparent !important; }

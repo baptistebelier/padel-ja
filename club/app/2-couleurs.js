@@ -111,9 +111,9 @@ function setTheme(i) {
     acc = derive(cc.accent, c.bg || b.bg).col;
   Object.keys(b).forEach(k => r.setProperty('--' + k, c[k] || b[k]));
   r.setProperty('--accent', acc);
-  // carte héros à la couleur principale du club (texte au meilleur contraste), ombre de l'autre accent ;
-  // surtitres à la couleur du club rendue lisible sur le fond
-  const hero = main || HERO_BASE[dk],
+  // carte héros à la couleur du menu (règle commune du 13/12 : boîte principale = couleur de la barre),
+  // texte au meilleur contraste, ombre de l'autre accent ; surtitres à la couleur du club rendue lisible sur le fond
+  const hero = menuOf(main) || HERO_BASE[dk],
     accs = [cc.accent, HOT].filter(Boolean);
   r.setProperty('--hero', hero);
   r.setProperty('--on-hero', onColor(hero));
