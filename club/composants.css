@@ -394,3 +394,13 @@ html[data-app="pista"] .ps-secbar { top: env(safe-area-inset-top, 0px); }
   }
   html[data-app="buvette"] #phone:is(.notabs, .kb)::after { content: none; }
 }
+
+/* ---------- 18. Barre du bas retirée quand on écrit (Baptiste, 14/12) ----------
+   Conversation (groupe, élève, rencontre en direct) : l'appli cache la barre (#tabs[hidden]) et la barre de saisie prend
+   sa place ; certaines feuilles forçaient display: flex, la barre restait par-dessus la zone de texte (/Dojo).
+   Panneau des commentaires ouvert au téléphone : la barre et son voile s'effacent aussi. */
+#phone > #tabs[hidden] { display: none !important; }
+@media (max-width: 1023px) {
+  #phone:has(> #layer .composer) > #tabs { display: none !important; }
+  #phone:has(> #layer .composer)::after { content: none !important; }
+}
