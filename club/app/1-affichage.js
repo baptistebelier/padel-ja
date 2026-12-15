@@ -249,7 +249,7 @@ function render(keep) {
       'afterbegin',
       `<span class="rcrest" aria-hidden="true"${club().logo ? ` style="background-image:url(${club().logo})"` : ''}>${club().logo ? '' : esc(club().short || '')}</span>`
     );
-    pillTo(tabs.querySelector('[aria-current]'), true);
+    pillTo(window.pillCible ? pillCible() : tabs.querySelector('[aria-current]'), true);
   }
   if (pending() && !lockOk(v)) foot.hidden = true;
   $('phone').classList.toggle('notabs', tabs.hidden);

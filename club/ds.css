@@ -853,3 +853,8 @@ html.ram-revele .rail { view-transition-name: none; }
 /* critères validés pendant la frappe (club/mouvement.js, partie 10a) */
 :is(input, textarea, select)[aria-invalid="true"] { border-color: var(--c-err, #E5484D) !important; }
 :is(input, textarea, select).saisie-ok { border-color: color-mix(in srgb, var(--c-green, #2E9E5B) 70%, var(--c-ink, #000)) !important; }
+/* /Dojo au téléphone : « Plus » de la barre du bas, mêmes trois traits que /Pista, en croix tant que son panneau est ouvert */
+#tabs [data-t="plus"] .ic-pts, #tabs [data-t="plus"] .ic-x { transform-box: fill-box; transform-origin: center; transition: transform var(--dur-2) var(--ease-ressort), opacity var(--dur-1) var(--ease-in); }
+#tabs [data-t="plus"] .ic-x { opacity: 0; transform: rotate(-90deg) scale(.4); }
+html.plus-ouvert #tabs [data-t="plus"] .ic-pts { opacity: 0; transform: scale(.4); }
+html.plus-ouvert #tabs [data-t="plus"] .ic-x { opacity: 1; transform: none; }

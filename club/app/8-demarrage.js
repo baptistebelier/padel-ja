@@ -108,13 +108,14 @@ const sideNav = () => matchMedia('(min-width:1024px)').matches;
    Réglages (même valeurs dans /Pista, public/js/rail.js) : raideur (vitesse du ressort), amorti (plus bas = plus de
    rebonds ; 26 avec 420 : un dépassement net, un petit retour), etire / etireMax (étirement par px/s, plafond),
    tasse / tasseMax (tassement au freinage), mur (px de marge au bout de la barre), pop (ms), vibre (ms, 0 = jamais). */
+// 15/12 : plus calme (Baptiste trouvait le curseur « surexcité », qui tremblait) : presque sans rebond, peu d'étirement
 const RESSORT = {
-  raideur: 420,
-  amorti: 26,
-  etire: 1e-4,
-  etireMax: 0.14,
-  tasse: 4e-6,
-  tasseMax: 0.1,
+  raideur: 300,
+  amorti: 31,
+  etire: 5e-5,
+  etireMax: 0.06,
+  tasse: 2e-6,
+  tasseMax: 0.04,
   mur: 3,
   pop: 320,
   vibre: 6
@@ -251,6 +252,11 @@ function pillSet(l, w, anim, b) {
 }
 /* fromLast : la barre vient d'être redessinée, la pastille repart de sa dernière place (aucune au tout premier affichage :
    elle se pose directement) ; net : posée sans animation (premier affichage, polices chargées, rotation, redimensionnement) */
+/* onglet que le curseur doit montrer : « Plus » tant que son panneau est ouvert (/Dojo au téléphone), sinon la page ouverte */
+window.pillCible = () => {
+  const t = $('tabs');
+  return t && ((window.plusOuvert && t.querySelector('[data-t="plus"]')) || t.querySelector('[aria-current]'));
+};
 function pillTo(b, fromLast, net) {
   const p = $('tpill');
   if (!p) return;
@@ -339,7 +345,7 @@ function tabEnd(cancel) {
   tabBtns().forEach(x => x.classList.remove('hov'));
   if (s && !s.moved) {
     // simple toucher : le « clic » qui suit ouvre l'onglet ; s'il ne change rien (onglet déjà ouvert), le curseur y revient
-    if (s.el) setTimeout(() => pillTo(t.querySelector('[aria-current]')), 0);
+    if (s.el) setTimeout(() => pillTo(pillCible()), 0);
     return;
   }
   if (!s) return;
@@ -349,7 +355,7 @@ function tabEnd(cancel) {
   if (b) {
     pillTo(b);
     if (b.getAttribute('aria-current') !== 'page') setTimeout(() => A[b.dataset.a](b.dataset, b), tabCalme() ? 0 : 200);
-  } else pillTo(t.querySelector('[aria-current]'));
+  } else pillTo(pillCible());
 }
 $('tabs').addEventListener('pointerup', () => tabEnd(false));
 $('tabs').addEventListener('pointercancel', () => tabEnd(true));

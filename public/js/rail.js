@@ -119,7 +119,7 @@
     const cur = bottomOf(page);
     bar.innerHTML = '<i class="ps-bcur" aria-hidden="true"></i>' + ITEMS.filter(([k]) => BOTTOM.includes(k)).map(([k, href, label, title]) =>
       { const nom = k === 'dashboard' ? 'Tableau de bord' : k === 'tournois' ? 'Tournois' : title; return `<a class="r-rail__it" href="${href}" data-r="${k}" title="${nom}" aria-label="${nom}"${cur === k ? ' aria-current="page"' : ''}>${ICONS[k]}<span>${nom}</span></a>`; }).join('')
-      + `<button type="button" class="r-rail__it" data-plus-sheet data-r="plus"${PLUS_OF.has(page) ? ' aria-current="page"' : ''} aria-haspopup="dialog" aria-label="Plus : en direct, championnats, statistiques, profil" title="Plus"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><g class="ic-pts"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></g><path class="ic-x" d="M6 6l12 12M18 6L6 18"/></svg><span>Plus</span></button>`;
+      + `<button type="button" class="r-rail__it" data-plus-sheet data-r="plus"${PLUS_OF.has(page) ? ' aria-current="page"' : ''} aria-haspopup="dialog" aria-label="Plus : en direct, championnats, statistiques, profil" title="Plus"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="ic-pts" d="M4 7h16M4 12h16M4 17h16"/><path class="ic-x" d="M6 6l12 12M18 6L6 18"/></svg><span>Plus</span></button>`;
     // voile discret sous la barre (téléphone) : estompe le contenu qui passe dessous (14/12)
     const voile = document.createElement('i'); voile.className = 'ps-voile'; voile.setAttribute('aria-hidden', 'true');
     document.body.append(voile, bar);
@@ -150,7 +150,8 @@
        Copie du ressort de /Buvette et /Dojo (club/app/8-demarrage.js, RESSORT) : raideur (vitesse), amorti (plus bas =
        plus de rebonds), etire / etireMax (étirement par px/s), tasse / tasseMax (tassement au freinage), mur (px de marge
        au bout de la barre), pop (ms), vibre (ms, 0 = jamais). « Réduire les animations » : la pastille saute à sa place. */
-    const RESSORT = { raideur: 420, amorti: 26, etire: 1e-4, etireMax: 0.14, tasse: 4e-6, tasseMax: 0.1, mur: 3, pop: 320, vibre: 6 };
+    // 15/12 : plus calme, presque sans rebond (le curseur paraissait « surexcité » et tremblait) ; mêmes valeurs dans /Dojo
+    const RESSORT = { raideur: 300, amorti: 31, etire: 5e-5, etireMax: 0.06, tasse: 2e-6, tasseMax: 0.04, mur: 3, pop: 320, vibre: 6 };
     const trajet = (x0, x1, w, v0, lo, hi) => {
       const R = RESSORT, d = x1 - x0 || 0.001, dt = 1 / 240, pts = [];
       let x = 0, v = v0 / d, t = 0, n = 0, arr = 0;
@@ -254,7 +255,9 @@
         const t = items().find(it => { const r = it.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right; });
         if (!t || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return place();
         ignorer = Date.now() + 500;
-        if (t.dataset.plusSheet !== undefined || calme()) { place(); return t.click(); }
+        // « … » / menu : le panneau s'ouvre et le curseur glisse droit dessus (bar._sur), sans repasser par la page ouverte
+        if (t.dataset.plusSheet !== undefined) return t.click();
+        if (calme()) { place(); return t.click(); }
         if (t.getAttribute('aria-current') === 'page') return place();
         return glisser(t, () => t.click());
       }

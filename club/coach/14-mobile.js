@@ -26,7 +26,8 @@ if (UI2) {
     TABBAR.splice(0, TABBAR.length, ...l);
   };
   // picto « Plus » : trois traits (menu)
-  I.plus3 = '<path d="M4 7h16M4 12h16M4 17h16"/>';
+  // panneau ouvert : les trois traits deviennent une croix, comme dans /Pista (club/ds.css, html.plus-ouvert)
+  I.plus3 = '<path class="ic-pts" d="M4 7h16M4 12h16M4 17h16"/><path class="ic-x" d="M6 6l12 12M18 6L6 18"/>';
   const telRendu = render;
   render = function () {
     telBarre();
@@ -51,8 +52,20 @@ if (UI2) {
       'Plus',
       `<div class="body telplus"><p class="muted small telsous">Les autres sections de /Dojo</p><div class="teltuiles">${tuile('clubs', 'club', 'Groupes', n ? plural(n, 'groupe') : 'Tes groupes et tes clubs')}${tuile('dash', 'chart', 'Statistiques', 'Séances, heures, présence')}${tuile('tableau', 'kanban', 'Tableau', 'Les tâches à suivre')}${tuile('asuivi', 'euro', 'Bilans et paiements', 'Cycles, bilans, règlements')}</div><div class="menu"><button data-a="telVa" data-t="me">${ic('gear')}<span class="grow"><b>Réglages</b><br><span class="muted small">Profil, formules, agenda</span></span>${ic('back')}</button><button data-a="telMode">${ic('moon')}<span class="grow">Mode jour / nuit</span></button></div><button class="btn ghost full" data-a="telSortir">${ic('logout')}Se déconnecter</button></div>`
     );
-    // le curseur revient sur la page ouverte : « Plus » n'est pas une page
-    pillTo($('tabs').querySelector('[aria-current]'));
+    // le curseur reste sur « Plus » tant que son panneau est ouvert, puis revient sur la page ouverte (15/12)
+    window.plusOuvert = true;
+    document.documentElement.classList.add('plus-ouvert');
+    pillTo(pillCible());
+  };
+  const telFerme = closeSheet;
+  closeSheet = function () {
+    const r = telFerme.apply(this, arguments);
+    if (window.plusOuvert) {
+      window.plusOuvert = false;
+      document.documentElement.classList.remove('plus-ouvert');
+      pillTo(pillCible());
+    }
+    return r;
   };
   A.telVa = d => {
     closeSheet();
