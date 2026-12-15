@@ -12,6 +12,10 @@
 
 /* ---------- 1. JETONS ---------- */
 :root {
+  /* mouvement (lot V4, 15/12/2026, règles 12 et 15) : entrée vive qui se pose, sortie qui accélère, petit ressort ;
+     durées courtes (retours), moyennes (apparitions), longues (feuilles, pages) */
+  --ease-in: cubic-bezier(.22, 1, .36, 1); --ease-out: cubic-bezier(.4, 0, .9, .6); --ease-ressort: cubic-bezier(.3, 1.45, .5, 1);
+  --dur-1: .15s; --dur-2: .28s; --dur-3: .38s;
   /* couleurs : jour (base neutre de /Buvette) */
   --c-bg: var(--bg, #F1ECE3);
   --c-surface: var(--card, #FFFCF7);
@@ -213,7 +217,7 @@ html[data-app="dojo"][data-mode="nuit"] {
   min-height: 48px; padding: 12px 20px; border: var(--bw) solid var(--c-ink); border-radius: var(--rad-sm);
   background: var(--c-accent); color: var(--c-on-accent); box-shadow: var(--sh);
   font: 700 1.0625rem/1.1 var(--f-label); letter-spacing: .02em; text-decoration: none; cursor: pointer;
-  transition: transform .08s, box-shadow .08s;
+  transition: transform .08s var(--ease-in), box-shadow .08s var(--ease-in);
 }
 .r-btn svg { width: 20px; height: 20px; flex: none; }
 .r-btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
@@ -265,7 +269,7 @@ html[data-app="dojo"][data-mode="nuit"] {
 
 /* Interrupteur 52 × 30 et case à cocher 26 */
 .r-switch { position: relative; flex: none; width: 52px; height: 30px; border: var(--bw) solid var(--c-ink); border-radius: var(--rad-pill); background: var(--c-off); cursor: pointer; padding: 0; }
-.r-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; box-sizing: border-box; border: var(--bw) solid var(--c-ink); border-radius: var(--rad-pill); background: var(--c-surface); transition: transform .2s; }
+.r-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; box-sizing: border-box; border: var(--bw) solid var(--c-ink); border-radius: var(--rad-pill); background: var(--c-surface); transition: transform var(--dur-2) var(--ease-ressort); }
 .r-switch[aria-checked='true'] { background: var(--c-green); }
 .r-switch[aria-checked='true']::after { transform: translateX(22px); }
 .r-check { appearance: none; flex: none; width: 26px; height: 26px; margin: 0; vertical-align: middle; border: var(--bw) solid var(--c-ink); border-radius: var(--rad-sm); background: var(--c-surface); display: inline-grid; place-items: center; cursor: pointer; }
@@ -442,8 +446,8 @@ html[data-app="dojo"][data-mode="nuit"] {
    et apparence native du bouton retirée (Safari). Piste éteinte : mi-chemin entre le texte et la carte, au moins 3:1 jour et nuit. */
 .tg { -webkit-appearance: none; appearance: none; box-sizing: border-box; display: block; position: relative; flex: none; width: 52px; height: 44px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font-size: 0; cursor: pointer; }
 .tg::before, .tg::after { content: ''; position: absolute; box-sizing: border-box; }
-.tg::before { left: 0; top: 7px; width: 52px; height: 30px; border: var(--bw) solid var(--c-ink); border-radius: var(--rad-pill); background: color-mix(in srgb, var(--c-text) 50%, var(--c-surface)); transition: background .2s; }
-.tg::after { left: 5px; top: 12px; width: 20px; height: 20px; border: var(--bw) solid var(--c-ink); border-radius: var(--rad-pill); background: var(--b-creme, #F7EFF0); transition: transform .2s ease; }
+.tg::before { left: 0; top: 7px; width: 52px; height: 30px; border: var(--bw) solid var(--c-ink); border-radius: var(--rad-pill); background: color-mix(in srgb, var(--c-text) 50%, var(--c-surface)); transition: background .2s var(--ease-in); }
+.tg::after { left: 5px; top: 12px; width: 20px; height: 20px; border: var(--bw) solid var(--c-ink); border-radius: var(--rad-pill); background: var(--b-creme, #F7EFF0); transition: transform var(--dur-2) var(--ease-ressort); }
 .tg[aria-checked='true']::before { background: var(--c-green); }
 .tg[aria-checked='true']::after { transform: translateX(22px); }
 .tg:focus-visible { outline: 3px solid var(--c-pink); outline-offset: 2px; }
@@ -485,7 +489,7 @@ html[data-app="dojo"][data-mode="nuit"] {
 .objh b { flex: 1; min-width: 0; font: 700 1.1875rem/1.15 var(--f-label); overflow-wrap: anywhere; }
 .objp { flex: none; font: 700 1rem var(--f-label); color: var(--c-muted); white-space: nowrap; }
 .objb { display: block; height: 12px; border: var(--bw) solid var(--c-ink); background: var(--c-bg); }
-.objb i { display: block; height: 100%; background: var(--c-green); transition: width .25s; }
+.objb i { display: block; height: 100%; background: var(--c-green); transition: width .25s var(--ease-in); }
 .objl { display: flex; flex-direction: column; gap: 6px; }
 .objc { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 6px 10px; border: var(--bw) solid var(--c-ink); background: var(--c-surface-2); color: var(--c-text); text-align: left; font: inherit; cursor: pointer; }
 .objc.ro { cursor: default; }

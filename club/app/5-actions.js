@@ -253,6 +253,7 @@ const A = {
     if (f) {
       f();
       render(true);
+      if (window.ramRevient) window.ramRevient();
       toast('Suppression annulée');
     }
   },
@@ -785,13 +786,19 @@ const A = {
     );
   },
   pdel(d) {
-    const i = posts.findIndex(p => p.id === d.id);
-    if (i < 0) return;
-    const p = posts.splice(i, 1)[0];
+    if (posts.findIndex(p => p.id === d.id) < 0) return;
     closeSheet();
-    if (view().v === 'post') S.stack.pop();
-    render(true);
-    toast('Publication supprimée', () => posts.splice(i, 0, p));
+    const fait = () => {
+      const i = posts.findIndex(p => p.id === d.id);
+      if (i < 0) return;
+      const p = posts.splice(i, 1)[0];
+      if (view().v === 'post') S.stack.pop();
+      render(true);
+      toast('Publication supprimée', () => posts.splice(i, 0, p));
+    };
+    // dans le fil, la publication s'efface à sa place avant que la liste se referme (club/mouvement.js)
+    if (view().v !== 'post' && window.ramRetire) window.ramRetire(`[data-a="like"][data-id="${d.id}"]`, fait);
+    else fait();
   },
   preport(d) {
     const p = posts.find(p => p.id === d.id);

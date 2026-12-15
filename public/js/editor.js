@@ -178,12 +178,18 @@
     // « ‹ » du sous-menu (44 px) : replie la colonne 2 ; « › » dans l'en-tête la rouvre (choix gardé sur l'appareil)
     const fold = document.createElement('button'); fold.type = 'button'; fold.className = 'ps-fold'; fold.setAttribute('aria-label', 'Replier le menu du tournoi'); fold.innerHTML = PSI.left;
     $('.side-t').appendChild(fold);
-    const unfold = document.createElement('button'); unfold.type = 'button'; unfold.className = 'ps-unfold'; unfold.setAttribute('aria-label', 'Afficher le menu du tournoi'); unfold.innerHTML = PSI.right;
-    $('.top').prepend(unfold);
-    const setFold = on => { document.body.classList.toggle('ps-folded', on); try { localStorage.setItem('pista-sous-menu', on ? 'replie' : ''); } catch (e) {} };
-    try { if (localStorage.getItem('pista-sous-menu') === 'replie') document.body.classList.add('ps-folded'); } catch (e) {}
-    fold.onclick = () => { setFold(true); unfold.focus(); };
-    unfold.onclick = () => { setFold(false); fold.focus(); };
+    // un seul bouton, qui ne bouge pas : replié, la colonne devient une bande de pictos (lot V4, 15/12/2026, règle 27)
+    const setFold = on => {
+      document.body.classList.toggle('ps-folded', on);
+      fold.setAttribute('aria-expanded', on ? 'false' : 'true');
+      fold.setAttribute('aria-label', on ? 'Afficher le menu du tournoi' : 'Replier le menu du tournoi');
+      document.querySelectorAll('.side .r-sub__it').forEach(b => { if (on) b.title = b.textContent.trim(); else b.removeAttribute('title'); });
+      try { localStorage.setItem('pista-sous-menu', on ? 'replie' : ''); } catch (e) {}
+    };
+    let replie = false;
+    try { replie = localStorage.getItem('pista-sous-menu') === 'replie'; } catch (e) {}
+    setFold(replie);
+    fold.onclick = () => setFold(!document.body.classList.contains('ps-folded'));
     // « Coller une liste depuis Excel / MOJA » : bouton-icône à côté de « Ajouter la paire », il ouvre la zone de collage
     const add = $('#addPair > button.accent'), paste = $('#tab-inscriptions details.paste');
     if (add && paste) {

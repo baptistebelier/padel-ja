@@ -250,7 +250,7 @@ html[data-da="sport"] :is(.avatar, .r-av) { border-radius: 50%; }
     position: absolute; left: 0; top: var(--nav-gap); z-index: 0;
     width: var(--nav-cur); height: var(--nav-cur); border-radius: 50%;
     background: var(--menu-act); opacity: 0; pointer-events: none;
-    transition: opacity .15s;   /* le glissement à ressort est joué par /js/rail.js (RESSORT) */
+    transition: opacity .15s var(--ease-in);   /* le glissement à ressort est joué par /js/rail.js (RESSORT) */
   }
   html[data-da="sport"] .ps-bcur.on { opacity: 1; }
   html[data-da="sport"] .ps-bottom.ps-drag .ps-bcur { transition: none; }
@@ -268,7 +268,7 @@ html[data-da="sport"] :is(.avatar, .r-av) { border-radius: 50%; }
     background: transparent;
     box-shadow: none;
     -webkit-tap-highlight-color: transparent;
-    transition: color .2s;
+    transition: color .2s var(--ease-in);
   }
   html[data-da="sport"] .ps-bottom .r-rail__it .r-lg, html[data-da="sport"] .ps-bottom .r-rail__it > span:not(.r-sh):not(.r-count) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   html[data-da="sport"] .ps-bottom .r-rail__it svg { width: 24px; height: 24px; }
@@ -320,6 +320,15 @@ html[data-da="sport"] .conn { border-radius: 999px; color: #002A32; }
 html[data-da="sport"] details.enc summary, html[data-da="sport"] .enc-l { border-radius: 12px; }
 /* pas de transition entre pages : elle s'interrompait quand la fenêtre change de taille (barre d'adresse du téléphone) */
 @view-transition { navigation: none; }
+/* lot V4 (15/12/2026) : sur ordinateur et iPad paysage, où la fenêtre ne change pas de taille, un fondu court entre les pages ;
+   le rail reste immobile (pista.css). Au téléphone, rien ; la cascade des cartes (club/mouvement.js) joue au chargement. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: .16s var(--ease-out) both ramPageSort; }
+  ::view-transition-new(root) { animation: .24s var(--ease-in) both ramPageArrive; }
+}
+@keyframes ramPageSort { to { opacity: 0; } }
+@keyframes ramPageArrive { from { opacity: 0; transform: translateY(8px); } }
 
 /* =========================================================================
    15. Écrans nettoyés dans Figma (11/12/2026) : 7 pages du compte, 9 sections du tournoi
@@ -900,3 +909,32 @@ html[data-da="sport"] .hero-t .hero-stats .hs-ic { color: var(--c-on-menu); }
   }
 }
 .ps-voile { display: none; }
+
+/* ---------- Lot V4 (15/12/2026) : « réduire les animations » respecté partout dans /Pista ----------
+   Avant, seules certaines règles le géraient (le toast et le menu restaient animés) ; même règle que /Buvette et /Dojo. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-app="pista"] *, html[data-app="pista"] *::before, html[data-app="pista"] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- Lot V4 (15/12/2026) : repli de la colonne du tournoi (règle 27, coque stable) ----------
+   Un seul bouton, à gauche du titre, qui ne bouge jamais ; replié, la colonne se réduit en glissant à une bande de 68 px
+   qui garde les pictos des rubriques (le nom en infobulle) ; la flèche se retourne. Le titre et le pied s'effacent. */
+@media (min-width: 721px) {
+  html[data-da="sport"] .side { transition: width var(--dur-2) var(--ease-in); overflow-x: hidden; }
+  html[data-da="sport"] .side-t { padding-left: 52px !important; padding-right: 0 !important; }
+  html[data-da="sport"] .side-t > .ps-fold { left: 0; right: auto; }
+  html[data-da="sport"] .ps-fold .ic { transition: transform var(--dur-2) var(--ease-in); }
+  html[data-da="sport"] body.ps-folded .ps-fold .ic { transform: rotate(180deg); }
+  html[data-da="sport"] body.ps-folded .side { display: block; width: 68px; }
+  html[data-da="sport"] .side :is(.side-t > :not(.ps-fold), .side-foot, .r-sub__it > :not(svg)) { transition: opacity var(--dur-1) var(--ease-in); }
+  html[data-da="sport"] body.ps-folded .side :is(.side-t > :not(.ps-fold), .side-foot) { opacity: 0; visibility: hidden; }
+  html[data-da="sport"] body.ps-folded .side-t > :not(.ps-fold) { display: none; }
+  html[data-da="sport"] body.ps-folded .side-t { min-height: 44px; padding-bottom: 12px !important; }
+  html[data-da="sport"] body.ps-folded .side-t { border-bottom-color: transparent; }
+  html[data-da="sport"] body.ps-folded .side .r-sub__it { width: 44px; padding: 0; justify-content: center; gap: 0; }
+  html[data-da="sport"] body.ps-folded .side .r-sub__it > :not(svg) { opacity: 0; width: 0; overflow: hidden; white-space: nowrap; }
+  /* pendant le glissement, rien ne se replie à la ligne : la colonne coupe ce qui dépasse */
+  html[data-da="sport"] body:not(.ps-folded) .side-t { min-width: calc(var(--side-w) - 24px); box-sizing: border-box; }
+  html[data-da="sport"] .side .r-sub__it { white-space: nowrap; }
+  html[data-da="sport"] .ps-unfold { display: none !important; }
+}

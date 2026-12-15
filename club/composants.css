@@ -387,7 +387,7 @@ html[data-app="pista"] .ps-secbar { top: env(safe-area-inset-top, 0px); }
   html[data-app="buvette"] #phone .tabs.drag > button[aria-current="page"]:not(.hov) svg { color: var(--c-on-menu); stroke-width: 2; }
   /* pastille à ressort (app/8-demarrage.js, RESSORT) : l'onglet atteint s'allume à l'arrivée, en 200 ms */
   html[data-app="buvette"] #phone .tabs.glisse > button[aria-current="page"] svg { color: var(--c-on-menu); stroke-width: 2; }
-  html[data-app="buvette"] #phone .tabs > button svg { transition: color .2s, stroke-width .2s; }
+  html[data-app="buvette"] #phone .tabs > button svg { transition: color .2s var(--ease-in), stroke-width .2s var(--ease-in); }
   html[data-app="buvette"] #phone .tabs .pill { display: block; top: var(--nav-gap); bottom: auto; height: var(--nav-cur); border: 0; border-radius: 999px; box-shadow: none; background: var(--c-menu-act); }
   html[data-app="buvette"] #phone .tabs .cnt { top: 2px; left: calc(50% + 8px); font-size: .75rem; }
   html[data-app="buvette"] #main, html[data-app="buvette"] .phone.withfoot #main { padding-bottom: calc(var(--nav-h) + var(--nav-bas) + 20px); }
@@ -437,3 +437,14 @@ html[data-app="dojo"] button.copp { min-height: 44px; }
 html[data-app="buvette"] :is(.btn.sm, .chip) { min-height: 44px; }
 /* zones mortes (règle 23) : menu « … » de /Pista sans espace non cliquable entre les lignes */
 html[data-app="pista"] .r-menu.ps-pop { gap: 0; }
+
+/* ---------- 21. Lot V4 (15/12/2026) : fermeture des feuilles (app/1-affichage.js, closeSheet) ----------
+   Téléphone : le panneau redescend et le voile s'efface ; grand écran : la fenêtre se réduit légèrement en s'effaçant.
+   Sortie plus courte que l'entrée, courbe qui accélère (--ease-out). Rien ne capte plus le doigt pendant la sortie. */
+html:is([data-app="buvette"], [data-app="dojo"]) .back.ferme { animation: ramFadeOut .22s var(--ease-out) forwards; pointer-events: none; }
+html:is([data-app="buvette"], [data-app="dojo"]) .back.ferme .sheet { animation: ramPanneauSort .24s var(--ease-out) forwards; }
+@media (min-width: 1024px) {
+  html:is([data-app="buvette"], [data-app="dojo"]) .back.ferme:not(.side) .sheet { animation: ramFenetreSort .18s var(--ease-out) forwards; }
+}
+@keyframes ramPanneauSort { to { transform: translateY(100%); } }
+@keyframes ramFenetreSort { to { transform: scale(.96); opacity: 0; } }

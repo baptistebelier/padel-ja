@@ -338,7 +338,7 @@
   @media (min-width:1200px){.fos{grid-template-columns:repeat(3,minmax(0,1fr))}}
   @media (max-width:899px){.choix{display:flex;flex-direction:column;gap:10px}html{scroll-padding-bottom:100px}.cp .cp-out{display:none}}
   /* écran de lancement de /Dojo (fond citron, logo noir) au chargement et à chaque actualisation, retiré dès que la page est prête */
-  .ram-splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#E0F50A;transition:opacity .35s ease,visibility .35s}
+  .ram-splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#E0F50A;transition:opacity .35s ease,visibility .35s var(--ease-in)}
   .ram-splash img{width:min(62%,260px);transform:rotate(-2deg);animation:ram-in .5s cubic-bezier(.2,.9,.3,1.2) both}
   .ram-splash.out{opacity:0;visibility:hidden}
   @keyframes ram-in{from{opacity:0;transform:rotate(-2deg) scale(.86)}to{opacity:1;transform:rotate(-2deg) scale(1)}}

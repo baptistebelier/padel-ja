@@ -170,13 +170,20 @@ A.tbSuppr = d => {
   const i = TACHES.findIndex(x => x.id === d.id);
   if (i < 0) return;
   const c = TACHES[i];
-  TACHES.splice(i, 1);
   closeSheet();
-  render(true);
-  toast('Carte supprimée', () => {
-    TACHES.splice(i, 0, c);
+  const fait = () => {
+    const j = TACHES.indexOf(c);
+    if (j < 0) return;
+    TACHES.splice(j, 1);
     render(true);
-  });
+    toast('Carte supprimée', () => {
+      TACHES.splice(j, 0, c);
+      render(true);
+    });
+  };
+  // la carte s'efface à sa place dans sa colonne, puis la colonne se referme (club/mouvement.js)
+  if (window.ramRetire) window.ramRetire(`[data-tbc="${d.id}"]`, fait);
+  else fait();
 };
 
 /* ---------- étiquettes ---------- */

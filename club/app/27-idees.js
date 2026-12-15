@@ -92,13 +92,18 @@ A.idSoutenir = d => {
 A.idRetirer = d => {
   const p = posts.find(x => x.id === d.id);
   if (!p || p.by !== ME()) return;
-  const i = posts.indexOf(p);
-  posts.splice(i, 1);
-  render(true);
-  toast('Idée retirée', () => {
-    posts.splice(i, 0, p);
+  const fait = () => {
+    const i = posts.indexOf(p);
+    if (i < 0) return;
+    posts.splice(i, 1);
     render(true);
-  });
+    toast('Idée retirée', () => {
+      posts.splice(i, 0, p);
+      render(true);
+    });
+  };
+  if (window.ramRetire) window.ramRetire(`[data-a="idRetirer"][data-id="${d.id}"]`, fait);
+  else fait();
 };
 A.idRepondre = d => {
   const p = posts.find(x => x.id === d.id);

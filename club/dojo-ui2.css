@@ -144,7 +144,7 @@
 :root[data-ui="2"] .u2apr:first-child { border-top: 0; }
 :root[data-ui="2"] .u2apn { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.2; }
 :root[data-ui="2"] .u2apb { flex: none; display: flex; gap: 6px; }
-:root[data-ui="2"] .u2apb button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: var(--bw, 2px) solid var(--c-ink); background: var(--c-surface-2); color: var(--c-text); font: 700 .875rem var(--f-sub); cursor: pointer; transition: background .12s, transform .12s; }
+:root[data-ui="2"] .u2apb button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: var(--bw, 2px) solid var(--c-ink); background: var(--c-surface-2); color: var(--c-text); font: 700 .875rem var(--f-sub); cursor: pointer; transition: background .12s var(--ease-in), transform .12s var(--ease-in); }
 :root[data-ui="2"] .u2apb button svg { width: 18px; height: 18px; flex: none; }
 :root[data-ui="2"] .u2apb button.on.P { background: var(--c-green); color: var(--c-dark); transform: translate(-1px, -1px); box-shadow: 2px 2px 0 var(--c-ink); }
 :root[data-ui="2"] .u2apb button.on.A { background: var(--c-pink); color: var(--c-dark); transform: translate(-1px, -1px); box-shadow: 2px 2px 0 var(--c-ink); }
@@ -184,7 +184,7 @@
 :root[data-ui="2"] .u2sw:not(.open):not(.tire):not(.souris) > .u2swd { visibility: hidden; }
 @media (hover: hover) and (pointer: fine) {
   /* ordinateur : pas de glissement ; la corbeille apparaît au survol et au focus, par-dessus la carte */
-  :root[data-ui="2"] .u2swd { top: 50%; bottom: auto; right: 10px; width: 40px; height: 40px; margin-top: -20px; z-index: 2; opacity: 0; pointer-events: none; transition: opacity .12s; }
+  :root[data-ui="2"] .u2swd { top: 50%; bottom: auto; right: 10px; width: 40px; height: 40px; margin-top: -20px; z-index: 2; opacity: 0; pointer-events: none; transition: opacity .12s var(--ease-in); }
   :root[data-ui="2"] .u2sw:hover .u2swd, :root[data-ui="2"] .u2sw:focus-within .u2swd { opacity: 1; pointer-events: auto; visibility: visible; }
 }
 /* le bandeau « Séance supprimée — Annuler » */
@@ -319,7 +319,7 @@
 .tbcolh { display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px 16px; }
 .tbcolh b { flex: 1; min-width: 0; font: 700 1rem/1.2 var(--f-sub, inherit); text-transform: uppercase; letter-spacing: .04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tbn { padding: 1px 7px; border: var(--bw, 2px) solid var(--c-ink); background: var(--c-surface); font-size: .75rem; font-weight: 700; }
-.tbliste { flex: 1; min-height: 56px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 12px 8px; transition: background-color .15s; }
+.tbliste { flex: 1; min-height: 56px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 12px 8px; transition: background-color .15s var(--ease-in); }
 .tbliste.survol { background: color-mix(in srgb, var(--c-lime, #E0F50A) 12%, transparent); }
 .tbvide { margin: 8px 0; text-align: center; }
 .tbcarte { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 10px 14px; background: var(--c-surface); border: var(--bw, 2px) solid var(--c-ink); cursor: grab; text-align: left; }

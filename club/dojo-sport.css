@@ -843,7 +843,7 @@ html[data-da="sport"] #main [data-a="coRappelBil"]::after {
   border: 2px solid var(--sp-noir);
   border-radius: 999px;
   background: radial-gradient(circle at 12px 50%, var(--c-muted) 0 8px, transparent 8.5px) var(--c-surface);
-  transition: background .15s;
+  transition: background .15s var(--ease-in);
 }
 html[data-da="sport"] #main [data-a="coRappelBil"][aria-pressed="true"]::after { background: radial-gradient(circle at calc(100% - 12px) 50%, var(--sp-noir) 0 8px, transparent 8.5px) var(--sp-lime); }
 html[data-da="sport"][data-nuit="1"] #main [data-a="coRappelBil"]::after { border-color: color-mix(in srgb, var(--c-text) 55%, transparent); background-color: var(--sp-sous); }
@@ -1312,7 +1312,7 @@ html[data-da="sport"][data-ui="2"]:root #main .u2mebox > :is(.copc, .card:not(.c
   html[data-da="sport"] #phone .tabs > button.hov svg { color: var(--on-menu-act); stroke-width: 2.6; }
   /* pastille à ressort (app/8-demarrage.js, RESSORT) : l'onglet atteint s'allume à l'arrivée, en 200 ms */
   html[data-da="sport"] #phone .tabs.glisse > button[aria-current="page"] svg { color: var(--sp-nav-icone); stroke-width: 1.8; }
-  html[data-da="sport"] #phone .tabs > button svg { transition: color .2s, stroke-width .2s; }
+  html[data-da="sport"] #phone .tabs > button svg { transition: color .2s var(--ease-in), stroke-width .2s var(--ease-in); }
   /* Groupes passe dans « Plus » */
   html[data-da="sport"][data-ui]:root #phone .tabs > button:is([data-t="clubs"], [data-t="dash"], [data-t="tableau"], [data-t="asuivi"], [data-t="me"]) { display: none; }
   /* (les pages hors menu, retirées après coup par coach/8-ui2.js, sont masquées dès l'affichage : le curseur se place sans décalage) */

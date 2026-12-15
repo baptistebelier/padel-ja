@@ -314,7 +314,11 @@ function render(keep) {
     slide('pg-' + (S.dir > 0 ? 'r' : 'l'));
   S.dir = 0;
   lastRacine = racine;
-  if (key !== lastKey) repeint();
+  if (key !== lastKey) {
+    repeint();
+    // nouvel écran : les premières cartes arrivent l'une après l'autre (club/mouvement.js, lot V4)
+    if (window.ramCascade) window.ramCascade(main);
+  }
   lastKey = key;
   lastFoot = fk;
 }
@@ -360,7 +364,7 @@ function toast(msg, undo) {
   [...st.querySelectorAll('.tst.on')].slice(2).forEach(x => banHide(x));
 }
 function sheet(title, body, quiet) {
-  closeSheet();
+  closeSheet(true);
   const d = document.createElement('div');
   d.className = 'back' + (quiet ? '' : ' anim');
   d.id = 'sheet';
@@ -368,17 +372,21 @@ function sheet(title, body, quiet) {
   $('layer').appendChild(d);
   d.firstChild.focus({ preventScroll: true });
 }
-/* le volet latéral (notifications) ressort par la droite en glissant ; les autres feuilles se ferment aussitôt */
-function closeSheet() {
+/* le volet latéral (notifications) ressort par la droite en glissant ; les autres feuilles redescendent (téléphone) ou
+   s'effacent (grand écran) au lieu de disparaître d'un coup (lot V4, 15/12/2026). « sec » : remplacement par une autre
+   feuille, sans animation. La feuille qui part perd son id tout de suite : le reste de l'appli ne la voit plus. */
+function closeSheet(sec) {
   const s = $('sheet');
   if (!s) return;
-  if (
-    s.classList.contains('side') &&
-    matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)').matches
-  ) {
+  const calme = !matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  if (s.classList.contains('side') && !calme && matchMedia('(min-width: 1024px)').matches) {
     s.id = '';
     s.classList.add('out');
     setTimeout(() => s.remove(), 230);
+  } else if (!sec && !calme) {
+    s.id = '';
+    s.classList.add('ferme');
+    setTimeout(() => s.remove(), 240);
   } else s.remove();
 }
 const menuSheet = (title, items) =>

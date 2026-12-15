@@ -48,13 +48,13 @@ body.pointer { cursor: default; }
 
 /* ---------- tableau ---------- */
 .blines { position: absolute; left: 0; top: 0; overflow: visible; }
-.blines path { fill: none; stroke: #ffffff30; stroke-width: 3; transition: stroke .6s; }
+.blines path { fill: none; stroke: #ffffff30; stroke-width: 3; transition: stroke .6s var(--ease-in, cubic-bezier(.22, 1, .36, 1)); }
 .blines path.done { stroke: var(--accent); }
 #bCards { position: absolute; inset: 0; }
-.bc { position: absolute; display: flex; flex-direction: column; background: var(--ink); border: 3px solid #ffffff28; transition: border-color .4s, box-shadow .4s, opacity .4s; }
+.bc { position: absolute; display: flex; flex-direction: column; background: var(--ink); border: 3px solid #ffffff28; transition: border-color .4s var(--ease-in, cubic-bezier(.22, 1, .36, 1)), box-shadow .4s var(--ease-in, cubic-bezier(.22, 1, .36, 1)), opacity .4s var(--ease-in, cubic-bezier(.22, 1, .36, 1)); }
 .bc.isbye { opacity: .3; }
 .bc.st-live { border-color: var(--accent2); box-shadow: 7px 7px 0 var(--accent2); }
-.bc-row { flex: 1; display: flex; align-items: center; gap: .4em; padding: 0 .5em; min-height: 0; transition: background .4s, color .4s; }
+.bc-row { flex: 1; display: flex; align-items: center; gap: .4em; padding: 0 .5em; min-height: 0; transition: background .4s var(--ease-in, cubic-bezier(.22, 1, .36, 1)), color .4s var(--ease-in, cubic-bezier(.22, 1, .36, 1)); }
 .bc-row + .bc-row { border-top: 2px solid #ffffff14; }
 .bc-row .seed { font-family: var(--label); font-size: .6em; font-weight: 800; color: var(--ink); background: var(--accent); padding: 0 .25em; }
 .bc-row .seed:empty { display: none; }
@@ -106,7 +106,7 @@ body.pointer { cursor: default; }
 .scol-h { font-family: var(--display); font-size: 2.5rem; text-transform: uppercase; padding: 4px 18px 0; background: var(--white); color: var(--ink); transform: rotate(-1deg); }
 .sres { font-family: var(--label); font-weight: 600; font-size: 1.1875rem; color: var(--mut); padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; }
 .sres b { color: var(--white); } .sres i { font-style: normal; color: var(--accent); margin-left: 6px; }
-.smatch { background: var(--ink); border: 3px solid #ffffff1c; padding: 12px 16px; font-size: 1.5rem; transition: border-color .4s; }
+.smatch { background: var(--ink); border: 3px solid #ffffff1c; padding: 12px 16px; font-size: 1.5rem; transition: border-color .4s var(--ease-in, cubic-bezier(.22, 1, .36, 1)); }
 .smatch.first { border-color: #ffffff50; }
 .smatch.st-live { border-color: var(--accent2); box-shadow: 7px 7px 0 var(--accent2); }
 .sm-top { display: flex; justify-content: space-between; font-family: var(--label); font-weight: 700; font-size: 1.0625rem; color: var(--mut); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .06em; }
@@ -211,7 +211,7 @@ body.pointer { cursor: default; }
 .dl-side .rs { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .fr { flex: 1; display: grid; grid-auto-flow: column; grid-template-columns: repeat(var(--cols), 1fr); grid-template-rows: repeat(var(--rows), 1fr); gap: 8px 14px; min-height: 0; }
 .fr-m { display: flex; flex-direction: column; justify-content: center; border: 2px solid #ffffff26; background: #ffffff06; min-height: 0; }
-.fr-l { flex: 1; display: flex; align-items: center; gap: 8px; padding: 0 10px; font-family: var(--label); font-weight: 700; text-transform: uppercase; font-size: 1.125rem; min-height: 0; transition: background .5s, color .5s; }
+.fr-l { flex: 1; display: flex; align-items: center; gap: 8px; padding: 0 10px; font-family: var(--label); font-weight: 700; text-transform: uppercase; font-size: 1.125rem; min-height: 0; transition: background .5s var(--ease-in, cubic-bezier(.22, 1, .36, 1)), color .5s var(--ease-in, cubic-bezier(.22, 1, .36, 1)); }
 .fr-l + .fr-l { border-top: 1px solid #ffffff18; }
 .fr-l b { width: 24px; color: var(--mut2); font-weight: 600; font-size: .875rem; }
 .fr-l i { font-style: normal; font-size: .8125rem; background: var(--accent); color: var(--ink); padding: 0 4px; }
