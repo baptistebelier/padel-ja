@@ -869,3 +869,9 @@ html.plus-ouvert #tabs [data-t="plus"] .ic-x { opacity: 1; transform: none; }
   html[data-app="dojo"] #phone #tabs { border-radius: 26px; corner-shape: squircle; }
   html[data-app="dojo"] #phone #tabs #tpill, html[data-app="dojo"] #tpill { border-radius: 18px; corner-shape: squircle; }
 }
+/* /Dojo au téléphone, panneau « Plus » (15/12, comme /Pista) : la barre du bas reste visible et utilisable par-dessus le
+   voile ; le panneau défile jusqu'au-dessus de la barre, rien n'est caché dessous */
+@media (max-width: 767px) {
+  html.plus-ouvert[data-app="dojo"] #phone #tabs { z-index: 12 !important; }
+  html.plus-ouvert[data-app="dojo"] #layer .back:not(.ferme) .body.telplus { padding-bottom: calc(22px + 80px + env(safe-area-inset-bottom, 0px)); }
+}

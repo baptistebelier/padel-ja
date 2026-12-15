@@ -40,6 +40,14 @@ if (UI2) {
   };
   const telTab = A.tab;
   A.tab = (d, el) => {
+    // panneau « Plus » ouvert, la barre restant visible : « Plus » le referme, un autre onglet le ferme et s'ouvre
+    if (window.plusOuvert) {
+      // fermé ici sans renvoyer le curseur sur l'ancienne page : il file droit vers l'onglet touché
+      window.plusOuvert = false;
+      document.documentElement.classList.remove('plus-ouvert');
+      closeSheet();
+      if (d && d.t === 'plus') return pillTo(pillCible());
+    }
     if (d && d.t === 'plus') return A.telPlus();
     return telTab(d, el);
   };

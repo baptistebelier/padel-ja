@@ -151,7 +151,7 @@
        plus de rebonds), etire / etireMax (étirement par px/s), tasse / tasseMax (tassement au freinage), mur (px de marge
        au bout de la barre), pop (ms), vibre (ms, 0 = jamais). « Réduire les animations » : la pastille saute à sa place. */
     // 15/12 : plus calme, presque sans rebond (le curseur paraissait « surexcité » et tremblait) ; mêmes valeurs dans /Dojo
-    const RESSORT = { raideur: 300, amorti: 31, etire: 5e-5, etireMax: 0.06, tasse: 2e-6, tasseMax: 0.04, mur: 3, pop: 320, vibre: 6 };
+    const RESSORT = { raideur: 190, amorti: 26, etire: 5e-5, etireMax: 0.06, tasse: 2e-6, tasseMax: 0.04, mur: 3, pop: 320, vibre: 6 };
     const trajet = (x0, x1, w, v0, lo, hi) => {
       const R = RESSORT, d = x1 - x0 || 0.001, dt = 1 / 240, pts = [];
       let x = 0, v = v0 / d, t = 0, n = 0, arr = 0;

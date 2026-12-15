@@ -110,8 +110,8 @@ const sideNav = () => matchMedia('(min-width:1024px)').matches;
    tasse / tasseMax (tassement au freinage), mur (px de marge au bout de la barre), pop (ms), vibre (ms, 0 = jamais). */
 // 15/12 : plus calme (Baptiste trouvait le curseur « surexcité », qui tremblait) : presque sans rebond, peu d'étirement
 const RESSORT = {
-  raideur: 300,
-  amorti: 31,
+  raideur: 190,
+  amorti: 26,
   etire: 5e-5,
   etireMax: 0.06,
   tasse: 2e-6,
@@ -213,6 +213,18 @@ function pillSet(l, w, anim, b) {
     ressort = anim && !tabCalme() && !sideNav() && !!p.animate;
   // le ressort est joué par p.animate ; la transition CSS ne sert plus qu'au menu latéral (ordinateur)
   p.style.transition = anim && !tabCalme() && sideNav() ? '' : 'none';
+  // même cible que le trajet en cours : on le laisse finir (le relancer faisait trembler le curseur)
+  if (
+    ressort &&
+    pillPos &&
+    Math.abs(pillPos.l - l) < 1 &&
+    Math.abs(pillPos.w - w) < 1 &&
+    pillTrajet &&
+    pillTrajet.anim.playState === 'running' &&
+    pillTrajet.anim.effect &&
+    pillTrajet.anim.effect.target === p
+  )
+    return;
   const de = ressort && p.style.opacity === '1' ? pillVue(p) : null;
   if (!ressort && p.getAnimations) p.getAnimations().forEach(a => a.cancel());
   p.style.opacity = '1';
@@ -317,9 +329,14 @@ $('tabs').addEventListener('pointerdown', e => {
     id: e.pointerId,
     el: null
   };
-  // doigt posé n'importe où sur la barre : le curseur vient dessous (un simple toucher ouvre ensuite l'onglet, comme avant)
-  const p = $('tpill');
-  if (p && getComputedStyle(p).display !== 'none') tabSuit(tabSw, e.clientX, true);
+  // doigt posé sur la barre : le curseur part droit vers le centre de l'onglet touché (pas vers le point exact du doigt,
+  // qui le faisait viser à côté puis revenir) ; un simple toucher ouvre ensuite l'onglet, comme avant
+  const p = $('tpill'),
+    b = nearestTab(e.clientX - tabSw.left);
+  if (p && b && getComputedStyle(p).display !== 'none') {
+    tabSw.el = b;
+    pillSet(b.offsetLeft, b.offsetWidth, true);
+  }
 });
 $('tabs').addEventListener('pointermove', e => {
   const s = tabSw;
