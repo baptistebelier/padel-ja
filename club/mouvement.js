@@ -344,6 +344,9 @@
     if (!t || Date.now() - t.t > 800 || calme.matches || !el || !el.animate) return false;
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height || !t.r.width) return false;
+    // un panneau collé au bas de l'écran monte depuis le bord (son entrée habituelle) : seule une fenêtre posée au
+    // milieu part du bouton touché
+    if (r.bottom >= innerHeight - 4) return false;
     const sx = Math.min(1, Math.max(0.15, t.r.width / r.width)),
       sy = Math.min(1, Math.max(0.08, t.r.height / r.height)),
       dx = t.r.left + t.r.width / 2 - (r.left + r.width / 2),
