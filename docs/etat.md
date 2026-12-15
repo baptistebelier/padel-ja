@@ -2,7 +2,7 @@
 
 À lire au début de chaque session (Claude ou Codex), puis à tenir à jour à la fin : ce qui est fait, ce qui reste,
 les décisions prises. Court et factuel ; le détail est dans le code et l'historique git.
-Dernière mise à jour : 13/12/2026.
+Dernière mise à jour : 15/12/2026.
 
 ## Comment on travaille
 - Applis : /Pista (juges-arbitres, `public/`), /Buvette (club, `club/index.html`), /Dojo (enseignants, `club/coach.html`).
@@ -19,6 +19,24 @@ Dernière mise à jour : 13/12/2026.
 - Économie de jetons (décision du 27/11) : sessions courtes (une par sujet) ; Codex fait le travail mécanique
   (chercher, modifier, tester) sur une consigne précise de Claude, Claude relit, vérifie et met en ligne ;
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
+
+## Fait le 15/12 — lots V2, V3 et V4 de l'audit (couleurs, texte, mouvement)
+- **V2 couleurs (en ligne)** : /Dojo la nuit, barre et boîte principale violet très sombre `#221A33` (le citron reste
+  sur l'actif et les actions) ; /Buvette, le citron posé en dur devient l'accent clair du club (`--c-lime` =
+  `--c-hero-sh`). Restent pour V5 : rayures du motif et zone danger.
+- **V3 texte** : tailles en rem partout (`tools/polices-rem.cjs`, 1 477 conversions, rendu identique) ; marges des
+  boutons calculées sur la hauteur des lettres (`1lh`/`1cap`, `composants.css` 20) ; cibles de 44 px au téléphone.
+  Restent sous 44 px : boutons de tableau et de score de /Pista, icônes de l'agenda.
+- **V4 mouvement** : jetons `--ease-in` / `--ease-out` / `--ease-ressort` / `--dur-1..3` (`ds.css`), posés sur les
+  85 transitions sans courbe (`tools/courbes.cjs`) ; interrupteurs en ressort ; feuilles qui redescendent à la
+  fermeture (`closeSheet`, sauf remplacement). `club/mouvement.js` (3 applis) : chiffres qui roulent, indicateur qui
+  glisse sur `.seg` / `.r-tabs` / `.plan-modes` / `[role=tablist]` (pas les intercalaires ni la barre du bas), cascade
+  des cartes au changement d'écran (`ramCascade`), suppression qui garde sa place puis se referme (`ramRetire`) et
+  retour à l'annulation (`ramRevient`) — branché sur publication, idée, carte du tableau /Dojo. /Pista : colonne du
+  tournoi repliée par un seul bouton fixe (`aria-expanded`), bande de pictos ; fondu entre pages sur grand écran
+  seulement (au téléphone la barre d'adresse le cassait) ; « réduire les animations » partout.
+  Pas fait : tri de liste animé, voisines qui s'écartent au glisser-déposer du tableau (mineurs).
+- Suite : V5 (états : vides, chargement, erreurs, rayures et zone danger), V6, puis serveur S1–S3.
 
 ## Fait le 15/12 — lot V1 de l'audit des 30 règles : formes et profondeur (3 applis)
 Décisions de Baptiste (14/12) : ombre dure néo-brutaliste (contour du même jeton) seulement pour les boîtes et boutons
