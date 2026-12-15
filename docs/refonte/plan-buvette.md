@@ -15,55 +15,67 @@ espace « Gérer le club » à part entière.
 
 ---
 
+**Les 4 priorités des adhérents** (Baptiste, 15/12) : accéder très vite à **leur espace élève** (cours, suivi),
+consulter **l'agenda du club et leurs événements**, suivre **le mur** du club, et **la messagerie**. Le menu est
+construit autour d'elles.
+
 ## 1. Au téléphone
 
 ### Barre du bas (5 onglets)
 
 ```
-  Accueil   Agenda   Jouer   Club   Messages
+  Accueil   Agenda   Mes cours   Messages   Club
 ```
 
-En-tête : **+ Publier** (sur toutes les pages, pas seulement l'Accueil), cloche, avatar (Moi).
+En-tête : **+ Publier** (sur toutes les pages), cloche, avatar (Moi).
 
-### Accueil (le fil)
+### Accueil (le mur)
 
-- En haut : **« Pour moi »**, une rangée de cartes qui défilent : match en direct, ma convocation (Dispo / Pas dispo),
-  mes prochains cours, mon repas réservé, ma prochaine partie.
-- Puis le fil : annonces, événements, résultats, parties proposées, photos, sondages. Filtres : Tout / Annonces /
-  Résultats / Parties. Repère « Tu es à jour ».
+- En haut : **« Pour moi »**, une rangée de cartes qui défilent : mon prochain cours (Présent / Absent en un geste),
+  ma convocation (Dispo / Pas dispo), un match en direct, mon repas réservé, ma prochaine partie.
+- Puis le fil du club : annonces, événements, résultats, parties proposées, photos, sondages. Filtres : Tout /
+  Annonces / Résultats / Parties. Repère « Tu es à jour ».
 - Sur chaque publication : J'aime, Commenter, et « … » (modifier, supprimer, épingler, signaler, bloquer).
 
 ### Agenda
 
-« Mon agenda » (mes cours, mes parties, mes tournois, mes rencontres, mes repas) et « Agenda du club ». Vues Liste /
-Semaine / Jour. Annoncer sa présence à un cours (soi ou son enfant) en un geste. Ajouter à son agenda (.ics).
+- **« Mes événements »** par défaut : tout ce où je suis inscrit ou attendu (cours, parties, tournois, rencontres,
+  stages, repas), dans l'ordre.
+- **« Agenda du club »** : tout ce qui se passe au club, avec « M'inscrire » / « Ça m'intéresse » sur place.
+- Vues Liste / Semaine / Jour. Ajouter à son agenda (.ics).
 
-### Jouer
+### Mes cours (l'espace élève, à un geste)
 
-| Intercalaire | Contenu |
+| Bloc | Contenu |
 |---|---|
-| **Parties** | Proposer une partie, Je viens / liste d'attente, filtres (sport, mon niveau). Les **cours ouverts** (collectifs, parties dirigées, stages créés dans /Dojo) apparaissent ici avec « S'inscrire ». |
-| **Tournois** | **Seule entrée des tournois** : à venir (s'inscrire seul, en paire, ou son enfant), mes inscriptions, en direct, résultats ; tournois internes (mon prochain match, saisir / confirmer un score). Classement des clubs et ligue des animations en bas. |
-| **Équipes** | Mon équipe, ses rencontres, répondre à ma convocation, suivre une rencontre en direct et sa discussion. Affichage seulement : tout se gère dans /Pista. |
+| **Mes prochains cours** | Date, heure, enseignant, lieu ; Présent / Absent en un geste (soi ou son enfant). |
+| **Où j'en suis** | Le même résumé que dans la fiche /Dojo : séances faites ce mois-ci, réservées, restantes sur ce qui est payé, reste à payer. |
+| **Mon suivi** | Messages et bilans de l'enseignant, vidéos (envoyer une vidéo à analyser), objectifs et compétences, cycle en cours, rétroplanning à valider. |
+| **Réserver** | Réserver un cours avec mon enseignant, s'inscrire à un stage ou un collectif. |
+| **Les enseignants du club** | Fiches, tarifs, contact. |
 
-### Club
-
-Une page vitrine du club, en sections claires (et non une grille de 16 tuiles) :
-- **Le club** : infos, horaires, tarifs, contact, partenaires, payer ma cotisation.
-- **École** : enseignants (fiche, tarifs, **Réserver un cours**), stages et collectifs. Côté élève seulement.
-- **Bar** : carte du jour, réserver un repas (aussi pour un enfant), mes points et bons.
-- **Vie du club** : actus, commissions, boîte à idées, formulaires, annuaire des adhérents.
-- **Gérer le club** (bureau seulement, en tête de page) : voir plus bas.
+Un adhérent qui ne prend pas de cours voit seulement « Réserver » et les enseignants. Un parent passe d'un enfant à
+l'autre en haut de la page. Tout est en lecture ou en réservation : la gestion reste dans /Dojo.
 
 ### Messages
 
-Club / École / Équipes. Conversation, photos, réponses, réactions, « lu par », sourdine. Le suivi privé avec son
-enseignant (messages, bilans, vidéos) est dans **École**.
+Club / Cours / Équipes. Conversation, photos, réponses, réactions, « lu par », sourdine. La conversation privée avec
+son enseignant est dans « Cours » (et accessible depuis Mes cours).
+
+### Club (tout ce qui se passe au club)
+
+Une page en sections claires (et non une grille de 16 tuiles) :
+- **Jouer** : proposer une partie, Je viens / liste d'attente ; **Tournois** (seule entrée : à venir, s'inscrire seul,
+  en paire ou son enfant, en direct, résultats, tournois internes) ; **Équipes** (mon équipe, ses rencontres,
+  répondre à ma convocation ; la gestion est dans /Pista).
+- **Le club** : infos, horaires, tarifs, contact, partenaires, payer ma cotisation.
+- **Bar** : carte du jour, réserver un repas, mes points et bons.
+- **Vie du club** : actus, commissions, boîte à idées, formulaires, annuaire des adhérents.
+- **Gérer le club** (bureau seulement, en tête de page).
 
 ### Moi (avatar)
 
 En tête : photo, adhésion de la saison (validée / en attente, payer), points, trophées. Puis :
-**Mon suivi** (bilans, objectifs, cycles, rétroplanning à valider, mes cours réservés, mes achats et reste à payer),
 **Mon jeu** (seul endroit du palmarès et des résultats, fiche /Pista), **Ma famille** (enfants, espace parent),
 **Mes infos**, **Favoris**, **Réglages** (notifications, affichage), **Changer de club**, **Se déconnecter**.
 
@@ -87,9 +99,9 @@ Un espace à part avec ses propres rubriques, au lieu d'une longue page cachée 
 ┌ Menu ─────────┬ Fil (largeur d'un téléphone, centré) ──┬ Pour moi ──────────┐
 │ Accueil       │                                         │ En direct          │
 │ Agenda        │   publications                          │ Ma convocation     │
-│ Jouer         │                                         │ Mes cours          │
-│ Club          │                                         │ Mon repas          │
-│ Messages      │                                         │────────────────────│
+│ Mes cours     │                                         │ Mon prochain cours │
+│ Messages      │                                         │ Mon repas          │
+│ Club          │                                         │────────────────────│
 │ + Publier     │                                         │ Agenda de la semaine│
 │ Moi           │                                         │                    │
 │ Gérer le club │                                         │                    │
