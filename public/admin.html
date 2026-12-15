@@ -14,7 +14,7 @@
 <script src="/club/liste.js" defer></script>
 <script src="/js/rail.js" defer></script>
 <script src="/js/pictos.js" defer></script>
-<script src="/club/empilement.js" defer></script><script src="/club/mouvement.js" defer></script>
+<script src="/club/empilement.js" defer></script><script src="/club/mouvement.js" defer></script><script src="/js/annuler.js" defer></script>
 </head>
 <body class="acct" data-page="admin">
 <main class="page">
@@ -63,6 +63,8 @@
   </div>
 </main>
 <script>
+  /* « Annuler » 5 s à la place des « Êtes-vous sûr ? » (lot V4, 15/12/2026) : vrai au bout de 5 s, faux si on annule */
+  const attendre = msg => new Promise(res => (window.ramAnnuler ? ramAnnuler.plusTard(msg, () => res(true), { montrer: () => res(false) }) : res(true)));
 (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const $ = s => document.querySelector(s);
@@ -81,7 +83,7 @@
     if (f) f.onsubmit = async e => {
       e.preventDefault();
       const ids = [...f.querySelectorAll('input[name=rc]:checked')].map(x => x.value);
-      if (!ids.length || !confirm(`Fusionner ${ids.length} groupe${ids.length > 1 ? 's' : ''} de fiches ? Une sauvegarde complète est faite d’abord.`)) return;
+      if (!ids.length || !(await attendre(`Fusion de ${ids.length} groupe${ids.length > 1 ? 's' : ''} de fiches dans 5 s (sauvegarde d’abord)`))) return;
       $('#rcmsg').textContent = 'Sauvegarde puis fusion…';
       const r = await api('/api/admin/reconciliation', { method: 'POST', body: JSON.stringify({ ids }) }).catch(() => null);
       $('#rcmsg').textContent = r && !r.error ? `${r.fait} fusion${r.fait > 1 ? 's' : ''} faite${r.fait > 1 ? 's' : ''}. Sauvegarde : ${r.sauvegarde || '—'}.${(r.journal || []).filter(x => /impossible/.test(x)).map(x => ' ' + x).join('')}` : (r && r.error) || 'Fusion impossible';
@@ -101,7 +103,7 @@
       ${d.backups.length ? `<div class="bk-list">${d.backups.map(b => `<a class="bk" href="/api/admin/backups/${encodeURIComponent(b.name)}" download><span>${new Date(b.at).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span><small>${Math.max(1, Math.round(b.size / 1024))} Ko</small><em>Télécharger</em></a>`).join('')}</div>` : ''}`;
   }
   $('#bkNow').onclick = async () => {
-    const b = $('#bkNow'); b.disabled = true; b.textContent = 'Sauvegarde…';
+    const b = $('#bkNow'); b.style.minWidth = b.offsetWidth + 'px'; b.disabled = true; b.textContent = 'Sauvegarde…';   // même largeur : rien ne bouge (règle 19)
     const d = await api('/api/admin/backups', { method: 'POST' }).catch(e => ({ error: e.message }));
     b.disabled = false; b.textContent = 'Sauvegarder maintenant';
     if (d.error) alert('Sauvegarde impossible : ' + d.error);
@@ -158,8 +160,8 @@
     if (t === e.currentTarget || t.closest('[data-close]')) { openId = null; return e.currentTarget.close(); }
     const add = t.closest('[data-add]'), stop = t.closest('[data-stop]'), essai = t.closest('[data-essai]'), sans = t.closest('[data-sans]');
     if (add) { const cur = users.find(x => x.id === add.dataset.add).billing, base = new Date(Math.max(Date.now(), (cur && cur.until) || 0)); base.setMonth(base.getMonth() + +add.dataset.m); setUntil(add.dataset.add, ymd(base)); }
-    if (stop && confirm('Retirer l\'accès payé de ce compte ?')) setUntil(stop.dataset.stop, '');
-    if (essai || (sans && confirm('Retirer l\'essai de ce compte ?'))) { const r = await api('/api/admin/users/' + (essai || sans).dataset[essai ? 'essai' : 'sans'] + '/access', { method: 'POST', body: JSON.stringify(essai ? { essai: true } : { sans: true }) }); if (r.error) alert(r.error); load(); }
+    if (stop && (await attendre('Accès payé retiré dans 5 s'))) setUntil(stop.dataset.stop, '');
+    if (essai || (sans && (await attendre('Essai retiré dans 5 s')))) { const r = await api('/api/admin/users/' + (essai || sans).dataset[essai ? 'essai' : 'sans'] + '/access', { method: 'POST', body: JSON.stringify(essai ? { essai: true } : { sans: true }) }); if (r.error) alert(r.error); load(); }
   });
   $('#ufiche').addEventListener('change', async e => {
     const t = e.target;
@@ -181,7 +183,9 @@
     $('#pres').innerHTML = (d.players || []).map(p => `<div class="pr2 prdel"><span><b>${esc(p.last)}</b> ${esc(p.first)} <span>${p.licence ? 'Lic. ' + esc(p.licence) + ' · ' : ''}${p.tournaments} tournoi(s)</span></span>
       <button class="btn sm danger" data-del="${p.id}" data-n="${esc(p.last + ' ' + p.first)}">Supprimer</button></div>`).join('') || `<p class="muted small">${esc(d.error || 'Aucun joueur trouvé.')}</p>`;
     document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
-      if (!confirm('Supprimer définitivement ' + b.dataset.n + ' et tout son historique de la base partagée ?')) return;
+      const ligne = b.closest('.pr2') || b;
+      ligne.hidden = true;
+      if (!(await attendre(b.dataset.n + ' supprimé (avec son historique)'))) return void (ligne.hidden = false);
       const r = await api('/api/admin/players/' + b.dataset.del, { method: 'DELETE' });
       if (r.error) alert(r.error); search();
     });
@@ -212,7 +216,7 @@
     e.preventDefault();
     const f = e.target, A = CL.find(c => c.id === f.from.value), B = CL.find(c => c.id === f.to.value);
     if (!A || !B || A === B) { $('#cmsg').textContent = 'Choisissez deux clubs différents.'; return; }
-    if (!confirm(`Fusionner « ${A.name} » dans « ${B.name} » ?\n\nTout ce qui est rattaché à « ${A.name} » passe à « ${B.name} », et « ${A.name} » disparaît du référentiel. Cette opération ne se défait pas (une sauvegarde est faite juste avant).`)) return;
+    if (!(await attendre(`« ${A.name} » fusionné dans « ${B.name} » dans 5 s (sauvegarde d’abord ; ne se défait plus ensuite)`))) return;
     $('#cmsg').textContent = 'Sauvegarde puis fusion…';
     await api('/api/admin/backups', { method: 'POST' }).catch(() => {});
     const r = await api('/api/admin/clubs/merge', { method: 'POST', body: JSON.stringify({ from: A.id, to: B.id }) }).catch(x => ({ error: x.message }));

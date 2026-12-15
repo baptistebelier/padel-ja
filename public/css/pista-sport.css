@@ -938,3 +938,11 @@ html[data-da="sport"] .hero-t .hero-stats .hs-ic { color: var(--c-on-menu); }
   html[data-da="sport"] .side .r-sub__it { white-space: nowrap; }
   html[data-da="sport"] .ps-unfold { display: none !important; }
 }
+
+/* ---------- Lot V4 (15/12/2026) : progression continue des 9 étapes (règle 8) ----------
+   Sous les 9 segments, un trait continu glisse jusqu'à l'étape ouverte (--prog posé par editor.js). */
+html[data-da="sport"] .ps-prog { position: relative; padding-bottom: 6px; }
+html[data-da="sport"] .ps-prog::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: var(--prog, 0%); border-radius: var(--rad-pill); background: var(--c-accent); transition: width var(--dur-3) var(--ease-ressort); }
+html[data-da="sport"] .ps-prog > i { transition: background-color var(--dur-2) var(--ease-in); }
+/* largeur fixe des états qui changent de texte (« Sauvegarde… », « Connecté ») : rien ne bouge à côté (règle 19) */
+html[data-da="sport"] .conn { font-variant-numeric: tabular-nums; }

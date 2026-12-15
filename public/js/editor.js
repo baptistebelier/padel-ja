@@ -7,6 +7,15 @@
   const TABS = ['tournoi', 'inscriptions', 'convocations', 'tirage', 'tableaux', 'programmation', 'direct', 'stats', 'diffusion'];
   let S = null, R = {}, tab = 'tournoi', modal = null, templates = null, dragging = false;
   const send = (t, p) => A.send(t, p).catch(() => {});
+  /* Plus de fenêtre « Êtes-vous sûr ? » (lot V4, 15/12/2026, comme /Buvette et /Dojo) : l'action est faite tout de suite,
+     puis un bandeau « Annuler » de 5 s (public/js/annuler.js) défait exactement celle-ci ; si une autre action est passée
+     entre-temps, le serveur refuse et le dit (bouton « Annuler la dernière action » toujours là). */
+  const defaire = rev => A.undo(rev).then(r => (r && r.ok ? true : r ? r.json().then(x => { throw new Error(x.error || 'Impossible d’annuler'); }) : false));
+  const annulable = (msg, t, p) => A.send(t, p).then(d => {
+    // actions rapides (score, forfait…) : pas de numéro d'état en retour, on défait la dernière action
+    if (d && !d.queued && window.ramAnnuler) ramAnnuler.apres(msg, () => defaire(d.rev)); else A.toast(msg, 'ok');
+    return d;
+  }).catch(() => {});
 
   /* ---------------- toasts ---------------- */
   A.toast = (msg, kind) => {
@@ -302,6 +311,8 @@
     if (pv) { pv.disabled = k <= 0; pv.innerHTML = fl('M15 6l-6 6 6 6') + '<span>' + esc(k > 0 ? nomDe(k - 1) : 'Début') + '</span>'; pv.setAttribute('aria-label', k > 0 ? 'Étape précédente : ' + nomDe(k - 1) : 'Première étape'); }
     if (nx) { nx.disabled = k >= TABS.length - 1; nx.innerHTML = '<span>' + esc(k < TABS.length - 1 ? nomDe(k + 1) : 'Fin') + '</span>' + fl('M9 6l6 6-6 6'); nx.setAttribute('aria-label', k < TABS.length - 1 ? 'Étape suivante : ' + nomDe(k + 1) : 'Dernière étape'); }
     $$('#psProg [data-prog]').forEach(x => x.classList.toggle('cur', x.dataset.prog === t));
+    // trait continu sous les 9 étapes : il glisse jusqu'à l'étape ouverte (lot V4, règle 8)
+    { const pr = $('#psProg'); if (pr) pr.style.setProperty('--prog', ((TABS.indexOf(t) + 1) / TABS.length * 100).toFixed(2) + '%'); }
   }
   /* téléphone : état de chaque étape (coche, sous-titre, point « en direct ») dans le panneau des sections et la barre de progression */
   function psSecEtat(etapes, nM, nD) {
@@ -447,20 +458,22 @@
   /* ---------- clôture, réouverture, remises à zéro ---------- */
   const closeT = async () => {
     const left = S.matches.filter(m => !R[m.id].staticBye && R[m.id].state !== 'done').length;
-    const msg = (left ? `Attention : ${left} match(s) ne sont pas terminés : les paires concernées seront classées à la place la moins favorable.\n\n` : '') +
-      'Clôturer le tournoi ?\n\nLes joueurs et leurs résultats seront enregistrés dans la base de joueurs (fiches, historiques, saisie semi-automatique). Le tournoi passera en lecture seule ; vous pourrez le rouvrir.';
-    if (!confirm(msg)) return;
     const d = await A.api('/api/tournaments/' + A.tid + '/close', { method: 'POST' });
     if (d.error) return A.toast(d.error, 'err');
-    A.toast(d.guest ? 'Tournoi clôturé (mode démo : aucun joueur enregistré)' : `Tournoi clôturé : ${d.saved} joueur(s) enregistré(s) dans la base`, 'ok');
+    const msg = (d.guest ? 'Tournoi clôturé (démo : aucun joueur enregistré)' : `Tournoi clôturé : ${d.saved} joueur(s) enregistré(s)`) +
+      (left ? ` · ${left} match(s) non terminé(s) classé(s) en dernier` : '');
+    const rouvre = () => A.api('/api/tournaments/' + A.tid + '/reopen', { method: 'POST' }).then(x => !x.error);
+    if (window.ramAnnuler) ramAnnuler.apres(msg, rouvre); else A.toast(msg, 'ok');
   };
-  const reopenT = () => confirm('Rouvrir le tournoi pour le modifier ? Les résultats seront réenregistrés à la prochaine clôture.') &&
-    A.api('/api/tournaments/' + A.tid + '/reopen', { method: 'POST' }).then(() => A.toast('Tournoi rouvert', 'ok'));
+  const reopenT = () => A.api('/api/tournaments/' + A.tid + '/reopen', { method: 'POST' }).then(d => {
+    if (d.error) return A.toast(d.error, 'err');
+    const referme = () => A.api('/api/tournaments/' + A.tid + '/close', { method: 'POST' }).then(x => !x.error);
+    if (window.ramAnnuler) ramAnnuler.apres('Tournoi rouvert', referme); else A.toast('Tournoi rouvert', 'ok');
+  });
   $('#reopen2').onclick = reopenT;
-  $('#rzScores').onclick = () => confirm('Effacer tous les scores ? Le tirage et la programmation sont conservés.') && send('tournament/reset', { level: 'scores' });
-  $('#rzDraw').onclick = () => confirm('Recommencer le tirage au sort ? Tous les matchs et scores seront supprimés ; les inscriptions sont conservées.') && send('tournament/reset', { level: 'draw' });
-  $('#rzAll').onclick = () => confirm('TOUT remettre à zéro ? Les paires inscrites, le tirage et les scores seront supprimés. Seule la configuration est conservée.') &&
-    confirm('Confirmez-vous la suppression de toutes les inscriptions ?') && send('tournament/reset', { level: 'all' });
+  $('#rzScores').onclick = () => annulable('Scores effacés (tirage et programmation conservés)', 'tournament/reset', { level: 'scores' });
+  $('#rzDraw').onclick = () => annulable('Tirage effacé (inscriptions conservées)', 'tournament/reset', { level: 'draw' });
+  $('#rzAll').onclick = () => annulable('Tout est remis à zéro (configuration conservée)', 'tournament/reset', { level: 'all' });
   function renderManage() {
     const t = S.tournament, closed = !!t.closed;
     const left = S.draw && S.draw.built ? S.matches.filter(m => !R[m.id].staticBye && R[m.id].state !== 'done').length : null;
@@ -514,7 +527,7 @@
     if (d.error) return A.toast(d.error, 'err');
     profile = d.profile; renderProfileInfo(); A.toast('Réglages mémorisés pour vos prochains tournois', 'ok');
   });
-  $('#profApply').onclick = () => profile && confirm('Remplacer le club, les terrains, le logo, les couleurs et les partenaires de ce tournoi par vos réglages mémorisés ?') && send('profile/apply', { profile });
+  $('#profApply').onclick = () => profile && annulable('Réglages mémorisés appliqués (club, terrains, logo, couleurs, partenaires)', 'profile/apply', { profile });
 
   function loadTemplates() { return A.api('/api/templates').then(d => { templates = d; if (tab === 'tournoi') renderTemplates(); }); }
   loadTemplates();
@@ -543,7 +556,12 @@
         if (S.draw) return A.toast('Annulez d\'abord le tirage', 'err');
         send('template/apply', { template: t }).then(() => A.toast('Modèle appliqué : ' + t.name, 'ok'));
       };
-      const d = $('[data-del]', el); if (d) d.onclick = () => confirm('Supprimer ce modèle ?') && A.api('/api/templates?id=' + t.id, { method: 'DELETE' }).then(x => { templates = x; renderTemplates(); });
+      const d = $('[data-del]', el); if (d) d.onclick = () => {
+        const efface = () => A.api('/api/templates?id=' + t.id, { method: 'DELETE', keepalive: true }).then(x => { templates = x; renderTemplates(); });
+        if (!window.ramAnnuler) return efface();
+        // supprimé au bout de 5 s seulement : d'ici là, « Annuler » le fait revenir
+        ramAnnuler.plusTard('Modèle supprimé', efface, { cacher: () => { el.hidden = true; }, montrer: () => { el.hidden = false; } });
+      };
     });
   }
   function describeTpl(t) {
@@ -643,7 +661,7 @@
       };
       const rmLogo = $('[data-clogorm]', row);
       if (rmLogo) rmLogo.onclick = () => send('court/update', { id: row.dataset.id, fields: { logo: '' } });
-      $('[data-rm]', row).onclick = () => confirm('Supprimer ce terrain ?') && send('court/remove', { id: row.dataset.id });
+      $('[data-rm]', row).onclick = () => annulable('Terrain supprimé', 'court/remove', { id: row.dataset.id });
     });
   }
 
@@ -804,7 +822,7 @@
         ['Fiche du second joueur', PSI.edit, () => openPlayer(A.pairs[id].p2)],
         b.dataset.kind === 'wd' ? ['Réintégrer', PSI.undo, () => send('pair/withdraw', { id, value: false })]
           : ['Déclarer forfait', PSI.flag, () => { if (S.draw && S.draw.entrants.includes(id)) openReplaceModal(id); else send('pair/withdraw', { id, value: true }); }],
-        ['Retirer', PSI.del, () => { if (confirm('Supprimer définitivement cette paire ?')) send('pair/remove', { id }); }, true]
+        ['Retirer', PSI.del, () => annulable('Paire retirée', 'pair/remove', { id }), true]
       ]));
     });
     $$('#tab-inscriptions .etat-vide [data-aller]').forEach(b => b.onclick = () => { const champ = $('#tab-inscriptions .pairform input'); if (champ) { champ.scrollIntoView({ block: 'center' }); champ.focus(); } });
@@ -833,12 +851,11 @@
   }
   $('#btnFictifs').onclick = () => {
     const n = E.fictifsMissing(S); if (S.draw || n === 0) return;
-    if (confirm(`Ajouter ${n} ${plur(n, 'paire fictive', 'paires fictives')} pour remplir le tableau (${+S.tournament.maxPairs || 16} paires) ?\n\nLes paires déjà inscrites et les réglages ne changent pas. Les paires fictives n’entrent ni dans la base de joueurs, ni dans les classements ; la clôture reste impossible tant qu’il en reste.`))
-      A.send('pairs/fictifs', {}).then(() => A.toast(`${n} ${plur(n, 'paire fictive ajoutée', 'paires fictives ajoutées')}`, 'ok')).catch(() => {});
+    annulable(`${n} ${plur(n, 'paire fictive ajoutée', 'paires fictives ajoutées')} (hors base de joueurs et classements)`, 'pairs/fictifs', {});
   };
   $('#btnFictifsOut').onclick = () => {
     const nf = S.pairs.filter(E.isFictif).length; if (!nf) return;
-    if (confirm(`Retirer ${nf} ${plur(nf, 'paire fictive', 'paires fictives')} ? Les vraies paires ne sont pas touchées.`)) A.send('pairs/fictifs/remove', {}).then(() => A.toast('Joueurs fictifs retirés', 'ok')).catch(() => {});
+    annulable(`${nf} ${plur(nf, 'paire fictive retirée', 'paires fictives retirées')}`, 'pairs/fictifs/remove', {});
   };
 
   function openPairModal(id) {
@@ -1087,7 +1104,7 @@
     $('#cvCoord').onclick = e => menuCoord(e.currentTarget);
     $('#cvPdf').onclick = () => window.open(A.page + '/print?doc=convocations', 'padelja-print', 'popup,width=1100,height=800');
     if ($('#cvTir')) $('#cvTir').onclick = () => setTab('tirage');
-    if ($('#cvX')) $('#cvX').onclick = () => confirm('Annuler les convocations ? Les horaires seront tirés à nouveau : il faudra reconvoquer tout le monde.') && send('convoc/reset', {});
+    if ($('#cvX')) $('#cvX').onclick = () => annulable('Convocations annulées : il faudra reconvoquer', 'convoc/reset', {});
   }
 
   /* =====================================================================
@@ -1154,7 +1171,7 @@
       $$('[data-ss]', el).forEach(b => b.onclick = () => { psDrawSel = b.dataset.ss; renderTirage(); });
       $('#goTab').onclick = () => setTab('tableaux');
       $('#tvDraw').onclick = () => send('display/set', { tv: 'draw', rotate: false });
-      $('#drawReset').onclick = () => confirm('Annuler le tirage et tous les matchs ?') && send('draw/reset');
+      $('#drawReset').onclick = () => annulable('Tirage et matchs effacés', 'draw/reset');
       return;
     }
     const { session, pot } = cur;
@@ -1170,9 +1187,9 @@
         </div>
         <div class="card"><span class="eyebrow">Tirage au sort</span><h3>Progression</h3><ul class="pots" id="potList"></ul><div id="drawPrev" style="margin-top:16px"></div></div></div>`;
       $('#flipRand').onclick = () => { const c = E.currentPot(S.draw); if (!c) return; const l = c.pot.cards.filter(x => x.pos == null); tirer(l[Math.floor(Math.random() * l.length)].n); };
-      $('#drawAuto').onclick = () => confirm('Laisser l\'ordinateur tirer toutes les cartes restantes ?') && send('draw/auto');
+      $('#drawAuto').onclick = () => annulable('Cartes restantes tirées par l’ordinateur', 'draw/auto');
       $('#tvDraw').onclick = () => send('display/set', { tv: 'draw', rotate: false });
-      $('#drawReset').onclick = () => confirm('Annuler le tirage ?') && send('draw/reset');
+      $('#drawReset').onclick = () => annulable('Tirage effacé', 'draw/reset');
     }
     $('#potSess').textContent = `${session.label} · ${D.sessions.length > 1 ? 'étape ' + (D.sessions.indexOf(session) + 1) + '/' + D.sessions.length : ''}`;
     $('#potLabel').innerHTML = `<span class="band lime">${esc(pot.label)}</span>`;
@@ -1377,7 +1394,7 @@
       $$('[data-ugm]', box).forEach(b => b.onclick = () => send('match/ungame', { id, team: b.dataset.ugm }));
       $$('[data-win]', box).forEach(b => b.onclick = () => {
         const done = R[id].state === 'done';
-        if (done && !confirm('Le match a déjà un vainqueur. Le remplacer par ' + A.sideName(m, b.dataset.win) + ' ?')) return;
+        if (done) return annulable('Vainqueur remplacé : ' + A.sideName(m, b.dataset.win), 'match/winner', { id, team: b.dataset.win });
         send('match/winner', { id, team: b.dataset.win }).then(() => A.toast('Vainqueur : ' + A.sideName(m, b.dataset.win) + ' — le score reste modifiable dans les cases', 'ok'));
       });
       const ab = $('[data-ab]', box), wo = $('.ps-wo', box);
@@ -1393,8 +1410,8 @@
       };
       $('[data-man]', box).onsubmit = e => { e.preventDefault(); valid(); };
       $('[data-valid]', box).onclick = valid;
-      $$('[data-wo]', box).forEach(b => b.onclick = () => confirm('Déclarer le forfait (WO) de ' + A.sideName(m, b.dataset.wo) + ' ?') && send('match/wo', { id, team: b.dataset.wo }));
-      $('[data-reset]', box).onclick = () => confirm('Effacer le score de ce match ?') && send('match/reset', { id });
+      $$('[data-wo]', box).forEach(b => b.onclick = () => annulable('Forfait (WO) de ' + A.sideName(m, b.dataset.wo), 'match/wo', { id, team: b.dataset.wo }));
+      $('[data-reset]', box).onclick = () => annulable('Score du match effacé', 'match/reset', { id });
       $$('[data-rep]', box).forEach(s => s.onchange = () => s.value && send('draw/replace', { oldId: s.dataset.rep, newId: s.value }));
     }, { matchId: id });
   }
@@ -1403,8 +1420,8 @@
      Le format règle aussi la durée prévue, donc la hauteur du match dans la programmation et les heures qui suivent. */
   function changerFormat(id, format) {
     const m = S.matches.find(x => x.id === id); if (!m) return false;
-    if (m.points.length && !confirm('Des points sont déjà marqués : le score sera recalculé avec le nouveau format. Changer quand même ?')) return false;
-    send('match/format', { id, format });
+    if (m.points.length) annulable('Format changé : score recalculé', 'match/format', { id, format });
+    else send('match/format', { id, format });
     return true;
   }
   function changerTerrain(id, court) {
@@ -1459,7 +1476,7 @@
      05 · PROGRAMMATION
      ===================================================================== */
   $('#schedAuto').onclick = () => send('schedule/auto');
-  $('#schedClear').onclick = () => confirm('Retirer des terrains tous les matchs non commencés ?') && send('schedule/clear');
+  $('#schedClear').onclick = () => annulable('Matchs non commencés retirés des terrains', 'schedule/clear');
 
   /* carte de match (maquette, point 4) : ▶ et ✎ visibles en 44 px, Monter / Descendre / Retirer du créneau dans « … » */
   /* heures réelles d'un match : lancé (startedAt) et fini (endedAt) ; rien si le score a été saisi d'un coup
@@ -1626,7 +1643,7 @@
     el.addEventListener('touchend', e => { if (e.touches.length < 2) start = null; });
     if (reset) reset.addEventListener('click', () => set(1, el.getBoundingClientRect().left));
   })();
-  $('#orderReset').onclick = () => confirm($('#orderReset').textContent + ' ?') && send('order/reset');
+  $('#orderReset').onclick = () => annulable('Ordre standard rétabli', 'order/reset');
   $('#orderTpl').onclick = () => { setTab('tournoi'); setTimeout(() => $('#tplSave').click(), 50); };
 
   function renderOrder() {
@@ -2157,7 +2174,7 @@
     rd.onload = () => { try { const st = JSON.parse(rd.result); if (!st.tournament) throw 0; send('state/replace', { state: st }); A.toast('Tournoi importé', 'ok'); } catch (_) { A.toast('Fichier invalide', 'err'); } };
     rd.readAsText(f); e.target.value = '';
   };
-  $('#btnDemo').onclick = () => confirm('Remplir ce tournoi avec 16 paires fictives (remplace les inscriptions actuelles) ?') && send('demo/load', { n: 16 });
+  $('#btnDemo').onclick = () => annulable('Tournoi rempli avec 16 paires fictives', 'demo/load', { n: 16 });
   fetch('/api/me').then(r => r.json()).then(d => { if (d.user && d.user.guest) $('#guestBar').hidden = false; });
   $('#btnHelp').onclick = showHelp;
 

@@ -119,7 +119,7 @@
     const cur = bottomOf(page);
     bar.innerHTML = '<i class="ps-bcur" aria-hidden="true"></i>' + ITEMS.filter(([k]) => BOTTOM.includes(k)).map(([k, href, label, title]) =>
       { const nom = k === 'dashboard' ? 'Tableau de bord' : k === 'tournois' ? 'Tournois' : title; return `<a class="r-rail__it" href="${href}" data-r="${k}" title="${nom}" aria-label="${nom}"${cur === k ? ' aria-current="page"' : ''}>${ICONS[k]}<span>${nom}</span></a>`; }).join('')
-      + `<button type="button" class="r-rail__it" data-plus-sheet data-r="plus"${PLUS_OF.has(page) ? ' aria-current="page"' : ''} aria-haspopup="dialog" aria-label="Plus : en direct, championnats, statistiques, profil" title="Plus"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Plus</span></button>`;
+      + `<button type="button" class="r-rail__it" data-plus-sheet data-r="plus"${PLUS_OF.has(page) ? ' aria-current="page"' : ''} aria-haspopup="dialog" aria-label="Plus : en direct, championnats, statistiques, profil" title="Plus"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><g class="ic-pts"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></g><path class="ic-x" d="M6 6l12 12M18 6L6 18"/></svg><span>Plus</span></button>`;
     // voile discret sous la barre (téléphone) : estompe le contenu qui passe dessous (14/12)
     const voile = document.createElement('i'); voile.className = 'ps-voile'; voile.setAttribute('aria-hidden', 'true');
     document.body.append(voile, bar);

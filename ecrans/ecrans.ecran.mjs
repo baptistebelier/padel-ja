@@ -4720,6 +4720,8 @@ test('Dojo : fiche élève en deux boîtes (identité / intercalaires collés au
     }
     for (const t of mobile ? [] : ['fiche', 'histo', 'prog', 'suivi']) {
       await page.evaluate(t => { S.elTab = t; render(true); }, t);
+      // la mise en page se mesure une fois les cartes posées (cascade d'arrivée du lot V4, 0,6 s au plus)
+      await page.waitForFunction(() => !document.getAnimations().some(x => x.playState === 'running' && x.effect?.target?.closest?.('#main')), null, { timeout: 3000 }).catch(() => {});
       const m = await page.evaluate(() => {
         const r = e => e.getBoundingClientRect(), pad = document.querySelector('#main > .pad'), c1 = document.querySelector('#main .u2fiche'), box = document.querySelector('#main .u2boite'), b2 = box.querySelector('.u2fb'), tabs = box.querySelector('.u2itabs'), on = tabs.querySelector('[aria-selected="true"]');
         return {

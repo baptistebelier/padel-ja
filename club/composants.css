@@ -448,3 +448,5 @@ html:is([data-app="buvette"], [data-app="dojo"]) .back.ferme .sheet { animation:
 }
 @keyframes ramPanneauSort { to { transform: translateY(100%); } }
 @keyframes ramFenetreSort { to { transform: scale(.96); opacity: 0; } }
+/* la feuille part du bloc touché (club/mouvement.js, partie 7) : l'entrée habituelle (montée, pop) ne joue pas en plus */
+html:is([data-app="buvette"], [data-app="dojo"]) .back.depuis .sheet { animation: none; }

@@ -59,6 +59,7 @@ body { padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(30px + env(
 <div id="app"></div>
 <script src="/js/engine.js"></script>
 <script src="/js/client.js"></script>
+<script src="/js/annuler.js"></script>
 <script>
 (function () {
   const E = Engine, A = App, esc = A.esc, app = document.getElementById('app');
@@ -108,7 +109,13 @@ body { padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(30px + env(
         + '<p class="err" id="tErr" role="alert"></p>';
       onglets();
       const go = document.getElementById('tGo'), fin = document.getElementById('tFin');
-      if (go) go.onclick = () => { if (!confirm('Lancer le tirage au sort de ' + n + ' paires ?')) return; go.disabled = true; A.send('draw/prepare', { method: 'physical' }).then(() => A.send('display/set', { tv: 'draw', rotate: false })).catch(e => { go.disabled = false; direErr(e); }); };
+      // le tirage part au bout de 5 s (il s'affiche sur la TV) : « Annuler » d'ici là, rien n'est envoyé (lot V4)
+      if (go) go.onclick = () => {
+        go.disabled = true;
+        const lance = () => A.send('draw/prepare', { method: 'physical' }).then(() => A.send('display/set', { tv: 'draw', rotate: false })).catch(e => { go.disabled = false; direErr(e); });
+        if (!window.ramAnnuler) return lance();
+        ramAnnuler.plusTard('Tirage de ' + n + ' paires lancé dans 5 s', lance, { montrer: () => { go.disabled = false; } });
+      };
       if (fin) fin.onclick = () => A.send('display/set', { tv: 'bracket', rotate: false }).catch(direErr);
       return;
     }
@@ -119,7 +126,10 @@ body { padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(30px + env(
         <div class="row"><button type="button" id="tHas">Carte au hasard</button><button type="button" id="tAuto">Tout terminer</button></div><div class="row u1">${tv}</div><p class="err" id="tErr" role="alert"></p>`;
       onglets();
       document.getElementById('tHas').onclick = () => { const c = E.currentPot(A.state.draw); if (!c) return; const l = c.pot.cards.filter(x => x.pos == null); tirer(l[Math.floor(Math.random() * l.length)].n); };
-      document.getElementById('tAuto').onclick = () => { if (confirm('Laisser l’ordinateur tirer toutes les cartes restantes ?')) A.send('draw/auto', {}).catch(direErr); };
+      document.getElementById('tAuto').onclick = () => {
+        const auto = () => A.send('draw/auto', {}).catch(direErr);
+        if (window.ramAnnuler) ramAnnuler.plusTard('L’ordinateur tire les cartes restantes dans 5 s', auto); else auto();
+      };
       document.getElementById('tTv').onclick = () => A.send('display/set', { tv: 'draw', rotate: false }).then(() => { const b = document.getElementById('tTv'); if (b) b.textContent = 'Tirage affiché sur la TV'; }, direErr);
     }
     document.getElementById('tPot').textContent = pot.label;

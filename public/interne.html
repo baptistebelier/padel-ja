@@ -112,7 +112,7 @@ button.ab-s:hover::before, button.ab-s:focus-visible::before { border-top-color:
 main#app { min-width: 0; }
 .in-fmt { font-size: .8125rem; color: var(--ui-text-mut); }
 </style>
-<script src="/club/empilement.js" defer></script><script src="/club/mouvement.js" defer></script>
+<script src="/club/empilement.js" defer></script><script src="/club/mouvement.js" defer></script><script src="/js/annuler.js" defer></script>
 </head>
 <body class="editor-page" data-page="encours">
 <!-- même coque que l'éditeur des tournois : section « En cours », menu du tournoi à gauche (barre du bas sur téléphone) -->
@@ -176,6 +176,17 @@ main#app { min-width: 0; }
     const r = await fetch(base + '/action', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type, payload: payload || {} }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { toast(d.error || 'Action refusée'); return false; }
+    return true;
+  }
+  /* « Annuler » 5 s à la place des « Êtes-vous sûr ? » (lot V4, 15/12/2026) : l'action part, le bandeau la défait
+     (le serveur refuse si une autre action est passée entre-temps). */
+  async function annulable(msg, type, payload) {
+    const r = await fetch(base + '/action', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type, payload: payload || {} }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { toast(d.error || 'Action refusée'); return false; }
+    const defaire = () => fetch(base + '/undo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rev: d.rev }) })
+      .then(x => (x.ok ? true : x.json().then(e => { throw new Error(e.error || 'Impossible d’annuler'); })));
+    if (window.ramAnnuler) ramAnnuler.apres(msg, defaire); else toast(msg);
     return true;
   }
   const I = () => S.int, nom = id => Int.nomDe(I(), id) || '…';
@@ -517,9 +528,9 @@ main#app { min-width: 0; }
       if (!(await send('int/poule/move', { id: s.dataset.pmove, k, avec }))) render();
     }));
     document.querySelectorAll('[data-tabdraw]').forEach(b => (b.onclick = async () => { if (await send('int/tab/draw', { vierge: b.dataset.tabdraw === 'vierge' })) toast(b.dataset.tabdraw === 'vierge' ? 'Tableau publié, à composer' : 'Tableau tiré : les joueurs sont prévenus'); }));
-    on('#in-tabundraw', async () => { if (confirm('Retirer le dernier tableau tiré ?') && await send('int/tab/undraw')) toast('Tableau retiré'); });
+    on('#in-tabundraw', () => annulable('Dernier tableau retiré', 'int/tab/undraw'));
     on('#in-vierge', async () => { if (await send('int/draw', { vierge: true })) toast('Tableau vierge : placez chaque joueur'); });
-    on('#in-revierge', async () => { if (confirm('Repartir d’un tableau vierge ? Tous les placements seront retirés.') && await send('int/draw', { vierge: true })) toast('Tableau vierge'); });
+    on('#in-revierge', () => annulable('Tableau vierge : placements retirés', 'int/draw', { vierge: true }));
     // formule, poules, programmation : enregistrées aussitôt
     const val = id => ($(id) || {}).value;
     if ($('#in-mode')) $('#in-mode').onchange = () => send('int/setup', { mode: val('#in-mode') });
@@ -541,9 +552,18 @@ main#app { min-width: 0; }
       d.querySelector('#in-cf').onsubmit = async e => { e.preventDefault(); const ids = [...d.querySelectorAll('input[name=c]:checked')].map(x => x.value); if (await send('int/consol', { ids })) { close(); toast('Consolante tirée'); } };
     });
     on('#in-draw', async () => { if (await send('int/draw')) toast('Tableau tiré : chaque joueur est prévenu de son adversaire'); });
-    on('#in-redraw', async () => { if (confirm('Refaire le tirage ? Les joueurs seront prévenus de leur nouvel adversaire.') && await send('int/draw', { reseed: true })) toast('Nouveau tirage'); });
-    on('#in-undraw', async () => { if (confirm('Annuler le tirage ?')) await send('int/undraw'); });
-    on('#in-close', async () => { if (!confirm('Clôturer le tournoi ? Plus aucun résultat ne pourra être saisi.')) return; const r = await fetch('/api/tournaments/' + tid + '/close', { method: 'POST' }); if (r.ok) toast('Tournoi clôturé'); });
+    // les joueurs sont prévenus : le nouveau tirage ne part qu'au bout des 5 s (rien à « dé-prévenir »)
+    on('#in-redraw', () => {
+      const tire = () => send('int/draw', { reseed: true }).then(ok => ok && toast('Nouveau tirage : les joueurs sont prévenus'));
+      if (window.ramAnnuler) ramAnnuler.plusTard('Nouveau tirage dans 5 s (les joueurs seront prévenus)', tire); else tire();
+    });
+    on('#in-undraw', () => annulable('Tirage annulé', 'int/undraw'));
+    on('#in-close', async () => {
+      const r = await fetch('/api/tournaments/' + tid + '/close', { method: 'POST' });
+      if (!r.ok) return;
+      const rouvre = () => fetch('/api/tournaments/' + tid + '/reopen', { method: 'POST' }).then(x => x.ok);
+      if (window.ramAnnuler) ramAnnuler.apres('Tournoi clôturé : plus aucun résultat ne peut être saisi', rouvre); else toast('Tournoi clôturé');
+    });
     on('#in-reopen', async () => { const r = await fetch('/api/tournaments/' + tid + '/reopen', { method: 'POST' }); if (r.ok) toast('Tournoi rouvert'); });
   }
   const es = new EventSource(base + '/events');

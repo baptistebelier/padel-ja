@@ -35,7 +35,24 @@ Dernière mise à jour : 15/12/2026.
   retour à l'annulation (`ramRevient`) — branché sur publication, idée, carte du tableau /Dojo. /Pista : colonne du
   tournoi repliée par un seul bouton fixe (`aria-expanded`), bande de pictos ; fondu entre pages sur grand écran
   seulement (au téléphone la barre d'adresse le cassait) ; « réduire les animations » partout.
-  Pas fait : tri de liste animé, voisines qui s'écartent au glisser-déposer du tableau (mineurs).
+  Suite du V4 (même jour) :
+  - **/Pista « Annuler 5 s »** : plus aucun `confirm()` dans `public/`. `public/js/annuler.js` (`ramAnnuler.apres` :
+    fait puis défaisable ; `plusTard` : fait au bout de 5 s si on n'annule pas — suppressions définitives, tirage qui
+    prévient les joueurs, fusions admin). Le serveur refuse `/undo` avec un `rev` périmé (409), pour ne jamais
+    défaire l'action d'un autre (`test/annuler.test.js`).
+  - `club/mouvement.js` parties 5 à 10 : listes triées qui glissent à leur place (`ramAvant` / `ramApres`, appelés
+    par `render` de /Buvette et /Dojo et par `show` de /Pista ; place mesurée dans le contenu, pas à l'écran) ;
+    au glisser du tableau /Dojo les voisines s'écartent (`tbEcarte`) ; case cochée et bouton allumé (`aria-pressed`)
+    qui rebondissent ; picto « Plus » de /Pista qui devient une croix ; feuille qui part du bloc touché (`ramDepuis`,
+    aussi les fenêtres /Pista) ; ordinateur : aimant sur les boutons principaux, halo sous le curseur, nom des boutons
+    à picto déplié dans une bulle ; thème jour/nuit révélé en cercle depuis le doigt (`ramRevele`, View
+    Transitions) ; critères vérifiés pendant la frappe (`aria-invalid`) ; barre de sélection qui monte ; état vide
+    qui arrive en douceur ; confettis `ramBurst` ; /Pista au téléphone : élastique en haut et en bas.
+  - /Pista éditeur : trait continu sous les 9 étapes. Boutons « Sauvegarde… » / « Préparation… » à largeur fixe.
+  - Cascade : jamais sur une boîte collée sous ses intercalaires ni sur ce qui reste collé en haut. Feuille qui se
+    ferme : plus d'identifiants ni de clic pendant sa sortie (une nouvelle peut s'ouvrir aussitôt).
+  - Laissés de côté, sans objet depuis « Annuler 5 s » partout : maintenir 1,2 s pour détruire, sélection qui se
+    range en pile. Écran squelette : règle 4, va au V5.
 - Suite : V5 (états : vides, chargement, erreurs, rayures et zone danger), V6, puis serveur S1–S3.
 
 ## Fait le 15/12 — lot V1 de l'audit des 30 règles : formes et profondeur (3 applis)

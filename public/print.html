@@ -365,7 +365,7 @@ tr.p1 td { background: var(--ci); font-weight: 700; } tr.p2 td { background: #FF
   document.getElementById('bPdf').onclick = () => window.print();
   document.getElementById('bImg').onclick = async e => {
     const b = e.currentTarget, story = fmt.value === 'story', avant = b.textContent;
-    b.disabled = true; b.textContent = 'Préparation…';
+    b.style.minWidth = b.offsetWidth + 'px'; b.disabled = true; b.textContent = 'Préparation…';   // même largeur : rien ne bouge (règle 19)
     // à l'écran la story est réduite : elle est peinte à sa vraie taille
     const l = [...document.querySelectorAll(story ? '#out .story' : '#out .page')];
     if (story) l.forEach(x => { x.style.transform = 'none'; });

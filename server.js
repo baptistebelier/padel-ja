@@ -2261,6 +2261,10 @@ const server = http.createServer(async (req, res) => {
         if (room.row.state.tournament.closed) return json(res, 403, { error: 'Tournoi clôturé : rouvrez-le pour le modifier.' });
         const acc = await accessOfOwner(room.row.owner);
         if (!acc.canEdit) return json(res, 402, { error: Access.message(acc) });
+        // « Annuler » d'un bandeau (5 s) : il donne l'état qu'il veut défaire ; si une autre action est passée entre-temps,
+        // on ne défait pas la mauvaise (lot V4, 15/12/2026). Le bouton « Annuler la dernière action » n'envoie rien.
+        const voulu = +((await readBody(req).catch(() => ({}))) || {}).rev || 0;
+        if (voulu && voulu !== room.rev) return json(res, 409, { error: 'Une autre action a eu lieu entre-temps : utilisez « Annuler la dernière action ».' });
         if (room.history.length) { room.row.state = JSON.parse(room.history.pop()); room.rev++; saveRoom(room); broadcast(room); }
         return json(res, 200, { ok: true });
       }

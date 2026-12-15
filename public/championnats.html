@@ -40,7 +40,7 @@
 .ch-plus { margin-top: 12px; } .ch-plus > summary { list-style: none; display: inline-flex; cursor: pointer; } .ch-plus > summary::-webkit-details-marker { display: none; } .ch-plus[open] > summary { display: none; }
 .ch-ecran > .btn[data-back] { justify-self: start; }
 </style>
-<script src="/club/empilement.js" defer></script><script src="/club/mouvement.js" defer></script>
+<script src="/club/empilement.js" defer></script><script src="/club/mouvement.js" defer></script><script src="/js/annuler.js" defer></script>
 </head>
 <body class="acct" data-page="equipes">
 <main class="page" id="app"><p class="muted">Chargement…</p></main>
@@ -82,6 +82,12 @@
   const nid = p => p + Date.now().toString(36);
   const fmtD = iso => (iso ? new Date(iso + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }) : '');
   /* enregistrer dans /Buvette : mêmes droits que dans l'appli du club (bureau, enseignant, capitaine) */
+  /* « Annuler » 5 s (lot V4, 15/12/2026) : l'action est faite, le bandeau rejoue les opérations inverses */
+  function annule(msg, inverse) {
+    if (window.ramAnnuler) ramAnnuler.apres(msg, () => ops(inverse, null).then(ok => { if (ok) render(); return ok; }));
+    else toast(msg);
+    return true;
+  }
   async function ops(list, ok) {
     try {
       const r = await api(`/api/ram/c/${club.id}/ops`, { ops: list });
@@ -216,7 +222,7 @@
     }
     on('#ch-new', 'onsubmit', async e => { e.preventDefault(); const id = nid('c'); if (await ops([{ coll: 'champ', id, op: 'put', data: { name: e.target.n.value.trim(), sport: e.target.s.value, age: 'Adultes', season: '', fmt: { s: 4, d: 1, match: FORMATS[0], pv: 3, pn: 2, pd: 1 } } }], 'Championnat créé')) { sel = { c: id, t: null, r: null }; render(); } });
     on('#ch-set', 'onsubmit', async e => { e.preventDefault(); const f = e.target; await ops([{ coll: 'champ', id: c.id, op: 'put', data: Object.assign({}, c, { name: f.name.value.trim() || c.name, div: f.div.value.trim(), season: f.season.value.trim(), age: f.age.value, regle: f.regle.value, fmt: { s: +f.s.value || 0, d: +f.d.value || 0, match: f.match.value, pv: +f.pv.value, pn: +f.pn.value, pd: +f.pd.value } }) }], 'Championnat enregistré'); });
-    on('#ch-arch', 'onclick', async () => { if (confirm('Archiver ce championnat ? Il quitte l’appli, ses résultats restent dans les archives du club.') && await ops([{ coll: 'champ', id: c.id, op: 'patch', patch: [{ p: ['arch'], t: 'set', v: c.season || String(new Date().getFullYear()) }] }], 'Championnat archivé')) { sel = { c: null, t: null, r: null }; vue = 'home'; render(); } });
+    on('#ch-arch', 'onclick', async () => { if (await ops([{ coll: 'champ', id: c.id, op: 'patch', patch: [{ p: ['arch'], t: 'set', v: c.season || String(new Date().getFullYear()) }] }], null) && annule('Championnat archivé (résultats gardés dans les archives)', [{ coll: 'champ', id: c.id, op: 'patch', patch: [{ p: ['arch'], t: 'unset' }] }])) { sel = { c: null, t: null, r: null }; vue = 'home'; render(); } });
     on('#t-new', 'onsubmit', async e => { e.preventDefault(); const id = nid('eq'); if (await ops([{ coll: 'group', id, op: 'put', data: { type: 'team', champ: c.id, name: e.target.n.value.trim(), gen: e.target.g.value, sub: c.div || '', cap: '', mem: [], roster: {} } }], 'Équipe ajoutée')) { sel.t = id; vue = 'team'; render(); } });
     if (t) {
       on('#t-cap', 'onchange', e => ops([{ coll: 'group', id: t.id, op: 'patch', patch: [{ p: ['cap'], t: 'set', v: e.target.value }] }], 'Capitaine choisi · il est prévenu'));
@@ -234,8 +240,8 @@
         // pas encore dans /Buvette : une fiche du club sans compte, reprise de la base /Pista si on l'y a choisi
         const p = it && it.d && it.d.p, k = 'm' + Date.now().toString(36), conf = get('conf', 'main') || {};
         const fiche = Object.assign({ n, r: (p && /^\d|NC|^-/.test(p.rank || '') ? p.rank : '') || 'NC', g: 'H', via: '/Pista', valid: conf.season || '' }, p && p.licence ? { lic: p.licence } : {}, p && p.id ? { ficheJa: p.id } : {});   // sa fiche /Pista, que le serveur vérifie puis rattache
-        if (!confirm(n + ' n’est pas encore dans /Buvette. Lui créer une fiche du club (sans compte) et l’ajouter à l’équipe ?')) return;
-        await ops([{ coll: 'member', id: k, op: 'put', data: fiche }, { coll: 'group', id: t.id, op: 'patch', patch: [{ p: ['mem'], t: 'add', v: k }, { p: ['roster', k], t: 'set', v: 'T' }] }], n + ' ajouté à l’équipe');
+        if (await ops([{ coll: 'member', id: k, op: 'put', data: fiche }, { coll: 'group', id: t.id, op: 'patch', patch: [{ p: ['mem'], t: 'add', v: k }, { p: ['roster', k], t: 'set', v: 'T' }] }], null))
+          annule(n + ' ajouté à l’équipe (fiche du club créée, sans compte)', [{ coll: 'group', id: t.id, op: 'patch', patch: [{ p: ['mem'], t: 'rm', v: k }, { p: ['roster', k], t: 'unset' }] }, { coll: 'member', id: k, op: 'del' }]);
       });
       on('#r-new', 'onsubmit', async e => {
         e.preventDefault(); const f = e.target, id = nid('r'), dom = f.dom.value === '1';
@@ -256,7 +262,7 @@
         const fini = ms.length && ms.every(m => m.st === 'done');
         await ops([{ coll: 'rec', id: r.id, op: 'patch', patch: [{ p: ['ms'], t: 'set', v: ms }, { p: ['st'], t: 'set', v: fini ? 'done' : r.st === 'done' ? 'soon' : r.st || 'soon' }] }], fini ? 'Résultats enregistrés · la rencontre est terminée' : 'Résultats enregistrés');
       });
-      on('#r-del', 'onclick', async () => { if (confirm('Supprimer cette rencontre ?') && await ops([{ coll: 'rec', id: r.id, op: 'del' }], 'Rencontre supprimée')) { sel.r = null; vue = 'team'; render(); } });
+      on('#r-del', 'onclick', async () => { if (await ops([{ coll: 'rec', id: r.id, op: 'del' }], null) && annule('Rencontre supprimée', [{ coll: 'rec', id: r.id, op: 'put', data: r }])) { sel.r = null; vue = 'team'; render(); } });
     }
   }
   (async () => {

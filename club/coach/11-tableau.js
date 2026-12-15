@@ -405,6 +405,32 @@ function tbBouge() {
   g.copie.style.transform = `translate(${g.x - g.dx}px, ${g.y - g.dy}px) rotate(2deg)`;
   tbPlace();
 }
+/* l'emplacement change de place : à l'ancienne, un double se referme ; à la nouvelle, l'emplacement s'ouvre. Les cartes
+   voisines s'écartent donc en glissant au lieu de sauter (lot V4, 15/12/2026). Rien avec « réduire les animations ». */
+function tbEcarte(place) {
+  if (!place.isConnected || !place.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const h = place.offsetHeight,
+    st = getComputedStyle(place),
+    double = place.cloneNode(false);
+  double.style.margin = st.margin;
+  place.after(double);
+  const fin = { duration: 180, easing: 'cubic-bezier(.22, 1, .36, 1)' };
+  double.animate(
+    [
+      { height: h + 'px', opacity: 1 },
+      { height: '0px', marginTop: '0px', marginBottom: '0px', opacity: 0 }
+    ],
+    fin
+  ).onfinish = () => double.remove();
+  setTimeout(() => double.remove(), 400);
+  place.animate(
+    [
+      { height: '0px', opacity: 0 },
+      { height: h + 'px', opacity: 1 }
+    ],
+    fin
+  );
+}
 /* pose l'emplacement dans la colonne sous le pointeur, avant la première carte dont le milieu est plus bas */
 function tbPlace() {
   const g = tbG,
@@ -417,6 +443,8 @@ function tbPlace() {
       const r = x.getBoundingClientRect();
       return g.y < r.top + r.height / 2;
     });
+  const bouge = avant ? g.place.nextElementSibling !== avant : liste.lastElementChild !== g.place;
+  if (bouge) tbEcarte(g.place);
   if (avant) {
     if (g.place.nextElementSibling !== avant) liste.insertBefore(g.place, avant);
   } else if (liste.lastElementChild !== g.place) liste.appendChild(g.place);

@@ -19,7 +19,7 @@
 <script src="/club/liste.js" defer></script>
 <script src="/js/engine.js"></script>
 <script src="/js/rail.js" defer></script>
-<script src="/club/empilement.js" defer></script><script src="/club/mouvement.js" defer></script>
+<script src="/club/empilement.js" defer></script><script src="/club/mouvement.js" defer></script><script src="/js/annuler.js" defer></script>
 </head>
 <body class="acct" data-page="profil">
 <main class="page">
@@ -366,9 +366,12 @@
     const d = await fetch('/api/templates').then(r => r.json());
     $('#tpls').innerHTML = (d.mine || []).map(t => `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div><strong>${esc(t.name)}</strong><small>${esc(t.desc || '')}</small></div>
       <button class="btn sm danger" data-del="${esc(t.id)}">Supprimer</button></div>`).join('') || '<p class="empty">Aucun modèle personnel. Dans un tournoi : « Enregistrer ce format comme modèle ».</p>';
-    document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
-      if (!confirm('Supprimer ce modèle ?')) return;
-      await fetch('/api/templates?id=' + encodeURIComponent(b.dataset.del), { method: 'DELETE' }); loadTpl();
+    // supprimé au bout de 5 s ; « Annuler » le fait revenir (lot V4, 15/12/2026)
+    document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+      const ligne = b.closest('.row') || b;
+      const efface = () => fetch('/api/templates?id=' + encodeURIComponent(b.dataset.del), { method: 'DELETE', keepalive: true }).then(loadTpl);
+      if (!window.ramAnnuler) return efface();
+      ramAnnuler.plusTard('Modèle supprimé', efface, { cacher: () => { ligne.hidden = true; }, montrer: () => { ligne.hidden = false; } });
     });
   }
   loadTpl();

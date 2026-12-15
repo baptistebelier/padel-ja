@@ -75,7 +75,10 @@
     App.pairs = {}; s.pairs.forEach(p => { App.pairs[p.id] = p; });
     App.R = Engine.resolve(s);
     applyTheme(s.tournament);
+    // les lignes qui changent de place (tri, ordre de passage…) glissent au lieu de sauter (club/mouvement.js, lot V4)
+    const zone = document.querySelector('main'), avant = window.ramAvant && zone ? window.ramAvant(zone) : null;
     listeners.forEach(fn => fn(s));
+    if (avant) window.ramApres(zone, avant);
   }
   let flushing = false;
   async function flush() {
@@ -154,7 +157,8 @@
     return d;
   };
   App.check = () => fetch(App.base + '/action', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ type: 'noop' }) }).then(r => r.status);
-  App.undo = async () => { while (envoi) await envoi; return fetch(App.base + '/undo', { method: 'POST', headers: authHeaders() }).catch(() => { App.toast && App.toast('Hors ligne : « Annuler » sera possible au retour du réseau', 'err'); }); };
+  // rev : état que l'on veut défaire (bandeau « Annuler » de 5 s) ; le serveur refuse si une autre action est passée entre-temps
+  App.undo = async rev => { while (envoi) await envoi; return fetch(App.base + '/undo', { method: 'POST', headers: authHeaders(), body: rev ? JSON.stringify({ rev }) : undefined }).catch(() => { App.toast && App.toast('Hors ligne : « Annuler » sera possible au retour du réseau', 'err'); }); };
   App.api = (url, opts) => fetch(url, Object.assign({ headers: authHeaders() }, opts || {})).then(r => r.json());
 
   /* ---------- noms ---------- */

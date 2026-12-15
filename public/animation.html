@@ -119,7 +119,7 @@ body.an-remote { margin: 0; background: var(--c-bg); color: var(--c-text); font-
 @media (max-width: 760px) { .tvw { grid-template-columns: 1fr; } .tvw h1 { font-size: 1.875rem; } .tvm { font-size: 1rem; grid-template-columns: 40px 1fr 40px 1fr; } .tvm .c, .tvm .s { font-size: 1.25rem; height: 40px; } .tvl table { font-size: 1rem; } .tvw .k { font-size: .75rem; } .tvw .an-timer { font-size: 3rem; } }
 .rmw .rm-court.an-m { grid-template-columns: minmax(0, 1fr); padding: 6px 0 0; border: 0; background: none; box-shadow: none; }
 </style>
-<script src="/club/empilement.js" defer></script><script src="/club/mouvement.js" defer></script>
+<script src="/club/empilement.js" defer></script><script src="/club/mouvement.js" defer></script><script src="/js/annuler.js" defer></script>
 </head>
 <body class="acct" data-page="tournois">
 <main class="page" id="app"><p class="muted">Chargement…</p></main>
@@ -143,6 +143,17 @@ body.an-remote { margin: 0; background: var(--c-bg); color: var(--c-text); font-
     const r = await fetch(base + '/action', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Pin': pin, 'X-Key': key }, body: JSON.stringify({ type, payload: payload || {} }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { toast(d.error || 'Action refusée'); return false; }
+    return true;
+  }
+  /* « Annuler » 5 s à la place des « Êtes-vous sûr ? » (lot V4, 15/12/2026) : l'action part, le bandeau la défait
+     (le serveur refuse si une autre action est passée entre-temps). */
+  async function annulable(msg, type, payload) {
+    const r = await fetch(base + '/action', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Pin': pin, 'X-Key': key }, body: JSON.stringify({ type, payload: payload || {} }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { toast(d.error || 'Action refusée'); return false; }
+    const defaire = () => fetch(base + '/undo', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Pin': pin, 'X-Key': key }, body: JSON.stringify({ rev: d.rev }) })
+      .then(x => (x.ok ? true : x.json().then(e => { throw new Error(e.error || 'Impossible d’annuler'); })));
+    if (window.ramAnnuler) ramAnnuler.apres(msg, defaire); else toast(msg);
     return true;
   }
   function connect() {
@@ -276,7 +287,7 @@ body.an-remote { margin: 0; background: var(--c-bg); color: var(--c-text); font-
     on('an-go', 'onclick', () => send('ani/round/next'));
     on('an-next', 'onclick', () => send('ani/round/next'));
     on('an-cancel', 'onclick', () => send('ani/round/cancel'));
-    on('an-finish', 'onclick', () => { if (confirm('Terminer l’animation ? Le classement sera figé (vous pourrez la rouvrir).')) send('ani/finish'); });
+    on('an-finish', 'onclick', () => annulable('Animation terminée : classement figé', 'ani/finish'));
     on('an-reopen', 'onclick', () => send('ani/reopen'));
     on('an-start', 'onclick', () => send('ani/timer/start', { minutes: A().scoring.minutes }));
     on('an-stop', 'onclick', () => send('ani/timer/stop'));

@@ -64,7 +64,9 @@ test('Joueurs fictifs : compléter, étiqueter, empêcher la clôture, retirer',
   assert.match(await page.textContent('#tblMain .fic-tag'), /^Fictif$/);
   const apres = await page.$$eval('#tblMain tr[data-id]', l => l.filter(x => !x.querySelector('.fic-tag')).map(x => x.textContent.replace(/\s+/g, ' ')));
   assert.equal(apres.length, 3);
-  assert.deepEqual(apres.map(x => x.replace(/^\s*\d+\s*/, '')), avant.map(x => x.replace(/^\s*\d+\s*/, '')), 'les vraies paires sont affichées à l’identique');
+  // le N° suit l'ordre par poids : une paire fictive tirée plus légère (rang au hasard) passe devant, c'est voulu
+  const sansNo = x => x.replace(/^\s*\d+\s*/, '').replace(/N° \d+/, '');
+  assert.deepEqual(apres.map(sansNo).sort(), avant.map(sansNo).sort(), 'les vraies paires sont affichées à l’identique');
   assert.equal(await page.locator('#btnFictifs').isDisabled(), true, 'tableau complet : bouton inactif');
   assert.match(await page.textContent('#ficInfo'), /Tableau complet \(8 paires\)/);
   assert.ok((await page.getAttribute('#btnFictifs', 'title')).length > 10, 'explication courte au survol');

@@ -829,3 +829,27 @@ button.rtfr-b, button.rtfr-m { cursor: pointer; }
   input[type=checkbox]::before { corner-shape: round; }
 }
 /* === fin des coins en squircle === */
+
+/* ---------- Lot V4 (15/12/2026) : petits retours (club/mouvement.js, partie 6) et picto « Plus » qui devient une croix ---------- */
+:is(input[type=checkbox], input[type=radio]).vient { animation: ramCoche .32s var(--ease-ressort); }
+@keyframes ramCoche { 0% { scale: .78; } 60% { scale: 1.12; } 100% { scale: 1; } }
+[aria-pressed="true"].vient svg { animation: ramAllume .45s var(--ease-ressort); }
+@keyframes ramAllume { 0% { scale: .6; rotate: -14deg; } 55% { scale: 1.25; rotate: 4deg; } 100% { scale: 1; rotate: 0deg; } }
+.r-rail__it[data-plus-sheet] .ic-pts, .r-rail__it[data-plus-sheet] .ic-x { transform-box: fill-box; transform-origin: center; transition: transform var(--dur-2) var(--ease-ressort), opacity var(--dur-1) var(--ease-in); }
+.r-rail__it[data-plus-sheet] .ic-x { opacity: 0; transform: rotate(-90deg) scale(.4); }
+.r-rail__it[data-plus-sheet][aria-expanded="true"] .ic-pts { opacity: 0; transform: scale(.4); }
+.r-rail__it[data-plus-sheet][aria-expanded="true"] .ic-x { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .vient, .vient svg { animation: none !important; } }
+/* aimant, halo et bulle du nom (club/mouvement.js, partie 8 ; ordinateur seulement) */
+[data-halo] { background-image: radial-gradient(circle 90px at var(--hx, 50%) var(--hy, 50%), rgb(255 255 255 / .22), transparent 70%); }
+html[data-mode="nuit"] [data-halo] { background-image: radial-gradient(circle 90px at var(--hx, 50%) var(--hy, 50%), rgb(255 255 255 / .12), transparent 70%); }
+.ram-bulle { position: fixed; z-index: 500; pointer-events: none; padding: 6px 10px; border-radius: var(--rad-sm, 10px); background: var(--c-toast, #111); color: var(--c-on-toast, #fff); font: 600 .8125rem/1.2 var(--f-body, system-ui); white-space: nowrap; box-shadow: var(--sh-card, 0 6px 18px rgba(0,0,0,.2)); animation: ramBulle .2s var(--ease-in) both; }
+@keyframes ramBulle { from { opacity: 0; scale: .85; } }
+@media (prefers-reduced-motion: reduce) { .ram-bulle { animation: none; } }
+/* thème révélé en cercle (club/mouvement.js, partie 9) : seul le cercle bouge, aucun fondu ni élément nommé à part */
+html.ram-revele::view-transition-old(root), html.ram-revele::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.ram-revele::view-transition-group(*) { animation: none; }
+html.ram-revele .rail { view-transition-name: none; }
+/* critères validés pendant la frappe (club/mouvement.js, partie 10a) */
+:is(input, textarea, select)[aria-invalid="true"] { border-color: var(--c-err, #E5484D) !important; }
+:is(input, textarea, select).saisie-ok { border-color: color-mix(in srgb, var(--c-green, #2E9E5B) 70%, var(--c-ink, #000)) !important; }

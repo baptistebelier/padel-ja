@@ -131,6 +131,8 @@ function render(keep) {
   const v = view(),
     key = v.v + (v.id || ''),
     main = $('main'),
+    // les blocs qui changent de place glissent (club/mouvement.js), seulement quand on reste sur le même écran
+    avant = key === lastKey && window.ramAvant ? window.ramAvant(main) : null,
     y = main.scrollTop,
     atEnd = main.scrollHeight - main.clientHeight - y < 80;
   let t, sub;
@@ -314,6 +316,7 @@ function render(keep) {
     slide('pg-' + (S.dir > 0 ? 'r' : 'l'));
   S.dir = 0;
   lastRacine = racine;
+  if (key === lastKey && avant) window.ramApres(main, avant);
   if (key !== lastKey) {
     repeint();
     // nouvel écran : les premières cartes arrivent l'une après l'autre (club/mouvement.js, lot V4)
@@ -365,11 +368,14 @@ function toast(msg, undo) {
 }
 function sheet(title, body, quiet) {
   closeSheet(true);
+  document.querySelectorAll('.back.ferme').forEach(e => e.remove());
   const d = document.createElement('div');
   d.className = 'back' + (quiet ? '' : ' anim');
   d.id = 'sheet';
   d.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}" tabindex="-1"><span class="grab" aria-hidden="true"></span><header><span class="h3">${title}</span><button class="ib" data-a="close" aria-label="Fermer">${ic('x')}</button></header>${body}</div>`;
   $('layer').appendChild(d);
+  // la feuille part du bloc qu'on vient de toucher (club/mouvement.js) ; sinon, son entrée habituelle
+  if (!quiet && window.ramDepuis && window.ramDepuis(d.firstChild)) d.classList.add('depuis');
   d.firstChild.focus({ preventScroll: true });
 }
 /* le volet latéral (notifications) ressort par la droite en glissant ; les autres feuilles redescendent (téléphone) ou
@@ -384,7 +390,10 @@ function closeSheet(sec) {
     s.classList.add('out');
     setTimeout(() => s.remove(), 230);
   } else if (!sec && !calme) {
+    // ce qui s'en va n'est plus qu'une image : ni identifiants (une nouvelle feuille peut s'ouvrir aussitôt), ni clic
     s.id = '';
+    s.inert = true;
+    s.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
     s.classList.add('ferme');
     setTimeout(() => s.remove(), 240);
   } else s.remove();

@@ -1117,14 +1117,16 @@ function ramRail(title, sub) {
 try {
   localStorage.removeItem('club-subfold');
 } catch (e) {}
-A.ramMode = () => {
-  S.mode = effDark() ? 'jour' : 'nuit';
-  try {
-    localStorage.setItem('club-mode', S.mode);
-  } catch (e) {}
-  setTheme(S.club);
-  render(true);
-};
+// le nouveau thème s'ouvre en cercle depuis le bouton touché (club/mouvement.js, lot V4)
+A.ramMode = () =>
+  (window.ramRevele || (f => f()))(() => {
+    S.mode = effDark() ? 'jour' : 'nuit';
+    try {
+      localStorage.setItem('club-mode', S.mode);
+    } catch (e) {}
+    setTheme(S.club);
+    render(true);
+  });
 /* réglage du profil : jour, nuit ou système (les couleurs, elles, restent celles choisies par le bureau) */
 A.mode = d => {
   S.mode = d.k || 'systeme';

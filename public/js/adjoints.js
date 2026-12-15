@@ -8,10 +8,11 @@
   if (!tid) return;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let data = null, charge = null, msg = '';
+  const partants = new Set();   // retirés, en attente des 5 s du bandeau « Annuler »
   const lire = () => (charge = charge || fetch('/api/t/' + tid + '/adjoints').then(r => (r.ok ? r.json() : null)).then(d => { data = d; tout(); }).catch(() => {}));
   const html = () => {
     if (!data) return '<p class="muted small">Chargement…</p>';
-    const l = data.adjoints || [];
+    const l = (data.adjoints || []).filter(e => !partants.has(e));
     return `<span class="eyebrow">Équipe d’arbitrage</span><h3>Juges-arbitres adjoints</h3>
       <p class="muted small">Un adjoint gère le tournoi comme vous (inscriptions, tirage, programmation, scores), avec son propre compte /Pista. Il ne peut pas supprimer le tournoi.</p>
       ${l.length ? `<div class="adj-l">${l.map(e => `<div class="adj-p"><span class="adj-n">${esc(e)}</span>${data.proprio ? `<button type="button" class="ghost adj-x" data-adj-x="${esc(e)}">Retirer</button>` : ''}</div>`).join('')}</div>` : '<p class="muted small">Aucun adjoint pour le moment.</p>'}
@@ -43,7 +44,10 @@
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-adj-x]');
     if (!b) return;
-    if (confirm('Retirer ' + b.dataset.adjX + ' des juges-arbitres adjoints ?')) envoyer({ email: b.dataset.adjX, remove: true }, 'Adjoint retiré');
+    // retiré au bout de 5 s ; « Annuler » le garde (lot V4)
+    const em = b.dataset.adjX;
+    if (!window.ramAnnuler) return envoyer({ email: em, remove: true }, 'Adjoint retiré');
+    ramAnnuler.plusTard(em + ' retiré des adjoints', () => envoyer({ email: em, remove: true }, '').then(() => partants.delete(em)), { cacher: () => { partants.add(em); tout(); }, montrer: () => { partants.delete(em); tout(); } });
   });
   // les pages redessinent leur contenu : l'emplacement est rempli à chaque fois qu'il réapparaît
   new MutationObserver(() => { if (document.querySelector('[data-adjoints]')) { if (data) tout(); else lire(); } }).observe(document.documentElement, { childList: true, subtree: true });
