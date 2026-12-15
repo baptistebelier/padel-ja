@@ -121,7 +121,7 @@ Messages : liste à gauche, conversation à droite. **Gérer le club** prend tou
 | **Réserver un cours** (`/reservation/…`) | Étapes : Formule › Jour et créneau › Mes infos › Réservé. Élève déjà connu : « Mes formules », poser ses dates, annuler. Même design system que /Dojo. |
 | **S'inscrire à un collectif / une partie dirigée** (`/i/…`) | Une page, un bouton. |
 | **Écran TV d'un tournoi** | Inchangé (lien avec clé). |
-| **Page publique d'un tournoi** (nouvelle, à décider) | Aujourd'hui inexistante : tableaux, programmation et résultats en direct pour les joueurs et les spectateurs, partageable par QR au club. |
+| **Page publique d'un tournoi** (nouvelle, validée 15/12) | Sans compte : tableaux, programmation et résultats en direct pour les joueurs et les spectateurs, partageable par QR code au club (QR aussi affiché sur l'écran TV et dans /Pista › Diffusion). |
 
 ## 4. Ce qui disparaît
 
@@ -130,7 +130,8 @@ tournoi ; les 5 entrées de l'École ; les 4 entrées des tournois ; les 3 menus
 la page « Tarifs et horaires » qui cache la ligue ; l'administration derrière le ⚙ ; les écrans redéfinis plusieurs
 fois et le code mort.
 
-## 5. Questions ouvertes
+## 5. Décisions de Baptiste (15/12)
 
-1. La page publique d'un tournoi (tableaux et résultats en direct, sans compte) : on la crée ?
-2. Le bar et les points : on garde dans le plan, même si aucun club ne s'en sert encore ?
+- Priorités des adhérents : espace élève à un geste, agenda et mes événements, mur, messagerie.
+- Bar et points : gardés, même si aucun club ne s'en sert encore.
+- Page publique d'un tournoi sans compte, partageable par QR code : à créer.

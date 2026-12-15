@@ -48,7 +48,7 @@ L'en-tête du tournoi montre où on en est et **une seule action principale**, q
 | **2. Convocations puis tirage** | **Une seule page, dans cet ordre fixe** (Baptiste convoque toujours avant le tirage) : *Convocations* (horaires, rotation ou 1er tour, envoi Gmail / SMS / appel, suivi envoyée / acceptée), puis *Tirage* (têtes de série, cartes réelles ou ordinateur, afficher à la TV). Le pointage du jour J part de ces convocations. | « Envoyer les convocations » puis « Lancer le tirage » |
 | **3. Jour J : piloter** | **Un seul écran de pilotage** (détail ci-dessous). | « Programmation automatique » (avant le 1er match) puis aucune |
 | **4. Tableaux et résultats** | Poules, qualifs, tableau final, matchs de classement, classement final et points FFT (noms corrigés). | « Clôturer le tournoi » |
-| **5. Diffusion** | Écran TV (10 vues, rotation, message), **relier une TV par QR en premier**, overlay pour le stream, code PIN et QR de la télécommande. | « Ouvrir l'écran TV » |
+| **5. Diffusion** | Écran TV (10 vues, rotation, message), **relier une TV par QR en premier**, overlay pour le stream, code PIN et QR de la télécommande, **QR de la page publique du tournoi** (sans compte, tableaux et résultats en direct). | « Ouvrir l'écran TV » |
 
 **Documents** (bouton de l'en-tête, une seule fenêtre) : convocations (PDF, image, story), **feuille de pointage**,
 tableaux, poules, programmation, résultats, classement, inscrits, exports tableur, fichier du tournoi.
