@@ -125,3 +125,40 @@ Pour commencer la relecture, ouvrir [la journée sur téléphone](https://www.fi
 ## Périmètre et suite
 
 Tous les écrans de la liste de mission sont représentés. Il s’agit de maquettes statiques. Les gestes, délais d’annulation, QR, envois et paiements ne sont pas fonctionnels. Les menus secondaires et les dix vues TV ne sont pas déclinés individuellement. Les panneaux et fenêtres sont montrés ouverts dans leur contexte. Le design final et le développement restent à faire après relecture par Claude et validation par Baptiste.
+
+## Design system (essai)
+
+Essai du 15 décembre 2026 à valider par Baptiste. Référence de la mission mise à jour, commit `fc2dc67`. Les décisions en tête des [30 règles](regles-ui-30.md) précisent les [règles communes](../regles-design.md) sur les ombres, les onglets, les unités et le citron.
+
+[Ouvrir le design system](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=212-64) · [Mesures et états de l’interface](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=214-62) · [Composants /Dojo](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=213-284) · [Composants /Pista](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=213-644) · [Composants /Buvette](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=213-1004)
+
+Les sept pages grises restent disponibles pour comparer l’organisation. Le tableau donne accès aux 79 cadres Jour et aux six exemples Nuit. Les variantes Nuit se trouvent au-dessus de la première rangée.
+
+| Page visuelle | Cadres Jour | Premier écran | Variante Nuit |
+| --- | ---: | --- | --- |
+| [Dojo bureau](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=213-2019) | 19 | [Aujourd’hui](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=213-2020) | [Voir de nuit](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=215-3646) |
+| [Dojo terrain](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=215-7414) | 9 | [Aujourd’hui](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=215-7415) | [Voir de nuit](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=215-8382) |
+| [Pista bureau](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=215-9813) | 19 | [Accueil](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=215-9814) | [Voir de nuit](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=215-11925) |
+| [Pista direct](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=215-14991) | 7 | [Terrains](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=215-14992) | [Voir de nuit](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=215-15784) |
+| [Buvette téléphone](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=215-16860) | 13 | [Accueil](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=215-16861) | [Voir de nuit](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=215-18061) |
+| [Buvette ordinateur](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=215-19547) | 3 | [Accueil](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=215-19548) | [Voir de nuit](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=215-20021) |
+| [Pages publiques](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=215-20540) | 9 | [/Pista · Connexion](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=215-20541) | — |
+
+Pour vérifier les parcours, ouvrir [la séance dans le planning](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=213-2315), [la fiche de Camille](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=213-2632), [la semaine au téléphone](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=215-7533), [le score sur iPad](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=215-10644), [Mes cours côté parent](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=215-17137) et [la réservation](https://www.figma.com/design/IjMK608nhnzoq0pxl7TnJO/RAM?node-id=215-20666).
+
+### Choix à valider
+
+- Une collection Refonte à deux modes et trois familles d’accent. Les composants partagent la même structure, avec des déclinaisons par application et par état.
+- /Dojo associe le citron `#C6FF34` à une encre foncée. /Pista associe le bordeaux `#A00D38` au pétrole et au P rose. /Buvette utilise le bleu `#1555CE` et le bleu marine.
+- Le ratio 60/30/10 guide la hiérarchie visuelle. Les proportions varient avec la densité de chaque écran.
+- Inter à partir de 13 px pour les informations secondaires, 14 px pour le texte courant, 16 px pour les champs et 24 px pour les titres. Base de conversion de 16 px par rem.
+- Les boutons utilisent une marge verticale de 0,6 em et une correction horizontale fondée sur la hauteur des capitales d’Inter, avec une cible minimale de 44 px.
+- Lissage des angles à 85 %. Sur mobile, le rayon extérieur de 26 px laisse 16 px à l’intérieur après 2 px de bord et 8 px de retrait.
+- La première carte de contenu et le bouton principal ont un décalage noir de 3 px. Les autres cartes associent ombre ambiante, contact et reflet. La clarté différencie les plans la nuit.
+- Les pictogrammes proviennent des tracés de `club/data.js`. Les libellés de la barre mobile restent dans les noms des calques. Les onglets inactifs à partir de quatre entrées montrent leur pictogramme seul.
+- Les copies réutilisent les composants de la bibliothèque et des composants locaux pour les assemblages propres à chaque page. Les hauteurs des pages longues suivent le contenu.
+- Les connexions reprennent chacune l’accent de leur application. Les réservations utilisent /Dojo et les résultats publics /Pista.
+
+### Limites de l’essai
+
+Les maquettes sont statiques. Les états, raccords d’onglets et retours visuels sont représentés dans Figma. Les animations, les interactions réelles, les tests sur appareil et les règles de fonctionnement du serveur restent hors de cette mission. Les contrôles de dimensions concernent les composants des maquettes. Les liens groupés dans les textes des cadres gris restent groupés.
