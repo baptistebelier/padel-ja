@@ -21,6 +21,9 @@ Dernière mise à jour : 15/12/2026.
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
 ## Fait le 15/12 — lots V2, V3 et V4 de l'audit (couleurs, texte, mouvement)
+- Maquettes de structure Figma faites par Codex le 15/12/2026, à relire par Claude et à valider par Baptiste.
+- 79 cadres sur 7 nouvelles pages pour /Dojo, /Pista, /Buvette et les parcours publics.
+- [Liens vers les pages et les cadres, choix à valider et périmètre](refonte/figma-maquettes.md).
 - **V2 couleurs (en ligne)** : /Dojo la nuit, barre et boîte principale violet très sombre `#221A33` (le citron reste
   sur l'actif et les actions) ; /Buvette, le citron posé en dur devient l'accent clair du club (`--c-lime` =
   `--c-hero-sh`). Restent pour V5 : rayures du motif et zone danger.
