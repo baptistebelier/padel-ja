@@ -858,3 +858,14 @@ html.ram-revele .rail { view-transition-name: none; }
 #tabs [data-t="plus"] .ic-x { opacity: 0; transform: rotate(-90deg) scale(.4); }
 html.plus-ouvert #tabs [data-t="plus"] .ic-pts { opacity: 0; transform: scale(.4); }
 html.plus-ouvert #tabs [data-t="plus"] .ic-x { opacity: 1; transform: none; }
+/* Barre de navigation sur iPad et ordinateur (15/12, Baptiste) : coins en squircle, pas de demi-cercles aux bouts.
+   Le téléphone garde sa barre en pilule. /Pista : barre latérale dès 721 px ; /Dojo : barre du bas (iPad) ou latérale
+   (ordinateur) dès 768 px, avec son curseur. */
+@media (min-width: 721px) {
+  /* !important : la liste « restent ronds » (plus haut) contient aside.r-rail dans un :is() qui porte un identifiant */
+  html[data-app="pista"] .rail.r-rail { border-radius: 26px; corner-shape: squircle !important; }
+}
+@media (min-width: 768px) {
+  html[data-app="dojo"] #phone #tabs { border-radius: 26px; corner-shape: squircle; }
+  html[data-app="dojo"] #phone #tabs #tpill, html[data-app="dojo"] #tpill { border-radius: 18px; corner-shape: squircle; }
+}
