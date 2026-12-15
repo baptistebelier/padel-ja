@@ -1,4 +1,4 @@
-# Plan de /Pista (proposition du 15/12/2026, à valider)
+# Plan de /Pista (15/12/2026, questions tranchées par Baptiste)
 
 Deux applis pensées chacune pour son usage, sur le même serveur et le même design system :
 - **/Pista bureau** (ordinateur, iPad) : préparer le tournoi, le tirage et les convocations, et **piloter la
@@ -45,7 +45,7 @@ L'en-tête du tournoi montre où on en est et **une seule action principale**, q
 | Étape | Contenu | Action principale |
 |---|---|---|
 | **1. Préparer** | Fiche (infos, formule, formats et durées, terrains), alertes FFT affichées à côté du champ concerné, inscriptions (saisie rapide, coller une liste, retenues / attente / forfaits, fiches joueurs). Habillage TV, partenaires et adjoints dans « Réglages du tournoi » (panneau latéral). | « Passer au tirage » |
-| **2. Tirage et convocations** | **Une seule page** avec les deux blocs dans l'ordre choisi : *Convocations* (horaires, rotation ou 1er tour, envoi Gmail / SMS / appel, suivi envoyée / acceptée) et *Tirage* (têtes de série, cartes réelles ou ordinateur, afficher à la TV). On peut convoquer avant ou après le tirage, sans rien annuler. | « Lancer le tirage » puis « Envoyer les convocations » |
+| **2. Convocations puis tirage** | **Une seule page, dans cet ordre fixe** (Baptiste convoque toujours avant le tirage) : *Convocations* (horaires, rotation ou 1er tour, envoi Gmail / SMS / appel, suivi envoyée / acceptée), puis *Tirage* (têtes de série, cartes réelles ou ordinateur, afficher à la TV). Le pointage du jour J part de ces convocations. | « Envoyer les convocations » puis « Lancer le tirage » |
 | **3. Jour J : piloter** | **Un seul écran de pilotage** (détail ci-dessous). | « Programmation automatique » (avant le 1er match) puis aucune |
 | **4. Tableaux et résultats** | Poules, qualifs, tableau final, matchs de classement, classement final et points FFT (noms corrigés). | « Clôturer le tournoi » |
 | **5. Diffusion** | Écran TV (10 vues, rotation, message), **relier une TV par QR en premier**, overlay pour le stream, code PIN et QR de la télécommande. | « Ouvrir l'écran TV » |
@@ -91,8 +91,8 @@ On choisit le tournoi en haut (le tournoi en cours est ouvert d'office). La barr
 | Onglet | Contenu |
 |---|---|
 | **Terrains** | Une carte par terrain avec le match en cours. **Toucher la carte = saisir le score** (2 gestes au total) : gros boutons +1 jeu / +1 set ou saisie des sets, abandon, forfait, Valider. Lancer le match suivant depuis la carte. Point par point dans un second niveau. |
-| **Programme** | La programmation en lecture, matchs à venir par terrain et par heure, « à suivre » mis en avant. Un toucher sur un match : son détail. Les changements lourds se font sur ordinateur. |
-| **Pointage** | La liste des paires de la journée par heure de convocation : un toucher par joueur arrivé. Compteur « 18 / 24 arrivés ». Toujours disponible, que les convocations aient été faites avant ou après le tirage. |
+| **Programme** | La programmation par terrain et par heure, « à suivre » mis en avant. **Déplacer un match d'urgence** : toucher le match, puis « Changer de terrain / d'heure », « Avancer / Reculer », « Échanger avec… » (avec Annuler 5 s). La programmation automatique et les gros remaniements restent sur ordinateur et iPad. |
+| **Pointage** | La liste des paires de la journée par heure de convocation : un toucher par joueur arrivé. Compteur « 18 / 24 arrivés ». |
 | **TV** | La télécommande complète : vue affichée, rotation, message défilant, tirage au sort en direct, relier une TV par QR. Remplace la page télécommande séparée, mais reste ouvrable seule par lien + code PIN pour un adjoint. |
 
 En dehors d'un tournoi, l'appli téléphone montre : tournois en cours et à venir, joueurs (recherche, fiche), et un
@@ -109,10 +109,17 @@ fiche ; les préférences en double ; les modèles à 4 endroits ; « Joueurs d�
 (un seul « Simulation ») ; « Importer » au double sens ; les 3 sens de « Statistiques » ; les 4 définitions de
 « En cours ».
 
-## 4. Questions ouvertes
+## 4. Trois types d'événements
 
-1. Convocations avant ou après le tirage : faut-il pouvoir faire les deux, ou tu procèdes toujours dans le même ordre ?
-2. Au téléphone, veux-tu pouvoir **déplacer un match** (cas d'urgence), ou la modification reste-t-elle sur
-   ordinateur / iPad ?
-3. Les animations (americano, mexicano) et tournois internes : même organisation en étapes, ou plus simple ?
-4. Championnats par équipes : ils restent dans /Pista, ou on les laisse à /Buvette (aujourd'hui gérés dans les deux) ?
+| Type | Organisation |
+|---|---|
+| **Tournoi homologué** (FFT, y compris le **tournoi interne**, qui est homologué) | Les 5 étapes complètes, vrais tableaux conformes aux règles FFT. Le tournoi interne ajoute seulement son calendrier sur plusieurs semaines et la saisie / confirmation des scores par les joueurs. |
+| **Animation** (americano, mexicano, par équipes, montée-descente) | Version simple en 3 étapes : Joueurs › Jouer (manches, terrains, scores, y compris par les joueurs) › Classement. Pas de convocations ni de règles FFT. |
+| **Championnat par équipes** | Géré **seulement dans /Pista** (page Championnats) : règlement, équipes, rencontres, compositions, convocations, résultats. /Buvette ne fait qu'afficher et permettre aux joueurs de répondre à leur convocation. |
+
+## 5. Décisions de Baptiste (15/12)
+
+- Convocations toujours avant le tirage : ordre fixe.
+- Déplacer un match d'urgence au téléphone : oui.
+- Animations : version plus simple. Tournoi interne : homologué, étapes complètes.
+- Championnats par équipes : gérés dans /Pista seulement.

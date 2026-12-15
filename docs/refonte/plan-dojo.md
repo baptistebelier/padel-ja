@@ -1,4 +1,4 @@
-# Plan de /Dojo (proposition du 15/12/2026, à valider)
+# Plan de /Dojo (15/12/2026, questions tranchées par Baptiste)
 
 Deux applis pensées chacune pour son usage, sur le même serveur et le même design system :
 - **/Dojo bureau** (ordinateur, iPad en paysage) : le logiciel complet, pour gérer.
@@ -49,7 +49,7 @@ Règles communes :
 | Achat d'un élève | « Noter un achat » caché dans « Aussi » |
 | Message (élève ou groupe) | 3 entrées |
 
-Minuteur : dans le panneau d'une séance en cours. Aide : menu « ? ». Formulaires : dans Messages.
+Le minuteur est supprimé. Aide : menu « ? ». Formulaires : dans Messages.
 
 ### Aujourd'hui (écran d'ouverture)
 
@@ -69,7 +69,7 @@ Minuteur : dans le panneau d'une séance en cours. Aide : menu « ? ». Formulai
 - La séance en cours ou la prochaine est ouverte, avec l'appel.
 - « À faire » regroupe tout ce qui attend une action : bilans, paiements, formules à choisir, cycles à poser,
   vidéos, messages non lus. Un clic mène à l'endroit exact.
-- Le tableau type Trello devient un onglet « Mon tableau » de cet écran (à confirmer : tu t'en sers ?).
+- Le tableau type Trello est gardé : onglet « Mon tableau » de cet écran (ordinateur seulement).
 
 ### Planning
 
@@ -176,19 +176,22 @@ Comme une messagerie de téléphone : liste, conversation, photo, vidéo.
 
 ### Ce qui reste sur ordinateur seulement
 
-Statistiques, Argent complet, formules et tarifs, échelles, création et réglages des groupes et des cycles, page de
-réservation, imports.
+Statistiques, Argent complet, formules et tarifs, échelles, **création et réglages des groupes et des cycles**
+(confirmé : pas au téléphone), page de réservation, imports, Mon tableau.
 
 ---
 
 ## 3. Ce qui disparaît
 
-« Excusé » ; « Bilans et paiements » (réparti entre À faire et Argent) ; « Aussi » et « Autres outils » du menu
+« Excusé » ; le minuteur ; « Bilans et paiements » (réparti entre À faire et Argent) ; « Aussi » et « Autres outils » du menu
 Nouveau ; Historique et « Cours annulés » comme pages (filtres du Planning) ; le second formulaire de séance ; les
 doublons de la fiche groupe ; le menu qui change selon la largeur ; le sélecteur de club en double.
 
-## 4. Questions ouvertes
+## 4. Décisions de Baptiste (15/12)
 
-1. Le tableau type Trello : tu t'en sers ? Si non, on le retire.
-2. Le minuteur : utile pendant une séance, ou à retirer ?
-3. Au téléphone, as-tu besoin de créer un groupe ou un cycle, ou ça peut rester sur ordinateur ?
+- Tableau type Trello : gardé (pas encore utilisé).
+- Minuteur : supprimé.
+- Pas de création de groupe ni de cycle au téléphone.
+- Appel : Présent / Absent seulement.
+- /Dojo est le seul endroit où l'on **gère** l'enseignement (appel, groupes, annulations, bilans) : /Buvette affiche
+  et permet de réserver, mais ne gère plus.
