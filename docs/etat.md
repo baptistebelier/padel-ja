@@ -409,6 +409,9 @@ Revue (page privée) : https://claude.ai/artifact/LsVW48RwUKLzoEbUwsa1bt — rè
 - **Bascule des noms de domaine** : code prêt ; DNS, Render et `NOMS_OFFICIELS` à faire.
 
 ## Fait récemment (repères)
+- 18/12 : consolante à 3 paires (TMC, ex. 11 paires) = poule de 3 « Consolante · Poule » à la place du tableau avec exempt
+  (`consolante3` : poule par défaut, « tableau » en option dans Formule ; `engine.js` buildAll/pouleStandings). Classement de poule :
+  victoires (points), puis diff. sets, diff. jeux, confrontation directe. À vérifier par Claude : rendu des écrans Tableaux/TV/PDF.
 - 25/11 : section Tournois de /Buvette (`club/app/26-tournois.js`) ; panneau de notifications réparé (notification
   d'une personne absente du club) ; heure de fin des tournois /Pista ; outils `ja_modeles` / `ja_modifier_modele`.
 - 25–26/11 : moteur commun `club/empilement.js` (boîtes imbriquées, éléments de données, navigation à plat,

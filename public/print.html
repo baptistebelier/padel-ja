@@ -200,7 +200,7 @@ tr.p1 td { background: var(--ci); font-weight: 700; } tr.p2 td { background: #FF
       html = page('Poules', S.poules.length ? `<div class="grid">${S.poules.map(P => {
         const st = E.pouleStandings(S, R, P.id);
         const ms = S.matches.filter(m => m.phase === 'P' && m.poule === P.id).sort((a, b) => a.depth - b.depth || a.idx - b.idx);
-        return `<div class="box"><h3>Poule ${P.id}</h3><table><tr><th>#</th><th>Paire</th><th>J</th><th>V</th><th>Pts</th><th>Sets</th><th>Jeux</th></tr>
+        return `<div class="box"><h3>${E.pouleLabel(P)}</h3><table><tr><th>#</th><th>Paire</th><th>J</th><th>V</th><th>Pts</th><th>Sets</th><th>Jeux</th></tr>
           ${st.rows.map(x => `<tr><td class="n">${x.rank}</td><td>${esc(A.pairName(x.pair, 'initial'))}</td><td>${x.played}</td><td>${x.won}</td><td class="w">${x.pts}</td><td>${x.sw - x.sl}</td><td>${x.gw - x.gl}</td></tr>`).join('')}</table>
           <table style="margin-top:6px">${ms.map(m => { const r = R[m.id]; return `<tr><td class="n">M${m.num}</td><td class="${r.winner === r.A ? 'w' : ''}">${esc(A.sideName(m, 'A'))}</td><td class="${r.winner === r.B ? 'w' : ''}">${esc(A.sideName(m, 'B'))}</td><td>${esc(E.scoreText(r))}</td></tr>`; }).join('')}</table></div>`;
       }).join('')}</div>` : '<p class="vide">Pas de poules.</p>');
@@ -263,7 +263,7 @@ tr.p1 td { background: var(--ci); font-weight: 700; } tr.p2 td { background: #FF
     if (doc === 'programmation') { const tl = E.timeline(S, R); return S.courts.map(c => ({ h: c.name, rows: reels.filter(m => m.court === c.id && R[m.id].state !== 'done').sort((a, b) => a.order - b.order).map(m => ({ l: A.sideName(m, 'A', 'last') + ' – ' + A.sideName(m, 'B', 'last'), r: tl[m.id] ? A.hhmm(tl[m.id].start) : '' })) })).filter(x => x.rows.length); }
     if (doc === 'classement') { const st = E.standings(S, R); return st.length ? [{ h: 'Classement final', rows: st.map(x => ({ i: x.place, l: n(x.pair), c: x.place === 1 ? 'or fort' : '' })) }] : []; }
     if (doc === 'inscrits') return [{ h: 'Paires retenues', rows: E.selection(S).main.map((p, k) => ({ i: k + 1, l: n(p.id) })) }];
-    if (doc === 'poules') return S.poules.map(P => ({ h: 'Poule ' + P.id, rows: E.pouleStandings(S, R, P.id).rows.map(x => ({ i: x.rank, l: n(x.pair), r: x.pts + ' pts' })) }));
+    if (doc === 'poules') return S.poules.map(P => ({ h: E.pouleLabel(P), rows: E.pouleStandings(S, R, P.id).rows.map(x => ({ i: x.rank, l: n(x.pair), r: x.pts + ' pts' })) }));
     if (doc === 'fiche') return [{ h: 'Le tournoi', rows: [['Catégorie', t.category + ' ' + t.gender], ['Date', dateLongue()], ['Début', t.startTime], ['Club', t.club], ['Format', E.FORMATS[t.formatMain] ? t.formatMain + ' · ' + E.FORMATS[t.formatMain].name : ''], ['Paires', t.maxPairs], ['Dotation', t.prize]].filter(x => x[1]).map(x => ({ l: x[1], r: x[0], c: 'fort' })) }];
     const choix = doc === 'qualifs' ? reels.filter(m => m.phase === 'Q') : doc === 'tableau' ? reels.filter(m => m.phase === 'TF' && m.a === 1).sort((a, b) => a.size - b.size || a.idx - b.idx) : reels.filter(m => R[m.id].state === 'done').sort((a, b) => b.num - a.num);
     return choix.map(m => ({ h: E.matchLabel(m), rows: ligne(m) }));

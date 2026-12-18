@@ -1263,7 +1263,7 @@
       const st = E.pouleStandings(S, R, P.id);
       const k = S.draw.formula === 'poules_tf' ? (+S.tournament.pouleQualif || 2) : 0;
       const ms = S.matches.filter(m => m.phase === 'P' && m.poule === P.id).sort((a, b) => a.depth - b.depth || a.idx - b.idx);
-      return `<div data-pp="${P.id}"><h4>Poule ${P.id} ${st.complete ? '<span class="tag lime">Terminée</span>' : ''}</h4>
+      return `<div data-pp="${P.id}"><h4>${E.pouleLabel(P)} ${st.complete ? '<span class="tag lime">Terminée</span>' : ''}</h4>
         <table class="tbl ptab"><thead><tr><th>#</th><th>Paire</th><th>J</th><th>V</th><th>Pts</th><th>Sets</th><th>Jeux</th></tr></thead><tbody>
         ${st.rows.map(x => `<tr class="${x.rank <= k ? 'q' : ''}"><td class="rank">${x.rank}</td><td>${esc(A.pairName(x.pair, 'initial'))}</td><td>${x.played}</td><td>${x.won}</td><td class="pts">${x.pts}</td><td>${x.sw - x.sl >= 0 ? '+' : ''}${x.sw - x.sl}</td><td>${x.gw - x.gl >= 0 ? '+' : ''}${x.gw - x.gl}</td></tr>`).join('')}
         </tbody></table><div class="pmatches">${ms.map(matchMini).join('')}</div></div>`;
@@ -1293,7 +1293,7 @@
     let it = $('#psTabTabs');
     if (!it) { it = document.createElement('div'); it.className = 'r-itabs ps-itabs'; it.id = 'psTabTabs'; it.setAttribute('role', 'tablist'); $('#tabPoules').before(it);
       it.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) { psTabSel = b.dataset.t; renderTableaux(); } }); }
-    const tabs = (has ? S.poules : []).map(P => ['P' + P.id, 'Poule ' + P.id]);
+    const tabs = (has ? S.poules : []).map(P => ['P' + P.id, E.pouleLabel(P)]);
     if (q.length) tabs.push(['Q', 'Qualifications']);
     if (main.length) tabs.push(['TF', 'Tableau final']);
     if (cls.length) tabs.push(['CL', 'Classement']);

@@ -62,6 +62,9 @@
   const ROUND_NAMES = { 2: 'Finale', 4: '1/2 finale', 8: '1/4 de finale', 16: '1/8 de finale', 32: '1/16 de finale', 64: '1/32 de finale', 128: '1/64 de finale' };
   const ROUND_SHORT = { 2: 'F', 4: '1/2', 8: '1/4', 16: '1/8', 32: '1/16', 64: '1/32', 128: '1/64' };
   const PHASE_ORDER = { P: 0, Q: 1, TF: 2 };
+  const POULE_CONSO = 'Conso';   // poule des perdants du 1er tour du tableau (consolante à 3 paires)
+  const phaseDe = m => (m.conso ? PHASE_ORDER.TF : PHASE_ORDER[m.phase]);   // la poule de consolante se joue après le 1er tour du tableau
+  const pouleLabel = P => (P && P.conso ? 'Consolante · Poule' : 'Poule ' + (P ? P.id : ''));
   const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
   const other = t => (t === 'A' ? 'B' : 'A');
@@ -704,16 +707,27 @@
         const e = [[c[0], q[3]], [c[1], q[0]]].map(([x, y], i) => ajoute({ a: 5, size: 4, depth: 4, idx: i, srcA: L(y), srcB: W(x) }));
         [[1, W, d], [3, L, d], [5, W, e], [7, L, e], [9, L, c]].forEach(([a, f, x]) => ajoute({ a, size: 2, depth: 5, idx: 0, srcA: f(x[0]), srcB: f(x[1]) }));
       };
+      /* consolante : 3 perdants au 1er tour (11 paires en TMC 16…) = une poule de 3, chacun contre chacun, au lieu d'un mini-tableau
+         avec un exempt (règle FFT : 3 matchs au moins par paire). Option « consolante3 » = 'tableau' pour garder l'ancien tableau. */
+      const estBye = x => !!x && x.pair === 'BYE';
+      const construirePoulePerdants = (a, perdants) => {
+        T.poules.push({ id: POULE_CONSO, conso: true, size: perdants.length, pairs: [] });
+        roundRobin(perdants).forEach((round, ri) => round.forEach((pr, i) => {
+          ms.push(newMatch('g' + (ms.length + 1), { phase: 'P', poule: POULE_CONSO, conso: true, depth: ri + 2, idx: i, a, size: 0, srcA: pr[0], srcB: pr[1] }));
+        }));
+      };
       const B = (a, size, srcs, depth) => {
         if (size < 2) return;
-        const W = [], L = [];
+        const W = [], L = [], reels = [];
         for (let i = 0; i < size / 2; i++) {
           const id = 'm' + (ms.length + 1);
           ms.push(newMatch(id, { phase: 'TF', a, size, depth, idx: i, srcA: srcs[2 * i], srcB: srcs[2 * i + 1] }));
           W.push({ from: id, take: 'W' }); L.push({ from: id, take: 'L' });
+          if (!estBye(srcs[2 * i]) && !estBye(srcs[2 * i + 1])) reels.push(L[i]);
         }
         B(a, size / 2, W, depth + 1);
-        if (tmc) B(a + size / 2, size / 2, L, depth + 1);
+        if (tmc && a === 1 && depth === 1 && reels.length === 3 && t.consolante3 !== 'tableau') construirePoulePerdants(a + size / 2, reels);
+        else if (tmc) B(a + size / 2, size / 2, L, depth + 1);
         else if (t.thirdPlace && a === 1 && size === 4) B(3, 2, L, depth + 1);
       };
       if (D.tee10) construireTee10(); else B(1, ts.size, sessionSlots(ts).map(toSrc), 1);
@@ -774,7 +788,7 @@
     if (m.phase === 'Q') return `Q:${m.size}:${m.idx}`;
     return `TF:${m.a}:${m.size}:${m.idx}`;
   }
-  const standardCmp = (x, y) => PHASE_ORDER[x.phase] - PHASE_ORDER[y.phase] || x.depth - y.depth || x.a - y.a || x.idx - y.idx;
+  const standardCmp = (x, y) => phaseDe(x) - phaseDe(y) || x.depth - y.depth || x.a - y.a || x.idx - y.idx;
   /* terrains ou formats changés avant le premier match : le scénario est rechoisi ; la programmation n'est refaite que s'il change */
   function revoirScenario(T) {
     const D = T.draw;
@@ -829,6 +843,7 @@
   }
 
   function matchLabel(m) {
+    if (m.conso) return 'Consolante · Poule';
     if (m.phase === 'P') return `Poule ${m.poule} · tour ${m.depth}`;
     if (m.phase === 'Q') return m.qfinal ? 'Qualifs · tour décisif' : `Qualifs · tour ${m.depth}`;
     if (m.a === 1) return ROUND_NAMES[m.size] || `Tour ${m.depth}`;
@@ -839,6 +854,7 @@
   function formatOf(T, m) {
     if (m.format) return m.format;
     const t = T.tournament;
+    if (m.conso) return t.formatClass || t.formatMain;
     if (m.phase === 'P') return t.formatPoule || t.formatMain;
     if (m.phase === 'Q') return t.formatQualif || t.formatMain;
     if (m.a === 1 && m.size === 2) return t.formatFinal || t.formatSemi || t.formatMain;
@@ -917,7 +933,7 @@
   /* ---------------------------------------------------------------------
      POULES : classement (Chap. I — États des résultats)
      2 pts victoire, 1 pt défaite, -2 pts défaite par WO.
-     Départage : diff. sets, diff. jeux, puis confrontations directes, puis tirage au sort.
+     Classement : victoires (points), puis diff. sets, diff. jeux, confrontations directes, tirage au sort.
      --------------------------------------------------------------------- */
   function matchStats(r, fk) {
     const f = FORMATS[fk] || FORMATS.B2;
@@ -940,7 +956,9 @@
     const P = (T.poules || []).find(p => p.id === L);
     if (!P) return { rows: [], complete: false };
     const ms = (T.matches || []).filter(m => m.phase === 'P' && m.poule === L);
-    const rows = {}; P.pairs.forEach(id => { rows[id] = { pair: id, played: 0, won: 0, lost: 0, pts: 0, sw: 0, sl: 0, gw: 0, gl: 0 }; });
+    // poule de consolante : les paires sont les perdants du 1er tour, connus au fil des résultats
+    const ids = P.conso ? [...new Set(ms.flatMap(m => (R[m.id] ? [R[m.id].A, R[m.id].B] : [])).filter(x => x && x !== 'BYE'))] : P.pairs;
+    const rows = {}; ids.forEach(id => { rows[id] = { pair: id, played: 0, won: 0, lost: 0, pts: 0, sw: 0, sl: 0, gw: 0, gl: 0 }; });
     const done = [];
     ms.forEach(m => {
       const r = R[m.id]; if (!r || r.state !== 'done') return;
@@ -988,6 +1006,10 @@
         if (r.loser && r.loser !== 'BYE') out.push({ place: m.a + 1, pair: r.loser });
       }
     }
+    (T.poules || []).filter(P => P.conso).forEach(P => {
+      const st = pouleStandings(T, R, P.id), a = (T.matches.find(m => m.conso) || {}).a || 0;
+      if (st.complete) st.rows.forEach(x => out.push({ place: a + x.rank - 1, pair: x.pair }));
+    });
     if (T.draw && T.draw.formula === 'poules' && (T.poules || []).length === 1) {
       const st = pouleStandings(T, R, T.poules[0].id);
       if (st.complete) return st.rows.map(x => ({ place: x.rank, pair: x.pair }));
@@ -1018,7 +1040,7 @@
     return out;
   }
 
-  const sortKey = (x, y) => PHASE_ORDER[x.phase] - PHASE_ORDER[y.phase] || x.depth - y.depth || x.a - y.a || x.idx - y.idx;
+  const sortKey = (x, y) => phaseDe(x) - phaseDe(y) || x.depth - y.depth || x.a - y.a || x.idx - y.idx;
 
   function timeline(T, R, now) {
     R = R || resolve(T);
@@ -1403,7 +1425,7 @@
   /* ---------------------------------------------------------------------
      MODÈLES DE TOURNOI (formats préenregistrés)
      --------------------------------------------------------------------- */
-  const TEMPLATE_FIELDS = ['category', 'gender', 'age', 'maxPairs', 'formula', 'drawMode', 'scenario', 'thirdPlace', 'pouleSize', 'pouleQualif', 'pouleMethod',
+  const TEMPLATE_FIELDS = ['category', 'gender', 'age', 'maxPairs', 'formula', 'drawMode', 'scenario', 'consolante3', 'thirdPlace', 'pouleSize', 'pouleQualif', 'pouleMethod',
     'tfDirect', 'qualifCount', 'formatMain', 'formatQuarter', 'formatSemi', 'formatFinal', 'formatClass', 'formatPoule', 'formatQualif', 'startTime', 'endTime', 'durations', 'balls'];
 
   const courtsOf = (n, start) => Array.from({ length: n }, (_, i) => ({ name: `Terrain ${i + 1}`, start }));
@@ -1521,6 +1543,11 @@
       }
       range[p] = [lo, Math.min(hi, tfEntrants)];
     });
+    // poule de consolante terminée : place exacte
+    (T.poules || []).filter(P => P.conso).forEach(P => {
+      const st = pouleStandings(T, R, P.id), a = (T.matches.find(m => m.conso) || {}).a || 0;
+      if (st.complete) st.rows.forEach(x => { range[x.pair] = [a + x.rank - 1, a + x.rank - 1]; });
+    });
     const groups = {};
     Object.keys(range).forEach(p => { const [lo, hi] = range[p]; const k = lo + '-' + hi; (groups[k] = groups[k] || { lo, hi, pairs: [] }).pairs.push(p); });
     const list = Object.values(groups).sort((a, b) => a.lo - b.lo || a.hi - b.hi);
@@ -1560,7 +1587,7 @@
       tournament: {
         name: 'Open de padel', category: 'P100', gender: 'Messieurs', dateStart: today, dateEnd: today,
         club: '', address: '', ja: '', jaNumber: '', jaPhone: '', jaMail: '', balls: '', deadline: '', maxPairs: 16,
-        formula: 'tf', drawMode: 'tmc', scenario: 'auto', thirdPlace: true,
+        formula: 'tf', drawMode: 'tmc', scenario: 'auto', consolante3: 'poule', thirdPlace: true,
         pouleSize: 4, pouleQualif: 2, pouleMethod: 'serpentin', tfDirect: 12, qualifCount: 4,
         formatMain: 'C2', formatQuarter: '', formatSemi: '', formatFinal: 'B2', formatClass: 'C2', formatPoule: '', formatQualif: '',
         startTime: '09:00', endTime: '', durations: Object.assign({}, DEFAULT_DUR), prize: '', notes: '',
@@ -1694,9 +1721,11 @@
       case 'noop': break;
       case 'tournament/update': {
         const clef = () => [T.tournament.scenario, T.tournament.drawMode].concat(formatsTableau(T.tournament)).join();
-        const avant = clef();
+        const avant = clef(), conso = T.tournament.consolante3;
         Object.assign(T.tournament, p);
-        if (clef() !== avant) revoirScenario(T);
+        // consolante à 3 paires : poule ou tableau, refait tant qu'aucun match n'a commencé
+        if (T.tournament.consolante3 !== conso && T.draw && T.draw.built && !commence(T)) { const prog = T.matches.some(m => m.court); buildAll(T); if (prog) autoSchedule(T); }
+        else if (clef() !== avant) revoirScenario(T);
         break;
       }
       case 'tournament/new': { const fresh = initialState(); Object.keys(T).forEach(k => delete T[k]); Object.assign(T, fresh); break; }
@@ -1932,7 +1961,7 @@
     FORMATS, FORMAT_KEYS, CATEGORIES, FORMULAS, PRESETS, TEMPLATE_FIELDS, templateFromState, PROFILE_FIELDS, profileFromState, applyProfile, pointsFor, liveStandings, REST, DEFAULT_DUR, ROUND_NAMES, ROUND_SHORT, RAM_COLORS, DEFAULT_LOOK, LOOK_FONTS,
     computeScore, pointFlags, pointLabels, setsText, scoreText, winnerScoreText, manualToSets,
     contactsDe, googleCsv, weightOf, weightLabel, rankOf, isPair, isFictif, hasFictifs, fictifsMissing, tokenLabel, selection, plan, restChecks, convocState, convocPossible, apercuConvoc, SCENARIOS, scenarioOf, scenarioPour, pouleSizes, seedOrder, nextPow2, defaultSeeds,
-    prepareDraw, currentPot, sessionSlots, posLabel, buildAll, matchLabel, formatOf,
+    prepareDraw, currentPot, sessionSlots, posLabel, buildAll, matchLabel, pouleLabel, formatOf,
     resolve, pouleStandings, standings, finalResults, matchKey, orderedMatches, orderIssues, previewStructure, timeline, autoSchedule, depsOf, pairsStatus, dayChecks, restMsAfter, liveStats,
     checkRules, initialState, migrate, reduce, localNow, diffState, applyDiff
   };
