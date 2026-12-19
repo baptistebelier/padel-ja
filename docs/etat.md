@@ -2,7 +2,25 @@
 
 À lire au début de chaque session (Claude ou Codex), puis à tenir à jour à la fin : ce qui est fait, ce qui reste,
 les décisions prises. Court et factuel ; le détail est dans le code et l'historique git.
-Dernière mise à jour : 15/12/2026.
+Dernière mise à jour : 19/12/2026.
+
+## Où on en est (19/12) — à lire en premier
+**Chantier principal : refonte complète des 3 applis** (organisation, écrans, design system commun), décidée le 15/12.
+On garde le serveur, Supabase et Render. Les applis actuelles restent en ligne ; on n'y corrige que les vrais bugs et
+les demandes directes de Baptiste. Les lots V5 et V6 de l'audit sont donc remplacés par la refonte.
+1. Fait : inventaires et plans (`docs/refonte/00-synthese.md`, `plan-dojo.md`, `plan-pista.md`, `plan-buvette.md`),
+   avec les décisions de Baptiste. Les 30 règles d'interface (textes en rem, boutons en em, grille de 8, cibles de
+   44 px, onglets dossier…) sont dans `docs/refonte/regles-ui-30.md` ; ses décisions en tête priment.
+2. Fait par Codex, **pas encore relu par Claude ni validé par Baptiste** : 79 maquettes grises, puis un essai de design
+   system et les mêmes écrans habillés (79 de jour, 6 exemples de nuit). Liens, choix à valider et limites dans
+   `docs/refonte/figma-maquettes.md`. Les écrans actuels de Figma n'ont pas à être modifiés.
+3. **Prochaine étape** : relire ces maquettes en les comparant aux plans et aux 30 règles, /Dojo d'abord, corriger,
+   puis les faire valider par Baptiste.
+4. Ensuite : maquettes finales, puis code d'une appli à la fois à côté de l'actuelle (/Dojo, puis /Pista, puis
+   /Buvette), et serveur S1–S3 (sécurité, limites de débit, observabilité).
+
+**À vérifier sur /Pista** : à l'écran, la poule de consolante du 18/12 (Tableaux, TV, PDF) ; seuls les tests l'ont
+contrôlée.
 
 ## Comment on travaille
 - Applis : /Pista (juges-arbitres, `public/`), /Buvette (club, `club/index.html`), /Dojo (enseignants, `club/coach.html`).
@@ -21,9 +39,6 @@ Dernière mise à jour : 15/12/2026.
   vérifier par des mesures en texte, une seule capture réduite par écran modifié.
 
 ## Fait le 15/12 — lots V2, V3 et V4 de l'audit (couleurs, texte, mouvement)
-- Maquettes de structure Figma faites par Codex le 15/12/2026, à relire par Claude et à valider par Baptiste.
-- 79 cadres sur 7 nouvelles pages pour /Dojo, /Pista, /Buvette et les parcours publics.
-- [Liens vers les pages et les cadres, choix à valider et périmètre](refonte/figma-maquettes.md).
 - **V2 couleurs (en ligne)** : /Dojo la nuit, barre et boîte principale violet très sombre `#221A33` (le citron reste
   sur l'actif et les actions) ; /Buvette, le citron posé en dur devient l'accent clair du club (`--c-lime` =
   `--c-hero-sh`). Restent pour V5 : rayures du motif et zone danger.
@@ -56,7 +71,7 @@ Dernière mise à jour : 15/12/2026.
     ferme : plus d'identifiants ni de clic pendant sa sortie (une nouvelle peut s'ouvrir aussitôt).
   - Laissés de côté, sans objet depuis « Annuler 5 s » partout : maintenir 1,2 s pour détruire, sélection qui se
     range en pile. Écran squelette : règle 4, va au V5.
-- Suite : V5 (états : vides, chargement, erreurs, rayures et zone danger), V6, puis serveur S1–S3.
+- Suite : V5 et V6 remplacés par la refonte (voir « Où on en est ») ; serveur S1–S3 toujours à faire.
 
 ## Fait le 15/12 — lot V1 de l'audit des 30 règles : formes et profondeur (3 applis)
 Décisions de Baptiste (14/12) : ombre dure néo-brutaliste (contour du même jeton) seulement pour les boîtes et boutons
@@ -411,7 +426,10 @@ Revue (page privée) : https://claude.ai/artifact/LsVW48RwUKLzoEbUwsa1bt — rè
 ## Fait récemment (repères)
 - 18/12 : consolante à 3 paires (TMC, ex. 11 paires) = poule de 3 « Consolante · Poule » à la place du tableau avec exempt
   (`consolante3` : poule par défaut, « tableau » en option dans Formule ; `engine.js` buildAll/pouleStandings). Classement de poule :
-  victoires (points), puis diff. sets, diff. jeux, confrontation directe. À vérifier par Claude : rendu des écrans Tableaux/TV/PDF.
+  points (victoire 2, défaite 1, WO −2), puis diff. sets, diff. jeux, confrontation directe, tirage au sort. En ligne (a49966c).
+  Décision de Baptiste : seulement pour 3 perdants ; à 5 ou 7 (13 ou 15 paires), le tableau avec exempt reste.
+- 15/12 : barre de navigation en squircle sur iPad et ordinateur (pilule au téléphone) ; curseur de la barre /Dojo calmé
+  (la pastille `#tpill` est gardée quand la barre se redessine) ; menu « Plus » de /Dojo sous la barre, toujours visible.
 - 25/11 : section Tournois de /Buvette (`club/app/26-tournois.js`) ; panneau de notifications réparé (notification
   d'une personne absente du club) ; heure de fin des tournois /Pista ; outils `ja_modeles` / `ja_modifier_modele`.
 - 25–26/11 : moteur commun `club/empilement.js` (boîtes imbriquées, éléments de données, navigation à plat,
