@@ -1,0 +1,44 @@
+/* Mise en page de la vitrine seulement (pas un composant du socle). */
+.v-reglages {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  padding: var(--space-2) var(--space-4);
+  background: color-mix(in srgb, var(--c-background) 88%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 -1px 0 var(--c-border);
+}
+.v-reglages__ligne { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); max-width: 72rem; margin-inline: auto; }
+.v-reglages .segments { flex: 0 1 auto; }
+.v-page { max-width: 72rem; margin-inline: auto; padding: var(--space-6) var(--space-4) 10rem; display: flex; flex-direction: column; gap: var(--space-8); }
+.v-planche { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6); border-radius: var(--radius-card); background: var(--c-surface); box-shadow: var(--elevation-1); }
+.v-planche > p { max-width: 48rem; }
+.v-planche h2 { margin-top: var(--space-4); }
+@media (max-width: 40rem) { .v-planche { padding: var(--space-4); } }
+.v-etats { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-end; }
+.v-etats figure { display: flex; flex-direction: column; gap: var(--space-2); }
+.v-etats figcaption, .v-legende { font: var(--t-petit-fort); color: var(--c-text-secondary); }
+.v-etats--larges figure { width: min(100%, 22rem); }
+.v-grille-boutons { display: grid; grid-template-columns: auto repeat(4, max-content); gap: var(--space-4); align-items: center; overflow-x: auto; padding: 4px 8px 8px 0; }
+.v-champs { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: var(--space-4); align-items: start; }
+.v-colonne { display: flex; flex-direction: column; gap: var(--space-4); align-items: flex-start; }
+.v-colonne .recherche { align-self: stretch; }
+.v-colonnes { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start; }
+.v-etroit { width: min(100%, 22.5rem); }
+.v-segments { max-width: 22rem; }
+.v-barre { max-width: 22.5rem; margin: 0; }
+.v-laterales { height: 44rem; }
+.v-logo { display: inline-flex; }
+.v-dossier { padding: var(--space-4); border-radius: var(--radius-card); background: var(--c-sunken); max-width: 30rem; }
+.v-dossier .dossier__panneau { min-height: 5rem; }
+.v-entetes { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.v-entetes .entete { width: min(100%, 22.5rem); background: var(--c-background); border-radius: var(--radius-control); }
+.v-grille-etats { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--space-4); padding: var(--space-4); border-radius: var(--radius-card); background: var(--c-sunken); }
+.v-grille-etats .carte { min-height: 15rem; }
+.v-chiffre { width: 12rem; }
+.v-indispo { width: 10rem; height: 6rem; padding: var(--space-2); border-radius: var(--radius-control); }
+.v-pictos { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: var(--space-2); }
+.v-pictos figure { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-2); border-radius: var(--radius-inner); background: var(--c-sunken); font: var(--t-petit); color: var(--c-text-secondary); }
+.v-pictos .picto { color: var(--c-text); }
+.v-logos { display: flex; gap: var(--space-4); padding: var(--space-4); border-radius: var(--radius-control); background: var(--c-structure); width: max-content; }
+.v-planche .verrou { align-items: flex-start; }

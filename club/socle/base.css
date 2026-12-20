@@ -1,0 +1,89 @@
+/* === Socle /RAM : bases communes aux 3 applis (version 1, 20/12/2026) ===
+   À charger après jetons.css. Tout ce qui s'affiche vient d'un jeton : aucune couleur ni taille en dur ici. */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--c-background);
+  color: var(--c-text);
+  font: var(--t-corps);
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+img, svg, video { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, h4, p, ul, ol, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; }
+
+/* Coins continus (squircle) partout où le navigateur sait les dessiner ; Safari garde l'arrondi rond */
+@supports (corner-shape: squircle) {
+  :where(*, *::before, *::after) { corner-shape: squircle; }
+  :where(.rond, .avatar, .interrupteur__bouton, .pilule) { corner-shape: round; }
+}
+
+/* Textes : une classe par style Figma */
+.t-affiche { font: var(--t-affiche); text-transform: uppercase; }
+.t-ecran { font: var(--t-ecran); text-transform: uppercase; }
+.t-section { font: var(--t-section); text-transform: uppercase; }
+.t-carte { font: var(--t-carte); }
+.t-corps { font: var(--t-corps); }
+.t-fort { font: var(--t-corps-fort); }
+.t-petit { font: var(--t-petit); }
+.t-petit-fort { font: var(--t-petit-fort); }
+.t-score { font: var(--t-score); font-variant-numeric: tabular-nums; }
+.t-score-tv { font: var(--t-score-tv); font-variant-numeric: tabular-nums; }
+.t-second { color: var(--c-text-secondary); }
+.chiffres, time, .prix { font-variant-numeric: tabular-nums; }
+
+/* Pictos : 24 px, trait de 2, couleur du texte */
+.picto {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.picto--petit { width: var(--size-icon-small); height: var(--size-icon-small); }
+.picto--mini { width: 1rem; height: 1rem; }
+
+/* Focus clavier : anneau de 2 px de la couleur du texte, à 3 px du bord, jamais au doigt */
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--c-text); outline-offset: 3px; }
+
+/* Lecteurs d'écran seulement */
+.lecteur {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Mise en page : pile, rangée, carte */
+.pile { display: flex; flex-direction: column; gap: var(--gap, var(--space-4)); }
+.rangee { display: flex; align-items: center; gap: var(--gap, var(--space-2)); flex-wrap: wrap; }
+.carte {
+  background: var(--c-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation-1);
+  padding: var(--space-4);
+}
+.carte--creuse { background: var(--c-sunken); box-shadow: none; }
+
+/* Mouvement réduit : tout devient instantané (les fondus courts restent) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

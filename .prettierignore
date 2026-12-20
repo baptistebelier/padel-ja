@@ -7,3 +7,5 @@ club/*.css
 club/*.html
 club/*.webmanifest
 club/*.json
+club/socle/*.css
+club/socle/*.html

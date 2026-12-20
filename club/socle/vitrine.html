@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="fr" data-app="dojo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Socle /RAM · vitrine des composants</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="jetons.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="composants.css">
+<link rel="stylesheet" href="vitrine.css">
+<script src="pictos.js"></script>
+<script src="logos.js"></script>
+<script src="socle.js"></script>
+<script src="vitrine.js" defer></script>
+</head>
+<body>
+
+<header class="v-reglages" aria-label="Réglages de la vitrine">
+  <div class="v-reglages__ligne">
+    <span class="t-section">Socle /RAM</span>
+    <div class="segments v-app" role="radiogroup" aria-label="Appli">
+      <button class="segment" role="radio" aria-checked="true" data-valeur="dojo">/Dojo</button>
+      <button class="segment" role="radio" aria-checked="false" data-valeur="pista">/Pista</button>
+      <button class="segment" role="radio" aria-checked="false" data-valeur="buvette">/Buvette</button>
+      <button class="segment" role="radio" aria-checked="false" data-valeur="petrole">Pétrole</button>
+    </div>
+    <div class="segments v-mode" role="radiogroup" aria-label="Mode">
+      <button class="segment" role="radio" aria-checked="true" data-valeur="auto">Appareil</button>
+      <button class="segment" role="radio" aria-checked="false" data-valeur="jour">Jour</button>
+      <button class="segment" role="radio" aria-checked="false" data-valeur="nuit">Nuit</button>
+    </div>
+    <div class="segments v-texte" role="radiogroup" aria-label="Taille du texte">
+      <button class="segment" role="radio" aria-checked="true" data-valeur="100">Texte 100 %</button>
+      <button class="segment" role="radio" aria-checked="false" data-valeur="130">130 %</button>
+    </div>
+  </div>
+</header>
+
+<main class="v-page">
+
+<!-- ======================= Boutons ======================= -->
+<section class="v-planche" id="boutons">
+  <h1 class="t-ecran">Boutons</h1>
+  <p class="t-second">Le bouton principal porte le contour et l’ombre dure : un par écran au plus. Les autres styles restent plats. Un bouton occupé ne peut pas être touché deux fois.</p>
+
+  <h2 class="t-section">Bouton principal</h2>
+  <div class="v-etats">
+    <figure><figcaption>Repos</figcaption><button class="bouton bouton--principal"><svg data-picto="cocher"></svg><span class="bouton__nom">Enregistrer</span></button></figure>
+    <figure><figcaption>Désactivé</figcaption><button class="bouton bouton--principal" disabled><svg data-picto="cocher"></svg><span class="bouton__nom">Enregistrer</span></button></figure>
+    <figure><figcaption>En cours</figcaption><button class="bouton bouton--principal" aria-busy="true"><svg data-picto="cocher"></svg><span class="bouton__nom">En cours…</span></button></figure>
+    <figure><figcaption>Réussi</figcaption><button class="bouton bouton--principal" data-etat="reussi"><svg data-picto="cocher"></svg><span class="bouton__nom">C’est fait</span></button></figure>
+    <figure><figcaption>À essayer</figcaption><button class="bouton bouton--principal" data-demo="occupe"><svg data-picto="cocher"></svg><span class="bouton__nom">Enregistrer</span></button></figure>
+  </div>
+
+  <h2 class="t-section">Autres boutons</h2>
+  <div class="v-grille-boutons">
+    <span></span><span class="v-legende">Repos</span><span class="v-legende">Désactivé</span><span class="v-legende">En cours</span><span class="v-legende">Réussi</span>
+    <span class="v-legende">Action</span>
+    <button class="bouton"><svg data-picto="cocher"></svg><span class="bouton__nom">Enregistrer</span></button>
+    <button class="bouton" disabled><svg data-picto="cocher"></svg><span class="bouton__nom">Enregistrer</span></button>
+    <button class="bouton" aria-busy="true"><svg data-picto="cocher"></svg><span class="bouton__nom">En cours…</span></button>
+    <button class="bouton" data-etat="reussi"><svg data-picto="cocher"></svg><span class="bouton__nom">C’est fait</span></button>
+    <span class="v-legende">Discret</span>
+    <button class="bouton bouton--discret"><svg data-picto="cocher"></svg><span class="bouton__nom">Enregistrer</span></button>
+    <button class="bouton bouton--discret" disabled><svg data-picto="cocher"></svg><span class="bouton__nom">Enregistrer</span></button>
+    <button class="bouton bouton--discret" aria-busy="true"><svg data-picto="cocher"></svg><span class="bouton__nom">En cours…</span></button>
+    <button class="bouton bouton--discret" data-etat="reussi"><svg data-picto="cocher"></svg><span class="bouton__nom">C’est fait</span></button>
+    <span class="v-legende">Sur la barre</span>
+    <button class="bouton bouton--barre"><svg data-picto="cocher"></svg><span class="bouton__nom">Enregistrer</span></button>
+    <button class="bouton bouton--barre" disabled><svg data-picto="cocher"></svg><span class="bouton__nom">Enregistrer</span></button>
+    <button class="bouton bouton--barre" aria-busy="true"><svg data-picto="cocher"></svg><span class="bouton__nom">En cours…</span></button>
+    <button class="bouton bouton--barre" data-etat="reussi"><svg data-picto="cocher"></svg><span class="bouton__nom">C’est fait</span></button>
+    <span class="v-legende">Danger</span>
+    <button class="bouton bouton--danger"><svg data-picto="corbeille"></svg><span class="bouton__nom">Supprimer</span></button>
+    <button class="bouton bouton--danger" disabled><svg data-picto="corbeille"></svg><span class="bouton__nom">Supprimer</span></button>
+    <button class="bouton bouton--danger" aria-busy="true"><svg data-picto="corbeille"></svg><span class="bouton__nom">En cours…</span></button>
+    <button class="bouton bouton--danger" data-etat="reussi"><svg data-picto="cocher"></svg><span class="bouton__nom">C’est fait</span></button>
+  </div>
+
+  <h2 class="t-section">Boutons à pictogramme</h2>
+  <div class="v-etats">
+    <figure><figcaption>Repos</figcaption><button class="bouton-picto" aria-label="Notifications"><svg data-picto="cloche"></svg></button></figure>
+    <figure><figcaption>Actif</figcaption><button class="bouton-picto" aria-pressed="true" aria-label="Notifications"><svg data-picto="cloche"></svg></button></figure>
+    <figure><figcaption>Avec nombre</figcaption><button class="bouton-picto" aria-label="3 notifications"><svg data-picto="cloche"></svg><span class="nombre">3</span></button></figure>
+    <figure><figcaption>Désactivé</figcaption><button class="bouton-picto" disabled aria-label="Notifications"><svg data-picto="cadenas"></svg></button></figure>
+  </div>
+
+  <h2 class="t-section">Action définitive</h2>
+  <div class="v-etats v-etats--larges">
+    <figure><figcaption>Maintenir 1,2 s (relâcher tôt annule)</figcaption>
+      <button class="bouton maintenir bouton--plein" data-pendant="Garde le doigt appuyé…" data-fait="Supprimé"><svg data-picto="corbeille"></svg><span class="bouton__nom">Maintenir pour supprimer</span></button></figure>
+  </div>
+
+  <h2 class="t-section">Verrouillé, avec la raison</h2>
+  <div class="verrou">
+    <button class="bouton bouton--discret" disabled><span class="bouton__nom">Enregistrer</span></button>
+    <span class="verrou__raison"><svg data-picto="info"></svg>Choisis d’abord un terrain.</span>
+  </div>
+</section>
+
+<!-- ======================= Champs ======================= -->
+<section class="v-planche" id="champs">
+  <h1 class="t-ecran">Champs</h1>
+  <p class="t-second">Le nom du champ reste toujours visible. L’erreur reste sous le champ et dit quoi corriger. Texte de 16 minimum pour que l’iPhone ne zoome pas.</p>
+  <div class="v-champs">
+    <label class="champ"><span class="champ__boite"><span class="champ__contenu"><input class="champ__saisie" type="tel" inputmode="numeric" autocomplete="tel" placeholder=" "><span class="champ__nom">Téléphone</span></span><span class="champ__etat"></span></span><span class="champ__aide">10 chiffres, sans indicatif.</span></label>
+    <label class="champ"><span class="champ__boite"><span class="champ__contenu"><input class="champ__saisie" type="tel" value="06 12 34 56 78" placeholder=" "><span class="champ__nom">Téléphone</span></span><span class="champ__etat"></span></span></label>
+    <label class="champ" data-etat="reussi"><span class="champ__boite"><span class="champ__contenu"><input class="champ__saisie" type="tel" value="06 12 34 56 78" placeholder=" "><span class="champ__nom">Téléphone</span></span><span class="champ__etat"></span></span></label>
+    <label class="champ" data-etat="erreur"><span class="champ__boite"><span class="champ__contenu"><input class="champ__saisie" type="tel" value="06 12 34 56 7" placeholder=" " aria-invalid="true"><span class="champ__nom">Téléphone</span></span><span class="champ__etat"></span></span><span class="champ__aide">Il manque 1 chiffre.</span></label>
+    <label class="champ" data-etat="verrouille"><span class="champ__boite"><span class="champ__contenu"><input class="champ__saisie" type="tel" value="06 12 34 56 78" placeholder=" " readonly><span class="champ__nom">Téléphone</span></span><span class="champ__etat"></span></span><span class="champ__aide">Rempli par ton club.</span></label>
+    <label class="champ" id="v-champ-essai"><span class="champ__boite"><span class="champ__contenu"><input class="champ__saisie" type="email" placeholder=" " autocomplete="email"><span class="champ__nom">E-mail (à essayer)</span></span><span class="champ__etat"></span></span><span class="champ__aide">Tape ton e-mail puis quitte le champ.</span></label>
+    <label class="champ champ--long"><span class="champ__boite"><span class="champ__contenu"><textarea class="champ__saisie" placeholder=" ">Bons appuis au filet. À revoir : la sortie de vitre côté revers.</textarea><span class="champ__nom">Bilan de la séance</span></span></span></label>
+    <div class="v-colonne">
+      <div class="plus-moins" data-min="0" data-max="16">
+        <button class="bouton-picto" data-pas="-1" aria-label="Moins"><svg data-picto="moins"></svg></button>
+        <span class="plus-moins__valeur roule" data-valeur="8">8</span>
+        <button class="bouton-picto" data-pas="1" aria-label="Plus"><svg data-picto="plus"></svg></button>
+      </div>
+      <label class="recherche"><svg data-picto="recherche"></svg><input type="search" placeholder="Rechercher un élève"><button class="bouton-picto bouton-picto--plat recherche__effacer" type="button" aria-label="Effacer"><svg data-picto="fermer"></svg></button></label>
+    </div>
+    <div class="deroulante champ">
+      <button class="deroulante__bouton champ__boite" type="button" aria-haspopup="listbox" aria-expanded="false">
+        <span class="champ__contenu"><input class="champ__saisie" value="Salle 2" placeholder=" " readonly tabindex="-1"><span class="champ__nom">Lieu</span></span>
+        <svg data-picto="bas" class="picto deroulante__chevron"></svg>
+      </button>
+      <div class="deroulante__liste" role="listbox">
+        <button class="option" role="option" aria-selected="false" type="button">Salle 1<svg data-picto="cocher"></svg></button>
+        <button class="option" role="option" aria-selected="true" type="button">Salle 2<svg data-picto="cocher"></svg></button>
+        <button class="option" role="option" aria-selected="false" type="button">Terrain extérieur<svg data-picto="cocher"></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="t-section">Créneaux</h2>
+  <div class="rangee">
+    <button class="creneau" aria-pressed="false">17 h 30</button>
+    <button class="creneau" aria-pressed="true">18 h 00</button>
+    <button class="creneau" disabled>18 h 30</button>
+    <button class="creneau" aria-pressed="false">19 h 00</button>
+  </div>
+</section>
+
+<!-- ======================= Choix ======================= -->
+<section class="v-planche" id="choix">
+  <h1 class="t-ecran">Choix et interrupteurs</h1>
+  <p class="t-second">Un choix parmi peu d’options se fait dans des segments, jamais dans des boutons ronds. La couleur n’est jamais seule : chaque état a aussi son signe.</p>
+  <h2 class="t-section">Interrupteur</h2>
+  <div class="v-etats">
+    <figure><figcaption>Coupé</figcaption><label class="interrupteur"><input type="checkbox" role="switch" aria-label="Agenda Google"><span class="interrupteur__piste"><span class="interrupteur__bouton"></span></span></label></figure>
+    <figure><figcaption>Allumé</figcaption><label class="interrupteur"><input type="checkbox" role="switch" checked aria-label="Agenda Google"><span class="interrupteur__piste"><span class="interrupteur__bouton"></span></span></label></figure>
+    <figure><figcaption>En cours</figcaption><label class="interrupteur" aria-busy="true"><input type="checkbox" role="switch" checked aria-label="Agenda Google"><span class="interrupteur__piste"><span class="interrupteur__bouton"></span></span></label></figure>
+    <figure><figcaption>Verrouillé</figcaption><label class="interrupteur"><input type="checkbox" role="switch" disabled aria-label="Agenda Google"><span class="interrupteur__piste"><span class="interrupteur__bouton"></span></span></label></figure>
+  </div>
+
+  <h2 class="t-section">Appel d’un élève</h2>
+  <div class="v-etats">
+    <figure><figcaption>À pointer</figcaption>
+      <div class="segments presence" role="radiogroup" aria-label="Inès F."><button class="segment" role="radio" aria-checked="false" data-valeur="present"><svg data-picto="cocher"></svg>Présent</button><button class="segment" role="radio" aria-checked="false" data-valeur="absent"><svg data-picto="fermer"></svg>Absent</button></div></figure>
+    <figure><figcaption>Présent</figcaption>
+      <div class="segments presence" data-etat="present" role="radiogroup" aria-label="Hugo B."><button class="segment" role="radio" aria-checked="true" data-valeur="present"><svg data-picto="cocher"></svg>Présent</button><button class="segment" role="radio" aria-checked="false" data-valeur="absent"><svg data-picto="fermer"></svg>Absent</button></div></figure>
+    <figure><figcaption>Absent</figcaption>
+      <div class="segments presence" data-etat="absent" role="radiogroup" aria-label="Léa M."><button class="segment" role="radio" aria-checked="false" data-valeur="present"><svg data-picto="cocher"></svg>Présent</button><button class="segment" role="radio" aria-checked="true" data-valeur="absent"><svg data-picto="fermer"></svg>Absent</button></div></figure>
+  </div>
+
+  <h2 class="t-section">Segments</h2>
+  <div class="segments v-segments" role="radiogroup" aria-label="Lieu">
+    <button class="segment" role="radio" aria-checked="true">Salle</button>
+    <button class="segment" role="radio" aria-checked="false">Extérieur</button>
+    <button class="segment" role="radio" aria-checked="false">À définir</button>
+  </div>
+
+  <h2 class="t-section">Filtres</h2>
+  <div class="filtres" data-un-seul>
+    <button class="filtre" aria-pressed="true"><svg data-picto="cocher"></svg>Tout</button>
+    <button class="filtre" aria-pressed="false"><svg data-picto="cocher"></svg>Annonces</button>
+    <button class="filtre" aria-pressed="false"><svg data-picto="cocher"></svg>Résultats</button>
+    <button class="filtre" aria-pressed="false"><svg data-picto="cocher"></svg>Photos</button>
+  </div>
+
+  <h2 class="t-section">Cases à cocher</h2>
+  <div class="rangee" style="--gap: var(--space-6)">
+    <label class="case"><input type="checkbox">Salle couverte</label>
+    <label class="case"><input type="checkbox" checked>Salle couverte</label>
+    <label class="case"><input type="checkbox" id="v-partielle">Salle couverte</label>
+    <label class="case"><input type="checkbox" disabled>Salle couverte</label>
+  </div>
+</section>
+
+<!-- ======================= Navigation ======================= -->
+<section class="v-planche" id="navigation">
+  <h1 class="t-ecran">Navigation</h1>
+  <p class="t-second">Barre du bas flottante au téléphone, l’onglet ouvert montre son nom et le curseur glisse. Barre latérale sur ordinateur et iPad : le bouton de repli ne bouge pas.</p>
+  <h2 class="t-section">Barre du bas</h2>
+  <nav class="barre-bas barre-bas--statique v-barre" aria-label="Menu principal" data-barre="dojo">
+    <span class="barre-bas__curseur"></span>
+    <a class="onglet-bas" href="#" aria-current="page"><svg data-picto="accueil"></svg><span class="onglet-bas__nom">Aujourd’hui</span></a>
+    <a class="onglet-bas" href="#"><svg data-picto="agenda"></svg><span class="onglet-bas__nom">Planning</span></a>
+    <a class="onglet-bas" href="#"><svg data-picto="joueur"></svg><span class="onglet-bas__nom">Élèves</span></a>
+    <a class="onglet-bas" href="#"><svg data-picto="message"></svg><span class="onglet-bas__nom">Messages</span></a>
+  </nav>
+
+  <h2 class="t-section">Barre latérale</h2>
+  <div class="v-laterales">
+    <aside class="laterale" aria-label="Menu">
+      <div class="laterale__tete">
+        <button class="bouton-picto" data-replier aria-expanded="true" aria-label="Replier le menu"><svg data-picto="menu"></svg></button>
+        <span class="laterale__logo"><span data-logo="dojo" data-taille="28" class="v-logo"></span><span class="v-nom-appli">/Dojo</span></span>
+      </div>
+      <button class="laterale__club"><span>Chiquita Padel</span><svg data-picto="bas" class="picto picto--petit"></svg></button>
+      <button class="bouton bouton--plein laterale__nouveau"><svg data-picto="plus"></svg><span>Nouveau</span></button>
+      <nav class="laterale__nav">
+        <a class="lien-menu" href="#"><svg data-picto="accueil"></svg><span class="lien-menu__nom">Aujourd’hui</span></a>
+        <a class="lien-menu" href="#" aria-current="page"><svg data-picto="agenda"></svg><span class="lien-menu__nom">Planning</span></a>
+        <a class="lien-menu" href="#"><svg data-picto="joueur"></svg><span class="lien-menu__nom">Élèves</span></a>
+        <a class="lien-menu" href="#"><svg data-picto="groupe"></svg><span class="lien-menu__nom">Groupes</span></a>
+        <a class="lien-menu" href="#"><svg data-picto="message"></svg><span class="lien-menu__nom">Messages</span><span class="nombre">3</span></a>
+        <a class="lien-menu" href="#"><svg data-picto="argent"></svg><span class="lien-menu__nom">Argent</span></a>
+        <a class="lien-menu" href="#"><svg data-picto="statistiques"></svg><span class="lien-menu__nom">Statistiques</span></a>
+      </nav>
+      <nav class="laterale__nav laterale__nav--bas">
+        <a class="lien-menu" href="#"><svg data-picto="recherche"></svg><span class="lien-menu__nom">Recherche</span></a>
+        <a class="lien-menu" href="#"><svg data-picto="reglages"></svg><span class="lien-menu__nom">Réglages</span></a>
+      </nav>
+    </aside>
+  </div>
+
+  <h2 class="t-section">Onglets dossier</h2>
+  <div class="dossier v-dossier">
+    <div class="dossier__onglets" role="tablist">
+      <button class="dossier__onglet" role="tab" aria-selected="true">Séances</button>
+      <button class="dossier__onglet" role="tab" aria-selected="false">Élèves</button>
+      <button class="dossier__onglet" role="tab" aria-selected="false">Discussion</button>
+    </div>
+    <div class="dossier__panneau" role="tabpanel"><p class="t-second">Le contenu de l’onglet ouvert.</p></div>
+  </div>
+
+  <h2 class="t-section">En-têtes au téléphone</h2>
+  <div class="v-entetes">
+    <header class="entete">
+      <div class="entete__titres"><h1 class="entete__titre">Mardi 15 déc.</h1><button class="entete__sous">Chiquita Padel<svg data-picto="bas" class="picto picto--mini"></svg></button></div>
+      <button class="bouton-picto" aria-label="3 notifications"><svg data-picto="cloche"></svg><span class="nombre">3</span></button>
+      <span class="avatar">BB</span>
+    </header>
+    <header class="entete entete--sous-page">
+      <button class="bouton-picto" aria-label="Retour"><svg data-picto="gauche"></svg></button>
+      <div class="entete__titres"><h1 class="entete__titre">Camille Roux</h1><span class="entete__sous">Adultes compétition</span></div>
+      <button class="bouton-picto" aria-label="Plus d’options"><svg data-picto="plusdoptions"></svg></button>
+    </header>
+  </div>
+
+  <h2 class="t-section">Étapes d’un tournoi (/Pista)</h2>
+  <div class="etapes" role="list">
+    <span class="etape" role="listitem" data-faite><span class="etape__num">1</span>Préparer</span>
+    <span class="etape" role="listitem" data-faite><span class="etape__num">2</span>Convocations</span>
+    <span class="etape" role="listitem" aria-current="step"><span class="etape__num">3</span>Jour J</span>
+    <span class="etape" role="listitem"><span class="etape__num">4</span>Tableaux</span>
+    <span class="etape" role="listitem"><span class="etape__num">5</span>Diffusion</span>
+  </div>
+  <h2 class="t-section">Étapes au téléphone</h2>
+  <div class="etapes-tel v-etroit">
+    <div class="etapes-tel__barres" aria-hidden="true"><span data-faite></span><span data-faite></span><span></span><span></span></div>
+    <span class="etapes-tel__nom">Étape 2 sur 4 · Jour et heure</span>
+  </div>
+</section>
+
+<!-- ======================= Listes ======================= -->
+<section class="v-planche" id="listes">
+  <h1 class="t-ecran">Listes et réglages</h1>
+  <p class="t-second">Une ligne retirée garde sa place le temps de pouvoir annuler. Le chevron n’apparaît que si la ligne ouvre un écran. L’action risquée est seule, en bas, sans flèche.</p>
+  <div class="v-colonnes">
+    <div class="pile v-etroit">
+      <div class="barre-liste"><span>24 élèves</span><button class="bouton bouton--discret bouton--petit"><svg data-picto="filtre" class="picto picto--petit"></svg>Nom<svg data-picto="bas" class="picto picto--petit"></svg></button></div>
+      <div class="liste">
+        <a class="ligne" href="#"><span class="avatar">CR</span><span class="ligne__textes"><span class="ligne__titre">Camille Roux</span><span class="ligne__detail">Jeudi 17 h · 3 séances restantes</span></span><svg data-picto="droite" class="picto ligne__chevron"></svg></a>
+        <a class="ligne" href="#" aria-selected="true"><span class="avatar">HB</span><span class="ligne__textes"><span class="ligne__titre">Hugo Blanc</span><span class="ligne__detail">Mardi 19 h · payé</span></span><svg data-picto="droite" class="picto ligne__chevron"></svg></a>
+        <div class="ligne" data-deplacee><span class="avatar">LM</span><span class="ligne__textes"><span class="ligne__titre">Léa Martin</span><span class="ligne__detail">En cours de déplacement</span></span><svg data-picto="deplacer" class="picto t-second"></svg></div>
+        <div class="ligne" id="v-a-retirer"><span class="avatar">IF</span><span class="ligne__textes"><span class="ligne__titre">Inès Faure</span><span class="ligne__detail">Touche « Retirer »</span></span><button class="bouton bouton--discret bouton--petit" data-demo="retirer">Retirer</button></div>
+      </div>
+    </div>
+    <div class="reglages v-etroit">
+      <h2 class="reglages__titre">Réglages</h2>
+      <div class="reglages__groupe">
+        <a class="ligne-reglage" href="#"><svg data-picto="cloche"></svg><span class="ligne-reglage__nom">Notifications</span><span class="ligne-reglage__valeur">3 actives<svg data-picto="droite"></svg></span></a>
+        <label class="ligne-reglage"><svg data-picto="agenda"></svg><span class="ligne-reglage__nom">Agenda Google</span><span class="interrupteur"><input type="checkbox" role="switch" checked><span class="interrupteur__piste"><span class="interrupteur__bouton"></span></span></span></label>
+        <button class="ligne-reglage"><svg data-picto="horloge"></svg><span class="ligne-reglage__nom">Durée d’une séance</span><span class="ligne-reglage__valeur">1 h 30<svg data-picto="bas"></svg></span></button>
+      </div>
+      <div class="reglages__groupe">
+        <button class="ligne-reglage ligne-reglage--danger"><svg data-picto="corbeille"></svg><span class="ligne-reglage__nom">Supprimer mon compte</span></button>
+      </div>
+    </div>
+  </div>
+  <h2 class="t-section">Étiquettes et avatars</h2>
+  <div class="rangee">
+    <span class="etiquette etiquette--reussi"><svg data-picto="cocher"></svg>Réussi</span>
+    <span class="etiquette etiquette--attention"><svg data-picto="attention"></svg>Attention</span>
+    <span class="etiquette etiquette--erreur"><svg data-picto="fermer"></svg>Erreur</span>
+    <span class="etiquette etiquette--info"><svg data-picto="info"></svg>Info</span>
+    <span class="etiquette etiquette--neutre"><svg data-picto="horloge"></svg>Neutre</span>
+  </div>
+  <div class="rangee" style="--gap: var(--space-4)">
+    <span class="avatar avatar--32">CR</span><span class="avatar">CR</span><span class="avatar avatar--72">CR</span>
+  </div>
+</section>
+
+<!-- ======================= Messages ======================= -->
+<section class="v-planche" id="messages">
+  <h1 class="t-ecran">Messages</h1>
+  <p class="t-second">Un seul message à la fois, au-dessus de la barre du bas. Le même message se transforme : en cours, puis réussi ou erreur. Il ne disparaît jamais tant qu’il faut agir.</p>
+  <div class="rangee">
+    <button class="bouton bouton--discret" data-demo="message-ok">Envoyer un bilan (réussi)</button>
+    <button class="bouton bouton--discret" data-demo="message-erreur">Envoyer un bilan (erreur)</button>
+    <button class="bouton bouton--discret" data-demo="message-annulable">Reporter une séance</button>
+    <button class="bouton bouton--discret" data-demo="message-info">Nouvelle version</button>
+  </div>
+  <h2 class="t-section">Bandeau hors ligne</h2>
+  <div class="bandeau v-etroit"><svg data-picto="horsligne"></svg><span class="bandeau__textes"><span class="bandeau__titre">Tu es hors ligne</span><span class="bandeau__detail">Données de 17 h 04</span></span><button class="bouton bouton--surface bouton--petit">Réessayer</button></div>
+</section>
+
+<!-- ======================= Panneaux ======================= -->
+<section class="v-planche" id="panneaux">
+  <h1 class="t-ecran">Panneaux, fenêtres et menus</h1>
+  <p class="t-second">Au téléphone, tout monte du bas et se ferme en glissant. La fenêtre ne sert qu’aux décisions qui engagent. Le menu part du bouton touché.</p>
+  <div class="rangee">
+    <button class="bouton bouton--discret" data-ouvrir="v-panneau">Ouvrir le panneau du bas</button>
+    <button class="bouton bouton--discret" data-ouvrir="v-fenetre">Ouvrir la fenêtre</button>
+    <button class="bouton-picto" aria-haspopup="menu" aria-controls="v-menu" aria-expanded="false" aria-label="Plus d’options"><svg data-picto="plusdoptions"></svg></button>
+  </div>
+  <div class="menu" id="v-menu" role="menu">
+    <button class="action-menu" role="menuitem"><svg data-picto="crayon"></svg>Modifier</button>
+    <button class="action-menu" role="menuitem"><svg data-picto="partager"></svg>Partager</button>
+    <button class="action-menu" role="menuitem"><svg data-picto="document"></svg>Exporter en PDF</button>
+    <div class="menu__trait" role="separator"></div>
+    <button class="action-menu action-menu--danger" role="menuitem"><svg data-picto="corbeille"></svg>Supprimer</button>
+  </div>
+</section>
+
+<dialog class="panneau" id="v-panneau" aria-labelledby="v-panneau-titre">
+  <div class="panneau__poignee" aria-hidden="true"></div>
+  <div class="panneau__corps">
+    <div class="panneau__tete"><h2 class="panneau__titre" id="v-panneau-titre">Padel loisirs</h2><button class="bouton-picto" data-fermer aria-label="Fermer"><svg data-picto="fermer"></svg></button></div>
+    <div class="panneau__actions">
+      <button class="action-panneau"><svg data-picto="reporter"></svg>Reporter</button>
+      <button class="action-panneau"><svg data-picto="fleche"></svg>Déplacer</button>
+      <button class="action-panneau"><svg data-picto="echange"></svg>Remplaçant</button>
+      <button class="action-panneau"><svg data-picto="interdit"></svg>Annuler la séance</button>
+      <button class="action-panneau action-panneau--danger"><svg data-picto="corbeille"></svg>Supprimer</button>
+    </div>
+    <button class="bouton bouton--principal bouton--plein" data-fermer><svg data-picto="crayon"></svg><span class="bouton__nom">Écrire le bilan</span></button>
+  </div>
+</dialog>
+
+<dialog class="fenetre" id="v-fenetre" aria-labelledby="v-fenetre-titre">
+  <div class="fenetre__corps">
+    <h2 class="fenetre__titre" id="v-fenetre-titre">Annuler la séance ?</h2>
+    <p class="fenetre__texte">Les 5 élèves de Padel loisirs seront prévenus. Leur séance leur est rendue.</p>
+    <div class="fenetre__boutons">
+      <button class="bouton bouton--danger bouton--plein" data-fermer><svg data-picto="interdit"></svg>Annuler la séance</button>
+      <button class="bouton bouton--discret bouton--plein" data-fermer>Garder la séance</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ======================= États ======================= -->
+<section class="v-planche" id="etats">
+  <h1 class="t-ecran">Les sept états d’un écran</h1>
+  <p class="t-second">Chaque écran les a tous. Le squelette a la forme du contenu qui arrive et ne s’affiche qu’au-delà de 0,3 s.</p>
+  <div class="v-grille-etats">
+    <div class="carte etat"><span class="etat__signe"><svg data-picto="agenda"></svg></span><p class="etat__titre">Aucune séance cette semaine</p><p class="etat__texte">Pose la première, elle apparaîtra ici.</p><button class="bouton bouton--petit"><svg data-picto="plus"></svg>Nouvelle séance</button></div>
+    <div class="carte squelette" aria-busy="true" aria-label="Chargement">
+      <span class="os" style="--l: 50%; --h: 0.875rem"></span>
+      <div class="rangee" style="--gap: var(--space-4)"><span class="os os--rond"></span><span class="pile" style="--gap: var(--space-2); flex: 1"><span class="os" style="--l: 80%"></span><span class="os" style="--l: 45%"></span></span></div>
+      <div class="rangee" style="--gap: var(--space-4)"><span class="os os--rond"></span><span class="pile" style="--gap: var(--space-2); flex: 1"><span class="os" style="--l: 70%"></span><span class="os" style="--l: 40%"></span></span></div>
+      <div class="rangee" style="--gap: var(--space-4)"><span class="os os--rond"></span><span class="pile" style="--gap: var(--space-2); flex: 1"><span class="os" style="--l: 85%"></span><span class="os" style="--l: 50%"></span></span></div>
+    </div>
+    <div class="carte etat etat--erreur"><span class="etat__signe"><svg data-picto="attention"></svg></span><p class="etat__titre">Le planning ne s’affiche pas</p><p class="etat__texte">Le serveur ne répond pas. Tes séances sont bien gardées.</p><button class="bouton bouton--discret bouton--petit"><svg data-picto="recharger"></svg>Réessayer</button></div>
+    <div class="carte etat etat--reussi"><span class="etat__signe"><svg data-picto="cocher"></svg></span><p class="etat__titre">Appel enregistré</p><p class="etat__texte">4 présents, 1 absent.</p><button class="bouton bouton--discret bouton--petit"><svg data-picto="crayon"></svg>Écrire le bilan</button></div>
+    <div class="carte etat"><span class="etat__signe"><svg data-picto="recherche"></svg></span><p class="etat__titre">Aucun élève pour « Rouz »</p><p class="etat__texte">Vérifie l’orthographe ou cherche par groupe.</p><button class="bouton bouton--discret bouton--petit"><svg data-picto="fermer"></svg>Effacer la recherche</button></div>
+    <div class="carte etat etat--hors-ligne"><span class="etat__signe"><svg data-picto="horsligne"></svg></span><p class="etat__titre">Tu es hors ligne</p><p class="etat__texte">Planning gardé à 17 h 04. L’appel marche quand même et partira au retour du réseau.</p><button class="bouton bouton--discret bouton--petit"><svg data-picto="recharger"></svg>Réessayer</button></div>
+    <div class="carte etat"><span class="etat__signe"><svg data-picto="cadenas"></svg></span><p class="etat__titre">Réservé au bureau</p><p class="etat__texte">Seul le bureau du club voit les adhésions.</p><button class="bouton bouton--discret bouton--petit"><svg data-picto="envoyer"></svg>Demander l’accès</button></div>
+  </div>
+</section>
+
+<!-- ======================= Dates ======================= -->
+<section class="v-planche" id="dates">
+  <h1 class="t-ecran">Dates</h1>
+  <p class="t-second">Un calendrier pour une date proche, trois cases à taper pour une naissance.</p>
+  <div class="v-colonnes">
+    <div class="calendrier" id="v-calendrier"></div>
+    <div class="pile v-etroit">
+      <div class="champ">
+        <span class="t-petit-fort">Date de naissance</span>
+        <div class="naissance">
+          <label class="champ"><span class="champ__boite"><span class="champ__contenu"><input class="champ__saisie" inputmode="numeric" maxlength="2" value="14" placeholder=" " autocomplete="bday-day"><span class="champ__nom">Jour</span></span></span></label>
+          <label class="champ"><span class="champ__boite"><span class="champ__contenu"><input class="champ__saisie" inputmode="numeric" maxlength="2" value="06" placeholder=" " autocomplete="bday-month"><span class="champ__nom">Mois</span></span></span></label>
+          <label class="champ"><span class="champ__boite"><span class="champ__contenu"><input class="champ__saisie" inputmode="numeric" maxlength="4" value="1994" placeholder=" " autocomplete="bday-year"><span class="champ__nom">Année</span></span></span></label>
+        </div>
+        <span class="champ__aide" data-defaut="Au clavier à chiffres, on passe seul d’une case à l’autre.">32 ans</span>
+      </div>
+      <div class="rangee" role="group" aria-label="Semaine">
+        <button class="jour-sem"><span class="jour-sem__nom">lun</span><span class="jour-sem__num">14</span></button>
+        <button class="jour-sem" aria-pressed="true" data-seance><span class="jour-sem__nom">mar</span><span class="jour-sem__num">15</span></button>
+        <button class="jour-sem" data-seance><span class="jour-sem__nom">mer</span><span class="jour-sem__num">16</span></button>
+        <button class="jour-sem"><span class="jour-sem__nom">jeu</span><span class="jour-sem__num">17</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= Nombres ======================= -->
+<section class="v-planche" id="nombres">
+  <h1 class="t-ecran">Nombres et motifs</h1>
+  <p class="t-second">Un nombre qui change roule jusqu’à sa nouvelle valeur. Les rayures veulent toujours dire « indisponible ». Le rouge entoure ce qui ne revient pas.</p>
+  <div class="v-colonnes">
+    <div class="carte-chiffre v-chiffre"><span class="carte-chiffre__nom">Séances</span><span class="carte-chiffre__valeur roule" id="v-roule" data-valeur="48">48</span><span class="carte-chiffre__detail">6 de plus qu’en novembre</span><button class="bouton bouton--discret bouton--petit" data-demo="roule">Changer</button></div>
+    <div class="pile v-etroit">
+      <div class="progression"><div class="progression__tete"><span>8 matchs joués sur 31</span><span>25 %</span></div><div class="progression__piste" role="progressbar" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"><span style="--v: 25%"></span></div></div>
+      <div class="progression"><div class="progression__tete"><span>23 matchs joués sur 31</span><span>75 %</span></div><div class="progression__piste" role="progressbar" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"><span style="--v: 75%"></span></div></div>
+    </div>
+  </div>
+  <div class="v-colonnes">
+    <div class="motif-indispo v-indispo"><span class="etiquette">Réunion</span></div>
+    <div class="zone-risquee v-etroit">
+      <p class="zone-risquee__titre"><svg data-picto="attention"></svg>Supprimer le groupe</p>
+      <p class="zone-risquee__texte">Les séances passées et les paiements sont gardés. Les 8 séances à venir disparaissent.</p>
+      <button class="bouton maintenir bouton--plein" data-fait="Groupe supprimé"><svg data-picto="corbeille"></svg><span class="bouton__nom">Maintenir pour supprimer</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= Pictos ======================= -->
+<section class="v-planche" id="pictos">
+  <h1 class="t-ecran">Pictos et logos</h1>
+  <div class="v-pictos" id="v-pictos"></div>
+  <div class="v-logos"><span data-logo="dojo"></span><span data-logo="pista"></span><span data-logo="buvette"></span></div>
+</section>
+
+</main>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 À lire au début de chaque session (Claude ou Codex), puis à tenir à jour à la fin : ce qui est fait, ce qui reste,
 les décisions prises. Court et factuel ; le détail est dans le code et l'historique git.
-Dernière mise à jour : 19/12/2026.
+Dernière mise à jour : 20/12/2026.
 
 ## Où on en est (19/12) — à lire en premier
 **Chantier principal : refonte complète des 3 applis** (organisation, écrans, design system commun), décidée le 15/12.
@@ -11,13 +11,59 @@ les demandes directes de Baptiste. Les lots V5 et V6 de l'audit sont donc rempla
 1. Fait : inventaires et plans (`docs/refonte/00-synthese.md`, `plan-dojo.md`, `plan-pista.md`, `plan-buvette.md`),
    avec les décisions de Baptiste. Les 30 règles d'interface (textes en rem, boutons en em, grille de 8, cibles de
    44 px, onglets dossier…) sont dans `docs/refonte/regles-ui-30.md` ; ses décisions en tête priment.
-2. Fait par Codex, **pas encore relu par Claude ni validé par Baptiste** : 79 maquettes grises, puis un essai de design
-   system et les mêmes écrans habillés (79 de jour, 6 exemples de nuit). Liens, choix à valider et limites dans
-   `docs/refonte/figma-maquettes.md`. Les écrans actuels de Figma n'ont pas à être modifiés.
-3. **Prochaine étape** : relire ces maquettes en les comparant aux plans et aux 30 règles, /Dojo d'abord, corriger,
-   puis les faire valider par Baptiste.
-4. Ensuite : maquettes finales, puis code d'une appli à la fois à côté de l'actuelle (/Dojo, puis /Pista, puis
-   /Buvette), et serveur S1–S3 (sécurité, limites de débit, observabilité).
+2. **Reboot du 19/12** : Baptiste a fourni un cahier des charges de 49 règles
+   (`docs/refonte/cahier-des-charges-49-regles.md`), qui prime sur les anciennes règles en cas de contradiction. Il
+   avance par phases, avec arrêt et validation de Baptiste à chaque fin de phase. Refonte du visuel, du squelette et de
+   l'UX, **pas des fonctionnalités**. Dans Figma seulement pour l'instant : aucun code.
+3. **Maquettes de Codex abandonnées** (Baptiste n'était pas convaincu) : ne pas les relire ni s'en servir
+   (`docs/refonte/figma-maquettes.md`, pages « Refonte · … » de l'ancien Figma). Les inventaires et plans restent valables.
+4. Nouveau fichier Figma, seul à utiliser : « /RAM · Reboot des 3 applis », clé `AhFugFLRkHHh4KjuEyNTs2`.
+   **Phase 0 validée par Baptiste le 20/12** (six choix conseillés) : nuances par appli, /Pista bordeaux, ombre douce en
+   trois couches, squircle, onglets dossier sur ordinateur, nom sur l'onglet actif de la barre du bas, 194 écrans.
+   Décidé le 20/12 : Anton pour les titres d'écran et de section, les scores et les terrains (Work Sans pour tout le
+   reste, Barlow Condensed retirée) ; contour et ombre dure **seulement sur le bouton principal** (un par écran au plus, jamais sur une carte), avec une ombre **de la même couleur que le contour** (`color/relief-shadow` = `color/relief-outline` : foncé le jour, gris doux la nuit).
+   **Phase 1 validée le 20/12** (page « Phase 1 · Réglages du design system »).
+   **Phase 2 validée le 20/12** (page « Phase 2 · Composants » : 15 planches, 49 familles de composants avec leurs
+   états, 6 téléphones d'essai cliquables ; page « Pictos, logos et Kō »).
+   À retenir pour le code : le bouton de repli de la barre latérale est à gauche (il ne bouge pas) ; au-delà de
+   120 % de taille de texte, les 4 actions de la carte de séance passent sur deux lignes.
+   **Phase 3 validée le 20/12** (design system figé en version 1) : écrans types, pages « /Dojo · écrans » (19:2),
+   « /Pista · écrans » (21:2), « /Buvette · écrans » (24:2), « Pages publiques, site et boutique » (26:2).
+   Liste, détail, formulaire, réglages, vide, chargement, erreur, hors ligne, réussi, rien trouvé, verrouillé ;
+   ordinateur et iPad ; 4 écrans de nuit par appli ; connexion, site et boutique. Écrans reliés par des calques
+   transparents « clic → écran ». Non testé : lecture du prototype, texte agrandi à 130 %.
+   Décidé le 20/12 : le site et la boutique sont déjà codés, hors du chantier (rien à faire).
+5. **/Dojo complet VALIDÉ le 20/12** : 92 cadres page 19:2 (téléphone, ordinateur, iPad,
+   4 nuits), 727 zones cliquables, trois départs de prototype (téléphone, ordinateur, iPad). Contrôlé : liaisons
+   valides, un seul bouton principal par écran, téléphones à 360 px, échantillon à 130 % et de nuit. iPad : 3 écrans
+   seulement. Non relié : les écrans d'attente, d'erreur, hors ligne et verrouillé, des boutons secondaires
+   (exporter, modifier, filtres). Non testé : mode Lecture.
+6. **/Pista et /Buvette complets livrés le 20/12, à tester par Baptiste** (version Figma « /Pista et /Buvette complets
+   cliquables · à tester »). /Pista : 106 cadres page 21:2 (téléphone, ordinateur, iPad, TV, bandeau de stream),
+   848 zones, départs téléphone, ordinateur, iPad, écran TV et télécommande. /Buvette : page 24:2, téléphone d’abord
+   (Publier, agenda, Mes cours, messages, club, tournois, équipe, bar, Moi, Gérer le club), ordinateur avec « Gérer le
+   club » en 8 rubriques à gauche, iPad 2 écrans ; 669 zones. Audits : aucun lien cassé, aucun débordement à 360 px,
+   échantillons de nuit et à 130 % bons. Non reliés : les écrans d’état. Calques cachés « temporaire · … » de la page
+   pictos (scripts) à supprimer à la toute fin.
+7. **Pages publiques des applis livrées le 20/12** (page 26:2, version « Pages publiques des applis cliquables ») :
+   réservation sans compte en 3 étapes et « Mes formules » (poser ses dates, annuler), inscription à un collectif,
+   mot de passe oublié, connexion aux couleurs de l’appli d’origine (téléphone /Dojo, /Pista, /Buvette ; ordinateur
+   /Pista), création de compte en 2 étapes, page publique d’un tournoi (terrains, tableau, poules, programme, fiche
+   d’une paire) au téléphone et sur ordinateur. Site et boutique non touchés.
+8. **Contrôle d’ensemble fait le 20/12** (version « Contrôle d’ensemble des 3 applis · prêt pour le test ») : polices,
+   couleurs liées aux variables, pas d’emoji, cibles ≥ 40 px, 117 couples texte/fond vérifiés jour et nuit, 2 316 liens
+   sans casse. Corrigé : « Me déconnecter » et « M’inscrire » partout, têtes de page vides de /Dojo, écrans TV ramenés à
+   9 styles (TV/Titre 28 à 88, TV/Texte 20 à 40). Contraste /Pista corrigé : texte secondaire #445c64 (jour) et
+   #abb8bc (nuit), rouge d’erreur #9e3708 ; tous les couples texte/fond au-dessus de 4,5. Non relié partout : les écrans d’état ; mode Lecture non testé.
+9. **Prototypes VALIDÉS par Baptiste le 20/12** (/Dojo, /Pista, /Buvette, pages publiques).
+   Ordre du code fixé par Baptiste : /Dojo, puis /Pista, puis les pages publiques, puis /Buvette. Les nouvelles applis
+   se construisent à côté des actuelles en gardant serveur, base et fonctions.
+10. **Socle commun codé et VALIDÉ le 20/12** : `club/socle/` (servi sous `/club/socle/…`), en CSS et JS
+   classique sans framework. `jetons.css` est généré depuis les réglages Figma par `node tools/socle-jetons.cjs` (ne pas
+   l’éditer à la main) ; `base.css`, `composants.css` (tous les composants de la page « Phase 2 · Composants »),
+   `pictos.js` (58 pictos), `logos.js`, `socle.js` (comportements, API `window.Socle`). Vitrine de tous les états :
+   `/club/socle/vitrine.html?app=dojo|pista|buvette|petrole&mode=jour|nuit&texte=130`. Prochaine étape après
+   validation : /Dojo. Supprimer les calques cachés « temporaire · … » du Figma (page 7:2) quand le code n’en aura plus besoin.
 
 **À vérifier sur /Pista** : à l'écran, la poule de consolante du 18/12 (Tableaux, TV, PDF) ; seuls les tests l'ont
 contrôlée.

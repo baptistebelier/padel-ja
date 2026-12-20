@@ -1,0 +1,336 @@
+/* === Jetons du design system /RAM (version 1, validée le 20/12/2026) ===
+   Généré par tools/socle-jetons.cjs depuis les réglages Figma : ne pas modifier à la main.
+   L'appli se choisit par <html data-app="dojo|pista|buvette">, le mode par data-mode="jour|nuit"
+   (sans data-mode : celui de l'appareil). /Pista a une déclinaison data-teinte="petrole". */
+
+:root {
+  /* Espacements : échelle unique de 8 (4, 8, 16, 24, 32, 48), en rem pour suivre la taille du texte */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* Rayons (coins en squircle partout où le navigateur le permet) */
+  --radius-card: 24px;
+  --radius-control: 16px;
+  --radius-inner: 12px;
+  --radius-small: 8px;
+  --radius-pill: 999px;
+  --radius-window: 32px;
+
+  /* Tailles */
+  --size-tap: 2.75rem;      /* 44 : zone touchable minimale */
+  --size-button: 3rem;      /* 48 */
+  --size-icon: 1.5rem;      /* 24 */
+  --size-icon-small: 1.25rem; /* 20 */
+  --size-bottom-bar: 4rem;  /* 64 */
+  --size-sidebar: 15rem;    /* 240 */
+  --size-sidebar-folded: 4.5rem;
+
+  /* Mouvement : ressort vif spring(380, 26) ≈ 280 ms, ressort doux spring(170, 21) pour les grands déplacements */
+  --ease-vif: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-doux: cubic-bezier(0.32, 1.25, 0.5, 1);
+  --ease-sortie: cubic-bezier(0.4, 0, 1, 1);
+  --duree-entree: 280ms;
+  --duree-courte: 160ms;
+  --duree-longue: 480ms;
+  --stagger: 70ms;
+
+  /* Textes : Anton pour les titres, scores et terrains ; Work Sans pour tout le reste */
+  --font-titre: 'Anton', 'Arial Narrow', sans-serif;
+  --font-texte: 'Work Sans', system-ui, sans-serif;
+  --t-affiche: 400 3rem/1.333 var(--font-titre);
+  --t-ecran: 400 1.75rem/1.429 var(--font-titre);
+  --t-section: 400 1.25rem/1.6 var(--font-titre);
+  --t-score: 400 1.5rem/1.333 var(--font-titre);
+  --t-score-tv: 400 6rem/1.25 var(--font-titre);
+  --t-carte: 600 1.125rem/1.333 var(--font-texte);
+  --t-corps: 400 1rem/1.5 var(--font-texte);
+  --t-corps-fort: 600 1rem/1.5 var(--font-texte);
+  --t-petit: 400 0.875rem/1.429 var(--font-texte);
+  --t-petit-fort: 600 0.875rem/1.429 var(--font-texte);
+  /* Écran TV de /Pista : 5 tailles de titre, 4 de texte */
+  --t-tv-titre-28: 400 1.75rem/1.1 var(--font-titre);
+  --t-tv-titre-40: 400 2.5rem/1.1 var(--font-titre);
+  --t-tv-titre-56: 400 3.5rem/1.1 var(--font-titre);
+  --t-tv-titre-72: 400 4.5rem/1.1 var(--font-titre);
+  --t-tv-titre-88: 400 5.5rem/1.1 var(--font-titre);
+  --t-tv-texte-20: 600 1.25rem/1.3 var(--font-texte);
+  --t-tv-texte-26: 600 1.625rem/1.3 var(--font-texte);
+  --t-tv-texte-32: 600 2rem/1.3 var(--font-texte);
+  --t-tv-texte-40: 600 2.5rem/1.3 var(--font-texte);
+
+  /* Ombres en trois couches : contact serré, ambiante douce, reflet de bord */
+  --ombre-teinte: 20 15 36;
+  --elevation-1: 0 1px 2px rgb(var(--ombre-teinte) / 0.10), 0 4px 12px rgb(var(--ombre-teinte) / 0.05), inset 0 1px 0 rgb(255 255 255 / 0.16);
+  --elevation-2: 0 1px 3px rgb(var(--ombre-teinte) / 0.14), 0 12px 28px rgb(var(--ombre-teinte) / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.16);
+  --elevation-3: 0 2px 4px rgb(var(--ombre-teinte) / 0.16), 0 24px 56px rgb(var(--ombre-teinte) / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.16);
+  --relief: 4px 4px 0 var(--c-relief);
+
+  /* Zones système (encoche, barre de geste) : jamais de contrôle dessous */
+  --safe-haut: env(safe-area-inset-top, 0px);
+  --safe-bas: env(safe-area-inset-bottom, 0px);
+}
+
+/* --- /Dojo --- */
+:root[data-app="dojo"],
+:root[data-app="dojo"][data-mode="jour"] {
+  --c-background: #f0eef4;
+  --c-surface: #ffffff;
+  --c-sunken: #e4e0eb;
+  --c-surface-elevated: #ffffff;
+  --c-overlay: #ffffff;
+  --c-text: #1b1626;
+  --c-text-secondary: #5b5568;
+  --c-border: #d5cfdf;
+  --c-primary: #c6ff34;
+  --c-on-primary: #1b1626;
+  --c-structure: #2a2140;
+  --c-structure-raised: #3b3057;
+  --c-on-structure: #f6f4fa;
+  --c-on-structure-secondary: #b9afcb;
+  --c-structure-accent: #c6ff34;
+  --c-success: #1b7a4b;
+  --c-warning: #9a5b00;
+  --c-error: #c0271c;
+  --c-info: #6a3fc4;
+  --c-scrim: #1b162680;
+  --c-relief: var(--c-text);
+  color-scheme: light;
+}
+:root[data-app="dojo"][data-mode="nuit"] {
+  --c-background: #14121a;
+  --c-surface: #1d1a26;
+  --c-sunken: #181520;
+  --c-surface-elevated: #292536;
+  --c-overlay: #353042;
+  --c-text: #e6e8eb;
+  --c-text-secondary: #a9a5b4;
+  --c-border: #3a3549;
+  --c-primary: #bedb75;
+  --c-on-primary: #1b1626;
+  --c-structure: #332a4a;
+  --c-structure-raised: #453a61;
+  --c-on-structure: #e6e8eb;
+  --c-on-structure-secondary: #b9afcb;
+  --c-structure-accent: #bedb75;
+  --c-success: #6cc79a;
+  --c-warning: #e0b064;
+  --c-error: #f0948b;
+  --c-info: #b49ce6;
+  --c-scrim: #08070b80;
+  --c-relief: var(--c-text-secondary);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-app="dojo"]:not([data-mode]) {
+    --c-background: #14121a;
+    --c-surface: #1d1a26;
+    --c-sunken: #181520;
+    --c-surface-elevated: #292536;
+    --c-overlay: #353042;
+    --c-text: #e6e8eb;
+    --c-text-secondary: #a9a5b4;
+    --c-border: #3a3549;
+    --c-primary: #bedb75;
+    --c-on-primary: #1b1626;
+    --c-structure: #332a4a;
+    --c-structure-raised: #453a61;
+    --c-on-structure: #e6e8eb;
+    --c-on-structure-secondary: #b9afcb;
+    --c-structure-accent: #bedb75;
+    --c-success: #6cc79a;
+    --c-warning: #e0b064;
+    --c-error: #f0948b;
+    --c-info: #b49ce6;
+    --c-scrim: #08070b80;
+    --c-relief: var(--c-text-secondary);
+    color-scheme: dark;
+  }
+}
+
+/* --- /Pista --- */
+:root[data-app="pista"],
+:root[data-app="pista"][data-mode="jour"] {
+  --c-background: #ebf0f1;
+  --c-surface: #ffffff;
+  --c-sunken: #dce5e7;
+  --c-surface-elevated: #ffffff;
+  --c-overlay: #ffffff;
+  --c-text: #0c2a31;
+  --c-text-secondary: #445c64;
+  --c-border: #c8d5d8;
+  --c-primary: #d81e4a;
+  --c-on-primary: #ffffff;
+  --c-structure: #640d25;
+  --c-structure-raised: #821836;
+  --c-on-structure: #fff4f6;
+  --c-on-structure-secondary: #ebb4c1;
+  --c-structure-accent: #ff9db2;
+  --c-success: #1b7a4b;
+  --c-warning: #9a5b00;
+  --c-error: #9e3708;
+  --c-info: #0b5f6e;
+  --c-scrim: #0c2a3180;
+  --c-relief: var(--c-text);
+  color-scheme: light;
+}
+:root[data-app="pista"][data-mode="nuit"] {
+  --c-background: #0d191d;
+  --c-surface: #142429;
+  --c-sunken: #101e22;
+  --c-surface-elevated: #1f343a;
+  --c-overlay: #2a414a;
+  --c-text: #e6e8eb;
+  --c-text-secondary: #abb8bc;
+  --c-border: #304950;
+  --c-primary: #e07b92;
+  --c-on-primary: #2a0610;
+  --c-structure: #4a1625;
+  --c-structure-raised: #662438;
+  --c-on-structure: #f3e6e9;
+  --c-on-structure-secondary: #dba9b5;
+  --c-structure-accent: #e07b92;
+  --c-success: #6cc79a;
+  --c-warning: #e0b064;
+  --c-error: #f0a27c;
+  --c-info: #7fc4cf;
+  --c-scrim: #050b0d80;
+  --c-relief: var(--c-text-secondary);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-app="pista"]:not([data-mode]) {
+    --c-background: #0d191d;
+    --c-surface: #142429;
+    --c-sunken: #101e22;
+    --c-surface-elevated: #1f343a;
+    --c-overlay: #2a414a;
+    --c-text: #e6e8eb;
+    --c-text-secondary: #abb8bc;
+    --c-border: #304950;
+    --c-primary: #e07b92;
+    --c-on-primary: #2a0610;
+    --c-structure: #4a1625;
+    --c-structure-raised: #662438;
+    --c-on-structure: #f3e6e9;
+    --c-on-structure-secondary: #dba9b5;
+    --c-structure-accent: #e07b92;
+    --c-success: #6cc79a;
+    --c-warning: #e0b064;
+    --c-error: #f0a27c;
+    --c-info: #7fc4cf;
+    --c-scrim: #050b0d80;
+    --c-relief: var(--c-text-secondary);
+    color-scheme: dark;
+  }
+}
+
+/* --- /Buvette --- */
+:root[data-app="buvette"],
+:root[data-app="buvette"][data-mode="jour"] {
+  --c-background: #edf2fa;
+  --c-surface: #ffffff;
+  --c-sunken: #dfe8f5;
+  --c-surface-elevated: #ffffff;
+  --c-overlay: #ffffff;
+  --c-text: #0d2145;
+  --c-text-secondary: #4b5e7e;
+  --c-border: #c9d6e8;
+  --c-primary: #2160cc;
+  --c-on-primary: #ffffff;
+  --c-structure: #102b5c;
+  --c-structure-raised: #1d3f7c;
+  --c-on-structure: #f3f7ff;
+  --c-on-structure-secondary: #a9c4ee;
+  --c-structure-accent: #8bbbff;
+  --c-success: #1b7a4b;
+  --c-warning: #9a5b00;
+  --c-error: #c0271c;
+  --c-info: #2160cc;
+  --c-scrim: #0d214580;
+  --c-relief: var(--c-text);
+  color-scheme: light;
+}
+:root[data-app="buvette"][data-mode="nuit"] {
+  --c-background: #0f1622;
+  --c-surface: #17212f;
+  --c-sunken: #131c29;
+  --c-surface-elevated: #233044;
+  --c-overlay: #2f3f59;
+  --c-text: #e6e8eb;
+  --c-text-secondary: #a0a9b8;
+  --c-border: #35455d;
+  --c-primary: #86a4d5;
+  --c-on-primary: #0b1830;
+  --c-structure: #1c3357;
+  --c-structure-raised: #2a4672;
+  --c-on-structure: #e6e8eb;
+  --c-on-structure-secondary: #a9c0e2;
+  --c-structure-accent: #86a4d5;
+  --c-success: #6cc79a;
+  --c-warning: #e0b064;
+  --c-error: #f0948b;
+  --c-info: #8fb2ea;
+  --c-scrim: #060a1280;
+  --c-relief: var(--c-text-secondary);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-app="buvette"]:not([data-mode]) {
+    --c-background: #0f1622;
+    --c-surface: #17212f;
+    --c-sunken: #131c29;
+    --c-surface-elevated: #233044;
+    --c-overlay: #2f3f59;
+    --c-text: #e6e8eb;
+    --c-text-secondary: #a0a9b8;
+    --c-border: #35455d;
+    --c-primary: #86a4d5;
+    --c-on-primary: #0b1830;
+    --c-structure: #1c3357;
+    --c-structure-raised: #2a4672;
+    --c-on-structure: #e6e8eb;
+    --c-on-structure-secondary: #a9c0e2;
+    --c-structure-accent: #86a4d5;
+    --c-success: #6cc79a;
+    --c-warning: #e0b064;
+    --c-error: #f0948b;
+    --c-info: #8fb2ea;
+    --c-scrim: #060a1280;
+    --c-relief: var(--c-text-secondary);
+    color-scheme: dark;
+  }
+}
+
+/* --- /Pista, déclinaison pétrole (jour seulement) --- */
+:root[data-app="pista"][data-mode="jour"][data-teinte="petrole"],
+:root[data-app="pista"][data-teinte="petrole"]:not([data-mode="nuit"]) {
+  --c-background: #ebf0f1;
+  --c-surface: #ffffff;
+  --c-sunken: #dce5e7;
+  --c-surface-elevated: #ffffff;
+  --c-overlay: #ffffff;
+  --c-text: #0c2a31;
+  --c-text-secondary: #445c64;
+  --c-border: #c8d5d8;
+  --c-primary: #d81e4a;
+  --c-on-primary: #ffffff;
+  --c-structure: #0b3b45;
+  --c-structure-raised: #14515d;
+  --c-on-structure: #f0fafb;
+  --c-on-structure-secondary: #a5cbd2;
+  --c-structure-accent: #ff9db2;
+  --c-success: #1b7a4b;
+  --c-warning: #9a5b00;
+  --c-error: #9e3708;
+  --c-info: #0b5f6e;
+  --c-scrim: #0c2a3180;
+  --c-relief: var(--c-text);
+  color-scheme: light;
+}
+
+/* La nuit, la hiérarchie passe par la luminosité des surfaces : ombres plus discrètes */
+:root[data-mode="nuit"] { --ombre-teinte: 0 0 0; }
