@@ -1,0 +1,200 @@
+/* Nouvelle /Dojo — mise en page propre à l'appli (le reste vient du socle : socle/*.css). */
+
+/* ---------- la coque ---------- */
+.dj {
+  min-height: 100dvh;
+}
+.dj-zone {
+  min-width: 0;
+}
+.dj-main {
+  padding: 0 var(--space-4) calc(var(--size-bottom-bar) + var(--space-8) + var(--safe-bas));
+}
+.dj-lat {
+  display: none;
+}
+.dj-tete .avatar {
+  --taille: 2.75rem;
+}
+.dj-moi {
+  display: inline-flex;
+  border-radius: 50%;
+}
+.dj-onglet-picto {
+  position: relative;
+  display: inline-flex;
+}
+.dj-point {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-structure-accent);
+  box-shadow: 0 0 0 2px var(--c-structure);
+}
+#top,
+#tabs,
+#foot {
+  display: none !important;
+}
+
+/* ordinateur et iPad : la barre latérale, posée à 12 du bord, le contenu à droite */
+@media (min-width: 1024px) {
+  .dj {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-6);
+    padding: 0.75rem var(--space-6) 0 0.75rem;
+  }
+  .dj-lat {
+    display: flex;
+    position: sticky;
+    top: 0.75rem;
+    height: calc(100dvh - 1.5rem);
+  }
+  .dj-bas {
+    display: none;
+  }
+  .dj-tete {
+    padding: var(--space-6) 0 var(--space-4);
+  }
+  .dj-main {
+    padding: 0 0 var(--space-8);
+  }
+}
+
+/* ---------- mise en page des écrans ---------- */
+.dj-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 76rem;
+}
+.dj-deux {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+@media (min-width: 1024px) {
+  .dj-deux {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr);
+    align-items: start;
+  }
+}
+.dj-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.dj-titre {
+  font: var(--t-section);
+  text-transform: uppercase;
+}
+.dj-carte {
+  border-radius: var(--radius-card);
+  background: var(--c-surface);
+  box-shadow: var(--elevation-1);
+}
+
+/* ---------- Aujourd'hui : la séance en cours, dans la couleur de la barre ---------- */
+.dj-seance {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-2) var(--space-2);
+  border-radius: var(--radius-card);
+  background: var(--c-structure);
+  color: var(--c-on-structure);
+  box-shadow: var(--elevation-2);
+}
+.dj-seance__tete {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0 var(--space-2) var(--space-2);
+}
+.dj-seance__haut {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font: var(--t-petit);
+  color: var(--c-on-structure-secondary);
+}
+.dj-seance__heure {
+  font: var(--t-petit-fort);
+  color: var(--c-structure-accent);
+  font-variant-numeric: tabular-nums;
+}
+.dj-seance__nom {
+  font: var(--t-ecran);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  color: inherit;
+  text-decoration: none;
+}
+.dj-seance__lieu {
+  font: var(--t-petit);
+  color: var(--c-on-structure-secondary);
+}
+.dj-appel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-control);
+  background: var(--c-surface);
+  color: var(--c-text);
+}
+.dj-appel__ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 3.25rem;
+  padding-left: var(--space-2);
+}
+.dj-appel__nom {
+  font: var(--t-petit-fort);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dj-appel .presence {
+  width: min(13rem, 62%);
+  flex: none;
+}
+.dj-seance__actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-1);
+}
+.dj-seance__actions .bouton {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 3.5rem;
+  padding: var(--space-1);
+  font: var(--t-petit-fort);
+}
+.dj-seance__actions .bouton > .picto:first-child {
+  margin: 0;
+}
+
+/* la liste « Ensuite » : l'heure en gros à gauche */
+.dj-heure {
+  min-width: 3rem;
+  font: var(--t-score);
+  font-variant-numeric: tabular-nums;
+}
+.dj-afaire .avatar {
+  background: var(--c-structure);
+}
+.dj-chiffres {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
