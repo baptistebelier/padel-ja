@@ -64,6 +64,15 @@ les demandes directes de Baptiste. Les lots V5 et V6 de l'audit sont donc rempla
    `pictos.js` (58 pictos), `logos.js`, `socle.js` (comportements, API `window.Socle`). Vitrine de tous les états :
    `/club/socle/vitrine.html?app=dojo|pista|buvette|petrole&mode=jour|nuit&texte=130`. Prochaine étape après
    validation : /Dojo. Supprimer les calques cachés « temporaire · … » du Figma (page 7:2) quand le code n’en aura plus besoin.
+11. **Nouvelle /Dojo EN COURS (20/12)** : `club/dojo.html` (à côté de `coach.html`, qui reste intacte jusqu’à la
+   bascule) charge le socle et tout le moteur de `coach/` (données, enregistrement, actions `A`), sans l’ancien CSS.
+   Fichiers `club/dojo/` : `0-avant.js`, `1-coque.js` (barre latérale, barre du bas, en-tête ; `DJ.V`/`DJ.T` = écrans
+   et titres redessinés, qui remplacent `V`/`TITLES` à l’affichage), `2-aujourdhui.js`, `3-planning.js` (jour, semaine,
+   mois), `4-seance.js` (séance ouverte + écran Bilan `djBilan`, mêmes formulaires `co-theme`/`co-bilan`),
+   `pont.css` (passerelle : habille l’ancien vocabulaire .card/.btn/.item/.sheet des écrans pas encore redessinés),
+   `dojo.css`. Faits : coque, Aujourd’hui, Planning, Séance, Bilan. Reste : Élèves + fiche, Messages/Conversation,
+   Groupes, Argent, Statistiques, Réglages, Notifications, Nouveau, feuilles (Reporter, Annuler, Déplacer,
+   Remplaçant, Noter un paiement), iPad, nuit ; puis tests d’écran pour dojo.html, `CORE` de `sw.js`, bascule.
 
 **/Pista, fait le 21/12 (tournoi de 7 paires de Baptiste)** : les horaires posent les matchs un par un, au plus tôt,
 tous terrains confondus (avant : un terrain entier, puis le suivant ; la poule de 4 ne jouait pas 2 matchs à la fois) ;

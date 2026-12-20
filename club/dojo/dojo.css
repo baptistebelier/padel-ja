@@ -508,3 +508,149 @@ a.ligne.dj-annulee {
   text-align: center;
   font: var(--t-petit-fort);
 }
+
+/* ---------- Séance et bilan ---------- */
+.dj-pile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+@media (max-width: 1023px) {
+  .dj-pile {
+    padding: var(--space-4) var(--space-2) var(--space-2);
+  }
+}
+.dj-carte__tete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.dj-carte__tete .dj-titre {
+  margin: 0;
+}
+.dj-rangee {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.dj-bandeau {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--c-sunken);
+  font: var(--t-petit);
+}
+.dj-bandeau--attention {
+  background: color-mix(in srgb, var(--c-error) 14%, var(--c-surface));
+}
+.dj-bandeau > .picto {
+  flex: none;
+  margin-top: 2px;
+}
+.dj-appel--clair {
+  background: var(--c-background);
+}
+.dj-appel__ligne--fiche {
+  flex-wrap: wrap;
+  row-gap: var(--space-1);
+  padding: var(--space-1) 0 var(--space-1) var(--space-1);
+}
+.dj-appel__qui {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1 1 9rem;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dj-appel__textes {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.dj-appel__note {
+  font: var(--t-petit);
+  font-size: 0.75rem;
+  color: var(--c-text-secondary);
+}
+.dj-appel .presence--trois {
+  --n: 3;
+  width: min(15.5rem, 100%);
+  flex: 1 1 13rem;
+}
+.presence--trois[data-etat='excuse'] {
+  --i: 1;
+}
+.presence--trois[data-etat='absent'] {
+  --i: 2;
+}
+.presence--trois[data-etat='excuse']::before {
+  background: var(--c-surface);
+  box-shadow: var(--elevation-1);
+}
+.presence--trois .segment {
+  padding: 0 var(--space-1);
+}
+.dj-appel__retirer {
+  flex: none;
+}
+.dj-theme {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+.dj-theme .champ {
+  flex: 1;
+}
+.dj-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+.dj-actions .dj-large {
+  grid-column: 1 / -1;
+}
+.dj-actions .dj-danger {
+  --encre: var(--c-error);
+  background: transparent;
+}
+.dj-ancien {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.dj-mot .champ__nom {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.dj-bilan__pied {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+@media (max-width: 1023px) {
+  .dj-bilan__pied {
+    padding: var(--space-2);
+    border-radius: var(--radius-card);
+    background: color-mix(in srgb, var(--c-background) 92%, transparent);
+    backdrop-filter: blur(8px);
+    position: sticky;
+    bottom: calc(var(--size-bottom-bar) + var(--space-6) + var(--safe-bas));
+    z-index: 5;
+  }
+  .dj-bilan__pied .bouton--principal {
+    flex: 1;
+  }
+}
