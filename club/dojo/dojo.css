@@ -34,6 +34,7 @@
   background: var(--c-structure-accent);
   box-shadow: 0 0 0 2px var(--c-structure);
 }
+#rbot,
 #top,
 #tabs,
 #foot {
@@ -197,4 +198,313 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-4);
+}
+
+/* ---------- Planning ---------- */
+.dj-planning {
+  --dj-h: 2.75rem;
+}
+@media (min-width: 1024px) {
+  .dj-planning {
+    --dj-h: 3rem;
+  }
+}
+.dj-bande {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.dj-bande__jours {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.dj-bande .jour-sem {
+  min-width: 0;
+}
+.jour-sem.dj-auj:not([aria-pressed='true']) .jour-sem__num {
+  box-shadow: inset 0 -2px 0 var(--c-text);
+}
+.dj-outils {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.dj-outils .segments {
+  width: 18rem;
+}
+.dj-outils__vide {
+  flex: 1;
+}
+.dj-flottant {
+  position: fixed;
+  z-index: 25;
+  right: var(--space-4);
+  bottom: calc(var(--size-bottom-bar) + var(--space-8) + var(--safe-bas));
+}
+.dj-annulee .ligne__titre,
+.dj-annulee .ligne__detail {
+  color: var(--c-text-secondary);
+}
+a.ligne.dj-annulee {
+  background: var(--c-sunken);
+}
+.dj-planche {
+  padding: var(--space-2);
+}
+@media (min-width: 1024px) {
+  .dj-planche {
+    padding: var(--space-4) var(--space-4) var(--space-4) var(--space-2);
+  }
+}
+
+/* la grille des heures : une colonne d'heures, puis les jours */
+.dj-grille {
+  --dj-hg: 2.25rem;
+}
+.dj-grille__tete {
+  display: grid;
+  grid-template-columns: repeat(var(--dj-n), 1fr);
+  margin-left: var(--dj-hg);
+  margin-bottom: var(--space-2);
+}
+.dj-grille__jour {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: var(--size-tap);
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--c-text-secondary);
+  font: var(--t-petit);
+}
+.dj-grille__jour b {
+  font: var(--t-petit-fort);
+  color: var(--c-text);
+}
+.dj-grille__jour.dj-auj {
+  background: var(--c-text);
+  color: var(--c-surface);
+}
+.dj-grille__jour.dj-auj b {
+  color: inherit;
+}
+@media (max-width: 1023px) {
+  .dj-grille__jour {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+.dj-grille__corps {
+  position: relative;
+}
+.dj-grille__heures {
+  position: absolute;
+  inset: 0.75rem 0 0 0;
+  pointer-events: none;
+}
+.dj-grille__h {
+  position: absolute;
+  left: var(--dj-hg);
+  right: 0;
+  border-top: 1px solid var(--c-border);
+}
+.dj-grille__h span {
+  position: absolute;
+  right: calc(100% + 6px);
+  top: -0.6em;
+  font: var(--t-petit);
+  font-size: 0.75rem;
+  color: var(--c-text-secondary);
+  white-space: nowrap;
+}
+.dj-grille__zone {
+  position: absolute;
+  inset: 0.75rem 0 0 var(--dj-hg);
+}
+.dj-bloc {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 1.75rem;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-small);
+  overflow: hidden;
+  text-align: left;
+  font: var(--t-petit);
+  transition: transform var(--duree-courte) var(--ease-vif);
+}
+.dj-bloc:active {
+  transform: scale(0.97);
+}
+.dj-bloc__nom {
+  font: var(--t-petit-fort);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.dj-bloc__detail,
+.dj-bloc__eleves {
+  font-size: 0.75rem;
+  line-height: 1.3;
+  opacity: 0.8;
+}
+.dj-bloc__court {
+  display: none;
+  font: var(--t-petit-fort);
+}
+.dj-bloc--groupe {
+  background: var(--c-structure);
+  color: var(--c-on-structure);
+}
+.dj-bloc--indiv {
+  background: var(--c-sunken);
+  color: var(--c-text);
+}
+.dj-bloc--vedette {
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+.dj-bloc--annule {
+  background: var(--c-surface);
+  color: var(--c-text-secondary);
+  outline: 1.5px dashed var(--c-text-secondary);
+  outline-offset: -1.5px;
+}
+.dj-bloc--creneau {
+  background: repeating-linear-gradient(-45deg, var(--c-sunken) 0 6px, var(--c-border) 6px 9px);
+  color: var(--c-text);
+}
+.dj-bloc--creneau .dj-bloc__nom {
+  background: var(--c-surface);
+  padding: 0 4px;
+  border-radius: 4px;
+}
+.dj-bloc--tournoi {
+  background: var(--c-surface);
+  color: var(--c-text);
+  box-shadow: inset 0 0 0 1.5px var(--c-border);
+}
+.dj-libre {
+  position: absolute;
+  border-radius: var(--radius-small);
+  background: color-mix(in srgb, var(--c-success) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-success) 40%, transparent);
+  font-size: 0.75rem;
+  color: var(--c-success);
+  padding: 4px 6px;
+  pointer-events: none;
+}
+.dj-maintenant {
+  position: absolute;
+  height: 2px;
+  background: var(--c-error);
+  pointer-events: none;
+}
+.dj-maintenant::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-error);
+}
+/* téléphone, vue semaine : des colonnes étroites, les initiales seulement */
+@media (max-width: 1023px) {
+  .dj-grille:not(.dj-grille--jour) .dj-bloc {
+    align-items: center;
+    padding: 6px 2px;
+  }
+  .dj-grille:not(.dj-grille--jour) .dj-bloc__nom,
+  .dj-grille:not(.dj-grille--jour) .dj-bloc__detail {
+    display: none;
+  }
+  .dj-grille:not(.dj-grille--jour) .dj-bloc__court {
+    display: block;
+  }
+}
+
+/* la vue Mois */
+.dj-mois {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--c-surface);
+  box-shadow: var(--elevation-1);
+}
+.dj-mois__tete,
+.dj-mois__grille {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+.dj-mois__tete span {
+  font: var(--t-petit);
+  color: var(--c-text-secondary);
+  padding-inline: var(--space-2);
+}
+.dj-mois__jour {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  min-height: 6.5rem;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-inner);
+  background: var(--c-background);
+  text-align: left;
+  overflow: hidden;
+}
+.dj-mois__jour:hover {
+  background: var(--c-sunken);
+}
+.dj-mois__jour.dj-hors {
+  opacity: 0.45;
+}
+.dj-mois__num {
+  font: var(--t-petit-fort);
+  align-self: flex-start;
+  min-width: 1.5rem;
+  text-align: center;
+  border-radius: var(--radius-pill);
+}
+.dj-mois__jour.dj-auj .dj-mois__num {
+  background: var(--c-text);
+  color: var(--c-surface);
+}
+.dj-mois__ev {
+  font-size: 0.75rem;
+  line-height: 1.3;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--c-structure);
+  color: var(--c-on-structure);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dj-mois__ev.dj-annulee {
+  background: none;
+  outline: 1px dashed var(--c-text-secondary);
+  color: var(--c-text-secondary);
+}
+.dj-mois__plus {
+  font-size: 0.75rem;
+  color: var(--c-text-secondary);
+}
+.dj-bande__titre {
+  flex: 1;
+  text-align: center;
+  font: var(--t-petit-fort);
 }
