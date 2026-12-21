@@ -64,26 +64,18 @@ les demandes directes de Baptiste. Les lots V5 et V6 de l'audit sont donc rempla
    `pictos.js` (58 pictos), `logos.js`, `socle.js` (comportements, API `window.Socle`). Vitrine de tous les états :
    `/club/socle/vitrine.html?app=dojo|pista|buvette|petrole&mode=jour|nuit&texte=130`. Prochaine étape après
    validation : /Dojo. Supprimer les calques cachés « temporaire · … » du Figma (page 7:2) quand le code n’en aura plus besoin.
-11. **Nouvelle /Dojo EN COURS (20/12)** : `club/dojo.html` (à côté de `coach.html`, qui reste intacte jusqu’à la
-   bascule) charge le socle et tout le moteur de `coach/` (données, enregistrement, actions `A`), sans l’ancien CSS.
-   Fichiers `club/dojo/` : `0-avant.js`, `1-coque.js` (barre latérale, barre du bas, en-tête ; `DJ.V`/`DJ.T` = écrans
-   et titres redessinés, qui remplacent `V`/`TITLES` à l’affichage), `2-aujourdhui.js`, `3-planning.js` (jour, semaine,
-   mois), `4-seance.js` (séance ouverte + écran Bilan `djBilan`, mêmes formulaires `co-theme`/`co-bilan`),
-   `pont.css` (passerelle : habille l’ancien vocabulaire .card/.btn/.item/.sheet des écrans pas encore redessinés),
-   `5-eleves.js` (liste, fiche ; rubrique Séances redessinée, les autres rubriques via la passerelle),
-   `6-messages.js` (liste unique élèves + groupes ; sur ordinateur la conversation à droite ; en page, la barre de
-   saisie #foot réaffichée), `dojo.css`. Faits : coque, Aujourd’hui, Planning, Séance, Bilan, Élèves, fiche, Messages.
-   EN LIGNE le 21/12 (4070738) à côté de l’ancienne : https://coach.riseandmove.fr/dojo.html (vraies données une fois
-   connecté ; coach.html inchangé). Chaque envoi : changer VERSION de sw.js (le service worker de /Dojo garde les
-   fichiers en cache).
-   21/12 (suite) : TOUS les écrans de /Dojo existent dans la nouvelle coque. `7-argent.js` (Argent : 3 chiffres,
-   onglets À encaisser / À vérifier / Encaissé / Formules ; Statistiques : Mois/Saison/Année, 5 chiffres, barres
-   par mois, jauges par formule), `8-groupes.js` (liste + fiche à droite, onglets Élèves / Séances / Réglages du
-   groupe), `9-reglages.js` (rubriques à gauche, contenu à droite ; au téléphone une page par rubrique ; zone
-   risquée), `10-tableau.js` (Mon tableau à côté de Ma journée). Les parties encore anciennes (réglages d’un
-   groupe, rubriques Progression/Échanges/Fiche, cartes des Réglages, Mon tableau) sont dans des blocs
-   `.dj-ancien` habillés par `dojo/ancien.css` = les feuilles de coach.html limitées à ces blocs par @scope,
-   GÉNÉRÉ par `node club/dojo/ancien-generer.js` (à relancer si une ancienne feuille change). Feuilles du bas :
-   actions .coact et bouton .hot habillés dans pont.css.
-   Reste : redessiner pour de bon ces blocs anciens (rubriques de la fiche élève, réglages du groupe, cartes des
-   Réglages, Mon tableau, bulles de discussion) ; tests d’écran pour dojo.html, `CORE` de `sw.js`, bascule.
+11. **Nouvelle /Dojo : RECONSTRUITE DE ZÉRO (21/12 soir)** — décision de Baptiste : aucun ancien code (ni coach/,
+   ui/, app/, ram-sync.js, data.js, ni les anciennes feuilles, ni passerelle pont.css/ancien.css). L’essai « habillage
+   de l’ancien moteur » (commits 4070738 en ligne et 7a39587 local) est abandonné ; `club/dojo/` a été vidé puis réécrit.
+   `club/dojo.html` charge SEULEMENT : socle/ (jetons, base, composants, pictos, logos, socle.js), `regles.js`
+   (calculs partagés avec le serveur, gardé à la demande de Baptiste) et les fichiers neufs de `club/dojo/` :
+   `outils.js` (texte, dates, noms ; espace window.DJ), `demo.js` (club de démonstration, dates relatives),
+   `donnees.js` (DJ.D : GET /api/ram/clubs, /api/ram/c/:club/sync?since=, POST /ops put/patch/del, relecture
+   toutes les 6 s ; sans compte connecté = démonstration), `metier.js` (DJ.M : groupes, séances, appel P/A écrit
+   dans seance.pres ET group.att comme le lit /Buvette), `coque.js` (adresse #/écran/id, barre latérale, barre du
+   bas, en-tête, panneau, fenêtre de confirmation), `aujourdhui.js`, `planning.js` (Jour / Semaine en grille,
+   « Tout le club »), `seance.js` (appel, thème, bilan, panneau Reporter/Déplacer/Remplaçant/Annuler),
+   `demarrage.js`, `dojo.css`. Faits et vérifiés (ordi 1440, téléphone 375) : Aujourd’hui, Planning, Séance,
+   annuler/rétablir une séance. À REFAIRE de zéro : Élèves + fiche, Messages, Groupes, Argent, Statistiques,
+   Réglages, Recherche, Notifications, Nouveau, Mon tableau, feuilles Reporter/Déplacer/Remplaçant/Paiement/Choix du
+   club. Chaque envoi : changer VERSION de sw.js.
