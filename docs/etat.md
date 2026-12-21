@@ -73,6 +73,9 @@ les demandes directes de Baptiste. Les lots V5 et V6 de l'audit sont donc rempla
    `5-eleves.js` (liste, fiche ; rubrique Séances redessinée, les autres rubriques via la passerelle),
    `6-messages.js` (liste unique élèves + groupes ; sur ordinateur la conversation à droite ; en page, la barre de
    saisie #foot réaffichée), `dojo.css`. Faits : coque, Aujourd’hui, Planning, Séance, Bilan, Élèves, fiche, Messages.
+   EN LIGNE le 21/12 (4070738) à côté de l’ancienne : https://coach.riseandmove.fr/dojo.html (vraies données une fois
+   connecté ; coach.html inchangé). Chaque envoi : changer VERSION de sw.js (le service worker de /Dojo garde les
+   fichiers en cache).
    Reste : rubriques Progression/Échanges/Fiche à redessiner,
    Groupes, Argent, Statistiques, Réglages, Notifications, Nouveau, feuilles (Reporter, Annuler, Déplacer,
    Remplaçant, Noter un paiement), iPad, nuit ; puis tests d’écran pour dojo.html, `CORE` de `sw.js`, bascule.
