@@ -35,17 +35,17 @@
   function appel(x) {
     const pr = REGLES.presDe(x.s, x.g, x.d),
       seg = (k, s, val, nom, v) =>
-        `<button class="segment" type="button" role="radio" aria-checked="${v === val}" data-a="coPres" data-id="${x.id}" data-k="${k}" data-s="${s}" data-valeur="${val}">${nom}</button>`,
+        `<button class="segment" type="button" role="radio" aria-checked="${v === val}" data-a="coPres" data-id="${x.id}" data-k="${k}" data-s="${s}" data-valeur="${val}">${P(val === 'present' ? 'cocher' : 'fermer')}${nom}</button>`,
       lignes = x.st
         .map(k => {
-          const v = pr[k] === 'P' ? 'present' : pr[k] === 'E' ? 'excuse' : pr[k] === 'A' ? 'absent' : '',
+          const v = pr[k] === 'P' ? 'present' : pr[k] === 'A' ? 'absent' : '',
             ann = M[k] && typeof respOf === 'function' ? respOf(x.g, x.d, k) : '',
             notes = [
               ann ? `A annoncé : ${ann === 'ok' ? 'présent' : 'absent'}` : '',
               x.plus.includes(k) ? 'Sur cette séance seulement' : '',
               pr[k] === 'P' && typeof coDue === 'function' && coDue(k, x.d) ? 'À payer' : ''
             ].filter(Boolean);
-          return `<div class="dj-appel__ligne dj-appel__ligne--fiche"><button class="dj-appel__qui" type="button" data-a="open" data-v="eleve" data-id="${k}">${DJ.avatar(k, 32)}<span class="dj-appel__textes"><span class="dj-appel__nom">${DJ.esc(svName(k))}</span>${notes.length ? `<span class="dj-appel__note">${notes.join(' · ')}</span>` : ''}</span></button><div class="segments presence presence--trois"${v ? ` data-etat="${v}"` : ''} role="radiogroup" aria-label="Présence de ${DJ.esc(svName(k))}">${seg(k, 'P', 'present', 'Présent', v)}${seg(k, 'E', 'excuse', 'Excusé', v)}${seg(k, 'A', 'absent', 'Absent', v)}</div><button class="bouton-picto bouton-picto--plat dj-appel__retirer" type="button" data-a="coSesRm" data-id="${x.id}" data-k="${k}" aria-label="Retirer ${DJ.esc(svName(k))} de cette séance">${P('fermer')}</button></div>`;
+          return `<div class="dj-appel__ligne dj-appel__ligne--fiche"><button class="dj-appel__qui" type="button" data-a="open" data-v="eleve" data-id="${k}">${DJ.avatar(k, 32)}<span class="dj-appel__textes"><span class="dj-appel__nom">${DJ.esc(DJ.large() ? svName(k) : String(svName(k)).replace(/^(\S+)\s+.*?(\S)\S*$/, '$1 $2.'))}</span>${notes.length ? `<span class="dj-appel__note">${notes.join(' · ')}</span>` : ''}</span></button><div class="segments presence"${v ? ` data-etat="${v}"` : ''} role="radiogroup" aria-label="Présence de ${DJ.esc(svName(k))}">${seg(k, 'P', 'present', 'Présent', v)}${seg(k, 'A', 'absent', 'Absent', v)}</div><button class="bouton-picto bouton-picto--plat dj-appel__retirer" type="button" data-a="coSesRm" data-id="${x.id}" data-k="${k}" aria-label="Retirer ${DJ.esc(svName(k))} de cette séance">${P('fermer')}</button></div>`;
         })
         .join(''),
       nP = Object.values(pr).filter(v => v === 'P').length;

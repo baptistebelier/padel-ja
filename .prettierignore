@@ -9,3 +9,5 @@ club/*.webmanifest
 club/*.json
 club/socle/*.css
 club/socle/*.html
+club/dojo/*.css
+club/dojo.html
