@@ -109,7 +109,14 @@
     if (prevu) return;
     prevu = setTimeout(() => {
       prevu = 0;
-      dessiner();
+      try {
+        dessiner();
+      } catch (e) {
+        // un écran qui plante ne fige plus la page : on le dit, la navigation reste
+        console.error(e);
+        const page = document.getElementById('pi-page');
+        if (page) page.innerHTML = PI.etat('attention', 'Cet écran n’a pas pu s’afficher', e.message || '');
+      }
     });
   };
   function dessiner(nouvelEcran) {

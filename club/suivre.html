@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr" data-app="pista">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tournoi en direct</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<!-- Page publique d'un tournoi (21/12/2026), écrite de zéro : terrains en direct, tableau, poules, programme, fiche
+     d'une paire. Sans compte : /club/suivre.html?t=<tournoi>&k=<clé de diffusion> ; sans adresse = tournoi de démonstration.
+     Charge le socle, le moteur partagé avec le serveur (/js/engine.js) et le code neuf de /Pista (outils, démo, métier). -->
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="socle/jetons.css">
+<link rel="stylesheet" href="socle/base.css">
+<link rel="stylesheet" href="socle/composants.css">
+<link rel="stylesheet" href="suivre/suivre.css">
+<script src="socle/pictos.js"></script>
+<script src="socle/logos.js"></script>
+<script src="socle/socle.js"></script>
+<script src="/js/engine.js"></script>
+</head>
+<body>
+<div class="sv">
+  <header class="entete sv-entete" id="sv-entete"></header>
+  <main class="sv-page" id="sv-page" tabindex="-1"></main>
+</div>
+<script>window.PI = { D: { T: null, R: {}, tournois: [] } };</script>
+<script src="pista/outils.js"></script>
+<script src="pista/demo.js"></script>
+<script src="pista/metier.js"></script>
+<script src="suivre/suivre.js"></script>
+</body>
+</html>

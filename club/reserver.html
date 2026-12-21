@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr" data-app="dojo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Réserver un cours</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<!-- Pages publiques de /Dojo (21/12/2026), écrites de zéro : réservation sans compte en 3 étapes, Mes formules et
+     Poser mes dates, annulation par le lien de l'e-mail, inscription à un collectif et désinscription.
+     Adresses : ?c=<club>&k=<enseignant> ou ?n=<nom de la page>[&club=] ; ?annuler&c&id&t ; ?c&p&t (collectif) ;
+     ?desinscrire&c&p&k&d&t. Seulement le socle et reserver/. Serveur : /api/public/resa/*. -->
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="socle/jetons.css">
+<link rel="stylesheet" href="socle/base.css">
+<link rel="stylesheet" href="socle/composants.css">
+<link rel="stylesheet" href="reserver/reserver.css">
+<script src="socle/pictos.js"></script>
+<script src="socle/logos.js"></script>
+<script src="socle/socle.js"></script>
+</head>
+<body>
+<div class="rs">
+  <header class="entete rs-entete" id="rs-entete"></header>
+  <main class="rs-page" id="rs-page" tabindex="-1"></main>
+</div>
+<dialog class="panneau" id="rs-panneau" aria-labelledby="rs-panneau-titre"></dialog>
+<script src="reserver/reserver.js"></script>
+</body>
+</html>

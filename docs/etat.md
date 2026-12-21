@@ -79,7 +79,7 @@ les demandes directes de Baptiste. Les lots V5 et V6 de l'audit sont donc rempla
    « Tout le club »), `seance.js` (appel, thème, bilan, panneau Reporter/Déplacer/Remplaçant/Annuler),
    `demarrage.js`, `dojo.css`. Faits et vérifiés (ordi 1440, téléphone 375) : Aujourd’hui, Planning, Séance, Élèves + fiche (`eleves.js` : Séances, Paiements via REGLES.resumeAchats, Échanges, Fiche),
    annuler/rétablir une séance. 21/12 nuit : TOUS LES AUTRES ÉCRANS FAITS (non poussés) — `formulaires.js` (champs, listes, interrupteurs, DJ.lire), `feuilles.js` (Reporter de 1 à 3 semaines, Déplacer = sous-page jours + créneaux, Remplaçant = seance.coach, Noter un paiement), `messages.js` (liste + conversation côte à côte à 1100 px, élève = suivi, groupe = msg c:chan), `groupes.js` (liste, page avec cycle, onglets Séances/Élèves/Discussion, Nouveau groupe + sa discussion, Modifier, Terminer en maintenant), `argent.js` (REGLES.chiffre, À encaisser/À vérifier/Encaissé/Formules, Réglé + Annuler, export CSV), `statistiques.js` (Mois/Saison/Année, 5 chiffres, barres par mois, par format, export CSV), `tableau.js` (Ma journée / Mon tableau, collection tache, Club/Perso), `reglages.js` (profil, clubs, adresse de réservation, apparence jour/nuit/auto, déconnexion), `recherche.js` (Recherche, Notifications, Nouveau : séance ponctuelle, groupe, achat, message). Vérifiés au navigateur 1440 et 375, sans erreur ni débordement ; npm test 492/492. Pas de reçu par e-mail ni de suppression de compte (aucun circuit serveur). Chaque envoi : changer VERSION de sw.js.
-12. **Nouvelle /Pista : ÉCRITE DE ZÉRO (21/12 nuit, en local, pas encore poussée)** — même règle que /Dojo : aucun
+12. **Nouvelle /Pista : ÉCRITE DE ZÉRO (21/12, en ligne)** — même règle que /Dojo : aucun
    ancien fichier (ni public/*.html, editor.js, client.js, tv.js, anciennes feuilles). `club/pista.html` (adresse
    `/club/pista.html`, à côté de l’ancienne appli qui reste en place) charge SEULEMENT le socle, le moteur de tournoi
    `/js/engine.js` (celui que server.js charge lui-même : mêmes calculs que le serveur) et `club/pista/` :
@@ -96,3 +96,27 @@ les demandes directes de Baptiste. Les lots V5 et V6 de l'audit sont donc rempla
    Recherche, Alertes), `pista.css`. Vérifiée au navigateur 1440 et 375 (sans erreur ni débordement, aucun ancien
    global). Reste pour plus tard : Championnats, Calendrier, Admin, Documents/PDF, édition complète de Préparer
    (catégorie, formule, import des inscrits), tirage pas à pas, animations (americano), poules détaillées.
+   Correctif du 21/12 au soir : avec un vrai compte, la page restait figée sur « 0 tournoi », car le démarrage
+   attendait l’ouverture en direct du tournoi du jour. Désormais, la liste s’affiche tout de suite et le direct s’ouvre
+   à côté (8 s au plus). Une erreur dans le direct ou dans un écran affiche un message au lieu de figer la page.
+13. **Pages publiques : ÉCRITES DE ZÉRO (21/12)** — socle + fichiers neufs seulement, ancien code non repris :
+   - `club/acces.html` (+ `acces/`) : connexion, création de compte en 2 étapes (compte, puis club par code ou
+     annuaire), mot de passe oublié, lien envoyé, nouveau mot de passe (`?t=`). `?app=dojo|pista|buvette` donne les
+     couleurs et la destination ; `?retour=` n’accepte qu’un chemin local.
+     Serveur : l’inscription envoie `appli`, et seul « pista » ouvre l’essai /Pista.
+   - `club/suivre.html` (+ `suivre/`) : le tournoi en public, `?t=&k=` (démonstration sans paramètre), avec trois vues :
+     Terrains, Tableau (et poules), Programme. On y trouve aussi la fiche d’une paire et « Suivre cette paire »
+     (gardé sur l’appareil seulement). Sur ordinateur, trois colonnes. Le direct passe par SSE diff.
+   - `club/reserver.html` (+ `reserver/`) : réservation sans compte en 3 étapes (formule, date, mes infos), puis
+     confirmation et fichier d’agenda .ics fait sur l’appareil. On y trouve aussi :
+     - « J’ai déjà une formule » : un lien par e-mail, puis Mes formules et Poser mes dates (reserver-plusieurs avec droit) ;
+     - les liens d’e-mail `?annuler&c&id&t` et `?desinscrire&c&p&k&d&t` ;
+     - le collectif `?c&p&t` (date, fourchette, liste d’attente) ;
+     - les adresses `?c&k` ou `?n=<nom>`, et la démonstration sans paramètre.
+     Toutes les règles restent au serveur (/api/public/resa/*).
+   - À décider par Baptiste :
+     - à l’inscription, le choix Joueur ou Parent, le téléphone et la date de naissance de la maquette ne sont pas
+       faits (aucun champ serveur, données personnelles) ;
+     - les adresses `/connexion`, `/r/…`, `/reservation/…`, `/i/…` et `/t/…` servent encore les anciennes pages
+       jusqu’à la bascule ;
+     - les e-mails envoyés pointent donc encore vers les anciennes pages.

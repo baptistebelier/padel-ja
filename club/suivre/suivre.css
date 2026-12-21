@@ -1,0 +1,363 @@
+/* Page publique d'un tournoi — socle + ce fichier seulement. Téléphone d'abord ; trois colonnes à partir de 1100 px. */
+body {
+  margin: 0;
+  background: var(--c-background);
+  color: var(--c-text);
+}
+.sv {
+  min-height: 100dvh;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 0 var(--space-4) calc(var(--safe-bas, 0px) + var(--space-8));
+  box-sizing: border-box;
+}
+.sv-entete {
+  padding-top: calc(var(--safe-haut, 0px) + var(--space-4));
+}
+.sv-entete .entete__titres {
+  flex: 1;
+  min-width: 0;
+}
+.sv-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  outline: none;
+}
+.sv-colonne {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.sv-section {
+  margin: var(--space-2) 0 0;
+  font: var(--t-section);
+  text-transform: uppercase;
+}
+.sv-rouge {
+  color: var(--c-primary);
+}
+.sv-lien {
+  color: inherit;
+  text-decoration: none;
+}
+.sv-lien:hover {
+  text-decoration: underline;
+}
+.sv-vide-texte {
+  margin: 0;
+  color: var(--c-text-secondary);
+  font: var(--t-petit);
+}
+
+/* terrains */
+.sv-terrains {
+  display: grid;
+  gap: var(--space-4);
+}
+.sv-terrain {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--c-surface);
+  box-shadow: var(--elevation-1);
+}
+.sv-terrain__sigle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  min-height: 3.5rem;
+  border-radius: var(--radius-inner);
+  background: var(--c-structure);
+  color: var(--c-on-structure);
+  font: var(--t-score);
+  font-size: 1.5rem;
+  text-transform: uppercase;
+}
+.sv-terrain__sigle--libre {
+  background: repeating-linear-gradient(-45deg, var(--c-sunken) 0 6px, var(--c-surface) 6px 9px);
+  color: var(--c-text);
+}
+.sv-terrain__corps {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  justify-content: center;
+}
+.sv-terrain__etat {
+  font: var(--t-petit-fort);
+}
+.sv-equipe {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2rem;
+}
+.sv-equipe__nom {
+  flex: 1;
+  min-width: 0;
+  font: var(--t-corps);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sv-equipe--gagne .sv-equipe__nom {
+  font: var(--t-corps-fort);
+}
+.sv-equipe--suivie .sv-equipe__nom::after {
+  content: ' · suivie';
+  color: var(--c-text-secondary);
+  font: var(--t-petit);
+}
+.sv-equipe__jeux {
+  display: flex;
+  gap: var(--space-2);
+  font: var(--t-score);
+  font-size: 1.5rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.sv-equipe__jeux span {
+  min-width: 1ch;
+  text-align: center;
+}
+.sv-en-cours {
+  color: var(--c-primary);
+}
+.sv-carte .sv-equipe__jeux {
+  font: var(--t-corps-fort);
+}
+
+/* résultats : petit tableau, la ligne gagnante sur fond plus marqué */
+.sv-resultats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.sv-resultat__titre {
+  margin: 0 0 var(--space-2);
+  color: var(--c-text-secondary);
+  font: var(--t-petit);
+}
+.sv-resultat__table {
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  background: var(--c-surface);
+}
+.sv-resultat__ligne {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0.625rem var(--space-4);
+  font: var(--t-petit);
+}
+.sv-resultat__ligne + .sv-resultat__ligne {
+  border-top: 1px solid var(--c-border);
+}
+.sv-resultat__ligne--gagne {
+  background: var(--c-sunken);
+  font: var(--t-petit-fort);
+}
+.sv-chiffres {
+  font-variant-numeric: tabular-nums;
+  word-spacing: 0.4em;
+  white-space: nowrap;
+}
+
+/* tableau final */
+.sv-cartes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.sv-carte {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--c-surface);
+  box-shadow: var(--elevation-1);
+}
+.sv-carte__titre {
+  margin: var(--space-2) 0 0;
+  font: var(--t-corps-fort);
+}
+.sv-carte__detail {
+  margin: var(--space-1) 0 var(--space-2);
+  color: var(--c-text-secondary);
+  font: var(--t-petit);
+}
+
+/* poules */
+.sv-poule {
+  width: 100%;
+  border-collapse: collapse;
+  border-radius: var(--radius-card);
+  background: var(--c-surface);
+  box-shadow: var(--elevation-1);
+  overflow: hidden;
+  font: var(--t-petit);
+}
+.sv-poule th {
+  padding: var(--space-4) var(--space-2) var(--space-2);
+  color: var(--c-text-secondary);
+  font: var(--t-petit);
+  text-align: right;
+}
+.sv-poule td {
+  padding: 0.625rem var(--space-2);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sv-poule th:nth-child(2),
+.sv-poule td:nth-child(2) {
+  text-align: left;
+  width: 100%;
+  font: var(--t-corps);
+}
+.sv-poule th:first-child,
+.sv-poule td:first-child {
+  padding-left: var(--space-4);
+  text-align: left;
+  color: var(--c-text-secondary);
+}
+.sv-poule th:last-child,
+.sv-poule td:last-child {
+  padding-right: var(--space-4);
+}
+.sv-ligne-suivie {
+  background: var(--c-sunken);
+}
+
+/* programme et listes */
+.sv-avatar {
+  background: var(--c-structure);
+  color: var(--c-on-structure);
+  font: var(--t-petit-fort);
+}
+.sv-avatar--perdu {
+  background: var(--c-sunken);
+  color: var(--c-text);
+}
+a.ligne {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* fiche d'une paire */
+.sv-tete {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--c-structure);
+  color: var(--c-on-structure);
+}
+.sv-tete p {
+  margin: 0;
+}
+.sv-tete__sur {
+  color: var(--c-on-structure-secondary);
+  font: var(--t-petit);
+}
+.sv-tete__titre {
+  font: var(--t-corps-fort);
+}
+.sv-tete__score {
+  font: var(--t-score);
+  font-size: 3rem;
+  line-height: 1;
+}
+.sv-action {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.sv-action .bouton {
+  width: 100%;
+}
+
+/* états vides, chargement, erreur */
+.sv-vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+}
+.sv-vide > .picto {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--c-text-secondary);
+}
+.sv-vide__titre {
+  margin: 0;
+  font: var(--t-section);
+  text-transform: uppercase;
+}
+
+/* « sur ton téléphone » (ordinateur) */
+.sv-telephone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding: var(--space-6) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--c-surface);
+  box-shadow: var(--elevation-1);
+  text-align: center;
+}
+.sv-telephone > .picto {
+  width: 2rem;
+  height: 2rem;
+}
+.sv-telephone__titre {
+  margin: 0;
+  font: var(--t-corps-fort);
+}
+.sv-adresse {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-small);
+  background: var(--c-sunken);
+  font: var(--t-petit-fort);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 1100px) {
+  .sv {
+    max-width: 90rem;
+    padding: 0 var(--space-8) var(--space-8);
+  }
+  .sv-entete {
+    padding-top: var(--space-8);
+  }
+  .sv-colonnes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-8);
+    align-items: start;
+  }
+  .sv-colonnes > section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .sv-colonne--etroite {
+    max-width: 30rem;
+    margin: 0 auto;
+    width: 100%;
+  }
+}
+.sv-page .ligne__titre,
+.sv-page .ligne__detail {
+  white-space: normal;
+}

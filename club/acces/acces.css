@@ -1,0 +1,200 @@
+/* Pages d'accès neuves (connexion, compte, mot de passe) — seulement le socle et ce fichier. Téléphone d'abord :
+   le bouton principal est épinglé en bas ; sur ordinateur, panneau aux couleurs de l'appli à gauche. */
+body {
+  margin: 0;
+  background: var(--c-background);
+  color: var(--c-text);
+}
+.ac {
+  min-height: 100dvh;
+  display: flex;
+}
+.ac-cote {
+  display: none;
+}
+.ac-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: calc(var(--safe-haut, 0px) + var(--space-6)) var(--space-4) 0;
+  box-sizing: border-box;
+  outline: none;
+}
+.ac-page:focus-visible {
+  outline: none;
+}
+
+/* marque de l'appli : logo dans sa pastille, nom en Anton */
+.ac-marque {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+.ac-logo {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  flex: none;
+  border-radius: var(--radius-card);
+  background: var(--c-structure);
+  color: var(--c-on-structure);
+}
+.ac-logo svg {
+  width: 2.875rem;
+  height: 2.875rem;
+}
+.ac-marque__nom {
+  font: var(--t-ecran);
+  text-transform: uppercase;
+}
+.ac-titre {
+  margin: 0;
+  font: var(--t-ecran);
+  text-transform: uppercase;
+}
+.ac-texte {
+  margin: 0;
+  color: var(--c-text-secondary);
+  font: var(--t-corps);
+}
+.ac-section {
+  margin: var(--space-2) 0 0;
+  font: var(--t-section);
+  text-transform: uppercase;
+}
+.ac-champs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.ac-page > form {
+  flex: 1;
+}
+.ac-liens {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.ac-entete {
+  margin: 0 calc(var(--space-4) * -1);
+}
+
+/* l'action principale, épinglée en bas au téléphone */
+.ac-action {
+  position: sticky;
+  bottom: 0;
+  margin: auto calc(var(--space-4) * -1) 0;
+  padding: var(--space-4) var(--space-4) calc(var(--safe-bas, 0px) + var(--space-4));
+  background: linear-gradient(to top, var(--c-background) 70%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.ac-action .bouton {
+  width: 100%;
+}
+
+/* écran de réussite : rond vert et coche */
+.ac-fait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  text-align: center;
+  padding-top: var(--space-8);
+}
+.ac-fait__rond {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: var(--c-success);
+  color: var(--c-surface);
+}
+.ac-fait__rond .picto {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+/* liste des clubs trouvés */
+.ac-clubs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ac-clubs .ligne {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.ac-vide {
+  margin: 0;
+  color: var(--c-text-secondary);
+  font: var(--t-petit);
+}
+
+/* ordinateur et iPad en paysage : panneau de l'appli à gauche, formulaire à droite, bouton dans la page */
+@media (min-width: 900px) {
+  .ac {
+    padding: var(--space-4);
+    gap: var(--space-4);
+    box-sizing: border-box;
+  }
+  .ac-cote {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-6);
+    flex: 0 0 56%;
+    padding: var(--space-12);
+    box-sizing: border-box;
+    border-radius: var(--radius-window);
+    background: var(--c-structure);
+    color: var(--c-on-structure);
+  }
+  .ac-cote__logo svg {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+  .ac-cote__titre {
+    margin: 0;
+    font: var(--t-affiche);
+    text-transform: uppercase;
+  }
+  .ac-cote__texte {
+    margin: 0;
+    color: var(--c-on-structure-secondary);
+    font: var(--t-corps);
+  }
+  .ac-page {
+    justify-content: center;
+    max-width: 24rem;
+    padding: var(--space-6) 0;
+  }
+  .ac-action {
+    position: static;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+  .ac-entete {
+    margin: 0;
+  }
+  .ac-page > form {
+    flex: none;
+  }
+}

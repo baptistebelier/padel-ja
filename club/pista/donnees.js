@@ -77,9 +77,14 @@
     const d = await r.json();
     D.mode = 'live';
     D.tournois = (d.tournaments || []).filter(t => !t.example);
+    prevenir(); // la liste s'affiche tout de suite, sans attendre le direct
     const enCours = PI.M.enCours();
-    if (enCours) await D.ouvrir(enCours.id);
-    prevenir();
+    // le tournoi du jour s'ouvre en direct à côté : la page ne reste jamais figée s'il tarde ou échoue
+    if (enCours)
+      D.ouvrir(enCours.id).then(prevenir, e => {
+        console.error(e);
+        prevenir();
+      });
   };
 
   /* ---------- ouvrir un tournoi en direct ---------- */
@@ -106,6 +111,16 @@
           vider();
         };
         flux.onmessage = ev => {
+          try {
+            recevoir(ev);
+          } catch (e) {
+            console.error(e);
+            D.erreurDirect = e.message;
+            prevenir();
+          }
+          ok();
+        };
+        const recevoir = ev => {
           const d = JSON.parse(ev.data);
           if (d.patch) {
             if (!brut || brut.rev !== d.base) {
@@ -121,7 +136,6 @@
           envoyees = envoyees.filter(a => a.cid !== d.cid && (!a.rev || a.rev > d.rev));
           D.connecte = true;
           poser(serveur);
-          ok();
         };
         flux.onerror = () => {
           D.connecte = false;
@@ -130,6 +144,7 @@
         };
       };
       ouvrir();
+      setTimeout(ok, 8000); // pas de réponse du direct : la page continue quand même
     });
   };
 

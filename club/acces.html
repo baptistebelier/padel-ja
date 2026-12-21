@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr" data-app="pista">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Connexion</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<!-- Pages publiques neuves (21/12/2026) : connexion, création de compte, mot de passe oublié, nouveau mot de passe.
+     Écrites de zéro : elles ne chargent que le socle commun et leur propre code (acces/). Aux couleurs de l'appli
+     d'où l'on vient : ?app=dojo|pista|buvette ; retour après connexion : ?retour=/chemin ; lien de l'e-mail : ?t=jeton. -->
+<script>
+  (function () {
+    var a = new URLSearchParams(location.search).get('app');
+    if (a === 'dojo' || a === 'pista' || a === 'buvette') document.documentElement.dataset.app = a;
+  })();
+</script>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="socle/jetons.css">
+<link rel="stylesheet" href="socle/base.css">
+<link rel="stylesheet" href="socle/composants.css">
+<link rel="stylesheet" href="acces/acces.css">
+<script src="socle/pictos.js"></script>
+<script src="socle/logos.js"></script>
+<script src="socle/socle.js"></script>
+</head>
+<body>
+<div class="ac">
+  <aside class="ac-cote" id="ac-cote" aria-hidden="true"></aside>
+  <main class="ac-page" id="ac-page" tabindex="-1"></main>
+</div>
+<script src="acces/acces.js"></script>
+</body>
+</html>

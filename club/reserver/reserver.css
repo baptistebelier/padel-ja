@@ -1,0 +1,304 @@
+/* Pages publiques de réservation (/Dojo) — socle + ce fichier seulement. Téléphone d'abord ; colonne centrée sur grand écran. */
+body {
+  margin: 0;
+  background: var(--c-background);
+  color: var(--c-text);
+}
+.rs {
+  min-height: 100dvh;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+.rs-entete {
+  padding-top: calc(var(--safe-haut, 0px) + var(--space-4));
+}
+.rs-entete .entete__titres {
+  flex: 1;
+  min-width: 0;
+}
+.rs-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-bottom: calc(var(--safe-bas, 0px) + var(--space-4));
+  outline: none;
+}
+.rs-champs {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.rs-section {
+  margin: var(--space-2) 0 0;
+  font: var(--t-section);
+  text-transform: uppercase;
+}
+.rs-titre {
+  margin: 0;
+  font: var(--t-ecran);
+  text-transform: uppercase;
+  text-align: center;
+}
+.rs-texte {
+  margin: 0;
+  color: var(--c-text-secondary);
+  font: var(--t-corps);
+}
+.rs-petit {
+  font: var(--t-petit);
+}
+.rs-large {
+  width: 100%;
+}
+.rs-cache {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+/* le bouton principal reste en bas de l'écran */
+.rs-action {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding: var(--space-4) 0 calc(var(--safe-bas, 0px) + var(--space-2));
+  background: linear-gradient(transparent, var(--c-background) 30%);
+}
+.rs-action .bouton {
+  width: 100%;
+}
+
+/* cartes */
+.rs-carte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--c-surface);
+  box-shadow: var(--elevation-1);
+}
+.rs-carte__titre {
+  margin: 0;
+  font: var(--t-corps-fort);
+}
+.rs-carte__sous {
+  margin: 0;
+  color: var(--c-text-secondary);
+  font: var(--t-petit);
+}
+.rs-coach {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-4);
+}
+.rs-avatar {
+  flex: none;
+  background: var(--c-structure);
+  color: var(--c-on-structure);
+  overflow: hidden;
+}
+.rs-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* formule choisie : coche au lieu du sigle */
+.ligne[aria-checked='true'] {
+  background: var(--c-sunken);
+}
+.ligne[aria-checked='true'] .rs-avatar {
+  font-size: 0;
+}
+.ligne[aria-checked='true'] .rs-avatar::after {
+  content: '✓';
+  font-size: 1.1rem;
+}
+
+/* bande des jours */
+.rs-jours {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(2.75rem, 1fr);
+  gap: var(--space-1);
+  overflow-x: auto;
+  padding-bottom: var(--space-1);
+  scrollbar-width: none;
+}
+.rs-jours::-webkit-scrollbar {
+  display: none;
+}
+.rs-jour {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 4rem;
+  padding: var(--space-2) 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--c-text);
+  font: var(--t-petit);
+  cursor: pointer;
+}
+.rs-jour__num {
+  font: var(--t-corps-fort);
+}
+.rs-jour__point {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: currentColor;
+}
+.rs-jour__point--pris {
+  width: 8px;
+  height: 8px;
+  background: var(--c-primary);
+}
+.rs-jour[aria-selected='true'] {
+  background: var(--c-structure);
+  color: var(--c-on-structure);
+}
+.rs-jour:disabled {
+  color: var(--c-text-secondary);
+  cursor: default;
+}
+
+/* heures */
+.rs-heures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  gap: var(--space-2);
+}
+.rs-heure {
+  min-height: 3rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-control);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font: var(--t-corps-fort);
+  cursor: pointer;
+}
+.rs-heure[aria-pressed='true'] {
+  background: var(--c-primary);
+  border-color: var(--c-text);
+  color: var(--c-on-primary, var(--c-text));
+}
+
+/* Mes formules */
+.rs-droit__tete {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.rs-droit__reste {
+  margin: 0;
+  color: var(--c-text-secondary);
+  font: var(--t-petit-fort);
+  white-space: nowrap;
+}
+.rs-cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.rs-case {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: var(--radius-small);
+  background: var(--c-sunken);
+}
+.rs-case--faite {
+  background: var(--c-structure);
+  color: var(--c-on-structure);
+}
+.rs-case--prevue {
+  background: var(--c-surface);
+  border: 2px solid var(--c-text);
+  box-sizing: border-box;
+}
+.rs-case .picto {
+  width: 14px;
+  height: 14px;
+}
+
+/* collectif */
+.rs-pastilles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.rs-pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: 999px;
+  background: var(--c-sunken);
+  font: var(--t-petit-fort);
+}
+.rs-pastille .picto {
+  width: 16px;
+  height: 16px;
+}
+
+/* états : vide, fait */
+.rs-vide,
+.rs-fait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-8) var(--space-2);
+  text-align: center;
+}
+.rs-vide > .picto {
+  width: 40px;
+  height: 40px;
+  color: var(--c-text-secondary);
+}
+.rs-fait__rond {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--c-success);
+  color: #fff;
+}
+.rs-fait__rond .picto {
+  width: 28px;
+  height: 28px;
+}
+
+@media (min-width: 900px) {
+  .rs {
+    max-width: 34rem;
+    padding-top: var(--space-8);
+  }
+  .rs-action {
+    position: static;
+    margin-top: var(--space-4);
+    background: none;
+  }
+  .rs-page,
+  .rs-champs {
+    flex: none;
+  }
+}
