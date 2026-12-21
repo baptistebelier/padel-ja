@@ -144,3 +144,30 @@ body { background: var(--c-background); }
 .dj-champ-bloc { display: grid; gap: var(--space-2); }
 .dj-pied { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .dj-pied .bouton { flex: 1 1 12rem; }
+
+/* ---------- Élèves : liste et fiche côte à côte sur ordinateur ---------- */
+.dj-deux { display: grid; gap: var(--space-6); }
+@media (min-width: 1100px) {
+  .dj-deux { grid-template-columns: minmax(16rem, 0.75fr) minmax(0, 1.4fr); align-items: start; }
+  .dj-eleves__liste { position: sticky; top: var(--space-4); }
+}
+.dj-fiche__tete { display: flex; align-items: center; gap: var(--space-4); }
+.dj-fiche__tete .entete__titre { font: var(--t-ecran); }
+.dj-achat { display: grid; gap: var(--space-4); }
+.dj-achat__tete, .dj-achat__pied { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+.dj-cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(1.5rem, 1fr)); gap: var(--space-1); }
+.dj-cases span { display: grid; place-items: center; height: 1.75rem; border-radius: var(--radius-inner); background: var(--c-sunken); }
+.dj-cases span[data-faite] { background: var(--c-structure); color: var(--c-on-structure); }
+.dj-cases span[data-prochaine] { background: var(--c-surface); box-shadow: inset 0 0 0 2px var(--c-text); }
+.dj-cases .picto { width: 1rem; height: 1rem; }
+.dj-sous-titre { font: var(--t-corps-fort); margin: var(--space-4) 0 var(--space-2); }
+.dj-sous-titre:first-child { margin-top: 0; }
+.dossier__panneau .ligne { background: var(--c-surface-elevated, var(--c-surface)); }
+.ligne__textes > span:last-child:has(.etiquette) { margin-top: 0.25rem; }
+.dj-echanges { display: flex; flex-direction: column; gap: var(--space-2); margin-bottom: var(--space-4); }
+.dj-bulle { max-width: 85%; padding: var(--space-2) var(--space-4); border-radius: var(--radius-control); background: var(--c-sunken); }
+.dj-bulle p { margin: 0.125rem 0; font: var(--t-corps); }
+.dj-bulle--moi { align-self: flex-end; background: var(--c-structure); color: var(--c-on-structure); }
+.dj-bulle--moi .t-second { color: var(--c-on-structure-secondary); }
+.dj-ecrire { display: grid; gap: var(--space-2); }
+.dj-ecrire .bouton { justify-self: end; }

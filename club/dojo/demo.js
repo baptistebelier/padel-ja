@@ -117,6 +117,40 @@
       emma: ['Emma Garcia', 'Padel', 5, 'Placement à deux'],
       lucas: ['Lucas Petit', 'Padel', 3, 'Préparer son premier P25']
     };
+    // des achats (packs et séance à l'unité), sur le modèle de ceux du serveur (eleve.achats)
+    const achats = {
+      camille: [
+        {
+          id: 'a1',
+          t: 'pack',
+          ref: 'p2',
+          nom: 'Pack 10 séances',
+          n: 10,
+          d: DJ.plus(debut, 3),
+          pay: { ech: [{ s: 0, m: 240, ok: true }] }
+        }
+      ],
+      lucas: [
+        {
+          id: 'a2',
+          t: 'pack',
+          ref: 'p1',
+          nom: 'Pack Découverte',
+          n: 3,
+          d: DJ.plus(auj, -20),
+          pay: { ech: [{ s: 0, m: 99, ok: false }] }
+        }
+      ],
+      thomas: [
+        {
+          id: 'a3',
+          t: 'seance',
+          nom: 'Séance à l’unité',
+          d: DJ.plus(auj, -6),
+          pay: { ech: [{ s: 1, m: 25, ok: false }] }
+        }
+      ]
+    };
     Object.entries(eleves).forEach(([k, [n, sport, lvl, goals]]) =>
       add('eleve', k, {
         n,
@@ -124,8 +158,9 @@
         lvl,
         goals,
         hand: 'D',
-        parents: [],
-        ...(k === 'e1' ? { mail: 'jules.perrin@exemple.fr' } : {})
+        parents: k === 'leo' ? [{ n: 'Claire Roux', tel: '06 12 34 56 78' }] : [],
+        ...(k === 'e1' ? { mail: 'jules.perrin@exemple.fr' } : {}),
+        ...(achats[k] ? { achats: achats[k] } : {})
       })
     );
 
@@ -219,7 +254,10 @@
           { id: 'f3', nom: 'Cours duo', sport: 'Padel', joueurs: 2, duree: 60, prix: 30, par: 'personne' },
           { id: 'f4', nom: 'Collectif', sport: 'Tennis', joueurs: 4, duree: 90, prix: 25, par: 'personne' }
         ],
-        packs: [{ id: 'p1', formule: 'f1', nom: 'Pack Découverte', seances: 3, prix: 99 }],
+        packs: [
+          { id: 'p1', formule: 'f1', nom: 'Pack Découverte', seances: 3, prix: 99 },
+          { id: 'p2', formule: 'f4', nom: 'Pack 10 séances', seances: 10, prix: 240 }
+        ],
         abos: []
       },
       items

@@ -1,0 +1,298 @@
+/* Nouvelle /Dojo — dojo/eleves.js : les Élèves et la fiche d'un élève (maquettes Figma 19:943, 19:1085 et 20:2448).
+   Sur ordinateur, la liste à gauche et la fiche à droite ; au téléphone, la fiche s'ouvre en sous-page.
+   Les packs et ce qu'il reste à payer viennent de REGLES.resumeAchats : le même calcul que le serveur et /Buvette. */
+(function () {
+  const DJ = window.DJ,
+    D = DJ.D,
+    M = DJ.M,
+    P = DJ.P,
+    R = window.REGLES,
+    esc = DJ.esc;
+  const S = (DJ.S.eleves = { q: '', filtre: 'tous', onglet: 'seances' });
+
+  /* ---------- données d'un élève ---------- */
+  /* mes élèves : ceux de mes cours, et les fiches d'élèves du club */
+  M.mesEleves = () => {
+    const cles = new Set(D.liste('eleve').map(e => e.id));
+    M.mesGroupes().forEach(g => M.eleves(g).forEach(k => cles.add(k)));
+    return [...cles]
+      .map(k => ({ k, n: M.nom(k), fiche: D.get('eleve', k) || {} }))
+      .sort((a, b) => a.n.localeCompare(b.n, 'fr'));
+  };
+  M.groupesDe = k => M.groupes().filter(g => !M.termine(g) && M.eleves(g).includes(k));
+  M.achats = k => {
+    const f = D.get('eleve', k) || {};
+    return R.resumeAchats(k, f.achats || [], D.liste('seance'), M.groupes(), D.offres, DJ.auj());
+  };
+  /* « 3 séances restantes », « À encaisser », « Abonné », « À jour » */
+  M.situation = k => {
+    const r = M.achats(k).achats;
+    if (r.some(a => a.aPayer > 0)) return { txt: 'À encaisser', filtre: 'encaisser' };
+    const abo = r.find(a => a.t === 'abo');
+    if (abo) return { txt: 'Abonné', filtre: 'abonnes' };
+    const pack = r.find(a => a.t === 'pack');
+    if (pack) {
+      const reste = Math.max(0, pack.n - pack.used);
+      return {
+        txt: reste ? `${DJ.pluriel(reste, 'séance restante', 'séances restantes')}` : 'Pack terminé',
+        filtre: 'tous'
+      };
+    }
+    return { txt: 'À jour', filtre: 'tous' };
+  };
+
+  /* ---------- la liste ---------- */
+  function liste(choisi) {
+    const q = DJ.plat(S.q.trim());
+    const tous = M.mesEleves();
+    const l = tous.filter(
+      e => (!q || DJ.plat(e.n).includes(q)) && (S.filtre === 'tous' || M.situation(e.k).filtre === S.filtre)
+    );
+    const filtres = [
+      ['tous', 'Tous'],
+      ['abonnes', 'Abonnés'],
+      ['encaisser', 'À encaisser']
+    ];
+    return `<div class="pile dj-eleves__liste">
+      <label class="recherche">${P('recherche')}<input type="search" placeholder="Rechercher un élève" value="${esc(S.q)}" data-saisie="elevesQ" aria-label="Rechercher un élève"></label>
+      <div class="filtres" role="group" aria-label="Filtrer">${filtres
+        .map(
+          ([v, n]) =>
+            `<button class="filtre" type="button" aria-pressed="${S.filtre === v}" data-a="elevesFiltre" data-id="${v}">${S.filtre === v ? P('cocher') : ''}${n}</button>`
+        )
+        .join('')}</div>
+      ${
+        l.length
+          ? `<div class="liste">${l
+              .map(
+                e =>
+                  `<a class="ligne" href="#/eleve/${encodeURIComponent(e.k)}"${e.k === choisi ? ' aria-selected="true"' : ''}>${DJ.avatar(e.n)}<span class="ligne__textes"><span class="ligne__titre">${esc(e.n)}</span><span class="ligne__detail">${esc(M.situation(e.k).txt)}</span></span>${P('droite', 'ligne__chevron')}</a>`
+              )
+              .join('')}</div>`
+          : DJ.etat(
+              'joueur',
+              tous.length ? 'Aucun élève trouvé' : 'Pas encore d’élève',
+              tous.length
+                ? 'Essaie un autre nom ou un autre filtre.'
+                : 'Ajoute tes élèves à un cours : ils apparaîtront ici.'
+            )
+      }
+    </div>`;
+  }
+
+  /* ---------- la fiche ---------- */
+  function carteAchat(k) {
+    const a = M.achats(k).achats.find(x => x.t === 'pack' || x.t === 'abo');
+    if (!a) return '';
+    const cases =
+      a.t === 'pack' && a.n
+        ? `<div class="dj-cases" role="img" aria-label="${a.used} séances faites sur ${a.n}">${Array.from({ length: a.n }, (_, i) => `<span${i < a.used ? ' data-faite' : i === a.used ? ' data-prochaine' : ''}>${i < a.used ? P('cocher') : ''}</span>`).join('')}</div>`
+        : '';
+    const prochaine = M.seances(DJ.auj(), DJ.plus(DJ.auj(), 60), 'tous').find(
+      x => M.eleves(x.g).includes(k) && !x.annulee
+    );
+    const reste = a.t === 'pack' ? Math.max(0, a.n - a.used) : 0;
+    return `<div class="carte dj-achat">
+      <div class="dj-achat__tete"><span class="t-carte">${esc(a.nom || (a.t === 'pack' ? 'Pack' : 'Abonnement'))}</span><span class="t-petit-fort t-second">${a.t === 'pack' ? esc(DJ.pluriel(reste, 'restante')) : esc(R.ETATS[a.etat] || '')}</span></div>
+      ${cases}
+      <div class="dj-achat__pied"><span class="t-petit t-second">${prochaine ? `Prochaine : ${esc(DJ.quand(prochaine.d).toLowerCase())} ${esc(prochaine.h)}` : 'Aucune séance prévue'}</span>${a.aPayer > 0 ? `<span class="etiquette etiquette--attention">${P('attention')}${a.aPayer} € à encaisser</span>` : a.reste > 0 ? `<span class="etiquette etiquette--neutre">${a.reste} € à venir</span>` : `<span class="etiquette etiquette--reussi">${P('cocher')}Payé</span>`}</div>
+    </div>`;
+  }
+  function ongletSeances(k) {
+    const auj = DJ.auj(),
+      l = M.seances(DJ.plus(auj, -60), DJ.plus(auj, 30), 'tous').filter(x => M.eleves(x.g).includes(k));
+    const avenir = l.filter(x => x.d >= auj).slice(0, 4),
+      faites = l
+        .filter(x => x.d < auj && !x.annulee)
+        .reverse()
+        .slice(0, 8);
+    const ligne = x => {
+      const p = M.presences(x)[k],
+        etiq =
+          x.d < auj
+            ? p === 'A'
+              ? `<span class="etiquette etiquette--neutre">Absent</span>`
+              : !p
+                ? `<span class="etiquette etiquette--attention">${P('attention')}Appel à faire</span>`
+                : !(x.s && x.s.recap)
+                  ? `<span class="etiquette etiquette--attention">${P('attention')}Bilan à écrire</span>`
+                  : ''
+            : '';
+      return `<a class="ligne" href="#/seance/${encodeURIComponent(x.id)}"><span class="dj-heure">${esc(x.h.replace(/\s*h\s*00$/, ' h'))}</span><span class="ligne__textes"><span class="ligne__titre">${esc(DJ.jourLong(x.d))}</span><span class="ligne__detail">${esc([x.s && x.s.theme, x.g.name].filter(Boolean).join(' · '))}</span>${etiq ? `<span>${etiq}</span>` : ''}</span>${P('droite', 'ligne__chevron')}</a>`;
+    };
+    if (!l.length)
+      return DJ.etat('agenda', 'Pas encore de séance', 'Ajoute cet élève à un cours pour suivre ses séances.');
+    return (
+      (avenir.length
+        ? `<h3 class="dj-sous-titre">À venir</h3><div class="liste">${avenir.map(ligne).join('')}</div>`
+        : '') +
+      (faites.length
+        ? `<h3 class="dj-sous-titre">Faites</h3><div class="liste">${faites.map(ligne).join('')}</div>`
+        : '')
+    );
+  }
+  function ongletPaiements(k) {
+    const r = M.achats(k);
+    if (!r.achats.length)
+      return DJ.etat(
+        'argent',
+        'Aucun achat en cours',
+        r.termines
+          ? `${DJ.pluriel(r.termines, 'achat terminé')}.`
+          : 'Les packs, abonnements et séances payées apparaîtront ici.'
+      );
+    return `<div class="liste">${r.achats
+      .map(
+        a =>
+          `<div class="ligne"><span class="ligne__textes"><span class="ligne__titre">${esc(a.nom || a.t)}</span><span class="ligne__detail">${esc(`Depuis le ${DJ.jourCourt(a.d).toLowerCase()} · ${R.ETATS[a.etat] || ''}`)}</span></span><span class="t-petit-fort">${a.aPayer > 0 ? `${a.aPayer} € à encaisser` : a.reste > 0 ? `${a.reste} € à venir` : 'Payé'}</span></div>`
+      )
+      .join(
+        ''
+      )}</div>${r.termines ? `<p class="t-petit t-second" style="margin-top:var(--space-2)">${esc(DJ.pluriel(r.termines, 'achat terminé'))}</p>` : ''}`;
+  }
+  function ongletEchanges(k) {
+    const l = D.liste('suivi')
+      .filter(s => s.to === k)
+      .sort((a, b) => (a.at || 0) - (b.at || 0));
+    const nom = {
+      msg: 'Message',
+      bilan: 'Bilan',
+      video: 'Vidéo',
+      contenu: 'Exercice'
+    };
+    return `${
+      l.length
+        ? `<div class="dj-echanges">${l
+            .map(s => {
+              const moi = s.by === D.moi;
+              return `<div class="dj-bulle${moi ? ' dj-bulle--moi' : ''}"><span class="t-petit-fort">${esc(moi ? nom[s.k] || 'Message' : M.nom(s.by))}</span><p>${esc(s.txt)}</p><span class="t-petit t-second">${esc(s.at ? DJ.jourCourt(DJ.iso(new Date(s.at))) : '')}</span></div>`;
+            })
+            .join('')}</div>`
+        : DJ.etat('message', 'Pas encore d’échange', 'Écris à cet élève : il retrouve tes messages dans /Buvette.')
+    }
+    <form class="dj-ecrire" data-form="suivi" data-id="${esc(k)}"><label class="champ champ--long"><span class="champ__boite"><span class="champ__contenu"><textarea class="champ__saisie" name="txt" rows="2" placeholder=" " required></textarea><span class="champ__nom">Message à ${esc(DJ.prenom(M.nom(k)))}</span></span></span></label><button class="bouton" type="submit">${P('envoyer')}<span class="bouton__nom">Envoyer</span></button></form>`;
+  }
+  function ongletFiche(k) {
+    const f = D.get('eleve', k) || {},
+      groupes = M.groupesDe(k);
+    const info = (picto, nom, val) =>
+      val
+        ? `<div class="ligne-reglage">${P(picto)}<span class="ligne-reglage__nom">${esc(nom)}</span><span class="ligne-reglage__valeur">${esc(val)}</span></div>`
+        : '';
+    return `<div class="reglages__groupe">
+      ${info('groupe', 'Cours', groupes.map(g => g.name).join(', ') || 'Aucun')}
+      ${info('balle', 'Sport', f.sport)}
+      ${info('etoile', 'Niveau', f.lvl ? String(f.lvl) : '')}
+      ${info('joueur', 'Main', f.hand === 'G' ? 'Gauche' : f.hand === 'D' ? 'Droite' : '')}
+      ${info('lien', 'E-mail', f.mail)}
+      ${(f.parents || []).map(p => info('maison', 'Parent', [p.n, p.tel].filter(Boolean).join(' · '))).join('')}
+    </div>
+    <div class="carte dj-champ-bloc" style="margin-top:var(--space-4)">
+      <label class="champ champ--long"><span class="champ__boite"><span class="champ__contenu"><textarea class="champ__saisie" rows="2" placeholder=" " data-fiche="goals">${esc(f.goals || '')}</textarea><span class="champ__nom">Objectifs</span></span></span></label>
+      <label class="champ champ--long"><span class="champ__boite"><span class="champ__contenu"><textarea class="champ__saisie" rows="3" placeholder=" " data-fiche="note">${esc(f.note || '')}</textarea><span class="champ__nom">Note privée</span></span></span><span class="champ__aide">Visible par toi seulement.</span></label>
+      <button class="bouton" type="button" data-a="enregistrerFiche" data-id="${esc(k)}">${P('cocher')}<span class="bouton__nom">Enregistrer</span></button>
+    </div>`;
+  }
+  const ONGLETS = [
+    ['seances', 'Séances', ongletSeances],
+    ['paiements', 'Paiements', ongletPaiements],
+    ['echanges', 'Échanges', ongletEchanges],
+    ['fiche', 'Fiche', ongletFiche]
+  ];
+  function fiche(k, enPage) {
+    const n = M.nom(k),
+      groupes = M.groupesDe(k);
+    const o = ONGLETS.find(x => x[0] === S.onglet) || ONGLETS[0];
+    return `<div class="pile dj-fiche">
+      ${enPage ? '' : `<div class="dj-fiche__tete">${DJ.avatar(n, 72)}<div class="entete__titres"><h2 class="entete__titre">${esc(n)}</h2><span class="entete__sous">${esc(groupes.map(g => g.name).join(', ') || 'Sans cours')}</span></div></div>`}
+      ${carteAchat(k)}
+      <div class="dj-pied">
+        <button class="bouton bouton--surface" type="button" data-a="eleveEcrire" data-id="${esc(k)}">${P('message')}<span class="bouton__nom">Écrire</span></button>
+        <button class="bouton bouton--principal" type="button" data-a="notePaiement" data-id="${esc(k)}">${P('argent')}<span class="bouton__nom">Noter un paiement</span></button>
+      </div>
+      <div class="dossier">
+        <div class="dossier__onglets" role="tablist">${ONGLETS.map(([v, nom]) => `<button class="dossier__onglet" type="button" role="tab" aria-selected="${o[0] === v}" data-a="eleveOnglet" data-id="${v}">${nom}</button>`).join('')}</div>
+        <div class="dossier__panneau" role="tabpanel">${o[2](k)}</div>
+      </div>
+    </div>`;
+  }
+
+  DJ.ECRANS.eleves = {
+    titre: () => ['Élèves', DJ.pluriel(M.mesEleves().length, 'élève')],
+    corps: () => {
+      if (!DJ.large() || !matchMedia('(min-width: 1100px)').matches) return liste('');
+      const l = M.mesEleves(),
+        k = S.choisi && l.some(e => e.k === S.choisi) ? S.choisi : (l[0] || {}).k;
+      return `<div class="dj-deux">${liste(k)}${k ? fiche(k) : ''}</div>`;
+    }
+  };
+  DJ.ECRANS.eleve = {
+    parent: 'eleves',
+    menu: 'eleves',
+    titre: k => [
+      M.nom(k),
+      M.groupesDe(k)
+        .map(g => g.name)
+        .join(', ')
+    ],
+    corps: k => {
+      // sur grand écran, la fiche s'affiche à côté de la liste
+      if (matchMedia('(min-width: 1100px)').matches) {
+        S.choisi = k;
+        setTimeout(() => DJ.aller('eleves'));
+        return '';
+      }
+      return fiche(k, true);
+    }
+  };
+
+  /* ---------- gestes ---------- */
+  document.addEventListener('input', ev => {
+    if (ev.target.dataset.saisie !== 'elevesQ') return;
+    S.q = ev.target.value;
+    const pos = ev.target.selectionStart;
+    DJ.dessiner();
+    const champ = document.querySelector('[data-saisie="elevesQ"]');
+    if (champ) {
+      champ.focus();
+      champ.setSelectionRange(pos, pos);
+    }
+  });
+  document.addEventListener('submit', ev => {
+    const f = ev.target.closest('[data-form="suivi"]');
+    if (!f) return;
+    ev.preventDefault();
+    const txt = f.txt.value.trim();
+    if (!txt) return;
+    const id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    D.modifier('suivi', id, s => Object.assign(s, { to: f.dataset.id, by: D.moi, k: 'msg', txt, at: Date.now() }));
+    window.Socle.message({ etat: 'reussi', titre: 'Message envoyé' });
+  });
+  DJ.A.elevesFiltre = d => {
+    S.filtre = d.id;
+    DJ.redessiner();
+  };
+  DJ.A.eleveOnglet = d => {
+    S.onglet = d.id;
+    DJ.redessiner();
+  };
+  DJ.A.eleveEcrire = () => {
+    S.onglet = 'echanges';
+    DJ.redessiner();
+    setTimeout(() => document.querySelector('[data-form="suivi"] textarea')?.focus(), 50);
+  };
+  DJ.A.enregistrerFiche = (d, btn) => {
+    const champs = {};
+    document.querySelectorAll('[data-fiche]').forEach(c => (champs[c.dataset.fiche] = c.value.trim()));
+    window.Socle.occupe(btn, async () =>
+      D.modifier('eleve', d.id, f => {
+        Object.keys(champs).forEach(c => {
+          if (champs[c]) f[c] = champs[c];
+          else delete f[c];
+        });
+        if (!f.n) f.n = M.nom(d.id);
+      })
+    );
+  };
+  DJ.A.notePaiement = () => DJ.panneau('Noter un paiement', DJ.bientot('La saisie d’un paiement'));
+})();

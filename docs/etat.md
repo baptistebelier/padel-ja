@@ -75,7 +75,7 @@ les demandes directes de Baptiste. Les lots V5 et V6 de l'audit sont donc rempla
    dans seance.pres ET group.att comme le lit /Buvette), `coque.js` (adresse #/écran/id, barre latérale, barre du
    bas, en-tête, panneau, fenêtre de confirmation), `aujourdhui.js`, `planning.js` (Jour / Semaine en grille,
    « Tout le club »), `seance.js` (appel, thème, bilan, panneau Reporter/Déplacer/Remplaçant/Annuler),
-   `demarrage.js`, `dojo.css`. Faits et vérifiés (ordi 1440, téléphone 375) : Aujourd’hui, Planning, Séance,
-   annuler/rétablir une séance. À REFAIRE de zéro : Élèves + fiche, Messages, Groupes, Argent, Statistiques,
+   `demarrage.js`, `dojo.css`. Faits et vérifiés (ordi 1440, téléphone 375) : Aujourd’hui, Planning, Séance, Élèves + fiche (`eleves.js` : Séances, Paiements via REGLES.resumeAchats, Échanges, Fiche),
+   annuler/rétablir une séance. À REFAIRE de zéro : Messages, Groupes, Argent, Statistiques,
    Réglages, Recherche, Notifications, Nouveau, Mon tableau, feuilles Reporter/Déplacer/Remplaçant/Paiement/Choix du
    club. Chaque envoi : changer VERSION de sw.js.
