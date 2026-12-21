@@ -70,7 +70,10 @@ les demandes directes de Baptiste. Les lots V5 et V6 de l'audit sont donc rempla
    et titres redessinés, qui remplacent `V`/`TITLES` à l’affichage), `2-aujourdhui.js`, `3-planning.js` (jour, semaine,
    mois), `4-seance.js` (séance ouverte + écran Bilan `djBilan`, mêmes formulaires `co-theme`/`co-bilan`),
    `pont.css` (passerelle : habille l’ancien vocabulaire .card/.btn/.item/.sheet des écrans pas encore redessinés),
-   `dojo.css`. Faits : coque, Aujourd’hui, Planning, Séance, Bilan. Reste : Élèves + fiche, Messages/Conversation,
+   `5-eleves.js` (liste, fiche ; rubrique Séances redessinée, les autres rubriques via la passerelle),
+   `6-messages.js` (liste unique élèves + groupes ; sur ordinateur la conversation à droite ; en page, la barre de
+   saisie #foot réaffichée), `dojo.css`. Faits : coque, Aujourd’hui, Planning, Séance, Bilan, Élèves, fiche, Messages.
+   Reste : rubriques Progression/Échanges/Fiche à redessiner,
    Groupes, Argent, Statistiques, Réglages, Notifications, Nouveau, feuilles (Reporter, Annuler, Déplacer,
    Remplaçant, Noter un paiement), iPad, nuit ; puis tests d’écran pour dojo.html, `CORE` de `sw.js`, bascule.
 
