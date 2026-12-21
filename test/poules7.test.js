@@ -21,11 +21,35 @@ test('7 paires : poule de 4 à deux matchs par rotation, poule de 3 à un match,
   const { T, rand } = tournoi7();
   act(T, 'draw/create', {}, rand);
   const R = E.resolve(T), tl = E.timeline(T, R);
-  const poule = T.matches.filter(m => m.phase === 'P');
+  const poule = T.matches.filter(m => m.phase === 'P' && !m.nq);
   const debut = Math.min(...poule.map(m => tl[m.id].start));
   const parRot = {};
   poule.forEach(m => { const k = (tl[m.id].start - debut) / (35 * MIN); (parRot[k] = parRot[k] || { A: 0, B: 0 })[m.poule]++; });
   assert.deepEqual(parRot, { 0: { A: 2, B: 1 }, 1: { A: 2, B: 1 }, 2: { A: 2, B: 1 } });
+});
+
+test('7 paires P25 : poule des non-qualifiés pour les places 5 à 7, classement complet', () => {
+  const { T, rand } = tournoi7(3);
+  act(T, 'draw/create', {}, rand);
+  const nq = T.matches.filter(m => m.nq);
+  assert.equal(nq.length, 3);
+  assert.equal(E.matchLabel(nq[0]), 'Places 5 à 7 · Poule');
+  let R = E.resolve(T), tl = E.timeline(T, R);
+  const finPoules = Math.max(...T.matches.filter(m => m.phase === 'P' && !m.nq).map(m => tl[m.id].end));
+  assert.ok(nq.every(m => tl[m.id].start >= finPoules), 'après les poules');
+  assert.equal(new Set(nq.map(m => tl[m.id].start)).size, 3, 'jamais deux matchs de la poule de classement en même temps');
+  for (let g = 0; g < 60; g++) {
+    R = E.resolve(T); const m = T.matches.find(x => R[x.id].state === 'ready');
+    if (!m) break;
+    act(T, 'match/winner', { id: m.id, team: rand() < 0.5 ? 'A' : 'B' });
+  }
+  R = E.resolve(T);
+  const cl = E.standings(T, R);
+  assert.deepEqual(cl.map(x => x.place), [1, 2, 3, 4, 5, 6, 7]);
+  assert.equal(new Set(cl.map(x => x.pair)).size, 7);
+  // P100 : pas de poule des non-qualifiés par défaut ; réglage « poule » : oui
+  act(T, 'draw/reset', {}, rand); act(T, 'tournament/update', { category: 'P100' }); act(T, 'draw/create', {}, rand);
+  assert.equal(T.matches.filter(m => m.nq).length, 0);
 });
 
 test('tirage par l\'ordinateur en spectacle : cartes à retourner, même placement serpentin', () => {

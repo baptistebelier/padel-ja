@@ -1276,7 +1276,7 @@
     // poules
     $('#tabPoules').innerHTML = has && S.poules.length ? `<div class="card"><span class="eyebrow">Phase de poules</span><h3>Poules</h3><div class="poules-ed">${S.poules.map(P => {
       const st = E.pouleStandings(S, R, P.id);
-      const k = S.draw.formula === 'poules_tf' ? (+S.tournament.pouleQualif || 2) : 0;
+      const k = S.draw.formula === 'poules_tf' && !P.conso ? (+S.tournament.pouleQualif || 2) : 0;
       const ms = S.matches.filter(m => m.phase === 'P' && m.poule === P.id).sort((a, b) => a.depth - b.depth || a.idx - b.idx);
       return `<div data-pp="${P.id}"><h4>${E.pouleLabel(P)} ${st.complete ? '<span class="tag lime">Terminée</span>' : ''}</h4>
         <table class="tbl ptab"><thead><tr><th>#</th><th>Paire</th><th>J</th><th>V</th><th>Pts</th><th>Sets</th><th>Jeux</th></tr></thead><tbody>

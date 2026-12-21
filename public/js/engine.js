@@ -64,7 +64,10 @@
   const PHASE_ORDER = { P: 0, Q: 1, TF: 2 };
   const POULE_CONSO = 'Conso';   // poule des perdants du 1er tour du tableau (consolante à 3 paires)
   const phaseDe = m => (m.conso ? PHASE_ORDER.TF : PHASE_ORDER[m.phase]);   // la poule de consolante se joue après le 1er tour du tableau
-  const pouleLabel = P => (P && P.conso ? 'Consolante · Poule' : 'Poule ' + (P ? P.id : ''));
+  const POULE_NQ = 'NQ';        // poule des non-qualifiés des poules (places après le tableau final), P25 et P50
+  const pouleLabel = P => (P && P.nq ? `Places ${P.a} à ${P.a + P.size - 1} · Poule` : P && P.conso ? 'Consolante · Poule' : 'Poule ' + (P ? P.id : ''));
+  /* poule des non-qualifiés : réglage du tournoi, sinon oui par défaut en P25 et P50 */
+  const pouleNqActive = t => (t.pouleNonQualifies ? t.pouleNonQualifies === 'poule' : ['P25', 'P50'].includes(t.category));
   const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
   const other = t => (t === 'A' ? 'B' : 'A');
@@ -740,6 +743,19 @@
       };
       if (D.tee10) construireTee10(); else B(1, ts.size, sessionSlots(ts).map(toSrc), 1);
     }
+    /* poules + tableau final : les paires non qualifiées (3 à 5) jouent une poule, chacun contre chacun, pour les places suivantes
+       (7 paires : 3e et 4e de la poule de 4, 3e de la poule de 3 → places 5 à 7 ; Baptiste, 21/12/2026) */
+    if (ps && ts && D.formula === 'poules_tf' && pouleNqActive(t)) {
+      const k = Math.max(1, +t.pouleQualif || 2), nq = [];
+      for (let r = k + 1; r <= Math.max(...ps.sizes); r++) ps.letters.forEach((L, p) => { if (ps.sizes[p] >= r) nq.push({ poule: L, rank: r }); });
+      if (nq.length >= 3 && nq.length <= 5) {
+        const a = ps.sizes.reduce((s, n) => s + Math.min(k, n), 0) + 1;
+        T.poules.push({ id: POULE_NQ, conso: true, nq: true, a, size: nq.length, pairs: [] });
+        roundRobin(nq).forEach((round, ri) => round.forEach((pr, i) => {
+          ms.push(newMatch('g' + (ms.length + 1), { phase: 'P', poule: POULE_NQ, conso: true, nq: true, hi: a + nq.length - 1, depth: ri + 1, idx: i, a, size: 0, srcA: pr[0], srcB: pr[1] }));
+        }));
+      }
+    }
     T.matches = ms;
     D.built = true;
     numberMatches(T);
@@ -851,6 +867,7 @@
   }
 
   function matchLabel(m) {
+    if (m.nq) return `Places ${m.a} à ${m.hi} · Poule`;
     if (m.conso) return 'Consolante · Poule';
     if (m.phase === 'P') return `Poule ${m.poule} · tour ${m.depth}`;
     if (m.phase === 'Q') return m.qfinal ? 'Qualifs · tour décisif' : `Qualifs · tour ${m.depth}`;
@@ -1015,7 +1032,7 @@
       }
     }
     (T.poules || []).filter(P => P.conso).forEach(P => {
-      const st = pouleStandings(T, R, P.id), a = (T.matches.find(m => m.conso) || {}).a || 0;
+      const st = pouleStandings(T, R, P.id), a = (T.matches.find(m => m.conso && m.poule === P.id) || {}).a || 0;
       if (st.complete) st.rows.forEach(x => out.push({ place: a + x.rank - 1, pair: x.pair }));
     });
     if (T.draw && T.draw.formula === 'poules' && (T.poules || []).length === 1) {
@@ -1050,6 +1067,10 @@
 
   const sortKey = (x, y) => phaseDe(x) - phaseDe(y) || x.depth - y.depth || x.a - y.a || x.idx - y.idx;
 
+  /* les deux paires d'un match ; tant qu'une poule n'est pas finie, sa place (« 3e de la poule A ») tient lieu de paire :
+     les matchs d'une poule de classement ne se programment pas en même temps (21/12/2026) */
+  const joueurs = (m, r) => [["A", m.srcA], ["B", m.srcB]].map(([sd, s]) => r[sd] || (s && s.poule ? `g:${s.poule}:${s.rank}` : null));
+
   function timeline(T, R, now) {
     R = R || resolve(T);
     now = now || Date.now();
@@ -1067,7 +1088,7 @@
       // les matchs s'enchaînent : le repos obligatoire n'entre jamais dans les horaires, il est seulement signalé (Baptiste, 03/12/2026)
       let pret = 0;   // matchs dont il dépend finis et joueurs libres
       d.forEach(id => { if (times[id]) pret = Math.max(pret, times[id].end); });
-      [r.A, r.B].forEach(p => { if (p && pairEnd[p]) pret = Math.max(pret, pairEnd[p]); });
+      joueurs(m, r).forEach(p => { if (p && pairEnd[p]) pret = Math.max(pret, pairEnd[p]); });
       let start, end;
       if (r.state === 'done' && m.startedAt) { start = m.startedAt; end = m.endedAt || m.startedAt + durOf(T, r.fk); }
       else if (r.state === 'done') { start = Q.free; end = m.endedAt || start; }
@@ -1078,7 +1099,7 @@
       else { start = Math.max(Q.free, pret, floor); end = start + durOf(T, r.fk); }
       if (essai) return start;
       times[m.id] = { start, end, court: Q.c.id };
-      [r.A, r.B].forEach(p => { if (p && p !== 'BYE') pairEnd[p] = end; });
+      joueurs(m, r).forEach(p => { if (p && p !== 'BYE') pairEnd[p] = end; });
       Q.free = end; Q.i++;
       return true;
     };
@@ -1118,7 +1139,7 @@
     const end = {}, pairFree = {};
     Object.keys(kept).forEach(id => {
       end[id] = kept[id].end;
-      const r = R[id]; [r.A, r.B].forEach(p => { if (p) pairFree[p] = Math.max(pairFree[p] || 0, kept[id].end); });
+      const r = R[id], mm = T.matches.find(x => x.id === id); joueurs(mm, r).forEach(p => { if (p) pairFree[p] = Math.max(pairFree[p] || 0, kept[id].end); });
     });
     const rest = T.matches.filter(m => !R[m.id].staticBye && !m.court && R[m.id].state !== 'done').sort((x, y) => x.num - y.num || sortKey(x, y));
     // on suit l'ordre M1, M2… mais un match ne passe jamais avant ceux dont il dépend
@@ -1134,14 +1155,14 @@
       const r = R[m.id];
       let ready = started ? now : 0;
       depsOf(T, m).forEach(id => { if (end[id] && !R[id].staticBye) ready = Math.max(ready, end[id]); });
-      [r.A, r.B].forEach(p => { if (p && pairFree[p]) ready = Math.max(ready, pairFree[p]); });
+      joueurs(m, r).forEach(p => { if (p && pairFree[p]) ready = Math.max(ready, pairFree[p]); });
       let best = null, bestStart = Infinity;
       T.courts.forEach(c => { const st = Math.max(free[c.id], ready); if (st < bestStart) { bestStart = st; best = c.id; } });
       if (!best) break;
       m.court = best; m.order = count[best]++;
       end[m.id] = bestStart + durOf(T, r.fk);
       free[best] = end[m.id];
-      [r.A, r.B].forEach(p => { if (p) pairFree[p] = end[m.id]; });
+      joueurs(m, r).forEach(p => { if (p) pairFree[p] = end[m.id]; });
     }
   }
 
@@ -1435,7 +1456,7 @@
   /* ---------------------------------------------------------------------
      MODÈLES DE TOURNOI (formats préenregistrés)
      --------------------------------------------------------------------- */
-  const TEMPLATE_FIELDS = ['category', 'gender', 'age', 'maxPairs', 'formula', 'drawMode', 'scenario', 'consolante3', 'thirdPlace', 'pouleSize', 'pouleQualif', 'pouleMethod',
+  const TEMPLATE_FIELDS = ['category', 'gender', 'age', 'maxPairs', 'formula', 'drawMode', 'scenario', 'consolante3', 'pouleNonQualifies', 'thirdPlace', 'pouleSize', 'pouleQualif', 'pouleMethod',
     'tfDirect', 'qualifCount', 'formatMain', 'formatQuarter', 'formatSemi', 'formatFinal', 'formatClass', 'formatPoule', 'formatQualif', 'startTime', 'endTime', 'durations', 'balls'];
 
   const courtsOf = (n, start) => Array.from({ length: n }, (_, i) => ({ name: `Terrain ${i + 1}`, start }));
@@ -1555,7 +1576,7 @@
     });
     // poule de consolante terminée : place exacte
     (T.poules || []).filter(P => P.conso).forEach(P => {
-      const st = pouleStandings(T, R, P.id), a = (T.matches.find(m => m.conso) || {}).a || 0;
+      const st = pouleStandings(T, R, P.id), a = (T.matches.find(m => m.conso && m.poule === P.id) || {}).a || 0;
       if (st.complete) st.rows.forEach(x => { range[x.pair] = [a + x.rank - 1, a + x.rank - 1]; });
     });
     const groups = {};
@@ -1731,10 +1752,10 @@
       case 'noop': break;
       case 'tournament/update': {
         const clef = () => [T.tournament.scenario, T.tournament.drawMode].concat(formatsTableau(T.tournament)).join();
-        const avant = clef(), conso = T.tournament.consolante3;
+        const avant = clef(), conso = [T.tournament.consolante3, pouleNqActive(T.tournament)].join();
         Object.assign(T.tournament, p);
         // consolante à 3 paires : poule ou tableau, refait tant qu'aucun match n'a commencé
-        if (T.tournament.consolante3 !== conso && T.draw && T.draw.built && !commence(T)) { const prog = T.matches.some(m => m.court); buildAll(T); if (prog) autoSchedule(T); }
+        if ([T.tournament.consolante3, pouleNqActive(T.tournament)].join() !== conso && T.draw && T.draw.built && !commence(T)) { const prog = T.matches.some(m => m.court); buildAll(T); if (prog) autoSchedule(T); }
         else if (clef() !== avant) revoirScenario(T);
         break;
       }

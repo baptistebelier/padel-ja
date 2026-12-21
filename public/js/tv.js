@@ -320,7 +320,7 @@
       keyed(el, sig, () => data.map(({ P, st }) => `<div class="pcard">
           <div class="pc-h"><span class="band lime">${E.pouleLabel(P)}</span><em data-k="pd${P.id}"></em></div>
           <div class="pc-rows"><div class="pc-r hd"><span></span><span></span><span>J</span><span>Pts</span><span>Sets</span><span>Jeux</span></div>
-          ${st.rows.map((x, i) => `<div class="pc-r ${i < k ? 'q' : ''}"><b>${i + 1}</b><span class="nm">${esc(A.pairName(x.pair, 'initial'))}</span><span data-k="pj${x.pair}"></span><span class="pts" data-k="pp${x.pair}"></span><span data-k="ps${x.pair}"></span><span data-k="pg${x.pair}"></span></div>`).join('')}</div>
+          ${st.rows.map((x, i) => `<div class="pc-r ${i < k && !P.conso ? 'q' : ''}"><b>${i + 1}</b><span class="nm">${esc(A.pairName(x.pair, 'initial'))}</span><span data-k="pj${x.pair}"></span><span class="pts" data-k="pp${x.pair}"></span><span data-k="ps${x.pair}"></span><span data-k="pg${x.pair}"></span></div>`).join('')}</div>
           <div class="pc-next" data-h="pn${P.id}"></div></div>`).join(''), () => {
         const v = {};
         data.forEach(({ P, st, ms }) => {
