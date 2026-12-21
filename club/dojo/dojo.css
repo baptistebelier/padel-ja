@@ -884,3 +884,60 @@ a.ligne.dj-annulee {
 .dj-appel__ligne--fiche .presence { flex: 0 1 12rem; min-width: 0; }
 .dj-appel__ligne--fiche .presence .segment { padding: 0 var(--space-1); min-width: 0; }
 @media (max-width: 420px) { .dj-appel__ligne--fiche .dj-appel__qui .avatar { display: none; } }
+
+/* ---------- Argent ---------- */
+.dj-argent, .dj-stats { display: flex; flex-direction: column; gap: var(--space-4); }
+.dj-argent__ligne { align-items: center; }
+.dj-argent__montant { display: flex; flex-direction: column; align-items: flex-end; flex: none; }
+.dj-a-encaisser { color: var(--c-error); font-weight: 600; }
+.dj-argent__aide { margin: 0 0 var(--space-2); }
+.dj-argent .dossier__panneau > .bouton { margin-top: var(--space-4); }
+@media (max-width: 767px) {
+  .dj-argent .dj-chiffres--trois { grid-template-columns: 1fr 1fr; }
+  .dj-argent .dj-chiffres--trois > :first-child { grid-column: 1 / -1; }
+  .dj-argent__ligne { flex-wrap: wrap; }
+  .dj-argent__ligne .bouton { margin-left: auto; }
+}
+/* ---------- Statistiques ---------- */
+.dj-stats__periode { align-self: flex-start; width: auto; }
+.dj-chiffres--cinq { grid-template-columns: repeat(5, 1fr); }
+.dj-chiffres--cinq .carte-chiffre__valeur, .dj-argent .carte-chiffre__valeur { font: var(--t-score); }
+@media (max-width: 1199px) { .dj-chiffres--cinq { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 767px) { .dj-chiffres--cinq { grid-template-columns: 1fr 1fr; } }
+.dj-stats__bas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); align-items: start; }
+@media (max-width: 1023px) { .dj-stats__bas { grid-template-columns: 1fr; } }
+.dj-stats .dj-carte { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+.dj-barres { display: flex; align-items: stretch; gap: var(--space-4); height: 13rem; }
+.dj-barre { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: var(--space-1); min-width: 0; }
+.dj-barre__n { font: var(--t-petit-fort); }
+.dj-barre__b { width: 100%; max-width: 3.5rem; border-radius: var(--radius-small); background: var(--c-text); opacity: 0.85; }
+.dj-barre--actuelle .dj-barre__b { background: var(--c-primary); opacity: 1; box-shadow: inset 0 0 0 2px var(--c-text); }
+.dj-barre__m { font: var(--t-petit); color: var(--c-text-secondary); }
+.dj-jauge { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-2); }
+.dj-jauge__fond { grid-column: 1 / -1; height: 0.5rem; border-radius: var(--radius-pill); background: var(--c-sunken); overflow: hidden; }
+.dj-jauge__fond span { display: block; height: 100%; border-radius: inherit; background: var(--c-text); }
+
+/* ---------- Groupes ---------- */
+.dj-replie > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--space-1); }
+.dj-replie > summary::-webkit-details-marker { display: none; }
+.dj-replie[open] > summary .picto { transform: rotate(180deg); }
+.dj-groupes__outils { flex-wrap: wrap; margin-top: var(--space-4); }
+.dj-chiffre-texte { font: var(--t-carte) !important; overflow-wrap: anywhere; }
+.carte-chiffre__valeur small { font: var(--t-petit); color: var(--c-text-secondary); }
+
+/* ---------- Réglages ---------- */
+.dj-picto-ligne { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; flex: none; }
+.dj-reglages__cartes { display: flex; flex-direction: column; gap: var(--space-4); }
+.dj-danger-zone { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); border: 2px solid var(--c-error); }
+.dj-danger-zone .t-corps-fort { display: flex; align-items: center; gap: var(--space-2); color: var(--c-error); margin: 0; }
+.dj-danger-zone p { margin: 0; }
+
+/* blocs de l’ancienne /Dojo (dojo/ancien.css) : jamais le fond de page de l’ancien style */
+.dj-ancien { background: transparent !important; min-height: 0 !important; height: auto !important; max-height: none !important; padding: 0 !important; display: block !important; overflow: visible !important; position: static !important; }
+
+@media (max-width: 1199px) { .dj-reglages__menu .ligne > .t-petit { display: none; } }
+/* Réglages : les cartes de l'ancienne page prennent toute la largeur du panneau */
+.dj-rubrique .u2mebox { max-width: none !important; width: 100% !important; margin: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+.dj-rubrique .u2mebox > * { max-width: none !important; width: auto !important; margin-inline: 0 !important; }
+.dj-rubrique .dj-reglages__cartes { align-items: stretch !important; }
+.dj-rubrique .dj-reglages__cartes > * { align-self: stretch !important; }

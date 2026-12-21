@@ -39,7 +39,12 @@ DJ.avatar = (k, taille) => {
     ? `<span class="avatar${c}"><img src="${DJ.esc(m.ph)}" alt=""></span>`
     : `<span class="avatar${c}" aria-hidden="true">${DJ.initiales(m.n || (typeof svName === 'function' ? svName(k) : k))}</span>`;
 };
-DJ.actif = () => (typeof window.tabActif === 'function' ? window.tabActif() : S.tab);
+DJ.actif = () =>
+  DJ.MENU.some(m => m[0] === S.tab) || S.tab === 'me'
+    ? S.tab
+    : typeof window.tabActif === 'function'
+      ? window.tabActif()
+      : S.tab;
 DJ.nbMessages = () => (typeof coUnread === 'function' ? coUnread() : 0);
 DJ.nbNotifs = () =>
   typeof NOTIFS !== 'undefined' ? NOTIFS.filter(n => n.n && (typeof nVis !== 'function' || nVis(n))).length : 0;
