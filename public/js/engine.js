@@ -327,7 +327,9 @@
     return { key, label, kind: 'bracket', size: S, seeds, fill, pots, outputs: outputs || null, done: false };
   }
 
-  function poulesSession(tokens, sizes, method, rand) {
+  /* spectacle : en serpentin, le placement reste imposé mais chaque rang devient un chapeau de cartes à retourner une à une
+     (chaque carte porte sa place, card.fixe), pour révéler les poules petit à petit (tirage par l'ordinateur, 21/12/2026) */
+  function poulesSession(tokens, sizes, method, rand, spectacle) {
     const nP = sizes.length, fill = {}, pots = [];
     const maxRows = Math.max(...sizes);
     let idx = 0;
@@ -338,7 +340,12 @@
         pots.push(makePot(`Rang ${r + 1} — paires ${idx - ps.length + 1} à ${idx}`, ps.map(p => `${LETTERS[p]}:${r}`), rowTokens, rand, 'Une paire par poule, de la poule A à la dernière'));
       } else {
         const order = r % 2 === 0 ? ps : ps.slice().reverse();   // serpentin
-        order.forEach((p, i) => { fill[`${LETTERS[p]}:${r}`] = rowTokens[i]; });
+        if (spectacle) {
+          const fixe = {}; order.forEach((p, i) => { fixe[rowTokens[i]] = `${LETTERS[p]}:${r}`; });
+          const pot = makePot(`Rang ${r + 1} — paires ${idx - ps.length + 1} à ${idx}`, ps.map(p => `${LETTERS[p]}:${r}`), rowTokens, rand, 'Placement en serpentin');
+          pot.cards.forEach(c => { c.fixe = fixe[c.token]; });
+          pots.push(pot);
+        } else order.forEach((p, i) => { fill[`${LETTERS[p]}:${r}`] = rowTokens[i]; });
       }
     }
     return { key: 'poules', label: 'Poules', kind: 'poules', sizes, letters: LETTERS.slice(0, nP).split(''), method, fill, pots, done: !pots.length };
@@ -397,7 +404,7 @@
       D.sessions.push(bracketSession('tf', 'Tableau final', ids.slice(0, P.direct).concat(qTok), Math.min(opts.seeds || defaultSeeds(P.tfEntrants), Math.max(1, P.direct)), rand));
     }
     if (P.formula === 'poules' || P.formula === 'poules_tf') {
-      D.sessions.push(poulesSession(ids, P.sizes, t.pouleMethod || 'serpentin', rand));
+      D.sessions.push(poulesSession(ids, P.sizes, t.pouleMethod || 'serpentin', rand, !!opts.spectacle));
       if (P.formula === 'poules_tf') D.sessions.push(pouleTfSession(P.sizes, P.k, rand));
     }
     D.sessions.forEach(s => { if (!s.pots.length) s.done = true; });
@@ -619,7 +626,8 @@
     else card = pot.cards.find(c => c.n === +n);
     if (!card) throw new Error(`Pas de carte n°${n} dans ce chapeau (1 à ${pot.cards.length}).`);
     if (card.pos != null) throw new Error(`La carte n°${n} est déjà retournée.`);
-    card.pos = pot.positions[pot.next++];
+    card.pos = card.fixe != null ? card.fixe : pot.positions[pot.next];
+    pot.next++;
     card.at = Date.now();
     session.fill[card.pos] = card.token;
     D.last = { session: session.key, potLabel: pot.label, n: card.n, token: card.token, pos: card.pos, kind: session.kind, at: card.at };
@@ -1051,7 +1059,7 @@
     const queues = T.courts.map(c => ({ c, q: T.matches.filter(m => m.court === c.id && !R[m.id].staticBye).sort((a, b) => a.order - b.order), i: 0, free: baseTime(T, c) }));
     const scheduled = new Set(T.matches.filter(m => m.court).map(m => m.id));
     const deps = m => depsOf(T, m).filter(id => scheduled.has(id) && !R[id].staticBye);
-    const place = (Q, force) => {
+    const place = (Q, force, essai) => {
       const m = Q.q[Q.i];
       const d = deps(m);
       if (!force && d.some(id => !times[id])) return false;
@@ -1068,19 +1076,21 @@
       // est libre (terrain libre, joueurs sur aucun autre match, matchs dont il dépend finis). Sans heure posée : la file du terrain.
       else if (+m.notBefore) { start = Math.max(Q.free, pret, floor, +m.notBefore); end = start + durOf(T, r.fk); }
       else { start = Math.max(Q.free, pret, floor); end = start + durOf(T, r.fk); }
+      if (essai) return start;
       times[m.id] = { start, end, court: Q.c.id };
       [r.A, r.B].forEach(p => { if (p && p !== 'BYE') pairEnd[p] = end; });
       Q.free = end; Q.i++;
       return true;
     };
     let guard = 0;
+    /* un match à la fois, celui qui peut commencer le plus tôt, tous terrains confondus : remplir un terrain en entier avant
+       le suivant occupait les paires trop tôt et repoussait les matchs des autres terrains (poule de 4 sur 2 terrains, 21/12/2026) */
     while (queues.some(Q => Q.i < Q.q.length) && guard++ < 5000) {
-      let progress = false;
-      queues.slice().sort((a, b) => a.free - b.free).forEach(Q => { while (Q.i < Q.q.length && place(Q, false)) progress = true; });
-      if (!progress) {
-        const Q = queues.filter(Q => Q.i < Q.q.length).sort((a, b) => a.free - b.free)[0];
-        place(Q, true);
-      }
+      const libres = queues.filter(Q => Q.i < Q.q.length);
+      let best = null, bestStart = Infinity;
+      libres.forEach(Q => { const s = place(Q, false, true); if (s !== false && s < bestStart) { bestStart = s; best = Q; } });
+      if (best) place(best, false);
+      else place(libres.sort((a, b) => a.free - b.free)[0], true);
     }
     return times;
   }

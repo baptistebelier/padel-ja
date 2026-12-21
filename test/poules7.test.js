@@ -1,0 +1,45 @@
+/* 7 paires en poules (4 + 3) sur 4 terrains : la poule de 4 joue 2 matchs à la fois ; tirage par l'ordinateur en spectacle (21/12/2026) */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const E = require('../public/js/engine.js');
+const { act, seeded, demoTournament } = require('./helpers.js');
+const MIN = 60000;
+
+function tournoi7(seed = 5) {
+  const rand = seeded(seed);
+  const T = demoTournament({ courts: 4, pairs: 7, draw: false, seed });
+  T.pairs = T.pairs.slice(0, 7);
+  while (T.pairs.length < 7) act(T, 'pairs/fictifs', {}, rand);
+  act(T, 'tournament/update', { maxPairs: 7, category: 'P25', formula: 'poules_tf', pouleSize: 4, pouleQualif: 2, pouleMethod: 'serpentin', drawMode: 'tmc',
+    formatPoule: 'D2', formatMain: 'D2', formatSemi: '', formatFinal: '', formatClass: 'D2', dateStart: '2030-06-01', startTime: '13:00',
+    durations: Object.assign({}, E.DEFAULT_DUR, { D: 35 }) });
+  T.courts.forEach(c => { c.start = '13:00'; });
+  return { T, rand };
+}
+
+test('7 paires : poule de 4 à deux matchs par rotation, poule de 3 à un match, 3 rotations', () => {
+  const { T, rand } = tournoi7();
+  act(T, 'draw/create', {}, rand);
+  const R = E.resolve(T), tl = E.timeline(T, R);
+  const poule = T.matches.filter(m => m.phase === 'P');
+  const debut = Math.min(...poule.map(m => tl[m.id].start));
+  const parRot = {};
+  poule.forEach(m => { const k = (tl[m.id].start - debut) / (35 * MIN); (parRot[k] = parRot[k] || { A: 0, B: 0 })[m.poule]++; });
+  assert.deepEqual(parRot, { 0: { A: 2, B: 1 }, 1: { A: 2, B: 1 }, 2: { A: 2, B: 1 } });
+});
+
+test('tirage par l\'ordinateur en spectacle : cartes à retourner, même placement serpentin', () => {
+  const a = tournoi7(9), b = tournoi7(9);
+  act(a.T, 'draw/create', {}, a.rand);
+  act(b.T, 'draw/prepare', { method: 'auto', spectacle: true }, b.rand);
+  const ps = b.T.draw.sessions.find(s => s.key === 'poules');
+  assert.equal(ps.pots.length, 4, 'un chapeau par rang');
+  assert.ok(!b.T.draw.built);
+  let n = 0;
+  while (E.currentPot(b.T.draw) && n++ < 50) act(b.T, 'draw/flipRandom', {}, b.rand);
+  assert.ok(b.T.draw.built);
+  // même place pour chaque rang de poids (les identifiants des paires diffèrent d'un tournoi à l'autre)
+  const rangs = T => { const s = T.draw.sessions.find(x => x.key === 'poules'), o = {}; Object.keys(s.fill).forEach(k => { o[k] = T.draw.seedNo[s.fill[k]]; }); return o; };
+  assert.deepEqual(rangs(b.T), rangs(a.T));
+  assert.deepEqual(rangs(b.T), { 'A:0': 1, 'B:0': 2, 'B:1': 3, 'A:1': 4, 'A:2': 5, 'B:2': 6, 'A:3': 7 });
+});

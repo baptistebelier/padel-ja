@@ -1135,14 +1135,15 @@
         <div class="alert info" style="margin-top:14px">
           <b>Tirage réel :</b> pour chaque chapeau, des cartes numérotées apparaissent face cachée. Le logiciel a associé au hasard chaque numéro à une paire du chapeau.
           Tirez un numéro dans la vraie vie (papier, balle…), puis cliquez sur la carte ou tapez son numéro au pavé numérique : elle se retourne et la paire prend la place suivante du chapeau.
-          ${P.formula.startsWith('poules') && S.tournament.pouleMethod === 'serpentin' ? '<br><b>Poules en serpentin :</b> le placement est imposé, il n\'y a pas de cartes.' : ''}
+          <br><b>Tirage par l'ordinateur :</b> les mêmes cartes se retournent seules, une à une, avec la révélation à l'écran et sur la TV.
+          ${P.formula.startsWith('poules') && S.tournament.pouleMethod === 'serpentin' ? '<br><b>Poules en serpentin :</b> le placement est imposé ; en tirage réel il n\'y a pas de cartes, par l\'ordinateur les paires sont révélées une à une dans leur poule.' : ''}
         </div>
         <div class="btns"><button class="accent big" id="doDraw" ${P.N < 2 || cvBloque ? 'disabled' : ''}>Lancer le tirage</button></div>
       </div>`;
       $('#doDraw').onclick = () => {
         const method = $('#dMethod').value, seeds = $('#seeds') ? +$('#seeds').value : undefined;
-        if (method === 'auto') send('draw/create', { seeds });
-        else send('draw/prepare', { method, seeds }).then(() => send('display/set', { tv: 'draw', rotate: false }));
+        // tirage par l'ordinateur : les mêmes cartes que le tirage réel, retournées seules une à une (le spectacle reste, 21/12/2026)
+        send('draw/prepare', method === 'auto' ? { method, seeds, spectacle: true } : { method, seeds }).then(() => send('display/set', { tv: 'draw', rotate: false }));
       };
       return;
     }
@@ -1202,6 +1203,20 @@
       return `<li class="${st}"><span>${esc(D.sessions.length > 1 ? s.label + ' · ' : '')}${esc(p.label)}</span><span>${p.next}/${p.cards.length}</span></li>`;
     }).join('')).join('');
     $('#drawPrev').innerHTML = sessionsPreview(D, session.key);
+    autoCarte();
+  }
+  /* tirage par l'ordinateur : une carte au hasard toutes les quelques secondes, après la révélation de la précédente */
+  let autoT = null;
+  function autoCarte() {
+    if (autoT || !S.draw || S.draw.method !== 'auto' || tab !== 'tirage') return;
+    autoT = setTimeout(() => {
+      autoT = null;
+      const ps = A.potState(), c = E.currentPot(S.draw);
+      if (!c || tab !== 'tirage') return;
+      if (ps && ps.linger) { autoCarte(); return; }
+      const l = c.pot.cards.filter(x => x.pos == null);
+      if (l.length) tirer(l[Math.floor(Math.random() * l.length)].n);
+    }, 2600);
   }
 
   function sessionsPreview(D, only) {
