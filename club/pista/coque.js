@@ -1,0 +1,271 @@
+/* Nouvelle /Pista — pista/coque.js : la coque (navigation, en-tête, panneaux) et le dessin des écrans.
+   Un écran = PI.ECRANS[nom] = { titre(id) → [titre, sous-titre], corps(id) → HTML, outils?(id) → boutons de l'en-tête,
+   menu: entrée du menu allumée, parent: écran d'où l'on vient (bouton retour), tournoi: écran du tournoi ouvert }.
+   Téléphone : la barre du bas du jour J (Terrains, Programme, Pointage, TV) ; ordinateur et iPad : la barre latérale.
+   Les gestes passent par data-a="action" (PI.A) ; l'adresse garde l'écran ouvert (#/programme). */
+(function () {
+  const PI = window.PI,
+    D = PI.D,
+    M = PI.M,
+    P = PI.P,
+    esc = PI.esc;
+  PI.ECRANS = {};
+  PI.A = {};
+  PI.S = { vue: '', id: '' };
+
+  const MENU = [
+    ['accueil', 'accueil', 'Accueil'],
+    ['tournois', 'trophee', 'Tournois'],
+    ['joueurs', 'joueur', 'Joueurs'],
+    ['statistiques', 'statistiques', 'Statistiques']
+  ];
+  const MENU_BAS = [
+    ['recherche', 'recherche', 'Recherche'],
+    ['reglages', 'reglages', 'Réglages']
+  ];
+  const BARRE = [
+    ['terrains', 'terrain', 'Terrains'],
+    ['programme', 'agenda', 'Programme'],
+    ['pointage', 'pointage', 'Pointage'],
+    ['tv', 'tv', 'TV']
+  ];
+  PI.large = () => matchMedia('(min-width: 768px)').matches;
+  const accueil = () => (PI.large() ? 'accueil' : D.T ? 'terrains' : 'tournois');
+
+  /* ---------- adresse ↔ écran ---------- */
+  function lireAdresse() {
+    const [vue, ...reste] = location.hash.replace(/^#\/?/, '').split('/');
+    PI.S.vue = PI.ECRANS[vue] ? vue : accueil();
+    PI.S.id = decodeURIComponent(reste.join('/'));
+  }
+  PI.aller = (vue, id) => {
+    const h = '#/' + vue + (id ? '/' + encodeURIComponent(id) : '');
+    if (location.hash === h) dessiner();
+    else location.hash = h;
+  };
+  addEventListener('hashchange', () => {
+    const avant = PI.S.vue;
+    lireAdresse();
+    dessiner(avant !== PI.S.vue);
+  });
+
+  /* ---------- morceaux de la coque ---------- */
+  const actif = () => (PI.ECRANS[PI.S.vue] || {}).menu || PI.S.vue;
+  const lien = ([v, p, n]) =>
+    `<a class="lien-menu" href="#/${v}"${actif() === v ? ' aria-current="page"' : ''}>${P(p)}<span class="lien-menu__nom">${n}</span></a>`;
+  function laterale() {
+    const enCours = D.T && M.etape() !== 'preparer';
+    return `<div class="laterale__tete"><span class="laterale__logo"><span data-logo="pista" data-taille="28"></span><span class="pi-nom-appli">/Pista</span></span></div>
+      <button class="bouton bouton--plein laterale__nouveau" type="button" data-a="nouveauTournoi">${P('plus')}<span>Nouveau tournoi</span></button>
+      <nav class="laterale__nav">${MENU.map(lien).join('')}${
+        enCours
+          ? `<a class="lien-menu pi-lien-direct" href="#/tournoi/${encodeURIComponent(D.tid)}"${actif() === 'tournoi' ? ' aria-current="page"' : ''}>${P('jouer')}<span class="lien-menu__nom">${esc(D.T.tournament.name)}</span></a>`
+          : ''
+      }</nav>
+      <nav class="laterale__nav laterale__nav--bas">${MENU_BAS.map(lien).join('')}</nav>`;
+  }
+  function barreBas() {
+    if (!D.T) return '';
+    return (
+      '<span class="barre-bas__curseur"></span>' +
+      BARRE.map(
+        ([v, p, n]) =>
+          `<a class="onglet-bas" href="#/${v}"${actif() === v ? ' aria-current="page"' : ''}>${P(p)}<span class="onglet-bas__nom">${n}</span></a>`
+      ).join('') +
+      `<button class="onglet-bas" type="button" data-a="menuTel"${BARRE.some(b => b[0] === actif()) ? '' : ' aria-current="page"'}>${P('menu')}<span class="onglet-bas__nom">Plus</span></button>`
+    );
+  }
+  /* au téléphone, le sous-titre des écrans du jour J dit quel tournoi est ouvert, et le change d'un toucher */
+  PI.choixTournoi = sous => {
+    const t = D.T ? D.T.tournament : null;
+    const nom = t ? [t.category, t.name].filter(Boolean).join(' · ') : 'Choisir un tournoi';
+    return `<button class="pi-choix-tournoi" type="button" data-a="choisirTournoi">${esc(sous || nom)}${P('bas', 'picto--petit')}</button>`;
+  };
+  function entete(e) {
+    const [titre, sous] = e.titre ? e.titre(PI.S.id) : ['', ''];
+    const sousPage = !!e.parent;
+    const outils = e.outils ? e.outils(PI.S.id) : '';
+    return (
+      (sousPage
+        ? `<button class="bouton-picto" type="button" data-a="retour" aria-label="Retour">${P('gauche')}</button>`
+        : '') +
+      `<div class="entete__titres"><h1 class="entete__titre">${esc(titre)}</h1>${
+        e.tournoi && !PI.large() ? PI.choixTournoi(sous) : sous ? `<span class="entete__sous">${esc(sous)}</span>` : ''
+      }</div>` +
+      `<div class="pi-entete__outils">${outils}</div>`
+    );
+  }
+  function bandeau() {
+    if (D.mode === 'demo')
+      return `<div class="bandeau pi-bandeau">${P('info')}<span class="bandeau__textes"><span class="bandeau__titre">Tournoi de démonstration</span><span class="bandeau__detail">Rien n’est enregistré.</span></span>${/^https?:$/.test(location.protocol) ? `<a class="bouton bouton--surface bouton--petit" href="${esc(D.adresseConnexion())}">Se connecter</a>` : ''}</div>`;
+    if (D.mode === 'live' && D.tid && !D.connecte)
+      return `<div class="bandeau bandeau--attention pi-bandeau">${P('horsligne')}<span class="bandeau__textes"><span class="bandeau__titre">Hors ligne</span><span class="bandeau__detail">Tes actions sont gardées et partiront au retour du réseau.</span></span></div>`;
+    return '';
+  }
+
+  /* ---------- dessiner ---------- */
+  let prevu = 0;
+  PI.redessiner = () => {
+    if (prevu) return;
+    prevu = setTimeout(() => {
+      prevu = 0;
+      dessiner();
+    });
+  };
+  function dessiner(nouvelEcran) {
+    if (!PI.ECRANS[PI.S.vue]) lireAdresse();
+    const e = PI.ECRANS[PI.S.vue],
+      page = document.getElementById('pi-page'),
+      haut = nouvelEcran ? 0 : scrollY,
+      racine = document.getElementById('pi');
+    racine.dataset.vue = PI.S.vue;
+    racine.classList.toggle('pi--sous-page', !!e.parent);
+    racine.classList.toggle('pi--sans-barre', !D.T);
+    if (D.mode === 'chargement') {
+      page.innerHTML =
+        '<div class="pi-chargement"><div class="squelette"></div><div class="squelette"></div><div class="squelette"></div></div>';
+    } else if (D.mode === 'erreur') {
+      page.innerHTML = PI.etat(
+        'attention',
+        '/Pista ne s’ouvre pas',
+        D.erreur || 'Réessaie dans un instant.',
+        `<button class="bouton" type="button" data-a="recharger">Réessayer</button>`,
+        'erreur'
+      );
+    } else if (e.tournoi && !D.T) {
+      page.innerHTML =
+        bandeau() +
+        PI.etat(
+          'trophee',
+          'Aucun tournoi ouvert',
+          'Choisis le tournoi du jour pour voir ses terrains, son programme et le pointage.',
+          `<button class="bouton bouton--principal" type="button" data-a="choisirTournoi">Choisir un tournoi</button>`
+        );
+    } else {
+      let corps;
+      try {
+        corps = e.corps(PI.S.id);
+      } catch (x) {
+        console.error(x);
+        corps = PI.etat(
+          'attention',
+          'Cet écran ne s’affiche pas',
+          'Une erreur est survenue. Le tournoi, lui, est bien gardé.',
+          '',
+          'erreur'
+        );
+      }
+      page.innerHTML = bandeau() + corps;
+    }
+    document.getElementById('pi-laterale').innerHTML = laterale();
+    document.getElementById('pi-bas').innerHTML = barreBas();
+    const t = document.getElementById('pi-entete');
+    t.innerHTML = entete(e);
+    t.classList.toggle('entete--sous-page', !!e.parent);
+    document.title = (e.titre ? e.titre(PI.S.id)[0] + ' · ' : '') + '/Pista';
+    window.Socle.init(racine);
+    if (window.SocleLogos && SocleLogos.poser) SocleLogos.poser(racine);
+    scrollTo(0, haut);
+    if (nouvelEcran) page.focus({ preventScroll: true });
+  }
+  PI.dessiner = dessiner;
+
+  /* ---------- briques communes ---------- */
+  PI.etat = (picto, titre, texte, bouton, genre) =>
+    `<div class="etat${genre ? ' etat--' + genre : ''}"><span class="etat__signe">${P(picto)}</span><p class="etat__titre">${esc(titre)}</p>${texte ? `<p class="etat__texte">${esc(texte)}</p>` : ''}${bouton || ''}</div>`;
+  PI.avatar = (nom, classe) => `<span class="avatar${classe ? ' ' + classe : ''}">${esc(PI.initiales(nom))}</span>`;
+  PI.panneau = (titre, corps, pied, sous) => {
+    const d = document.getElementById('pi-panneau');
+    if (PI.panneauAutre) PI.panneauAutre();
+    d.innerHTML = `<div class="panneau__poignee" aria-hidden="true"></div><div class="panneau__corps"><div class="panneau__tete"><div><h2 class="panneau__titre" id="pi-panneau-titre">${esc(titre)}</h2>${sous ? `<p class="t-petit t-second">${esc(sous)}</p>` : ''}</div><button class="bouton-picto" type="button" data-fermer aria-label="Fermer">${P('fermer')}</button></div>${corps}${pied || ''}</div>`;
+    window.Socle.init(d);
+    if (!d.open) window.Socle.ouvrir(d);
+    return d;
+  };
+  PI.fermerPanneau = () => window.Socle.fermer(document.getElementById('pi-panneau'));
+  PI.confirmer = ({ titre, texte, oui, non = 'Garder', danger }) =>
+    new Promise(ok => {
+      const f = document.getElementById('pi-fenetre');
+      f.innerHTML = `<div class="fenetre__corps"><h2 class="fenetre__titre" id="pi-fenetre-titre">${esc(titre)}</h2>${texte ? `<p class="fenetre__texte">${esc(texte)}</p>` : ''}<div class="fenetre__boutons"><button class="bouton ${danger ? 'bouton--danger' : 'bouton--principal'} bouton--plein" type="button" data-choix="1">${esc(oui)}</button><button class="bouton bouton--discret bouton--plein" type="button" data-choix="0">${esc(non)}</button></div></div>`;
+      f.onclick = ev => {
+        const b = ev.target.closest('[data-choix]');
+        if (!b) return;
+        window.Socle.fermer(f);
+        ok(b.dataset.choix === '1');
+      };
+      window.Socle.ouvrir(f);
+    });
+  /* une action qui a marché, avec « Annuler » pendant 5 s */
+  PI.fait = (titre, detail) =>
+    window.Socle.message({
+      etat: 'reussi',
+      titre,
+      detail,
+      duree: 5000,
+      action: {
+        nom: 'Annuler',
+        faire: h => {
+          D.annuler();
+          h.fermer();
+        }
+      }
+    });
+
+  /* ---------- gestes ---------- */
+  document.addEventListener('click', ev => {
+    const a = ev.target.closest('[data-a]');
+    if (a && PI.A[a.dataset.a]) {
+      ev.preventDefault();
+      PI.A[a.dataset.a](a.dataset, a, ev);
+    }
+  });
+  PI.A.retour = () => {
+    const e = PI.ECRANS[PI.S.vue] || {};
+    PI.aller(e.parent || accueil());
+  };
+  PI.A.recharger = () => location.reload();
+  PI.A.menuTel = () =>
+    PI.panneau(
+      'Menu',
+      `<nav class="liste pi-menu-tel">${MENU.concat(MENU_BAS)
+        .map(
+          ([v, p, n]) =>
+            `<a class="ligne" href="#/${v}" data-fermer>${P(p)}<span class="ligne__textes"><span class="ligne__titre">${n}</span></span>${P('droite', 'ligne__chevron')}</a>`
+        )
+        .join('')}</nav>`
+    );
+  PI.A.choisirTournoi = () => {
+    const l = D.tournois.filter(t => !t.closed);
+    PI.panneau(
+      'Choisir le tournoi',
+      l.length
+        ? `<div class="liste">${l
+            .map(
+              t =>
+                `<button class="ligne" type="button" data-a="ouvrirTournoi" data-id="${esc(t.id)}"${t.id === D.tid ? ' aria-selected="true"' : ''}>${PI.avatar(M.sigle(t), 'pi-sigle')}<span class="ligne__textes"><span class="ligne__titre">${esc(t.name)}</span><span class="ligne__detail">${esc(M.resume(t))}</span></span>${t.id === D.tid ? P('cocher') : P('droite', 'ligne__chevron')}</button>`
+            )
+            .join('')}</div>`
+        : PI.etat('trophee', 'Pas de tournoi', 'Crée ton tournoi sur ordinateur ou iPad.')
+    );
+  };
+  PI.A.ouvrirTournoi = async d => {
+    PI.fermerPanneau();
+    const t = D.tournois.find(x => x.id === d.id);
+    if (D.mode === 'demo' && d.id !== PI.DEMO.ID)
+      return window.Socle.message({
+        etat: 'info',
+        titre: 'Démonstration',
+        detail: `« ${t ? t.name : 'Ce tournoi'} » n’existe que dans la liste.`
+      });
+    await D.ouvrir(d.id);
+    PI.aller(PI.large() ? 'tournoi' : 'terrains', PI.large() ? d.id : '');
+  };
+
+  PI.lancer = () => {
+    D.ecouter(PI.redessiner);
+    lireAdresse();
+    dessiner(true);
+    matchMedia('(min-width: 768px)').addEventListener('change', () => dessiner());
+    setInterval(() => document.visibilityState === 'visible' && D.T && PI.redessiner(), 30000); // minutes des matchs en cours
+  };
+})();

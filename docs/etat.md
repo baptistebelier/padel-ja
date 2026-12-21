@@ -79,3 +79,20 @@ les demandes directes de Baptiste. Les lots V5 et V6 de l'audit sont donc rempla
    « Tout le club »), `seance.js` (appel, thème, bilan, panneau Reporter/Déplacer/Remplaçant/Annuler),
    `demarrage.js`, `dojo.css`. Faits et vérifiés (ordi 1440, téléphone 375) : Aujourd’hui, Planning, Séance, Élèves + fiche (`eleves.js` : Séances, Paiements via REGLES.resumeAchats, Échanges, Fiche),
    annuler/rétablir une séance. 21/12 nuit : TOUS LES AUTRES ÉCRANS FAITS (non poussés) — `formulaires.js` (champs, listes, interrupteurs, DJ.lire), `feuilles.js` (Reporter de 1 à 3 semaines, Déplacer = sous-page jours + créneaux, Remplaçant = seance.coach, Noter un paiement), `messages.js` (liste + conversation côte à côte à 1100 px, élève = suivi, groupe = msg c:chan), `groupes.js` (liste, page avec cycle, onglets Séances/Élèves/Discussion, Nouveau groupe + sa discussion, Modifier, Terminer en maintenant), `argent.js` (REGLES.chiffre, À encaisser/À vérifier/Encaissé/Formules, Réglé + Annuler, export CSV), `statistiques.js` (Mois/Saison/Année, 5 chiffres, barres par mois, par format, export CSV), `tableau.js` (Ma journée / Mon tableau, collection tache, Club/Perso), `reglages.js` (profil, clubs, adresse de réservation, apparence jour/nuit/auto, déconnexion), `recherche.js` (Recherche, Notifications, Nouveau : séance ponctuelle, groupe, achat, message). Vérifiés au navigateur 1440 et 375, sans erreur ni débordement ; npm test 492/492. Pas de reçu par e-mail ni de suppression de compte (aucun circuit serveur). Chaque envoi : changer VERSION de sw.js.
+12. **Nouvelle /Pista : ÉCRITE DE ZÉRO (21/12 nuit, en local, pas encore poussée)** — même règle que /Dojo : aucun
+   ancien fichier (ni public/*.html, editor.js, client.js, tv.js, anciennes feuilles). `club/pista.html` (adresse
+   `/club/pista.html`, à côté de l’ancienne appli qui reste en place) charge SEULEMENT le socle, le moteur de tournoi
+   `/js/engine.js` (celui que server.js charge lui-même : mêmes calculs que le serveur) et `club/pista/` :
+   `outils.js` (window.PI), `donnees.js` (GET /api/tournaments ; direct par /api/t/:id/events?diff=1 ; action jouée
+   tout de suite par Engine.reduce puis POST /action ; Annuler = POST /undo ; file hors ligne en localStorage ;
+   401 = démonstration), `demo.js` (tournoi fabriqué par le moteur, 12 paires, 4 terrains, commencé 2 h plus tôt),
+   `metier.js` (noms, « Vainqueur M12 », terrains en direct, programme rang par rang, repos par Engine.pairsStatus,
+   pointage par convocState, étape du tournoi), `coque.js` (barre latérale ordi/iPad ; barre du bas du jour J au
+   téléphone : Terrains, Programme, Pointage, TV, Plus), `terrains.js` (cartes de terrain + saisie du score : En direct,
+   Par sets, Par point, Abandon/Forfait), `programme.js` (par heure / par terrain au téléphone ; grille à glisser sur
+   ordi : schedule/move et schedule/swap ; avancer, reculer, changer de terrain, échanger), `pointage.js` (pointage par
+   joueur + télécommande TV : vue, défilement, message), `bureau.js` (Accueil, Tournois, Nouveau tournoi, tournoi en
+   5 étapes Préparer / Convocations / Jour J (pilotage) / Tableaux / Diffusion, Joueurs, Statistiques, Réglages,
+   Recherche, Alertes), `pista.css`. Vérifiée au navigateur 1440 et 375 (sans erreur ni débordement, aucun ancien
+   global). Reste pour plus tard : Championnats, Calendrier, Admin, Documents/PDF, édition complète de Préparer
+   (catégorie, formule, import des inscrits), tirage pas à pas, animations (americano), poules détaillées.

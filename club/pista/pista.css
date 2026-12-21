@@ -1,0 +1,678 @@
+/* Nouvelle /Pista — pista/pista.css : la mise en page propre à /Pista, par-dessus le socle (socle/*.css).
+   Rien d'autre n'est chargé : pas d'ancienne feuille, pas de passerelle. */
+
+/* ---------- coque : barre latérale (iPad, ordinateur) ou barre du bas du jour J (téléphone) ---------- */
+body {
+  background: var(--c-background);
+}
+.pi {
+  min-height: 100dvh;
+}
+.pi-laterale {
+  display: none;
+}
+.pi-zone {
+  min-width: 0;
+  padding-bottom: calc(var(--size-bottom-bar) + var(--space-8) + var(--safe-bas));
+}
+.pi--sans-barre .pi-zone,
+.pi--sous-page .pi-zone {
+  padding-bottom: var(--space-6);
+}
+.pi--sous-page .pi-bas,
+.pi--sans-barre .pi-bas {
+  display: none;
+}
+.pi-page {
+  padding: 0 var(--space-4) var(--space-6);
+  outline: none;
+}
+.pi-nom-appli {
+  font: var(--t-carte);
+  font-family: var(--font-titre);
+  text-transform: uppercase;
+  color: var(--c-on-structure);
+}
+.pi-entete__outils {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.pi-entete__outils:empty {
+  display: none;
+}
+.pi-lien-direct .lien-menu__nom {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pi-bandeau {
+  margin-bottom: var(--space-4);
+}
+.pi-chargement {
+  display: grid;
+  gap: var(--space-4);
+}
+.pi-chargement .squelette {
+  height: 6rem;
+  border-radius: var(--radius-card);
+}
+.pi-menu-tel .ligne > .picto:first-child {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+/* au téléphone, le sous-titre dit le tournoi ouvert et le change d'un toucher */
+.pi-choix-tournoi {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-text-secondary);
+  font: var(--t-petit-fort);
+  cursor: pointer;
+  text-align: left;
+}
+
+@media (min-width: 768px) {
+  .pi {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+  .pi-laterale {
+    display: flex;
+    position: sticky;
+    top: var(--space-4);
+    height: calc(100dvh - 2 * var(--space-4));
+  }
+  .pi-bas {
+    display: none;
+  }
+  .pi-zone {
+    padding-bottom: 0;
+  }
+  .pi-page {
+    padding: 0 var(--space-4) var(--space-8);
+  }
+  .pi-entete {
+    padding-inline: var(--space-4);
+  }
+}
+@media (min-width: 768px) and (max-width: 1099px) {
+  /* iPad : barre latérale repliée sur ses pictos */
+  .pi-laterale .lien-menu__nom,
+  .pi-laterale .pi-nom-appli,
+  .pi-laterale .laterale__nouveau span {
+    display: none;
+  }
+  .pi-laterale .lien-menu {
+    justify-content: center;
+  }
+}
+
+/* ---------- titres de section ---------- */
+.pi-section {
+  font: var(--t-section);
+  text-transform: uppercase;
+  margin: var(--space-6) 0 var(--space-2);
+}
+.pi-section:first-child {
+  margin-top: 0;
+}
+.pi-vues,
+.pi-filtres,
+.pi-recherche {
+  margin-bottom: var(--space-4);
+}
+.pi-heure {
+  flex: 0 0 auto;
+  min-width: 3.5rem;
+  font: var(--t-petit-fort);
+  font-variant-numeric: tabular-nums;
+}
+.pi-rang,
+.pi-place {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.375rem;
+  border-radius: var(--radius-pill);
+  background: var(--c-sunken);
+  font: var(--t-petit-fort);
+  font-variant-numeric: tabular-nums;
+}
+.pi-alerte {
+  color: var(--c-warning);
+}
+.pi-rouge {
+  color: var(--c-primary);
+}
+.pi-retire .ligne__titre {
+  text-decoration: line-through;
+  color: var(--c-text-secondary);
+}
+.pi-sigle {
+  background: var(--c-structure);
+  color: var(--c-on-structure);
+}
+.pi-fin {
+  margin-top: var(--space-4);
+  font: var(--t-petit);
+  color: var(--c-text-secondary);
+}
+.pi-fin b {
+  font: var(--t-score);
+  font-size: 1.5rem;
+  color: var(--c-text);
+  text-transform: uppercase;
+}
+.pi-chiffres--4 {
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+}
+.pi-deux {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+.pi-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* ---------- les terrains en direct ---------- */
+.pi-terrains {
+  display: grid;
+  gap: var(--space-3, 0.75rem);
+}
+@media (min-width: 768px) {
+  .pi-terrains {
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: var(--space-4);
+  }
+}
+.pi-terrain {
+  display: flex;
+  gap: var(--space-3, 0.75rem);
+  align-items: stretch;
+  width: 100%;
+  padding: var(--space-3, 0.75rem);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--c-surface);
+  color: var(--c-text);
+  box-shadow: var(--elevation-1);
+  text-align: left;
+  font: inherit;
+}
+button.pi-terrain {
+  cursor: pointer;
+}
+button.pi-terrain:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+.pi-terrain--libre {
+  background: repeating-linear-gradient(-45deg, var(--c-surface) 0 10px, var(--c-sunken) 10px 12px);
+}
+.pi-terrain__sigle {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  min-height: 3.25rem;
+  border-radius: var(--radius-inner);
+  background: var(--c-structure);
+  color: var(--c-on-structure);
+  font: var(--t-score);
+  font-size: 1.5rem;
+  text-transform: uppercase;
+}
+.pi-terrain__sigle--libre {
+  background: var(--c-sunken);
+  color: var(--c-text-secondary);
+}
+.pi-terrain__sigle--petit {
+  width: 2.5rem;
+  min-height: 2.5rem;
+  font-size: 1.125rem;
+}
+.pi-terrain__corps {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.pi-terrain__etat {
+  font: var(--t-petit-fort);
+}
+.pi-equipe {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2rem;
+}
+.pi-equipe__nom {
+  flex: 1;
+  min-width: 0;
+  font: var(--t-corps-fort);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pi-equipe--gagne .pi-equipe__nom {
+  color: var(--c-success);
+}
+.pi-equipe__jeux {
+  display: flex;
+  gap: var(--space-2);
+  font: var(--t-score);
+  font-size: 1.5rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.pi-equipe__jeux span {
+  min-width: 1ch;
+  text-align: center;
+}
+.pi-jeu-en-cours {
+  color: var(--c-primary);
+}
+.pi-lancer {
+  margin-top: var(--space-2);
+}
+
+/* ---------- la saisie du score ---------- */
+.pi-modes {
+  margin-bottom: var(--space-4);
+}
+.pi-score-carte {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+  border: 1px solid var(--c-text);
+  border-radius: var(--radius-inner);
+  background: var(--c-sunken);
+}
+.pi-score-ligne {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 4rem;
+}
+.pi-score-ligne__nom {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font: var(--t-corps-fort);
+}
+.pi-score-ligne__valeur {
+  min-width: 3.5rem;
+  text-align: center;
+  font: var(--t-score);
+  font-size: 3rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.pi-plus,
+.pi-moins {
+  width: 3rem;
+  height: 3rem;
+}
+.pi-plus {
+  background: var(--c-text);
+  color: var(--c-surface);
+}
+.pi-par-sets {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.pi-par-sets__tete,
+.pi-par-sets__ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(var(--n, 3), 3.25rem);
+  gap: var(--space-2);
+  align-items: center;
+}
+.pi-par-sets__tete span {
+  text-align: center;
+}
+.pi-par-sets__ligne .t-corps-fort {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pi-case {
+  width: 100%;
+  height: 3.25rem;
+  border: 1px solid var(--c-text);
+  border-radius: var(--radius-small);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font: var(--t-score);
+  font-size: 1.75rem;
+  text-align: center;
+}
+.pi-case:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 1px;
+}
+.pi-valider {
+  margin-top: var(--space-2);
+}
+.pi-match-fiche {
+  display: grid;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+}
+
+/* ---------- programme : cartes de match ---------- */
+.pi-creneau {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: var(--space-2);
+}
+.pi-creneau--large {
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  margin-bottom: var(--space-2);
+}
+.pi-match {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  width: 100%;
+  min-height: 4rem;
+  padding: var(--space-2);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-inner);
+  background: var(--c-surface);
+  color: var(--c-text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.pi-match:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+.pi-match[draggable='true'] {
+  cursor: grab;
+}
+.pi-match__tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  font: var(--t-petit-fort);
+}
+.pi-match__tete .picto {
+  width: 1rem;
+  height: 1rem;
+}
+.pi-match__qui {
+  font: var(--t-petit);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pi-match__qui--b {
+  color: var(--c-text-secondary);
+}
+.pi-match--fait {
+  background: var(--c-sunken);
+  color: var(--c-text-secondary);
+}
+.pi-match--fait .picto {
+  color: var(--c-success);
+}
+.pi-match--direct {
+  border-color: var(--c-primary);
+}
+.pi-match--direct .pi-match__tete {
+  color: var(--c-primary);
+}
+.pi-match--alerte {
+  border: 2px solid var(--c-warning);
+}
+.pi-match--alerte .picto {
+  color: var(--c-warning);
+}
+.pi-match--glisse {
+  opacity: 0.4;
+}
+
+/* ---------- programme : la grille terrains × heures (ordinateur, iPad) ---------- */
+.pi-grille {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-radius: var(--radius-card);
+  background: var(--c-surface);
+  box-shadow: var(--elevation-1);
+  overflow-x: auto;
+}
+.pi-grille__ligne {
+  display: grid;
+  grid-template-columns: 3.5rem repeat(var(--nb), minmax(8.5rem, 1fr));
+  gap: var(--space-1);
+  align-items: stretch;
+}
+.pi-grille__tete span {
+  padding: var(--space-1) var(--space-2);
+  font: var(--t-petit-fort);
+  color: var(--c-text-secondary);
+  text-align: center;
+}
+.pi-grille__heure {
+  padding-top: var(--space-2);
+  font: var(--t-petit-fort);
+  font-variant-numeric: tabular-nums;
+}
+.pi-grille__case {
+  min-height: 4.25rem;
+  border-radius: var(--radius-inner);
+  background: var(--c-sunken);
+}
+.pi-grille__case:has(.pi-match) {
+  background: none;
+}
+.pi-grille__case--vise {
+  outline: 2px dashed var(--c-primary);
+  outline-offset: -2px;
+}
+.pi-grille__case .pi-match {
+  height: 100%;
+}
+
+/* ---------- pointage ---------- */
+.pi-paires {
+  display: grid;
+  gap: var(--space-2);
+}
+@media (min-width: 768px) {
+  .pi-paires {
+    grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  }
+}
+.pi-paire {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3, 0.75rem);
+  border-radius: var(--radius-card);
+  background: var(--c-surface);
+  box-shadow: var(--elevation-1);
+}
+.pi-paire__tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.pi-paire__joueurs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+.pi-joueur {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-tap);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-inner);
+  background: var(--c-sunken);
+  color: var(--c-text-secondary);
+  font: var(--t-petit-fort);
+  text-align: left;
+  cursor: pointer;
+}
+.pi-joueur span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pi-joueur .picto {
+  flex: 0 0 auto;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.pi-joueur--la {
+  border-color: var(--c-success);
+  background: var(--c-success);
+  color: var(--c-surface);
+}
+.pi-joueur:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+
+/* ---------- télécommande TV ---------- */
+.pi-tv-vues {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.pi-tv-vue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 5.5rem;
+  padding: var(--space-2);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-inner);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font: var(--t-petit-fort);
+  cursor: pointer;
+}
+.pi-tv-vue .picto {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.pi-tv-vue[aria-checked='true'] {
+  border-color: var(--c-structure);
+  background: var(--c-structure);
+  color: var(--c-on-structure);
+}
+.pi-ticker {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+/* ---------- bureau : deux colonnes sur ordinateur ---------- */
+.pi-bureau {
+  display: grid;
+  gap: var(--space-4);
+}
+@media (min-width: 1100px) {
+  .pi-bureau {
+    grid-template-columns: minmax(0, 1.7fr) minmax(17rem, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+}
+.pi-bureau__cote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.pi-bureau__cote .pi-section {
+  margin-top: var(--space-4);
+}
+.pi-bureau__cote .pi-section:first-child {
+  margin-top: 0;
+}
+.pi-encours {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--c-structure);
+  color: var(--c-on-structure);
+  box-shadow: var(--elevation-2);
+}
+.pi-encours__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.pi-encours__nom {
+  font: var(--t-ecran);
+  text-transform: uppercase;
+}
+.pi-encours__detail {
+  font: var(--t-petit);
+  color: var(--c-on-structure-secondary);
+}
+.pi-encours .progression__tete span:last-child {
+  color: var(--c-on-structure-secondary);
+}
+.pi-encours .progression__piste {
+  background: var(--c-structure-raised);
+}
+.pi-etapes {
+  margin-bottom: var(--space-4);
+}
+.etape {
+  cursor: pointer;
+}
+
+/* ---------- pilotage (Jour J) ---------- */
+.pi-pilote {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+@media (min-width: 1100px) {
+  .pi-pilote {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    gap: var(--space-6);
+    align-items: start;
+  }
+  .pi-pilote__cote {
+    position: sticky;
+    top: var(--space-4);
+  }
+}
+.pi-pilote__cote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}

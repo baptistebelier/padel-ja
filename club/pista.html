@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr" data-app="pista">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>/Pista</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="/Pista">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<!-- Nouvelle /Pista, écrite de zéro (21/12/2026). Elle ne charge AUCUN fichier de l'ancienne appli (public/*.html,
+     editor.js, client.js, anciennes feuilles) : seulement le socle commun, le moteur de tournoi partagé avec le serveur
+     (/js/engine.js, celui que server.js charge lui-même) et son propre code (pista/). Données : /api/tournaments et /api/t/:id. -->
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="socle/jetons.css">
+<link rel="stylesheet" href="socle/base.css">
+<link rel="stylesheet" href="socle/composants.css">
+<link rel="stylesheet" href="pista/pista.css">
+<script src="socle/pictos.js"></script>
+<script src="socle/logos.js"></script>
+<script src="socle/socle.js"></script>
+<script src="/js/engine.js"></script>
+</head>
+<body>
+<div class="pi" id="pi">
+  <aside class="laterale pi-laterale" id="pi-laterale" aria-label="Menu"></aside>
+  <div class="pi-zone">
+    <header class="entete pi-entete" id="pi-entete"></header>
+    <main class="pi-page" id="pi-page" tabindex="-1"></main>
+  </div>
+  <nav class="barre-bas pi-bas" id="pi-bas" aria-label="Jour J"></nav>
+</div>
+<dialog class="panneau" id="pi-panneau" aria-labelledby="pi-panneau-titre"></dialog>
+<dialog class="fenetre" id="pi-fenetre" aria-labelledby="pi-fenetre-titre"></dialog>
+<script src="pista/outils.js"></script>
+<script src="pista/donnees.js"></script>
+<script src="pista/demo.js"></script>
+<script src="pista/metier.js"></script>
+<script src="pista/coque.js"></script>
+<script src="pista/terrains.js"></script>
+<script src="pista/programme.js"></script>
+<script src="pista/pointage.js"></script>
+<script src="pista/bureau.js"></script>
+<script src="pista/demarrage.js"></script>
+</body>
+</html>

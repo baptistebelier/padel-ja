@@ -1,0 +1,228 @@
+/* Nouvelle /Pista — pista/donnees.js : les données, et seulement elles.
+   Mêmes adresses que le serveur sert depuis toujours :
+   - GET  /api/tournaments              mes tournois (résumés) ; 401 = pas connecté → démonstration ;
+   - GET  /api/t/:id/events?diff=1      le tournoi en direct (premier état complet, puis seulement les changements) ;
+   - POST /api/t/:id/action             { type, payload } : une action du moteur (Engine.reduce, public/js/engine.js) ;
+   - POST /api/t/:id/undo               { rev } : défaire la dernière action (bouton « Annuler » de 5 s).
+   Une action est jouée tout de suite sur l'appareil par le même moteur que le serveur, puis envoyée : l'écran ne
+   l'attend pas. Sans réseau, elle est gardée dans l'ordre et repart au retour de la connexion.
+   Sans compte, l'appli montre un tournoi de démonstration fabriqué par le moteur : rien n'est enregistré. */
+(function () {
+  const PI = window.PI,
+    E = window.Engine;
+  const D = (PI.D = {
+    mode: 'chargement', // chargement | demo | live | erreur
+    tournois: [],
+    tid: '', // tournoi ouvert
+    T: null, // son état (celui du serveur + mes actions pas encore confirmées)
+    R: null, // qui joue quoi (Engine.resolve), recalculé à chaque état
+    rev: 0,
+    canUndo: false,
+    connecte: false,
+    erreur: ''
+  });
+  const ecoutes = [];
+  D.ecouter = f => ecoutes.push(f);
+  const prevenir = () => ecoutes.forEach(f => f());
+
+  /* ---------- la file hors ligne ---------- */
+  const cleFile = () => 'pista-file-' + D.tid;
+  const lire = (k, d) => {
+    try {
+      const v = localStorage.getItem(k);
+      return v ? JSON.parse(v) : d;
+    } catch (e) {
+      return d;
+    }
+  };
+  const ecrire = (k, v) => {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+    } catch (e) {
+      /* stockage plein ou interdit : la file vit en mémoire */
+    }
+  };
+  let file = [], // actions pas encore parties (sans réseau)
+    envoyees = [], // actions parties, pas encore dans l'état du serveur
+    serveur = null; // dernier état reçu du serveur
+
+  function poser(etat) {
+    const T = PI.copie(etat);
+    file.concat(envoyees).forEach(a => {
+      try {
+        E.reduce(T, a);
+      } catch (e) {
+        /* refusée par le serveur entre-temps : sans effet */
+      }
+    });
+    D.T = T;
+    D.R = E.resolve(T);
+    prevenir();
+  }
+
+  /* ---------- la liste des tournois ---------- */
+  D.demarrer = async () => {
+    let r;
+    try {
+      r = await fetch('/api/tournaments', { credentials: 'include' });
+    } catch (e) {
+      r = null;
+    }
+    if (!r || r.status === 401 || r.status === 404) return demo();
+    if (!r.ok) {
+      D.mode = 'erreur';
+      D.erreur = 'Le serveur ne répond pas.';
+      return prevenir();
+    }
+    const d = await r.json();
+    D.mode = 'live';
+    D.tournois = (d.tournaments || []).filter(t => !t.example);
+    const enCours = PI.M.enCours();
+    if (enCours) await D.ouvrir(enCours.id);
+    prevenir();
+  };
+
+  /* ---------- ouvrir un tournoi en direct ---------- */
+  let flux = null;
+  D.ouvrir = id => {
+    if (D.tid === id && D.T) return Promise.resolve();
+    if (flux) flux.close();
+    D.tid = id;
+    D.T = null;
+    if (D.mode === 'demo') {
+      if (id === PI.DEMO.ID) poser(PI.DEMO.etat());
+      else prevenir(); // les autres tournois de démonstration n'ont que leur résumé
+      return Promise.resolve();
+    }
+    file = lire(cleFile(), []);
+    envoyees = [];
+    serveur = null;
+    return new Promise(ok => {
+      let brut = null;
+      const ouvrir = () => {
+        flux = new EventSource('/api/t/' + encodeURIComponent(id) + '/events?diff=1');
+        flux.onopen = () => {
+          D.connecte = true;
+          vider();
+        };
+        flux.onmessage = ev => {
+          const d = JSON.parse(ev.data);
+          if (d.patch) {
+            if (!brut || brut.rev !== d.base) {
+              flux.close();
+              brut = null;
+              return ouvrir();
+            }
+            brut = { rev: d.rev, state: E.applyDiff(brut.state, d.patch) };
+          } else brut = { rev: d.rev, state: d.state };
+          serveur = E.migrate(PI.copie(brut.state));
+          D.rev = d.rev;
+          D.canUndo = !!d.canUndo;
+          envoyees = envoyees.filter(a => a.cid !== d.cid && (!a.rev || a.rev > d.rev));
+          D.connecte = true;
+          poser(serveur);
+          ok();
+        };
+        flux.onerror = () => {
+          D.connecte = false;
+          prevenir();
+          ok();
+        };
+      };
+      ouvrir();
+    });
+  };
+
+  /* ---------- agir ---------- */
+  let nCid = 0;
+  const moi = Math.random().toString(36).slice(2, 8);
+  D.agir = (type, payload) => {
+    if (!D.T) return Promise.reject(new Error('Aucun tournoi ouvert'));
+    const essai = PI.copie(D.T);
+    try {
+      E.reduce(essai, { type, payload }); // refusée ici = refusée au serveur : on le dit tout de suite
+    } catch (e) {
+      window.Socle.message({ etat: 'erreur', titre: e.message });
+      return Promise.reject(e);
+    }
+    if (D.mode === 'demo') {
+      PI.DEMO.historique.push(PI.copie(D.T));
+      D.T = essai;
+      D.R = E.resolve(essai);
+      prevenir();
+      return Promise.resolve({ ok: true });
+    }
+    const a = { type, payload, cid: moi + ++nCid };
+    envoyees.push(a);
+    poser(serveur || D.T);
+    return partir(a);
+  };
+  async function partir(a) {
+    let r = null;
+    try {
+      r = await fetch('/api/t/' + encodeURIComponent(D.tid) + '/action', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(a)
+      });
+    } catch (e) {
+      r = null;
+    }
+    if (!r || (r.status >= 502 && r.status <= 504)) {
+      envoyees = envoyees.filter(x => x !== a);
+      file.push(a);
+      ecrire(cleFile(), file);
+      window.Socle.message({
+        etat: 'hors-ligne',
+        titre: 'Hors ligne',
+        detail: 'L’action est gardée et partira au retour du réseau.',
+        duree: 4000
+      });
+      poser(serveur || D.T);
+      return { file: true };
+    }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      envoyees = envoyees.filter(x => x !== a);
+      window.Socle.message({ etat: 'erreur', titre: d.error || 'Action refusée' });
+      if (serveur) poser(serveur);
+      throw new Error(d.error || 'refusée');
+    }
+    a.rev = d.rev || 1;
+    return d;
+  }
+  async function vider() {
+    while (file.length && D.connecte) {
+      const a = file.shift();
+      ecrire(cleFile(), file);
+      envoyees.push(a);
+      await partir(a).catch(() => {});
+    }
+  }
+  addEventListener('online', vider);
+
+  /* défaire la dernière action (bandeau « Annuler ») */
+  D.annuler = async () => {
+    if (D.mode === 'demo') {
+      const avant = PI.DEMO.historique.pop();
+      if (avant) {
+        D.T = avant;
+        D.R = E.resolve(avant);
+        prevenir();
+      }
+      return;
+    }
+    await fetch('/api/t/' + encodeURIComponent(D.tid) + '/undo', { method: 'POST', credentials: 'include' }).catch(
+      () => {}
+    );
+  };
+
+  D.adresseConnexion = () => '/club/connexion?retour=' + encodeURIComponent(location.pathname);
+
+  function demo() {
+    D.mode = 'demo';
+    D.tournois = PI.DEMO.tournois();
+    return D.ouvrir(PI.DEMO.ID).then(prevenir);
+  }
+})();
