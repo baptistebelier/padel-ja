@@ -5,6 +5,8 @@ les décisions prises. Court et factuel ; le détail est dans le code et l'histo
 Dernière mise à jour : 20/12/2026.
 
 ## Où on en est (19/12) — à lire en premier
+
+- **Serveur et guide des 50 règles (21/12)** : délais maximaux sur la base (20 s), le stockage, Calendly et les notifications ; /health vérifie la base (Render : healthCheckPath /health) ; HTTPS strict ; erreurs non rattrapées journalisées. Déjà en place : compression, limites 429, webhooks signés, file de tâches, sauvegardes. À trancher par Baptiste : chemin de santé dans le tableau Render, essai de restauration réel, alertes de dépense, service de suivi des erreurs, hébergement (VPS Docker de la règle 49 ou Render).
 **Chantier principal : refonte complète des 3 applis** (organisation, écrans, design system commun), décidée le 15/12.
 On garde le serveur, Supabase et Render. Les applis actuelles restent en ligne ; on n'y corrige que les vrais bugs et
 les demandes directes de Baptiste. Les lots V5 et V6 de l'audit sont donc remplacés par la refonte.
