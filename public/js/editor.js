@@ -1045,9 +1045,23 @@
   function renderConvoc() {
     const el = $('#convocPanel'), C = E.convocState(S), D = S.draw;
     if (el.contains(document.activeElement) && /^(INPUT|SELECT)$/.test(document.activeElement.tagName)) return;
+    const enPoules = String(S.tournament.formula || 'tf').startsWith('poules');
     if (!C) {
-      const non = D ? 'Le tirage est déjà fait. Pour convoquer en deux étapes, annulez-le dans Tirage au sort.' : E.convocPossible(S);
-      if (non) { el.innerHTML = psVide('Pas de convocations à préparer', esc(non), D ? 'Aller au tirage' : 'Voir les inscriptions', D ? 'tirage' : 'inscriptions'); return; }
+      const non = enPoules ? E.convocPossible(S) : D ? 'Le tirage est déjà fait. Pour convoquer en deux étapes, annulez-le dans Tirage au sort.' : E.convocPossible(S);
+      if (non) { el.innerHTML = psVide('Pas de convocations à préparer', esc(non), D || enPoules ? 'Aller au tirage' : 'Voir les inscriptions', D || enPoules ? 'tirage' : 'inscriptions'); return; }
+      if (enPoules) {
+        // poules : après le tirage, chaque paire à l'heure de son premier match de poule
+        const a = E.apercuConvoc(S), avance = S.tournament.convocAvance == null ? 15 : +S.tournament.convocAvance;
+        el.innerHTML = `<div class="card"><div class="row-between"><div><span class="eyebrow">Poules tirées</span><h3>Convocations des poules</h3></div>
+          <label class="cv-av">Arriver avant le match (min)<input type="number" min="0" max="180" step="5" id="cvAv" value="${avance}"></label></div>
+          <div class="plan" style="margin-bottom:18px"><span><b>${a ? a.n : 0}</b>paires</span><span><b>${S.courts.length}</b>terrain${S.courts.length > 1 ? 's' : ''}</span><span><b>${a ? a.groupes.length : 0}</b>horaire${a && a.groupes.length > 1 ? 's' : ''}</span></div>
+          <div class="cvg">${(a ? a.groupes : []).map(g => `<div class="cvg-b"><small>Rotation ${g.r + 1}</small><b>${hFr(g.match - avance * 60000)}</b><span class="ps-nb">convocation de ${g.nb} paire${g.nb > 1 ? 's' : ''}</span><span>premier match de poule à ${hFr(g.match)}</span></div>`).join('')}</div>
+          <div class="alert info">Chaque paire est convoquée à l’heure de son premier match de poule, moins l’avance choisie. Si la programmation change ensuite, les paires dont l’heure bouge apparaissent « à relancer ».</div>
+          <div class="btns"><button class="accent big" id="cvGo">Préparer les convocations</button></div></div>`;
+        $('#cvAv').onchange = e => { const v = +e.target.value; e.target.blur(); send('convoc/avance', { min: v }); };
+        $('#cvGo').onclick = () => send('convoc/prepare', {});
+        return;
+      }
       const a = E.apercuConvoc(S), avance = S.tournament.convocAvance == null ? 15 : +S.tournament.convocAvance;
       el.innerHTML = `<div class="card">${psSteps(1)}<div class="row-between"><div><span class="eyebrow">Étape 1 du tirage</span><h3>Valider l’effectif</h3></div>
         <label class="cv-av">Arriver avant le match (min)<input type="number" min="0" max="180" step="5" id="cvAv" value="${avance}"></label></div>
@@ -1074,7 +1088,7 @@
         <ul>${att.map(p => `<li><span>${esc(nomsPaire(p.id))}</span><button type="button" data-cvadd="${p.id}">${psIc('<path d="M12 5v14M5 12h14"/>')}Ajouter aux convocations</button></li>`).join('')}</ul></div>` : '';
     const alertes = (C.perime ? '<div class="alert err">Le scénario, les terrains ou les formats ont changé depuis la validation : les horaires ne correspondent plus. Refaites les convocations.</div>' : '')
       + (D ? '' : C.forfaits.map(id => `<div class="alert warn cv-ff"><span>${esc(nomsPaire(id))} : forfait.${att.length ? ' La remplaçante prend sa place et son horaire.' : ' Liste d’attente vide : sans remplaçante, refaites les convocations avec le nouvel effectif.'}</span>${att.length ? `<label>Remplacer par<select data-cvrep="${id}"><option value="">Choisir…</option>${att.map(p => `<option value="${p.id}">${esc(nomsPaire(p.id))}</option>`).join('')}</select></label>` : ''}</div>`).join(''));
-    el.innerHTML = `<div class="card"><div class="row-between"><div><span class="eyebrow">Étape 1 du tirage · effectif validé</span><h3>${C.n} paires, ${C.groupes.length} convocation${C.groupes.length > 1 ? 's' : ''}</h3></div>
+    el.innerHTML = `<div class="card"><div class="row-between"><div><span class="eyebrow">${C.poules ? "Convocations des poules" : "Étape 1 du tirage · effectif validé"}</span><h3>${C.n} paires, ${C.groupes.length} convocation${C.groupes.length > 1 ? 's' : ''}</h3></div>
         <label class="cv-av">Arriver avant le match (min)<input type="number" min="0" max="180" step="5" id="cvAv" value="${C.avance}"></label></div>
       ${alertes}${relance}${ajout}
       ${C.groupes.length ? `<div class="cv-bar"><div><b>${nbEtat('envoyee') + nbEtat('acceptee') + nbEtat('present')} / ${vivantes.length}</b> envoyées · <b>${nbEtat('acceptee') + nbEtat('present')} / ${vivantes.length}</b> acceptées · <b>${nbEtat('present')} / ${vivantes.length}</b> présentes · <b>${vivantes.reduce((n, id) => n + C.suivi[id].j.filter(Boolean).length, 0)} / ${2 * vivantes.length}</b> joueurs là<small class="cv-aide">Souris : maintenez un bouton et glissez pour noter plusieurs paires</small></div>
@@ -1088,7 +1102,7 @@
           <ul>${triNoms(g.ids).map(id => (C.forfaits.includes(id) ? `<li>${esc(nomsPaire(id))} <span class="tag">Forfait</span></li>` : `<li class="cv-p" data-cvp="${id}"><div class="cv-n">${esc(nomsPaire(id))}${C.suivi[id].change ? ' <span class="tag pink">Heure changée</span>' : ''}${telsPaire(id, g)}${cvJoueurs(id, C.suivi[id])}</div>${cvBtns(`data-cvone="${id}"`, C.suivi[id].etat, nomsPaire(id))}</li>`)).join('')}</ul>
           <div class="btns"><button type="button" data-cvcop="${g.r}">Copier le message</button></div></section>`;
       }).join('')}</div>
-      <div class="btns">${D ? '' : '<button class="accent" id="cvTir">Étape 2 : tirage au sort</button>'}${C.groupes.length ? '<button type="button" id="cvMail">E-mail à tous</button><button type="button" id="cvSms">SMS groupé</button>' : ''}<button type="button" id="cvTout">Copier toutes les convocations</button><button type="button" id="cvCoord">E-mails et contacts</button><button type="button" id="cvPdf">PDF</button><button type="button" id="cvPoint">Feuille de pointage</button>${D ? '' : '<button class="ghost" id="cvX">Refaire les convocations</button>'}</div></div>`;
+      <div class="btns">${D ? '' : '<button class="accent" id="cvTir">Étape 2 : tirage au sort</button>'}${C.groupes.length ? '<button type="button" id="cvMail">E-mail à tous</button><button type="button" id="cvSms">SMS groupé</button>' : ''}<button type="button" id="cvTout">Copier toutes les convocations</button><button type="button" id="cvCoord">E-mails et contacts</button><button type="button" id="cvPdf">PDF</button><button type="button" id="cvPoint">Feuille de pointage</button>${D && !C.poules ? '' : `<button class="ghost" id="cvX">${C.poules ? "Annuler les convocations" : "Refaire les convocations"}</button>`}</div></div>`;
     $$('[data-cvadd]', el).forEach(b => b.onclick = () => {
       const ids = b.dataset.cvadd === '*' ? att.map(p => p.id) : [b.dataset.cvadd];
       send('convoc/ajouter', { ids });

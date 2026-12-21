@@ -52,6 +52,23 @@ test('7 paires P25 : poule des non-qualifiés pour les places 5 à 7, classement
   assert.equal(T.matches.filter(m => m.nq).length, 0);
 });
 
+test('convocations des poules : après le tirage, à l\'heure du premier match de poule', () => {
+  const { T, rand } = tournoi7(4);
+  assert.match(E.convocPossible(T), /tirage/);
+  act(T, 'draw/create', {}, rand);
+  assert.equal(E.convocPossible(T), '');
+  act(T, 'convoc/prepare', {}, rand);
+  const C = E.convocState(T);
+  assert.ok(C.poules);
+  assert.equal(C.groupes.length, 2, '13:00 et 13:35');
+  assert.deepEqual(C.groupes.map(g => g.ids.length), [6, 1]);   // la paire au repos de la poule de 3 commence au 2e tour
+  assert.equal((C.groupes[0].match - C.groupes[0].convoc) / MIN, 15);
+  act(T, 'convoc/suivi', { ids: C.groupes[0].ids.slice(0, 2), etat: 'envoyee' });
+  assert.equal(E.convocState(T).suivi[C.groupes[0].ids[0]].etat, 'envoyee');
+  act(T, 'draw/reset', {}, rand);
+  assert.equal(T.convoc, null);
+});
+
 test('tirage par l\'ordinateur en spectacle : cartes à retourner, même placement serpentin', () => {
   const a = tournoi7(9), b = tournoi7(9);
   act(a.T, 'draw/create', {}, a.rand);

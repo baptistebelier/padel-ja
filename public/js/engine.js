@@ -382,6 +382,7 @@
     opts = opts || {};
     const t = T.tournament;
     const sel = selection(T);
+    if (T.convoc && T.convoc.poules) T.convoc = null;   // convocations des poules : faites après le tirage, refaites avec lui
     if (!T.convoc) sel.main.forEach(p => { p.tie = rand(); });
     const C = T.convoc || null;
     if (C && sel.main.length !== C.entrants.length) throw new Error('Une paire convoquée a déclaré forfait : remplacez-la dans Convocations, ou refaites les convocations.');
@@ -451,13 +452,23 @@
   const doute = sq => !!sq && sq.pots.some(p => new Set(p.positions.map(x => sq.rot[x])).size > 1);
   const modeConvoc = (T, C) => ((C ? C.mode : T.tournament.convocMode) === 'unique' ? 'unique' : 'rotation');
   function convocPossible(T) {
-    if ((T.tournament.formula || 'tf') !== 'tf') return 'Les convocations en deux étapes concernent le tableau final direct.';
+    if (estPoules(T)) {
+      if (!T.courts.length) return 'Ajoutez au moins un terrain.';
+      return T.draw && T.draw.built ? '' : 'Faites d’abord le tirage au sort des poules : chaque paire est convoquée à l’heure de son premier match.';
+    }
+    if ((T.tournament.formula || 'tf') !== 'tf') return 'Les convocations en deux étapes concernent le tableau final direct et les poules.';
     if (!T.courts.length) return 'Ajoutez au moins un terrain.';
     if (!T.convoc && selection(T).main.length < 2) return 'Il faut au moins 2 paires.';
     return '';
   }
   // avant validation : combien de paires à quelle heure
   function apercuConvoc(T) {
+    if (estPoules(T)) {
+      if (!T.draw || !T.draw.built) return null;
+      const h = heuresPoules(T), ids = Object.keys(h.rot);
+      return { n: ids.length, doute: false, mode: 'rotation', poules: true, scenario: null,
+        groupes: h.heures.map((m, r) => ({ r, match: m, nb: ids.filter(id => h.rot[id] === r).length })).filter(g => g.nb) };
+    }
     const n = selection(T).main.length; if (n < 2) return null;
     let sq = null; try { sq = squelette(T, n); } catch (e) {}
     if (!sq) return null;
@@ -466,8 +477,26 @@
     const nb = r => (unique ? sq.pots.reduce((k, p) => k + (rotTot(sq, p) === r ? p.positions.length : 0), 0) : pos.filter(x => sq.rot[x] === r).length);
     return { n, doute: d, mode: unique ? 'unique' : 'rotation', groupes: sq.heures.map((h, r) => ({ r, match: h, nb: nb(r) })).filter(g => g.nb), scenario: scenarioPour(T, n) };
   }
+  /* poules (Baptiste, 21/12/2026) : les convocations se font après le tirage, chaque paire à l'heure de son premier match
+     de poule ; elles suivent la programmation (une heure qui bouge apparaît « à relancer ») */
+  const estPoules = T => String(T.tournament.formula || 'tf').startsWith('poules');
+  function heuresPoules(T) {
+    const R = resolve(T), tl = timeline(T, R), debut = {};
+    T.matches.filter(m => m.phase === 'P' && !m.conso && tl[m.id]).forEach(m => [R[m.id].A, R[m.id].B].forEach(p => {
+      if (p && p !== 'BYE') debut[p] = Math.min(debut[p] || Infinity, tl[m.id].start);
+    }));
+    const heures = [...new Set(Object.values(debut))].sort((a, b) => a - b);
+    const rot = {}; Object.keys(debut).forEach(id => { rot[id] = heures.indexOf(debut[id]); });
+    return { heures, rot };
+  }
   function prepareConvoc(T, opts, rand) {
     rand = rand || Math.random;
+    if (estPoules(T)) {
+      const non = convocPossible(T); if (non) throw new Error(non);
+      T.convoc = { id: uid('v'), at: Date.now(), poules: true, entrants: T.draw.entrants.slice(), seeds: null, rot: {}, mode: 'rotation',
+        avance: T.tournament.convocAvance == null ? 15 : +T.tournament.convocAvance, envoye: {}, suivi: {}, forme: '' };
+      return T.convoc;
+    }
     if (T.draw) throw new Error('Le tirage est déjà fait : annulez-le pour refaire les convocations.');
     const non = convocPossible(T); if (non) throw new Error(non);
     delete T.convoc;
@@ -503,9 +532,18 @@
     const C = T.convoc; if (!C) return null;
     const vivants = new Set(T.pairs.filter(p => !p.withdrawn).map(p => p.id));
     const forfaits = C.entrants.filter(id => !vivants.has(id));
-    let sq = null; try { sq = squelette(T, C.entrants.length, C.seeds || undefined); } catch (e) {}
-    const perime = !sq || formeConvoc(sq) !== C.forme;
-    const groupes = sq && !perime ? sq.heures.map((h, r) => ({ r, match: h, convoc: h - C.avance * MIN, ids: C.entrants.filter(id => C.rot[id] === r) })).filter(g => g.ids.length) : [];
+    let sq = null, perime, groupes;
+    if (C.poules) {
+      // poules : heure du premier match de poule de chaque paire, d'après la programmation du moment
+      const h = T.draw && T.draw.built ? heuresPoules(T) : { heures: [], rot: {} };
+      C.rot = h.rot;
+      perime = !T.draw || !T.draw.built;
+      groupes = h.heures.map((m, r) => ({ r, match: m, convoc: m - C.avance * MIN, ids: C.entrants.filter(id => h.rot[id] === r) })).filter(g => g.ids.length);
+    } else {
+      try { sq = squelette(T, C.entrants.length, C.seeds || undefined); } catch (e) {}
+      perime = !sq || formeConvoc(sq) !== C.forme;
+      groupes = sq && !perime ? sq.heures.map((h, r) => ({ r, match: h, convoc: h - C.avance * MIN, ids: C.entrants.filter(id => C.rot[id] === r) })).filter(g => g.ids.length) : [];
+    }
     // tout le 1er tour au premier créneau : combien de paires du premier groupe ne joueront qu'à un créneau suivant, et vers quelle heure
     if (C.mode === 'unique' && groupes.length && groupes[0].r === 0) {
       const g = groupes[0], places = sq.pots.reduce((n, p) => n + p.positions.filter(x => sq.rot[x] === 0).length, 0);
@@ -521,7 +559,7 @@
       const j = x.etat === 'present' ? [true, true] : [0, 1].map(k => !!(x.j && x.j[k]));
       suivi[id] = { etat: x.etat || '', j, heure: x.heure ? duMur(x.heure) : 0, change: !!(x.etat && x.etat !== 'present' && g && x.heure !== auMur(g.convoc)) };
     });
-    return { groupes, suivi, forfaits, perime, avance: C.avance, n: C.entrants.length, mode: modeConvoc(T, C), duree: durOf(T, T.tournament.formatMain || 'D') / MIN };
+    return { groupes, suivi, forfaits, perime, poules: !!C.poules, avance: C.avance, n: C.entrants.length, mode: modeConvoc(T, C), duree: durOf(T, T.tournament.formatMain || 'D') / MIN };
   }
   function remplacerConvoc(T, oldId, newId) {
     const C = T.convoc, neuf = T.pairs.find(x => x.id === newId);
@@ -1781,7 +1819,7 @@
       case 'pair/withdraw': { const pr = T.pairs.find(x => x.id === p.id); if (pr) pr.withdrawn = p.value !== false; break; }
 
       case 'convoc/prepare': prepareConvoc(T, p, rand); break;
-      case 'convoc/reset': if (T.draw) throw new Error('Annulez d\'abord le tirage.'); T.convoc = null; break;
+      case 'convoc/reset': if (T.draw && !(T.convoc && T.convoc.poules)) throw new Error('Annulez d\'abord le tirage.'); T.convoc = null; break;
       case 'convoc/ajouter': ajouterConvoc(T, p.ids, rand); break;
       case 'convoc/replace': if (T.draw) throw new Error('Le tirage est fait : utilisez « Remplacer » dans le tableau.'); remplacerConvoc(T, p.oldId, p.newId); break;
       case 'convoc/mode': if (T.convoc) throw new Error('Les convocations sont faites : refaites-les pour changer de mode.'); T.tournament.convocMode = p.mode === 'unique' ? 'unique' : 'rotation'; break;
@@ -1822,7 +1860,7 @@
       case 'draw/flip': flipCard(T, p.n, rand, p.pot); if (T.draw.built && !T.matches.some(m => m.court)) autoSchedule(T); break;
       case 'draw/flipRandom': flipCard(T, null, rand); if (T.draw.built && !T.matches.some(m => m.court)) autoSchedule(T); break;
       case 'draw/auto': while (currentPot(T.draw)) flipCard(T, null, rand); if (!T.draw.built) buildAll(T); if (!T.matches.some(m => m.court)) autoSchedule(T); break;
-      case 'draw/reset': T.draw = null; T.matches = []; T.poules = []; if (!T.convoc) T.pairs.forEach(x => { delete x.tie; }); break;
+      case 'draw/reset': T.draw = null; T.matches = []; T.poules = []; if (T.convoc && T.convoc.poules) T.convoc = null; if (!T.convoc) T.pairs.forEach(x => { delete x.tie; }); break;
       case 'tournament/reset':
         if (p.level === 'scores') T.matches.forEach(m => Object.assign(m, { points: [], manual: null, wo: null, status: 'pending', startedAt: null, endedAt: null }));
         if (p.level === 'draw' || p.level === 'all') { T.draw = null; T.convoc = null; T.matches = []; T.poules = []; T.pairs.forEach(x => { delete x.tie; }); }

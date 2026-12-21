@@ -65,6 +65,13 @@ les demandes directes de Baptiste. Les lots V5 et V6 de l'audit sont donc rempla
    `/club/socle/vitrine.html?app=dojo|pista|buvette|petrole&mode=jour|nuit&texte=130`. Prochaine étape après
    validation : /Dojo. Supprimer les calques cachés « temporaire · … » du Figma (page 7:2) quand le code n’en aura plus besoin.
 
+**/Pista, fait le 21/12 (tournoi de 7 paires de Baptiste)** : les horaires posent les matchs un par un, au plus tôt,
+tous terrains confondus (avant : un terrain entier, puis le suivant ; la poule de 4 ne jouait pas 2 matchs à la fois) ;
+tirage par l'ordinateur = les cartes du tirage réel retournées seules toutes les 2,6 s (en serpentin, un chapeau par rang,
+chaque carte porte sa place) ; poule des non-qualifiés en poules + TF (3 à 5 paires, places suivantes ; par défaut en
+P25 et P50, réglage « Non-qualifiés » dans Formule) ; convocations des poules après le tirage, à l'heure du premier match
+de poule (annulées avec le tirage). Tests : `test/poules7.test.js`.
+
 **À vérifier sur /Pista** : à l'écran, la poule de consolante du 18/12 (Tableaux, TV, PDF) ; seuls les tests l'ont
 contrôlée.
 
