@@ -938,11 +938,18 @@ taches.on('calendly', async b => {
 });
 const server = http.createServer(async (req, res) => {
   res._req = req;   // pour la compression des réponses (json, fichiers)
-  Securite.baseHeaders(res);   // nosniff, provenance des liens : sur toutes les réponses
+  Securite.baseHeaders(res, req);   // nosniff, provenance des liens, HTTPS strict : sur toutes les réponses
   Mesures.track(req, res, m => console.warn('Mesures : ' + m));   // temps et taille de chaque route (/api/admin/mesures)
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
   try {
+    /* contrôle de santé de l'hébergeur : « OK » seulement si le serveur ET la base répondent (5 s au plus) ;
+       sinon 503 et l'hébergeur garde l'ancienne version en ligne. Aucune donnée renvoyée. */
+    if (p === '/health') {
+      const t0 = Date.now();
+      const base = await Promise.race([store.getSetting('sante').then(() => true, () => false), new Promise(r => setTimeout(() => r(false), 5000).unref())]);
+      return json(res, base ? 200 : 503, { ok: base, base: base ? 'ok' : 'injoignable', ms: Date.now() - t0 });
+    }
     /* ---------- /Buvette (club.riseandmove.fr) : même serveur, mêmes comptes, même base ----------
        Sur le sous-domaine club., tout ce qui n'est pas l'API est l'appli /Buvette (dossier club/).
        Ailleurs (ja., localhost), elle reste accessible sous /club/ pour les essais. */
@@ -2363,3 +2370,5 @@ server.on('error', e => {
   for (const r of rooms.values()) { clearTimeout(r.timer); r.row.updated_at = Date.now(); try { await store.saveTournament(r.row); } catch (e) {} }
   process.exit(0);
 }));
+// une promesse rejetée sans traitement : écrite dans les journaux avec sa pile, le serveur reste en ligne
+process.on('unhandledRejection', e => console.error('Erreur non rattrapée :', (e && e.stack) || e));
