@@ -78,6 +78,4 @@
       `<button class="bouton bouton--principal bouton--plein" type="button" data-fermer data-a="bilan" data-id="${esc(x.id)}">${P('crayon')}<span class="bouton__nom">Écrire le bilan</span></button>`
     );
   };
-  DJ.A.deplacer = () => DJ.panneau('Déplacer', DJ.bientot('Le déplacement'));
-  DJ.A.remplacant = () => DJ.panneau('Remplaçant', DJ.bientot('Le remplaçant'));
 })();

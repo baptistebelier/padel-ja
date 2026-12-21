@@ -276,11 +276,6 @@
     S.onglet = d.id;
     DJ.redessiner();
   };
-  DJ.A.eleveEcrire = () => {
-    S.onglet = 'echanges';
-    DJ.redessiner();
-    setTimeout(() => document.querySelector('[data-form="suivi"] textarea')?.focus(), 50);
-  };
   DJ.A.enregistrerFiche = (d, btn) => {
     const champs = {};
     document.querySelectorAll('[data-fiche]').forEach(c => (champs[c.dataset.fiche] = c.value.trim()));
@@ -294,5 +289,4 @@
       })
     );
   };
-  DJ.A.notePaiement = () => DJ.panneau('Noter un paiement', DJ.bientot('La saisie d’un paiement'));
 })();

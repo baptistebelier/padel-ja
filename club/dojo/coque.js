@@ -93,7 +93,7 @@
       `<div class="dj-entete__outils">${outils}</div>` +
       (sousPage && !DJ.large()
         ? ''
-        : `<button class="bouton-picto" type="button" data-a="notifications" aria-label="Notifications">${P('cloche')}</button>`)
+        : `<button class="bouton-picto dj-cloche" type="button" data-a="notifications" aria-label="Notifications${DJ.nNotifs && DJ.nNotifs() ? ', ' + DJ.nNotifs() + ' nouvelles' : ''}">${P('cloche')}${DJ.nNotifs && DJ.nNotifs() ? `<span class="nombre">${DJ.nNotifs()}</span>` : ''}</button>`)
     );
   }
   function bandeauDemo() {
@@ -163,8 +163,6 @@
     `<div class="etat${genre ? ' etat--' + genre : ''}"><span class="etat__signe">${P(picto)}</span><p class="etat__titre">${esc(titre)}</p>${texte ? `<p class="etat__texte">${esc(texte)}</p>` : ''}${bouton || ''}</div>`;
   DJ.avatar = (nom, taille) =>
     `<span class="avatar${taille ? ' avatar--' + taille : ''}">${esc(DJ.initiales(nom))}</span>`;
-  DJ.bientot = nom =>
-    DJ.etat('horloge', nom + ' arrive bientôt', 'Cet écran est en cours de reconstruction dans la nouvelle /Dojo.');
 
   /* ---------- panneau du bas (au téléphone) ou fenêtre posée (ordinateur) ---------- */
   DJ.panneau = (titre, corps, pied) => {
@@ -235,8 +233,6 @@
       window.Socle.message({ etat: 'erreur', titre: 'Le club ne s’ouvre pas', detail: e.message })
     );
   };
-  DJ.A.notifications = () => DJ.panneau('Notifications', DJ.bientot('Les notifications'));
-  DJ.A.nouveau = () => DJ.panneau('Nouveau', DJ.bientot('La création'));
 
   DJ.lancer = () => {
     lireAdresse();

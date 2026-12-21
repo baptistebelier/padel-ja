@@ -90,7 +90,7 @@
       else delete s.pres[k];
     });
     if (M.estMembre(k))
-      D.modifier(x.g.once ? 'cours' : 'group', x.g.id, g => {
+      D.modifier(D.get('group', x.g.id) ? 'group' : 'cours', x.g.id, g => {
         g.att = g.att || {};
         g.att[x.d] = g.att[x.d] || {};
         if (v) g.att[x.d][k] = v === 'P';

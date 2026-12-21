@@ -194,6 +194,4 @@
     });
   };
   DJ.A.bilan = d => DJ.aller('seance', d.id);
-  DJ.A.reporter = () => DJ.panneau('Reporter', DJ.bientot('Le report'));
-  DJ.A.ecrire = () => DJ.aller('messages');
 })();
