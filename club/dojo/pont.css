@@ -426,3 +426,69 @@
 :where(.dj-main, #layer) .menu:not(.dj-menu) > * + * {
   border-top: 1px solid var(--c-border);
 }
+
+/* fil de discussion de l'ancien code (bulles .msg, séparateurs de jour, cartes de suivi) */
+:where(.dj-main, #layer) .chat {
+  gap: var(--space-2);
+}
+:where(.dj-main, #layer) .daysep {
+  align-self: center;
+  margin: var(--space-2) 0;
+  font: var(--t-petit-fort);
+  color: var(--c-text-secondary);
+}
+:where(.dj-main, #layer) .msg {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  max-width: 85%;
+}
+:where(.dj-main, #layer) .msg.me {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+:where(.dj-main, #layer) .msg .avsp {
+  width: 2rem;
+  flex: none;
+}
+:where(.dj-main, #layer) .bub {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--c-surface);
+  box-shadow: var(--elevation-1);
+  overflow-wrap: anywhere;
+}
+:where(.dj-main, #layer) .msg.me .bub {
+  background: var(--c-structure);
+  color: var(--c-on-structure);
+  box-shadow: none;
+}
+:where(.dj-main, #layer) .msg .meta,
+:where(.dj-main, #layer) .msg time {
+  font: var(--t-petit);
+  font-size: 0.75rem;
+  color: var(--c-text-secondary);
+}
+:where(.dj-main, #layer) .reacts {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+:where(.dj-main, #layer) .react {
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: 2px 8px;
+  background: var(--c-sunken);
+  font: var(--t-petit);
+}
+:where(.dj-main, #layer) .svc {
+  max-width: 85%;
+}
+:where(.dj-main, #layer) .svc.me {
+  align-self: flex-end;
+}
+:where(.dj-main, #layer) .avl,
+:where(.dj-main, #layer) .av.sm {
+  width: 2rem;
+  height: 2rem;
+}

@@ -108,6 +108,7 @@ render = function (keep) {
     }
   }
   $('main').dataset.vue = v.v;
+  $('phone').dataset.vue = v.v;
   $('djLat').innerHTML = djLaterale();
   $('djBas').innerHTML = djBas();
   $('djTete').innerHTML = djTete();
