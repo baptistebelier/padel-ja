@@ -462,8 +462,8 @@ textarea.champ__saisie { resize: vertical; min-height: 4.5rem; }
 }
 .filtre:active { transform: scale(0.96); background: var(--c-border); }
 .filtre .picto { width: 1rem; height: 1rem; display: none; }
-.filtre[aria-pressed="true"] { background: var(--c-text); color: var(--c-surface); }
-.filtre[aria-pressed="true"] .picto { display: block; }
+.filtre[aria-pressed="true"], .filtre[aria-checked="true"] { background: var(--c-text); color: var(--c-surface); }
+.filtre[aria-pressed="true"] .picto, .filtre[aria-checked="true"] .picto { display: block; }
 
 /* Cases à cocher */
 .case { display: inline-flex; align-items: center; gap: 0.75rem; min-height: var(--size-tap); cursor: pointer; font: var(--t-corps); }

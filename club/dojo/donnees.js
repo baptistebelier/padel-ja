@@ -102,27 +102,69 @@
   }
   D.api = api;
   let envoi = null,
-    encore = false;
+    encore = false,
+    enVol = new Map();
+  /* ce qui n'est pas encore accepté est gardé sur l'appareil : fermer la page hors ligne ne perd rien */
+  const cleGarde = () => 'dojo-attente-' + D.club;
+  function garder() {
+    const ops = [...new Map([...enVol, ...enAttente]).values()];
+    try {
+      if (ops.length) localStorage.setItem(cleGarde(), J(ops));
+      else localStorage.removeItem(cleGarde());
+    } catch (e) {}
+  }
+  function reprendre() {
+    let ops = [];
+    try {
+      ops = JSON.parse(localStorage.getItem(cleGarde()) || '[]');
+    } catch (e) {}
+    ops.forEach(o => enAttente.set(cle(o.coll, o.id), o));
+    if (ops.length) envoyer();
+  }
   async function envoyer() {
     if (envoi) {
       encore = true;
+      garder();
       return;
     }
     const ops = [...enAttente.values()];
     if (!ops.length) return;
     const partis = new Map(enAttente);
+    enVol = partis;
     enAttente.clear();
+    garder();
     envoi = api('/api/ram/c/' + D.club + '/ops', { ops })
       .then(r => {
+        enVol = new Map();
+        garder();
         (r.rejected || []).forEach(x => {
+          // refusé : l'écran reprend ce que dit le serveur
+          donnees.delete(cle(x.coll, x.id));
+          D.rev = 0;
           console.warn('/Dojo : refusé par le serveur', x);
           window.Socle.message({ etat: 'erreur', titre: 'Pas enregistré', detail: x.error || '' });
         });
         return synchroniser(true);
       })
       .catch(e => {
+        enVol = new Map();
+        if (e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429) {
+          // refus définitif : renvoyer la même chose n'y changerait rien
+          garder();
+          window.Socle.message({ etat: 'erreur', titre: 'Pas enregistré', detail: e.message });
+          partis.forEach((op, k) => donnees.delete(k));
+          D.rev = 0;
+          return synchroniser(true).catch(() => {});
+        }
         // hors ligne ou serveur indisponible : on garde les opérations pour le prochain essai
-        partis.forEach((op, k) => !enAttente.has(k) && enAttente.set(k, op));
+        partis.forEach((op, k) => {
+          const neuf = enAttente.get(k);
+          if (!neuf) enAttente.set(k, op);
+          else if (neuf.op === 'patch' && op.op === 'patch')
+            enAttente.set(k, { ...neuf, patch: op.patch.concat(neuf.patch) });
+          else if (neuf.op === 'patch' && op.op === 'put') enAttente.set(k, { ...op, data: donnees.get(k) });
+        });
+        garder();
         window.Socle.message({
           etat: 'hors-ligne',
           titre: 'Pas encore enregistré',
@@ -177,6 +219,7 @@
       localStorage.setItem('dojo-club', id);
     } catch (e) {}
     await synchroniser(true);
+    reprendre();
   };
   function demo() {
     const d = DJ.DEMO();
@@ -191,7 +234,7 @@
   }
   D.adresseConnexion = () =>
     (location.pathname.startsWith('/club/') ? '/club' : '') +
-    '/connexion?retour=' +
+    '/acces.html?app=dojo&retour=' +
     encodeURIComponent(location.pathname + location.search);
 
   D.demarrer = async () => {

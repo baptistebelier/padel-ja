@@ -135,7 +135,8 @@
     }
     return `<div class="segments pi-modes" role="radiogroup" aria-label="Façon de saisir" data-seg-nom="modeScore">${MODES.map(([v, n]) => `<button class="segment" type="button" role="radio" aria-checked="${S.mode === v}" data-valeur="${v}">${n}</button>`).join('')}</div>
       ${milieu}
-      ${r.state !== 'waiting' && !fini ? `<div class="pi-deux"><button class="bouton bouton--surface" type="button" data-a="abandon" data-id="${esc(m.id)}" data-quoi="abandon">Abandon</button><button class="bouton bouton--surface" type="button" data-a="abandon" data-id="${esc(m.id)}" data-quoi="forfait">Forfait</button></div>` : ''}`;
+      ${r.state !== 'waiting' && !fini ? `<div class="pi-deux"><button class="bouton bouton--surface" type="button" data-a="abandon" data-id="${esc(m.id)}" data-quoi="abandon">Abandon</button><button class="bouton bouton--surface" type="button" data-a="abandon" data-id="${esc(m.id)}" data-quoi="forfait">Forfait</button></div>` : ''}
+      ${m.status !== 'pending' ? `<button class="bouton bouton--discret bouton--plein" type="button" data-a="remettreMatch" data-id="${esc(m.id)}">Remettre le match à zéro</button>` : ''}`;
   }
   const piedScore = () => {
     const m = M.match(S.id),
@@ -196,8 +197,30 @@
       PI.fermerPanneau();
     }
   };
-  PI.A.plusJeu = d => D.agir('match/game', { id: d.id, team: d.cote }).then(() => fin(M.match(d.id)));
-  PI.A.moinsJeu = d => D.agir('match/ungame', { id: d.id, team: d.cote }).catch(() => {});
+  /* au super jeu décisif, on compte des points : + et − ajoutent ou retirent UN point, pas tout le jeu décisif */
+  const superJD = m => {
+    const sc = D.R[m.id].score;
+    return !!sc && sc.mode === 'stb';
+  };
+  PI.A.plusJeu = d =>
+    D.agir(superJD(M.match(d.id)) ? 'match/point' : 'match/game', { id: d.id, team: d.cote }).then(
+      () => fin(M.match(d.id)),
+      () => {}
+    );
+  PI.A.moinsJeu = d => {
+    const m = M.match(d.id),
+      sc = D.R[m.id].score;
+    if (superJD(m) && sc.points.A + sc.points.B > 0) {
+      if (m.points[m.points.length - 1] !== d.cote)
+        return window.Socle.message({
+          etat: 'info',
+          titre: 'Le dernier point est à l’autre paire',
+          detail: 'Retire-le d’abord.'
+        });
+      return D.agir('match/undoPoint', { id: d.id }).catch(() => {});
+    }
+    D.agir('match/ungame', { id: d.id, team: d.cote }).catch(() => {});
+  };
   PI.A.point = d => D.agir('match/point', { id: d.id, team: d.cote }).then(() => fin(M.match(d.id)));
   PI.A.annulerPoint = d => D.agir('match/undoPoint', { id: d.id });
   PI.A.validerSets = () => {

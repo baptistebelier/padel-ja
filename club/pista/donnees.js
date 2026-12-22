@@ -76,6 +76,16 @@
     }
     const d = await r.json();
     D.mode = 'live';
+    D.modeles = d.presets || [];
+    D.mesModeles = d.mine || [];
+    // le compte connecté : montré dans les réglages et quand la liste est vide (on voit tout de suite un mauvais compte)
+    fetch('/api/me', { credentials: 'include' })
+      .then(x => x.json())
+      .then(x => {
+        D.compte = (x.user && x.user.email) || '';
+        prevenir();
+      })
+      .catch(() => {});
     D.tournois = (d.tournaments || []).filter(t => !t.example);
     prevenir(); // la liste s'affiche tout de suite, sans attendre le direct
     const enCours = PI.M.enCours();
@@ -233,7 +243,7 @@
     );
   };
 
-  D.adresseConnexion = () => '/club/connexion?retour=' + encodeURIComponent(location.pathname);
+  D.adresseConnexion = () => '/club/acces.html?app=pista&retour=' + encodeURIComponent(location.pathname);
 
   function demo() {
     D.mode = 'demo';

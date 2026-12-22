@@ -185,8 +185,10 @@
       ${info('etoile', 'Niveau', f.lvl ? String(f.lvl) : '')}
       ${info('joueur', 'Main', f.hand === 'G' ? 'Gauche' : f.hand === 'D' ? 'Droite' : '')}
       ${info('lien', 'E-mail', f.mail)}
+      ${info('lien', 'Téléphone', f.tel)}
       ${(f.parents || []).map(p => info('maison', 'Parent', [p.n, p.tel].filter(Boolean).join(' · '))).join('')}
     </div>
+    <div class="dj-pied" style="margin-top:var(--space-4)"><button class="bouton bouton--surface" type="button" data-a="modifierEleve" data-id="${esc(k)}">${P('crayon')}<span class="bouton__nom">Modifier la fiche</span></button></div>
     <div class="carte dj-champ-bloc" style="margin-top:var(--space-4)">
       <label class="champ champ--long"><span class="champ__boite"><span class="champ__contenu"><textarea class="champ__saisie" rows="2" placeholder=" " data-fiche="goals">${esc(f.goals || '')}</textarea><span class="champ__nom">Objectifs</span></span></span></label>
       <label class="champ champ--long"><span class="champ__boite"><span class="champ__contenu"><textarea class="champ__saisie" rows="3" placeholder=" " data-fiche="note">${esc(f.note || '')}</textarea><span class="champ__nom">Note privée</span></span></span><span class="champ__aide">Visible par toi seulement.</span></label>
@@ -276,6 +278,58 @@
     S.onglet = d.id;
     DJ.redessiner();
   };
+  /* le nom d'un adhérent vient de son compte /Buvette : il ne se change pas ici */
+  DJ.A.modifierEleve = d => {
+    const f = D.get('eleve', d.id) || {},
+      p = (f.parents || [])[0] || {};
+    DJ.panneau(
+      M.nom(d.id),
+      `<form class="dj-feuille" data-form="ficheEleve" data-id="${esc(d.id)}">
+        ${M.estMembre(d.id) ? '' : DJ.champ('n', 'Prénom et nom', M.nom(d.id), { requis: true, max: 60 })}
+        <div class="dj-champs-2">${DJ.choix(
+          'sport',
+          'Sport',
+          [
+            ['Padel', 'Padel'],
+            ['Tennis', 'Tennis']
+          ],
+          f.sport || 'Padel'
+        )}${DJ.choix(
+          'hand',
+          'Main',
+          [
+            ['', 'Non précisée'],
+            ['D', 'Droite'],
+            ['G', 'Gauche']
+          ],
+          f.hand || ''
+        )}</div>
+        ${DJ.champ('mail', 'E-mail', f.mail || '', { type: 'email', max: 120 })}
+        ${DJ.champ('tel', 'Téléphone', f.tel || '', { type: 'tel', max: 20 })}
+        <div class="dj-champs-2">${DJ.champ('pn', 'Parent', p.n || '', { max: 60 })}${DJ.champ('pt', 'Téléphone du parent', p.tel || '', { type: 'tel', max: 20 })}</div>
+        <button class="bouton bouton--principal bouton--plein" type="submit">${P('cocher')}<span class="bouton__nom">Enregistrer</span></button>
+      </form>`
+    );
+  };
+  document.addEventListener('submit', ev => {
+    const f = ev.target.closest('[data-form="ficheEleve"]');
+    if (!f) return;
+    ev.preventDefault();
+    const v = DJ.lire(f),
+      k = f.dataset.id;
+    if ('n' in v && !v.n) return window.Socle.message({ etat: 'erreur', titre: 'Écris le nom de l’élève' });
+    D.modifier('eleve', k, e => {
+      e.n = v.n || M.nom(k);
+      ['sport', 'hand', 'mail', 'tel'].forEach(c => {
+        if (v[c]) e[c] = v[c];
+        else delete e[c];
+      });
+      const autres = (e.parents || []).slice(1);
+      e.parents = v.pn || v.pt ? [Object.assign({}, (e.parents || [])[0], { n: v.pn, tel: v.pt }), ...autres] : autres;
+    });
+    DJ.fermerPanneau();
+    window.Socle.message({ etat: 'reussi', titre: 'Fiche enregistrée' });
+  });
   DJ.A.enregistrerFiche = (d, btn) => {
     const champs = {};
     document.querySelectorAll('[data-fiche]').forEach(c => (champs[c.dataset.fiche] = c.value.trim()));

@@ -54,7 +54,7 @@
   };
   PI.jourCourt = s => {
     const d = PI.date(s);
-    return `${PI.maj(PI.JOURS[d.getDay()].slice(0, 3))}. ${d.getDate()} ${PI.MOIS[d.getMonth()].slice(0, 4).replace(/(.{3}).*/, '$1')}.`;
+    return `${PI.maj(PI.JOURS[d.getDay()].slice(0, 3))}. ${d.getDate()} ${['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][d.getMonth()]}`;
   };
   /* heure d'un instant (millisecondes) : « 14 h 35 », « 15 h » */
   PI.heure = ms => {

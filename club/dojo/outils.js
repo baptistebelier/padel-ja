@@ -45,6 +45,8 @@
     'novembre',
     'décembre'
   ];
+  DJ.moisCourt = m =>
+    ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][m];
   const maj = s => s.charAt(0).toUpperCase() + s.slice(1);
   DJ.maj = maj;
   /* « Lundi 21 décembre » ; court : « Lun. 21 déc. » */
@@ -54,7 +56,7 @@
   };
   DJ.jourCourt = s => {
     const d = date(s);
-    return `${maj(DJ.JOURS[d.getDay()].slice(0, 3))}. ${d.getDate()} ${DJ.MOIS[d.getMonth()].slice(0, 4).replace(/(.{3}).*/, '$1')}.`;
+    return `${maj(DJ.JOURS[d.getDay()].slice(0, 3))}. ${d.getDate()} ${DJ.moisCourt(d.getMonth())}`;
   };
   /* « Aujourd'hui », « Demain », « Hier », sinon le jour */
   DJ.quand = s => {

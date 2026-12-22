@@ -176,7 +176,7 @@
       danger: true
     });
     if (!ok) return;
-    D.modifier(x.g.once ? 'cours' : 'group', x.g.id, g => {
+    D.modifier(M.coll(x.g), x.g.id, g => {
       g.cancel = (g.cancel || []).filter(c => c !== x.d).concat(x.d);
     });
     window.Socle.message({
@@ -188,7 +188,7 @@
   DJ.A.retablir = d => {
     const x = M.trouver(d.id);
     if (!x) return;
-    D.modifier(x.g.once ? 'cours' : 'group', x.g.id, g => {
+    D.modifier(M.coll(x.g), x.g.id, g => {
       g.cancel = (g.cancel || []).filter(c => c !== x.d);
       if (!g.cancel.length) delete g.cancel;
     });

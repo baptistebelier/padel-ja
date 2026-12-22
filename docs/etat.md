@@ -120,3 +120,18 @@ les demandes directes de Baptiste. Les lots V5 et V6 de l'audit sont donc rempla
      - les adresses `/connexion`, `/r/…`, `/reservation/…`, `/i/…` et `/t/…` servent encore les anciennes pages
        jusqu’à la bascule ;
      - les e-mails envoyés pointent donc encore vers les anciennes pages.
+14. **Vérification complète de /Pista et /Dojo (22/12)** : chaque fonction jouée par de vrais clics, avec un compte local,
+   à 1440 et 390 px, sans erreur JavaScript ni débordement.
+   - /Pista, ajouté : `preparer.js` (réglages du tournoi, modèles, paires, import par collage, terrains, liste d’attente,
+     suivi des convocations, remise à zéro d’un match, annuler convocations ou tirage, rouvrir, adresses publiques et TV).
+     Corrigé : un appui sur + en super jeu décisif donnait 10–0 ; filtres ; barre du bas sans tournoi ouvert.
+   - /Dojo, ajouté : « Modifier la fiche » d’un élève. Corrigé : opérations hors ligne gardées sur l’appareil et renvoyées
+     une seule fois ; refus du serveur définitif avec retour à l’état réel ; mois abrégés (« juin » et « juil. »).
+   - Socle : un panneau rouvert pendant sa fermeture reste ouvert. Avant, au téléphone, Reporter et Remplaçant
+     disparaissaient aussitôt. Un double appui n’envoie un formulaire qu’une fois.
+   - MANQUE dans /Pista : championnats, calendrier, administration, documents et PDF, tirage pas à pas, animations et
+     tournois internes (renvoyés vers l’ancienne page), poules détaillées, adjoints, format par match, envoi réel des
+     convocations.
+   - MANQUE dans /Dojo : progression (niveau, grille technique, objectifs suivis), saison (rétroplanning), cours collectif
+     et stage ouverts aux inscriptions, créneau bloqué, disponibilités et vacances, création des formules, vidéos et
+     exercices envoyés, glisser une séance dans la grille.

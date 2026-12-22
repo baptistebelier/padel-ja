@@ -65,7 +65,6 @@
       <nav class="laterale__nav laterale__nav--bas">${MENU_BAS.map(lien).join('')}</nav>`;
   }
   function barreBas() {
-    if (!D.T) return '';
     return (
       '<span class="barre-bas__curseur"></span>' +
       BARRE.map(
@@ -127,7 +126,7 @@
       racine = document.getElementById('pi');
     racine.dataset.vue = PI.S.vue;
     racine.classList.toggle('pi--sous-page', !!e.parent);
-    racine.classList.toggle('pi--sans-barre', !D.T);
+    racine.classList.toggle('pi--sans-barre', D.mode === 'chargement' || D.mode === 'erreur');
     if (D.mode === 'chargement') {
       page.innerHTML =
         '<div class="pi-chargement"><div class="squelette"></div><div class="squelette"></div><div class="squelette"></div></div>';
@@ -186,9 +185,11 @@
     if (PI.panneauAutre) PI.panneauAutre();
     d.innerHTML = `<div class="panneau__poignee" aria-hidden="true"></div><div class="panneau__corps"><div class="panneau__tete"><div><h2 class="panneau__titre" id="pi-panneau-titre">${esc(titre)}</h2>${sous ? `<p class="t-petit t-second">${esc(sous)}</p>` : ''}</div><button class="bouton-picto" type="button" data-fermer aria-label="Fermer">${P('fermer')}</button></div>${corps}${pied || ''}</div>`;
     window.Socle.init(d);
-    if (!d.open) window.Socle.ouvrir(d);
+    window.Socle.ouvrir(d);
     return d;
   };
+  /* « P250 », « AM » : le sigle entier, pas des initiales */
+  PI.sigle = t => `<span class="avatar pi-sigle">${esc(M.sigle(t))}</span>`;
   PI.fermerPanneau = () => window.Socle.fermer(document.getElementById('pi-panneau'));
   PI.confirmer = ({ titre, texte, oui, non = 'Garder', danger }) =>
     new Promise(ok => {
@@ -219,6 +220,19 @@
     });
 
   /* ---------- gestes ---------- */
+  /* un double appui sur « Enregistrer » n'envoie le formulaire qu'une fois */
+  document.addEventListener(
+    'submit',
+    ev => {
+      const f = ev.target,
+        t = Date.now();
+      if (t - (+f.dataset.envoye || 0) < 800) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+      } else f.dataset.envoye = t;
+    },
+    true
+  );
   document.addEventListener('click', ev => {
     const a = ev.target.closest('[data-a]');
     if (a && PI.A[a.dataset.a]) {
@@ -234,7 +248,11 @@
   PI.A.menuTel = () =>
     PI.panneau(
       'Menu',
-      `<nav class="liste pi-menu-tel">${MENU.concat(MENU_BAS)
+      `<nav class="liste pi-menu-tel">${
+        D.T
+          ? `<a class="ligne" href="#/tournoi/${encodeURIComponent(D.tid)}" data-fermer>${P('crayon')}<span class="ligne__textes"><span class="ligne__titre">Préparer et résultats</span><span class="ligne__detail">${esc(D.T.tournament.name)}</span></span>${P('droite', 'ligne__chevron')}</a>`
+          : ''
+      }${MENU.concat(MENU_BAS)
         .map(
           ([v, p, n]) =>
             `<a class="ligne" href="#/${v}" data-fermer>${P(p)}<span class="ligne__textes"><span class="ligne__titre">${n}</span></span>${P('droite', 'ligne__chevron')}</a>`
@@ -249,10 +267,15 @@
         ? `<div class="liste">${l
             .map(
               t =>
-                `<button class="ligne" type="button" data-a="ouvrirTournoi" data-id="${esc(t.id)}"${t.id === D.tid ? ' aria-selected="true"' : ''}>${PI.avatar(M.sigle(t), 'pi-sigle')}<span class="ligne__textes"><span class="ligne__titre">${esc(t.name)}</span><span class="ligne__detail">${esc(M.resume(t))}</span></span>${t.id === D.tid ? P('cocher') : P('droite', 'ligne__chevron')}</button>`
+                `<button class="ligne" type="button" data-a="ouvrirTournoi" data-id="${esc(t.id)}"${t.id === D.tid ? ' aria-selected="true"' : ''}>${PI.sigle(t)}<span class="ligne__textes"><span class="ligne__titre">${esc(t.name)}</span><span class="ligne__detail">${esc(M.resume(t))}</span></span>${t.id === D.tid ? P('cocher') : P('droite', 'ligne__chevron')}</button>`
             )
             .join('')}</div>`
-        : PI.etat('trophee', 'Pas de tournoi', 'Crée ton tournoi sur ordinateur ou iPad.')
+        : PI.etat(
+            'trophee',
+            'Pas de tournoi',
+            D.compte ? 'Aucun tournoi sur le compte ' + D.compte + '.' : '',
+            `<button class="bouton bouton--principal" type="button" data-a="nouveauTournoi">Nouveau tournoi</button>`
+          )
     );
   };
   PI.A.ouvrirTournoi = async d => {
@@ -264,8 +287,12 @@
         titre: 'Démonstration',
         detail: `« ${t ? t.name : 'Ce tournoi'} » n’existe que dans la liste.`
       });
+    // une animation ou un tournoi interne garde sa page actuelle : la nouvelle ne sait pas encore les montrer
+    if (t && t.type && t.type !== 'tournoi') return (location.href = '/t/' + encodeURIComponent(d.id));
     await D.ouvrir(d.id);
-    PI.aller(PI.large() ? 'tournoi' : 'terrains', PI.large() ? d.id : '');
+    // au téléphone : le jour J s'ouvre sur les terrains, un tournoi pas encore tiré sur sa préparation
+    const etapes = PI.large() || !D.T || !D.T.draw || !D.T.draw.built;
+    PI.aller(etapes ? 'tournoi' : 'terrains', etapes ? d.id : '');
   };
 
   PI.lancer = () => {

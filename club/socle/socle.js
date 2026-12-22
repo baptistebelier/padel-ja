@@ -212,23 +212,24 @@
   /* ---------- Panneaux du bas et fenêtres ---------- */
   function ouvrir(d) {
     if (typeof d === 'string') d = doc.getElementById(d);
-    if (!d || d.open) return;
-    delete d.dataset.sortie;
+    if (!d) return;
+    delete d.dataset.sortie; // rouvert pendant sa sortie : il reste ouvert
+    if (d.open) return;
     d.showModal();
   }
   function fermer(d) {
     if (!d || !d.open || d.dataset.sortie !== undefined) return;
     if (reduit()) return d.close();
     d.dataset.sortie = '';
-    d.addEventListener(
-      'animationend',
-      () => {
-        delete d.dataset.sortie;
-        d.style.transform = '';
-        d.close();
-      },
-      { once: true }
-    );
+    const fin = e => {
+      if (e.target !== d) return; // l'animation d'un élément du panneau ne le ferme pas
+      d.removeEventListener('animationend', fin);
+      if (d.dataset.sortie === undefined) return;
+      delete d.dataset.sortie;
+      d.style.transform = '';
+      d.close();
+    };
+    d.addEventListener('animationend', fin);
   }
   /* Glisser le panneau vers le bas pour le fermer */
   let tire = null;

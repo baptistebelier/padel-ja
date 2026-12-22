@@ -19,7 +19,7 @@
     const semaine =
       dl.getMonth() === df.getMonth()
         ? `${dl.getDate()} – ${df.getDate()} ${DJ.MOIS[df.getMonth()]}`
-        : `${dl.getDate()} ${DJ.MOIS[dl.getMonth()].slice(0, 4)}. – ${df.getDate()} ${DJ.MOIS[df.getMonth()].slice(0, 4)}.`;
+        : `${dl.getDate()} ${DJ.moisCourt(dl.getMonth())} – ${df.getDate()} ${DJ.moisCourt(df.getMonth())}`;
     const l7 = M.seances(l, fin, qui()).filter(x => !x.annulee),
       min = l7.reduce((t, x) => t + window.REGLES.durMin(x.dur), 0);
     return [

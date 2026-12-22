@@ -158,6 +158,10 @@ body {
   color: var(--c-text-secondary);
 }
 .pi-sigle {
+  width: auto;
+  min-width: 2.75rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-small);
   background: var(--c-structure);
   color: var(--c-on-structure);
 }
@@ -179,6 +183,11 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-2);
+}
+.pi-page .liste + .bouton,
+.pi-page .pi-chiffres + .bouton,
+.pi-page .bouton--plein + .bouton--plein {
+  margin-top: var(--space-2);
 }
 .pi-form {
   display: grid;
@@ -675,4 +684,26 @@ button.pi-terrain:focus-visible {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+/* au téléphone, les outils de l'en-tête du tournoi ne gardent que leur dessin */
+@media (max-width: 767px) {
+  .pi-entete__outils .bouton .bouton__nom {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .pi-entete__outils .bouton {
+    position: relative;
+    padding-inline: var(--space-4);
+  }
+}
+.liste + .pi-filtres {
+  margin-top: var(--space-4);
+}
+.pi-ticker .champ__saisie::placeholder,
+.pi-form .champ > .champ__nom + .champ__boite .champ__saisie::placeholder {
+  color: var(--c-text-secondary);
 }

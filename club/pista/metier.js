@@ -16,9 +16,9 @@
       .sort((a, b) => (b.dateStart || '').localeCompare(a.dateStart || ''))[0] || null;
   M.aVenir = () =>
     D.tournois
-      .filter(t => !t.closed && (t.dateStart || '') > PI.auj())
+      .filter(t => !fini(t) && (!t.dateStart || t.dateStart >= PI.auj()))
       .sort((a, b) => (a.dateStart || '').localeCompare(b.dateStart || ''));
-  M.passes = () => D.tournois.filter(t => fini(t) && (t.dateStart || '') <= PI.auj());
+  M.passes = () => D.tournois.filter(t => fini(t) || (t.dateStart && t.dateStart < PI.auj()));
   M.resume = t => {
     const quoi =
       t.type === 'animation' || t.kind === 'animation'
@@ -27,11 +27,7 @@
     return [t.dateStart ? PI.jourCourt(t.dateStart) : '', quoi].filter(Boolean).join(' · ');
   };
   M.sigle = t =>
-    t.type === 'animation' || t.kind === 'animation'
-      ? 'AM'
-      : t.type === 'interne'
-        ? 'IN'
-        : String(t.category || 'T').replace(/^P(\d)\d*$/, 'P$1');
+    t.type === 'animation' || t.kind === 'animation' ? 'AM' : t.type === 'interne' ? 'IN' : String(t.category || 'T');
 
   /* ---------- le tournoi ouvert ---------- */
   const T = () => D.T;
@@ -146,6 +142,19 @@
     const l = T().matches.filter(M.reel);
     return { faits: l.filter(m => M.etat(m) === 'done').length, total: l.length };
   };
+  /* la ligne du tournoi ouvert, dans la liste, suit son état (clôturé, matchs joués, nom, dates…) */
+  D.ecouter(() => {
+    const l = T() && D.tournois.find(x => x.id === D.tid);
+    if (!l || D.mode === 'demo') return;
+    const t = T().tournament,
+      c = M.compte();
+    ['name', 'category', 'gender', 'dateStart', 'dateEnd', 'startTime', 'club', 'maxPairs'].forEach(k => (l[k] = t[k]));
+    l.closed = !!t.closed;
+    l.drawn = !!(T().draw && T().draw.built);
+    l.pairs = T().pairs.filter(p => !p.withdrawn).length;
+    l.matches = c.total;
+    l.done = c.faits;
+  });
   /* alertes : repos trop court et contrôles du jour (moteur) */
   M.alertes = () => {
     if (!T() || !T().draw) return [];

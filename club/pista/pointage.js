@@ -49,7 +49,7 @@
             `<h2 class="pi-section">Convoqués à ${esc(PI.heure(b.g.heure))}</h2><div class="pi-paires">${b.l.map(carte).join('')}</div>`
         )
         .join('');
-      return `<label class="champ pi-recherche"><span class="lecteur">Rechercher un joueur</span><span class="champ__boite">${P('recherche')}<input class="champ__saisie" type="search" placeholder="Rechercher un joueur" value="${esc(S.q)}" data-recherche-pointage autocomplete="off"></span></label>${
+      return `<label class="recherche pi-recherche"><span class="lecteur">Rechercher un joueur</span>${P('recherche')}<input type="search" placeholder="Rechercher un joueur" value="${esc(S.q)}" data-recherche-pointage autocomplete="off"></label>${
         blocs || PI.etat('recherche', 'Personne à ce nom', 'Essaie avec une autre orthographe.')
       }`;
     }
@@ -100,7 +100,7 @@
       <div class="reglages"><label class="ligne-reglage">${P('recharger')}<span class="ligne-reglage__nom">Faire défiler les vues · ${d.rotateSec || 20} s</span><span class="interrupteur"><input type="checkbox" role="switch" data-rotation-tv${d.rotate ? ' checked' : ''}><span class="interrupteur__piste"><span class="interrupteur__bouton"></span></span></span></label></div>
       <h2 class="pi-section">Message défilant</h2>
       <form class="pi-ticker" data-form="ticker"><label class="champ"><span class="champ__nom">Texte en bas de l’écran</span><span class="champ__boite"><input class="champ__saisie" name="ticker" maxlength="140" value="${esc(d.ticker || '')}" placeholder="Ex. : remise des prix à 19 h au bar"></span></label><button class="bouton bouton--principal" type="submit">Afficher</button></form>
-      <p class="t-petit t-second">L’adresse de l’écran se trouve dans Diffusion, sur ordinateur.</p>`;
+      ${PI.adresses()}`;
     }
   };
   PI.A.vueTv = d =>

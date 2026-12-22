@@ -188,6 +188,19 @@
     });
 
   /* ---------- gestes ---------- */
+  /* un double appui sur « Enregistrer » n'envoie le formulaire qu'une fois */
+  document.addEventListener(
+    'submit',
+    ev => {
+      const f = ev.target,
+        t = Date.now();
+      if (t - (+f.dataset.envoye || 0) < 800) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+      } else f.dataset.envoye = t;
+    },
+    true
+  );
   document.addEventListener('click', ev => {
     const a = ev.target.closest('[data-a]');
     if (a && DJ.A[a.dataset.a]) {

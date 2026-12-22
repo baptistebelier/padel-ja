@@ -69,6 +69,7 @@
         g.once = vers;
         g.day = DJ.date(vers).getDay();
         g.h = h;
+        g.sub = `${vers.split('-').reverse().join('/')} ${h}${g.dur ? ' · ' + g.dur : ''}`;
       } else {
         (g.cycles || []).forEach(c => (c.dates = [...new Set((c.dates || []).map(d => (d === de ? vers : d)))].sort()));
         g.hr = Object.assign({}, g.hr);
@@ -128,7 +129,7 @@
     DJ.panneau(
       'Reporter',
       `<form class="dj-feuille" data-feuille="reporter" data-id="${esc(x.id)}">
-        <p class="t-corps t-second">Du ${esc(DJ.jourLong(x.d).toLowerCase())} au ${esc(DJ.jourLong(DJ.plus(x.d, 7)).toLowerCase())}, ${esc(x.h)}.${x.g.once ? '' : ' Les séances suivantes glissent d’une semaine.'}</p>
+        <p class="t-corps t-second">Séance du ${esc(DJ.jourLong(x.d).toLowerCase())}, ${esc(x.h)}.${x.g.once ? '' : ' Les séances suivantes glissent d’autant.'}</p>
         ${DJ.choix('semaines', 'Reporter au', opts, '1')}
         ${n ? `<div class="reglages__groupe">${DJ.inter('prevenir', `Prévenir ${n > 1 ? 'les ' + n + ' élèves' : 'l’élève'}`, true, 'message')}</div>` : ''}
         <button class="bouton bouton--principal bouton--plein" type="submit">${P('reporter')}<span class="bouton__nom">Reporter</span></button>

@@ -94,7 +94,7 @@
     return `<div class="carte dj-graphe"><h2 class="t-carte">Séances par mois</h2><div class="dj-barres" role="img" aria-label="Séances par mois">${mois
       .map((m, i) => {
         const [y, mm] = m.split('-').map(Number);
-        return `<div class="dj-barre${i === mois.length - 1 ? ' dj-barre--actuel' : ''}"><b>${n[i]}</b><span class="dj-barre__trait" style="--h:${Math.round((100 * n[i]) / max)}%"></span><span class="t-petit t-second">${esc(DJ.MOIS[mm - 1].slice(0, 4).replace(/(.{3}).*/, '$1'))}.</span></div>`;
+        return `<div class="dj-barre${i === mois.length - 1 ? ' dj-barre--actuel' : ''}"><b>${n[i]}</b><span class="dj-barre__trait" style="--h:${Math.round((100 * n[i]) / max)}%"></span><span class="t-petit t-second">${esc(DJ.moisCourt(mm - 1))}</span></div>`;
       })
       .join('')}</div></div>`;
   }
