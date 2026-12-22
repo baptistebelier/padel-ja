@@ -146,7 +146,7 @@
     if (D.simu)
       return `<div class="bandeau bandeau--attention pi-bandeau pi-bandeau--simu">${P('jouer')}<span class="bandeau__textes"><span class="bandeau__titre">Simulation</span><span class="bandeau__detail">Le vrai tournoi ne change pas, personne n’est prévenu.</span></span><span class="pi-bandeau__boutons"><button class="bouton bouton--surface bouton--petit" type="button" data-a="bilanSimu">Bilan</button><button class="bouton bouton--surface bouton--petit" type="button" data-a="quitterSimu">Quitter</button></span></div>`;
     if (D.mode === 'demo')
-      return `<div class="bandeau pi-bandeau">${P('info')}<span class="bandeau__textes"><span class="bandeau__titre">Tournoi de démonstration</span><span class="bandeau__detail">Rien n’est enregistré.</span></span>${/^https?:$/.test(location.protocol) ? `<a class="bouton bouton--surface bouton--petit" href="${esc(D.adresseConnexion())}">Se connecter</a>` : ''}</div>`;
+      return `<div class="bandeau pi-bandeau">${P('info')}<span class="bandeau__textes"><span class="bandeau__titre">Tournoi de démonstration</span><span class="bandeau__detail">Tu n’es pas connecté sur cet appareil.</span></span>${/^https?:$/.test(location.protocol) ? `<a class="bouton bouton--surface bouton--petit" href="${esc(D.adresseConnexion())}">Se connecter</a>` : ''}</div>`;
     if (D.mode === 'live' && D.tid && !D.connecte)
       return `<div class="bandeau bandeau--attention pi-bandeau">${P('horsligne')}<span class="bandeau__textes"><span class="bandeau__titre">Hors ligne</span><span class="bandeau__detail">Tes actions sont gardées et partiront au retour du réseau.</span></span></div>`;
     return '';

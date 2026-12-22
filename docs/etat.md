@@ -155,6 +155,8 @@ les demandes directes de Baptiste. Les lots V5 et V6 de l'audit sont donc rempla
       fusion de deux fiches d'un même club (`fusion.js`, `doublons.js`), étiquettes de niveau, tri des élèves et groupes
       (`tri.js`), statistiques des élèves et de la saison, toile d'araignée et pictos des coups dans Progression.
     - Essais : `test/fusion-eleves`, `test/durees-reelles`, `ecrans/nouvelles.ecran.mjs` (tri, toile, simulation).
+    - Ouverture sans réseau ou serveur en panne : écran d’erreur avec « Réessayer » (après un second essai), jamais la
+      démonstration, réservée aux appareils non connectés.
     - Toucher : l’élément s’active sur place, le navigateur le montre, puis l’appli dessine (`Socle.dessinerApres`) ;
       un écran long à dessiner (> 50 ms) montre un squelette le temps de la glisse. /Dojo ne refait plus deux fois un
       même calcul pendant un dessin (`D.uneFois`).

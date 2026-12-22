@@ -403,10 +403,19 @@
     const servi = /^https?:$/.test(location.protocol) && !/github\.io$/.test(location.hostname);
     if (!servi) return demo();
     let clubs;
+    const lireClubs = async () => (await api('/api/ram/clubs')).clubs || [];
     try {
-      clubs = (await api('/api/ram/clubs')).clubs || [];
+      clubs = await lireClubs().catch(async e => {
+        if (e.status === 401 || e.status === 404) throw e;
+        await new Promise(ok => setTimeout(ok, 1500)); // réseau qui accroche : un second essai
+        return lireClubs();
+      });
     } catch (e) {
-      return demo(); // pas connecté (401) ou pas de serveur : la démonstration
+      if (e.status === 401 || e.status === 404) return demo(); // pas connecté : la démonstration
+      // une panne n'est pas une démonstration : on le dit, sinon on croit ses données perdues
+      D.mode = 'erreur';
+      D.erreur = 'Pas de réseau, ou le serveur ne répond pas. Tes données sont bien gardées.';
+      return;
     }
     if (!clubs.length) return demo();
     D.clubs = clubs;

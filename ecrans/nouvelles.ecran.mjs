@@ -344,3 +344,26 @@ test('toucher : l’élément s’active sans attendre un contenu long, qui pass
   assert.deepEqual(r, { onglet: ['true', true, 0], squelette: [true, 0], contenu: [false, 1, 'true'], ligne: ['true', 0], fiche: [true, 0], fini: [false, 1], menu: ['#/groupes'], ecran: 'groupes' });
   assert.deepEqual(errs, []);
 });
+
+test('ouverture : une panne se dit, la démonstration est réservée aux appareils non connectés', async () => {
+  for (const [appli, objet, api] of [['dojo', 'DJ', '**/api/ram/clubs'], ['pista', 'PI', '**/api/tournaments']]) {
+    for (const [panne, mode] of [[r => r.abort(), 'erreur'], [r => r.fulfill({ status: 503, body: '{}' }), 'erreur'], [r => r.fulfill({ status: 401, body: '{}' }), 'demo']]) {
+      const page = await (await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block' })).newPage();
+      await page.route(api, panne);
+      await page.goto(`${B}/club/${appli}.html`);
+      await page.waitForFunction(o => window[o] && !['chargement', undefined].includes(window[o].D.mode), objet);
+      await page.waitForTimeout(300);
+      const r = await page.evaluate(o => [window[o].D.mode, document.body.innerText, document.documentElement.scrollWidth], objet);
+      assert.equal(r[0], mode, appli);
+      assert.match(r[1], mode === 'demo' ? /pas connecté sur cet appareil/ : /Réessayer/, appli);
+      assert.equal(r[2], 360);
+      await page.close();
+    }
+  }
+  // un réseau qui accroche une fois : le second essai suffit
+  const page = await (await browser.newContext({ serviceWorkers: 'block' })).newPage(); let n = 0;
+  await page.route('**/api/ram/clubs', r => n++ ? r.fulfill({ status: 401, body: '{}' }) : r.abort());
+  await page.goto(`${B}/club/dojo.html`);
+  await page.waitForFunction(() => window.DJ && DJ.D.mode === 'demo');
+  await page.close();
+});

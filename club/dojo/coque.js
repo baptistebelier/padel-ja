@@ -169,7 +169,7 @@
   function bandeauDemo() {
     if (D.mode !== 'demo') return '';
     const servi = /^https?:$/.test(location.protocol);
-    return `<div class="bandeau dj-demo">${P('info')}<span class="bandeau__textes"><span class="bandeau__titre">Club de démonstration</span><span class="bandeau__detail">Rien n’est enregistré.</span></span>${servi ? `<a class="bouton bouton--surface bouton--petit" href="${esc(D.adresseConnexion())}">Se connecter</a>` : ''}</div>`;
+    return `<div class="bandeau dj-demo">${P('info')}<span class="bandeau__textes"><span class="bandeau__titre">Club de démonstration</span><span class="bandeau__detail">Tu n’es pas connecté sur cet appareil.</span></span>${servi ? `<a class="bouton bouton--surface bouton--petit" href="${esc(D.adresseConnexion())}">Se connecter</a>` : ''}</div>`;
   }
 
   /* ---------- dessiner ---------- */

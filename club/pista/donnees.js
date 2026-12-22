@@ -71,16 +71,18 @@
 
   /* ---------- la liste des tournois ---------- */
   D.demarrer = async () => {
-    let r;
-    try {
-      r = await fetch('/api/tournaments', { credentials: 'include' });
-    } catch (e) {
-      r = null;
+    if (!/^https?:$/.test(location.protocol)) return demo(); // ouverte depuis un fichier : pas de serveur
+    const lireListe = () => fetch('/api/tournaments', { credentials: 'include' }).catch(() => null);
+    let r = await lireListe();
+    if (!r || r.status >= 500) {
+      await new Promise(ok => setTimeout(ok, 1500)); // réseau qui accroche : un second essai
+      r = await lireListe();
     }
-    if (!r || r.status === 401 || r.status === 404) return demo();
-    if (!r.ok) {
+    if (r && (r.status === 401 || r.status === 404)) return demo(); // pas connecté
+    if (!r || !r.ok) {
+      // une panne n'est pas une démonstration : on le dit, sinon on croit ses données perdues
       D.mode = 'erreur';
-      D.erreur = 'Le serveur ne répond pas.';
+      D.erreur = 'Pas de réseau, ou le serveur ne répond pas. Tes tournois sont bien gardés.';
       return prevenir();
     }
     const d = await r.json();
