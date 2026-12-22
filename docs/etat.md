@@ -129,9 +129,18 @@ les demandes directes de Baptiste. Les lots V5 et V6 de l'audit sont donc rempla
      une seule fois ; refus du serveur définitif avec retour à l’état réel ; mois abrégés (« juin » et « juil. »).
    - Socle : un panneau rouvert pendant sa fermeture reste ouvert. Avant, au téléphone, Reporter et Remplaçant
      disparaissaient aussitôt. Un double appui n’envoie un formulaire qu’une fois.
-   - MANQUE dans /Pista : championnats, calendrier, administration, documents et PDF, tirage pas à pas, animations et
-     tournois internes (renvoyés vers l’ancienne page), poules détaillées, adjoints, format par match, envoi réel des
-     convocations.
-   - MANQUE dans /Dojo : progression (niveau, grille technique, objectifs suivis), saison (rétroplanning), cours collectif
-     et stage ouverts aux inscriptions, créneau bloqué, disponibilités et vacances, création des formules, vidéos et
-     exercices envoyés, glisser une séance dans la grille.
+15. **Fonctions manquantes codées (22/12)**, de zéro, sans l’ancien moteur.
+   - /Dojo, EN LIGNE (86d5e92) : `offres.js`, `collectifs.js` (stages et parties), `progression.js`, `saison.js`, créneau
+     bloqué, vacances, glisser une séance. Pas essayés à l’écran : création d’un stage et d’une partie, suppression d’un
+     cours entier.
+   - /Pista : `tirage.js` (convocations, tirage d’un coup ou par carte, format par match, tableau, poules), `envoi.js`
+     (messages et contacts), `documents.js` (impression, tableur, images), `organiser.js` (calendrier, Google Agenda,
+     adjoints, dupliquer, clôturer, supprimer, refus d’offre expliqué), `animation.js`, `interne.js`, `championnats.js`,
+     `admin.js`. Le type du tournoi (`T.kind`) choisit le moteur dans `donnees.js` ; `PI.vueDe(t)` choisit l’écran.
+     Clôturer passe par `/api/tournaments/:id/close` : c’est le serveur qui écrit les résultats des joueurs.
+   - Serveur : la première visite de `/club/pista.html` ouvre l’offre gratuite (avant : seulement les anciennes pages) ;
+     supprimer un tournoi libère sa place tout de suite. Test : `test/offre-gratuite.test.js`.
+   - Essayé par clics à 390 px avec un compte local, puis tous les écrans à 360 et 1440 px en démonstration.
+     L’administration n’a été essayée qu’avec des réponses simulées (aucun compte administrateur en local).
+   - RESTE dans /Pista : réconciliation des fiches (administration) ; envoi réel vers Google Agenda non essayé (pas de clé
+     en local).

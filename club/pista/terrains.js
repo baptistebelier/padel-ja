@@ -179,7 +179,7 @@
     ouvrirScore();
   });
   document.addEventListener('input', ev => {
-    const c = ev.target.closest('.pi-case');
+    const c = ev.target.closest('.pi-case[data-set]');
     if (!c) return;
     c.value = c.value.replace(/\D/g, '').slice(0, 2);
     S.sets[+c.dataset.set][+c.dataset.cote] = c.value;

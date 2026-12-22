@@ -999,6 +999,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (appHote === 'club' && !p.startsWith('/api/') && !PARTAGES_PUBLICS.test(p)) return sendClub(res, p, p === '/' && await clubLogged());
     if (p === '/club') return redirect(res, '/club/');
+    if (p === '/club/pista.html') await firstJaVisit(await currentUser(req));   // nouvelle /Pista : la première visite ouvre l'offre gratuite, comme sur /dashboard
     if (p.startsWith('/club/')) return sendClub(res, p.slice(5), p === '/club/' && await clubLogged());
 
     /* ---------- fichiers statiques ---------- */
@@ -1639,7 +1640,9 @@ const server = http.createServer(async (req, res) => {
       }
       if (req.method === 'DELETE') {
         for (const c of room.clients) c.res.end();
-        rooms.delete(m[1]); await store.deleteParticipationsForTournament(m[1]).catch(() => {}); await store.deleteTournament(m[1]);   // ses résultats partent avec lui
+        clearTimeout(room.timer); rooms.delete(m[1]);   // plus d'enregistrement en attente pour un tournoi supprimé
+        await store.deleteParticipationsForTournament(m[1]).catch(() => {}); await store.deleteTournament(m[1]);   // ses résultats partent avec lui
+        accessCache.delete(room.row.owner);   // la place de l'offre gratuite se libère tout de suite
         return json(res, 200, { ok: true });
       }
     }

@@ -47,6 +47,15 @@
     return p ? `${PI.nomJoueur(p.p1)} – ${PI.nomJoueur(p.p2)}` : '';
   };
   /* le nom d'un côté d'un match, même avant qu'on sache qui joue (« Vainqueur M12 », « 2e poule B ») */
+  /* personne ne viendra de ce côté : un exempt, ou le perdant d'un match qui a un exempt */
+  const vide = (m, s) => {
+    const src = m['src' + s] || {};
+    if (src.pair === 'BYE') return true;
+    const x = src.from && M.match(src.from);
+    if (!x || x.num) return false;
+    const n = vide(x, 'A') + vide(x, 'B');
+    return src.take === 'L' ? n > 0 : n === 2;
+  };
   M.cote = (m, s) => {
     const r = D.R[m.id],
       id = r && r[s];
@@ -56,6 +65,11 @@
     if (src.poule) return `${src.rank}${src.rank === 1 ? 'er' : 'e'} poule ${src.poule}`;
     if (src.from) {
       const x = M.match(src.from);
+      // un match sans numéro a un exempt : on montre directement qui en sort
+      if (x && !x.num && src.take === 'W') {
+        if (vide(x, 'B')) return M.cote(x, 'A');
+        if (vide(x, 'A')) return M.cote(x, 'B');
+      }
       return `${src.take === 'W' ? 'Vainqueur' : 'Perdant'} M${x && x.num ? x.num : '?'}`;
     }
     return 'Exempt';

@@ -21,6 +21,8 @@
       t.closed ? '<span class="etiquette etiquette--neutre">Clôturé</span>' : ''
     }${P('droite', 'ligne__chevron')}</button>`;
 
+  PI.ligneTournoi = ligneTournoi;
+
   /* ---------- Accueil (ordinateur et iPad ; au téléphone, on arrive sur Terrains) ---------- */
   PI.ECRANS.accueil = {
     menu: 'accueil',
@@ -47,7 +49,7 @@
           [t.category, PI.pluriel(t.pairs || 0, 'paire'), fin ? 'fin estimée ' + PI.heure(fin) : '']
             .filter(Boolean)
             .join(' · ')
-        )}</p></div><a class="bouton bouton--principal" href="#/tournoi/${encodeURIComponent(t.id)}">${P('jouer')}<span class="bouton__nom">Piloter</span></a></div>${progression(c.faits, c.total)}${ouvert ? PI.terrains() : ''}</div>`;
+        )}</p></div><a class="bouton bouton--principal" href="#/${PI.vueDe(t)}/${encodeURIComponent(t.id)}">${P('jouer')}<span class="bouton__nom">Piloter</span></a></div>${progression(c.faits, c.total)}${ouvert && PI.vueDe(t) === 'tournoi' ? PI.terrains() : ''}</div>`;
       }
       return `<div class="pi-bureau"><div class="pi-bureau__principal">${haut}</div><aside class="pi-bureau__cote">
         <h2 class="pi-section">À venir</h2>${av.length ? `<div class="liste">${av.map(ligneTournoi).join('')}</div>` : `<p class="t-petit t-second">Rien de prévu pour l’instant.</p>`}
@@ -103,19 +105,28 @@
   /* ---------- Nouveau tournoi ---------- */
   PI.A.nouveauTournoi = () =>
     PI.panneau(
-      'Nouveau tournoi',
-      `<form class="pi-form" data-form="nouveauTournoi"><label class="champ"><span class="champ__nom">Nom du tournoi</span><span class="champ__boite"><input class="champ__saisie" name="nom" required maxlength="80" placeholder="Ex. : Open du club"></span></label><p class="t-petit t-second">Catégorie, dates, terrains et inscrits se règlent ensuite dans l’étape Préparer.</p></form>`,
-      `<button class="bouton bouton--principal bouton--plein" type="button" data-a="creerTournoi">${P('plus')}<span class="bouton__nom">Créer le tournoi</span></button>`
+      'Nouveau',
+      PI.form(
+        PI.champ('name', 'Nom', '') +
+          PI.choix(
+            'type',
+            'Quoi',
+            [
+              ['tournoi:', 'Tournoi homologué'],
+              ...Object.entries(window.Ani.FORMATS).map(([k, x]) => ['animation:' + k, 'Animation · ' + x.name]),
+              ['interne:Tennis', 'Tournoi interne de tennis'],
+              ['interne:Padel', 'Tournoi interne de padel']
+            ],
+            'tournoi:'
+          ) +
+          '<p class="t-petit t-second">Dates, terrains et inscrits se règlent juste après.</p>'
+      ),
+      PI.pied('creerTournoi', 'Créer')
     );
-  document.addEventListener('submit', ev => {
-    if (!ev.target.matches('[data-form="nouveauTournoi"]')) return;
-    ev.preventDefault();
-    PI.A.creerTournoi();
-  });
   PI.A.creerTournoi = async () => {
-    const f = document.querySelector('[data-form="nouveauTournoi"]'),
-      nom = f && f.nom.value.trim();
-    if (!nom) return f && f.nom.focus();
+    const o = PI.lire(),
+      [kind, detail] = o.type.split(':');
+    if (!o.name) return PI.erreur('name', 'Donne un nom au tournoi.');
     if (D.mode === 'demo') {
       PI.fermerPanneau();
       return window.Socle.message({
@@ -124,24 +135,24 @@
         detail: 'Connecte-toi pour créer un vrai tournoi.'
       });
     }
-    const r = await fetch('/api/tournaments', {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: nom })
-    }).catch(() => null);
-    const d = r ? await r.json().catch(() => ({})) : {};
-    if (!r || !r.ok) return window.Socle.message({ etat: 'erreur', titre: d.error || 'Le tournoi n’a pas été créé' });
-    PI.fermerPanneau();
-    // la vraie ligne du serveur (avec la clé des adresses à partager)
-    const l = await fetch('/api/tournaments', { credentials: 'include' })
-      .then(x => x.json())
-      .catch(() => ({}));
-    if (l.tournaments) D.tournois = l.tournaments;
-    await D.ouvrir(d.id);
-    PI.aller('tournoi', d.id);
-    PI.A.reglerTournoi();
-    window.Socle.message({ etat: 'reussi', titre: 'Tournoi créé', detail: nom });
+    try {
+      const d = await PI.appel(
+        '/api/tournaments',
+        'POST',
+        Object.assign(
+          { name: o.name },
+          kind === 'animation' ? { kind, format: detail } : kind === 'interne' ? { kind, sport: detail } : {}
+        )
+      );
+      PI.fermerPanneau();
+      await D.relire(); // la vraie ligne du serveur (avec la clé des adresses à partager)
+      await D.ouvrir(d.id);
+      PI.aller(PI.vueDe(D.T), d.id);
+      if (kind === 'tournoi') PI.A.reglerTournoi();
+      window.Socle.message({ etat: 'reussi', titre: 'C’est créé', detail: o.name });
+    } catch (e) {
+      PI.rate(e);
+    }
   };
 
   /* ---------- le tournoi, en 5 étapes ---------- */
@@ -165,11 +176,11 @@
     },
     outils: id =>
       D.T && D.tid === id
-        ? `<a class="bouton bouton--surface" href="#/tv">${P('tv')}<span class="bouton__nom">Écran TV</span></a>${
+        ? `${PI.large() ? `<a class="bouton bouton--surface" href="#/tv">${P('tv')}<span class="bouton__nom">Écran TV</span></a>` : ''}${
             D.T.draw && D.T.draw.built
               ? `<button class="bouton bouton--principal" type="button" data-a="progAuto">${P('recharger')}<span class="bouton__nom">Programmation auto</span></button>`
               : ''
-          }`
+          }<button class="bouton-picto" type="button" data-a="plusTournoi" aria-label="Autres actions">${P('plusdoptions')}</button>`
         : '',
     corps: id => {
       if (!D.T || D.tid !== id) {
@@ -242,42 +253,8 @@
         <button class="bouton bouton--surface bouton--plein" type="button" data-a="ajouterTerrain">${P('plus')}<span class="bouton__nom">Ajouter un terrain</span></button>
       </aside></div>`;
     },
-    /* Convocations puis tirage */
-    convocations: () => {
-      const T = D.T;
-      if (!T.convoc)
-        return PI.etat(
-          'horloge',
-          'Pas encore de convocations',
-          'Les heures de convocation se calculent une fois les inscriptions closes.',
-          `<button class="bouton bouton--principal" type="button" data-a="preparerConvoc">Calculer les convocations</button>`
-        );
-      const cs = E.convocState(T);
-      return `<div class="pi-bureau"><div class="pi-bureau__principal">${cs.groupes
-        .map(
-          g =>
-            `<h2 class="pi-section">Convoqués à ${esc(PI.heure(g.convoc))} · premier match ${esc(PI.heure(g.match))}</h2><div class="liste">${g.ids
-              .map(id => {
-                const s = cs.suivi[id] || {},
-                  mot = {
-                    envoyee: ['info', 'Envoyée'],
-                    acceptee: ['reussi', 'Acceptée'],
-                    present: ['reussi', 'Présente']
-                  }[s.etat] || ['neutre', 'À envoyer'];
-                return `<button class="ligne" type="button" data-a="suiviConvoc" data-id="${esc(id)}">${PI.avatar(M.nomPaire(id))}<span class="ligne__textes"><span class="ligne__titre">${esc(M.nomPaire(id))}</span>${(M.paire(id) || {}).withdrawn ? '<span class="ligne__detail">Forfait : à remplacer</span>' : ''}</span><span class="etiquette etiquette--${mot[0]}">${mot[1]}</span></button>`;
-              })
-              .join('')}</div>${
-              g.ids.some(id => !(cs.suivi[id] || {}).etat)
-                ? `<button class="bouton bouton--surface bouton--plein" type="button" data-a="groupeEnvoye" data-ids="${esc(g.ids.filter(id => !(cs.suivi[id] || {}).etat).join(','))}">Marquer ce groupe envoyé</button>`
-                : ''
-            }`
-        )
-        .join('')}</div><aside class="pi-bureau__cote"><h2 class="pi-section">Tirage</h2>${
-        T.draw && T.draw.built
-          ? `<p class="t-corps">Le tirage est fait : ${PI.pluriel(M.compte().total, 'match', 'matchs')} au tableau.</p><a class="bouton bouton--surface bouton--plein" href="#/programme">${P('agenda')}<span class="bouton__nom">Voir le programme</span></a><button class="bouton bouton--discret bouton--plein" type="button" data-a="annulerTirage">Annuler le tirage</button>`
-          : `<p class="t-corps">Le tirage place les paires dans le tableau, têtes de série d’abord.</p><button class="bouton bouton--principal bouton--plein" type="button" data-a="tirage">Faire le tirage</button><button class="bouton bouton--discret bouton--plein" type="button" data-a="annulerConvoc">Annuler les convocations</button>`
-      }</aside></div>`;
-    },
+    /* Convocations et tirage : pista/tirage.js */
+    convocations: () => PI.vueConvocations(),
     /* Jour J : le pilotage */
     jourj: () => {
       if (!D.T.draw || !D.T.draw.built)
@@ -298,12 +275,14 @@
       if (!T.draw || !T.draw.built)
         return PI.etat('tableau', 'Pas encore de tableau', 'Le tableau apparaît après le tirage.');
       const res = E.finalResults(T, D.R),
-        c = M.compte();
+        c = M.compte(),
+        vue = PI.vueTableaux();
       const tours = {};
       T.matches
         .filter(m => M.reel(m) && M.etat(m) === 'done')
         .forEach(m => (tours[E.matchLabel(m)] = tours[E.matchLabel(m)] || []).push(m));
-      return `<div class="pi-bureau"><div class="pi-bureau__principal">${progression(c.faits, c.total)}${
+      return `<div class="pi-bureau"><div class="pi-bureau__principal">${progression(c.faits, c.total)}${vue.choix}${
+        vue.corps ||
         Object.entries(tours)
           .map(
             ([n, ms]) =>
@@ -314,7 +293,8 @@
                 )
                 .join('')}</div>`
           )
-          .join('') || PI.etat('tableau', 'Aucun match joué', '')
+          .join('') ||
+        PI.etat('tableau', 'Aucun match joué', '')
       }</div><aside class="pi-bureau__cote"><h2 class="pi-section">Classement</h2><div class="liste">${res
         .slice(0, 16)
         .map(
@@ -329,7 +309,8 @@
             : ''
       }</aside></div>`;
     },
-    diffusion: () => PI.ECRANS.tv.corps()
+    diffusion: () =>
+      `<a class="bouton bouton--surface bouton--plein pi-filtres" href="#/documents">${P('document')}<span class="bouton__nom">Documents à imprimer ou à partager</span></a>${PI.ECRANS.tv.corps()}`
   };
   const COTE = {
     suivre: () => {
@@ -412,7 +393,7 @@
       }))
     )
       return;
-    D.agir('tournament/setClosed', { closed: true }).then(() => PI.fait('Tournoi clôturé', ''));
+    PI.cloture(true);
   };
   PI.A.fichePaire = d => {
     const p = M.paire(d.id);
@@ -424,7 +405,7 @@
             `<div class="ligne">${PI.avatar(PI.nomComplet(j))}<span class="ligne__textes"><span class="ligne__titre">${esc(PI.nomComplet(j))}</span><span class="ligne__detail">${esc([j.licence ? 'Licence ' + j.licence : '', j.rank ? 'Classement ' + j.rank : ''].filter(Boolean).join(' · '))}</span></span></div>`
         )
         .join('')}</div>${p.note ? `<p class="t-petit">${esc(p.note)}</p>` : ''}`,
-      `<button class="bouton bouton--surface bouton--plein" type="button" data-a="modifierPaire" data-id="${esc(p.id)}">Modifier</button>${D.T.draw || D.T.convoc ? '' : `<button class="bouton bouton--discret bouton--plein" type="button" data-a="retirerPaire" data-id="${esc(p.id)}">Retirer de la liste</button>`}<button class="bouton ${p.withdrawn ? 'bouton--surface' : 'bouton--danger'} bouton--plein" type="button" data-a="forfaitPaire" data-id="${esc(p.id)}">${p.withdrawn ? 'Annuler le forfait' : 'Déclarer forfait'}</button>`,
+      `<button class="bouton bouton--surface bouton--plein" type="button" data-a="modifierPaire" data-id="${esc(p.id)}">Modifier</button><button class="bouton bouton--surface bouton--plein" type="button" data-a="contactsPaire" data-id="${esc(p.id)}">Téléphones et e-mails</button>${D.T.draw || D.T.convoc ? '' : `<button class="bouton bouton--discret bouton--plein" type="button" data-a="retirerPaire" data-id="${esc(p.id)}">Retirer de la liste</button>`}<button class="bouton ${p.withdrawn ? 'bouton--surface' : 'bouton--danger'} bouton--plein" type="button" data-a="forfaitPaire" data-id="${esc(p.id)}">${p.withdrawn ? 'Annuler le forfait' : 'Déclarer forfait'}</button>`,
       'Paire inscrite'
     );
   };

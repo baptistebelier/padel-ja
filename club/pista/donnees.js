@@ -10,6 +10,10 @@
 (function () {
   const PI = window.PI,
     E = window.Engine;
+  /* le moteur du tournoi ouvert : animation, tournoi interne, ou tournoi homologué */
+  const moteur = T => (T && T.kind === 'animation' ? window.Ani : T && T.kind === 'interne' ? window.Int : E),
+    migrer = T => (moteur(T) === E ? E.migrate(T) : T),
+    resoudre = T => (moteur(T) === E ? E.resolve(T) : {});
   const D = (PI.D = {
     mode: 'chargement', // chargement | demo | live | erreur
     tournois: [],
@@ -50,13 +54,13 @@
     const T = PI.copie(etat);
     file.concat(envoyees).forEach(a => {
       try {
-        E.reduce(T, a);
+        moteur(T).reduce(T, a);
       } catch (e) {
         /* refusée par le serveur entre-temps : sans effet */
       }
     });
     D.T = T;
-    D.R = E.resolve(T);
+    D.R = resoudre(T);
     prevenir();
   }
 
@@ -82,6 +86,7 @@
     fetch('/api/me', { credentials: 'include' })
       .then(x => x.json())
       .then(x => {
+        D.moi = x.user || null;
         D.compte = (x.user && x.user.email) || '';
         prevenir();
       })
@@ -95,6 +100,22 @@
         console.error(e);
         prevenir();
       });
+  };
+
+  /* relire la liste (après une création, une copie, une suppression) */
+  D.relire = async () => {
+    if (D.mode !== 'live') return;
+    const d = await fetch('/api/tournaments', { credentials: 'include' })
+      .then(x => x.json())
+      .catch(() => ({}));
+    if (d.tournaments) D.tournois = d.tournaments.filter(t => !t.example);
+    prevenir();
+  };
+  D.fermer = () => {
+    if (flux) flux.close();
+    flux = null;
+    D.tid = '';
+    D.T = D.R = null;
   };
 
   /* ---------- ouvrir un tournoi en direct ---------- */
@@ -140,7 +161,7 @@
             }
             brut = { rev: d.rev, state: E.applyDiff(brut.state, d.patch) };
           } else brut = { rev: d.rev, state: d.state };
-          serveur = E.migrate(PI.copie(brut.state));
+          serveur = migrer(PI.copie(brut.state));
           D.rev = d.rev;
           D.canUndo = !!d.canUndo;
           envoyees = envoyees.filter(a => a.cid !== d.cid && (!a.rev || a.rev > d.rev));
@@ -165,7 +186,7 @@
     if (!D.T) return Promise.reject(new Error('Aucun tournoi ouvert'));
     const essai = PI.copie(D.T);
     try {
-      E.reduce(essai, { type, payload }); // refusée ici = refusée au serveur : on le dit tout de suite
+      moteur(essai).reduce(essai, { type, payload }); // refusée ici = refusée au serveur : on le dit tout de suite
     } catch (e) {
       window.Socle.message({ etat: 'erreur', titre: e.message });
       return Promise.reject(e);
@@ -173,7 +194,7 @@
     if (D.mode === 'demo') {
       PI.DEMO.historique.push(PI.copie(D.T));
       D.T = essai;
-      D.R = E.resolve(essai);
+      D.R = resoudre(essai);
       prevenir();
       return Promise.resolve({ ok: true });
     }
@@ -233,7 +254,7 @@
       const avant = PI.DEMO.historique.pop();
       if (avant) {
         D.T = avant;
-        D.R = E.resolve(avant);
+        D.R = resoudre(avant);
         prevenir();
       }
       return;

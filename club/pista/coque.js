@@ -16,9 +16,17 @@
   const MENU = [
     ['accueil', 'accueil', 'Accueil'],
     ['tournois', 'trophee', 'Tournois'],
+    ['calendrier', 'agenda', 'Calendrier'],
     ['joueurs', 'joueur', 'Joueurs'],
+    ['championnats', 'groupe', 'Championnats'],
     ['statistiques', 'statistiques', 'Statistiques']
   ];
+  /* une animation ou un tournoi interne a son propre écran */
+  PI.vueDe = t => {
+    const k = t && (t.kind || t.type);
+    return k === 'animation' || k === 'interne' ? k : 'tournoi';
+  };
+  const menuBas = () => (D.moi && D.moi.admin ? [['admin', 'cadenas', 'Administration']] : []).concat(MENU_BAS);
   const MENU_BAS = [
     ['recherche', 'recherche', 'Recherche'],
     ['reglages', 'reglages', 'Réglages']
@@ -54,15 +62,16 @@
   const lien = ([v, p, n]) =>
     `<a class="lien-menu" href="#/${v}"${actif() === v ? ' aria-current="page"' : ''}>${P(p)}<span class="lien-menu__nom">${n}</span></a>`;
   function laterale() {
-    const enCours = D.T && M.etape() !== 'preparer';
+    const vue = PI.vueDe(D.T),
+      enCours = D.T && (vue !== 'tournoi' || M.etape() !== 'preparer');
     return `<div class="laterale__tete"><span class="laterale__logo"><span data-logo="pista" data-taille="28"></span><span class="pi-nom-appli">/Pista</span></span></div>
       <button class="bouton bouton--plein laterale__nouveau" type="button" data-a="nouveauTournoi">${P('plus')}<span>Nouveau tournoi</span></button>
       <nav class="laterale__nav">${MENU.map(lien).join('')}${
         enCours
-          ? `<a class="lien-menu pi-lien-direct" href="#/tournoi/${encodeURIComponent(D.tid)}"${actif() === 'tournoi' ? ' aria-current="page"' : ''}>${P('jouer')}<span class="lien-menu__nom">${esc(D.T.tournament.name)}</span></a>`
+          ? `<a class="lien-menu pi-lien-direct" href="#/${vue}/${encodeURIComponent(D.tid)}"${(vue === 'tournoi' ? actif() : PI.S.vue) === vue ? ' aria-current="page"' : ''}>${P('jouer')}<span class="lien-menu__nom">${esc(D.T.tournament.name)}</span></a>`
           : ''
       }</nav>
-      <nav class="laterale__nav laterale__nav--bas">${MENU_BAS.map(lien).join('')}</nav>`;
+      <nav class="laterale__nav laterale__nav--bas">${menuBas().map(lien).join('')}</nav>`;
   }
   function barreBas() {
     return (
@@ -120,6 +129,11 @@
   };
   function dessiner(nouvelEcran) {
     if (!PI.ECRANS[PI.S.vue]) lireAdresse();
+    // les écrans du jour J ne connaissent que le tournoi homologué : une animation ouvre le sien
+    if (PI.ECRANS[PI.S.vue].tournoi && PI.vueDe(D.T) !== 'tournoi') {
+      PI.S.vue = PI.vueDe(D.T);
+      PI.S.id = D.tid;
+    }
     const e = PI.ECRANS[PI.S.vue],
       page = document.getElementById('pi-page'),
       haut = nouvelEcran ? 0 : scrollY,
@@ -242,7 +256,7 @@
   });
   PI.A.retour = () => {
     const e = PI.ECRANS[PI.S.vue] || {};
-    PI.aller(e.parent || accueil());
+    PI.aller(e.parent || accueil(), e.parent === 'tournoi' ? D.tid : '');
   };
   PI.A.recharger = () => location.reload();
   PI.A.menuTel = () =>
@@ -250,9 +264,9 @@
       'Menu',
       `<nav class="liste pi-menu-tel">${
         D.T
-          ? `<a class="ligne" href="#/tournoi/${encodeURIComponent(D.tid)}" data-fermer>${P('crayon')}<span class="ligne__textes"><span class="ligne__titre">Préparer et résultats</span><span class="ligne__detail">${esc(D.T.tournament.name)}</span></span>${P('droite', 'ligne__chevron')}</a>`
+          ? `<a class="ligne" href="#/${PI.vueDe(D.T)}/${encodeURIComponent(D.tid)}" data-fermer>${P('crayon')}<span class="ligne__textes"><span class="ligne__titre">Préparer et résultats</span><span class="ligne__detail">${esc(D.T.tournament.name)}</span></span>${P('droite', 'ligne__chevron')}</a>`
           : ''
-      }${MENU.concat(MENU_BAS)
+      }${MENU.concat(menuBas())
         .map(
           ([v, p, n]) =>
             `<a class="ligne" href="#/${v}" data-fermer>${P(p)}<span class="ligne__textes"><span class="ligne__titre">${n}</span></span>${P('droite', 'ligne__chevron')}</a>`
@@ -287,8 +301,7 @@
         titre: 'Démonstration',
         detail: `« ${t ? t.name : 'Ce tournoi'} » n’existe que dans la liste.`
       });
-    // une animation ou un tournoi interne garde sa page actuelle : la nouvelle ne sait pas encore les montrer
-    if (t && t.type && t.type !== 'tournoi') return (location.href = '/t/' + encodeURIComponent(d.id));
+    if (PI.vueDe(t) !== 'tournoi') return PI.aller(PI.vueDe(t), d.id);
     await D.ouvrir(d.id);
     // au téléphone : le jour J s'ouvre sur les terrains, un tournoi pas encore tiré sur sa préparation
     const etapes = PI.large() || !D.T || !D.T.draw || !D.T.draw.built;

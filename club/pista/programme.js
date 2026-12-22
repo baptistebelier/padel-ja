@@ -102,6 +102,7 @@
         ${libre ? ligne('avancer', 'haut', 'Avancer', 'Passe avant le match précédent sur ce terrain') : ''}
         ${libre ? ligne('reculer', 'bas', 'Reculer', 'Passe après le match suivant sur ce terrain') : ''}
         ${libre ? ligne('echanger', 'echange', 'Échanger avec…', 'Les deux matchs prennent la place de l’autre') : ''}
+        ${libre ? ligne('formatMatch', 'reglages', 'Format du match', D.R[m.id].fk) : ''}
       </div>`,
       '',
       [M.nomTerrain(m.court), h, E.matchLabel(m)].filter(Boolean).join(' · ')

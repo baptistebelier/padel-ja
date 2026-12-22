@@ -46,6 +46,7 @@
   const pied = (a, nom, extra = '') =>
     `<button class="bouton bouton--principal bouton--plein" type="button" data-a="${a}"${extra}>${P('cocher')}<span class="bouton__nom">${esc(nom)}</span></button>`;
   const form = corps => `<form class="pi-form" data-form="preparer">${corps}</form>`;
+  Object.assign(PI, { champ, choix, lire, erreur, pied, form }); // les autres écrans se servent des mêmes briques
   // Entrée dans un champ = le bouton principal du panneau
   document.addEventListener('submit', ev => {
     if (!ev.target.matches('[data-form="preparer"]')) return;
@@ -291,7 +292,7 @@
               .join('')}</div>`
           : ''
       }`,
-      '',
+      `<button class="bouton bouton--surface bouton--plein" type="button" data-a="ecrirePaire" data-id="${esc(d.id)}">${P('envoyer')}<span class="bouton__nom">Écrire à cette paire</span></button><button class="bouton bouton--discret bouton--plein" type="button" data-a="contactsPaire" data-id="${esc(d.id)}">Téléphones et e-mails</button>`,
       'Convocation'
     );
   };
@@ -300,13 +301,6 @@
       PI.fermerPanneau();
       PI.fait(SUIVI.find(x => x[0] === d.v)[1], M.nomPaire(d.id));
     }, rien);
-  PI.A.groupeEnvoye = d => {
-    const ids = d.ids.split(',');
-    D.agir('convoc/suivi', { ids, etat: 'envoyee' }).then(
-      () => PI.fait('Convocations envoyées', PI.pluriel(ids.length, 'paire')),
-      rien
-    );
-  };
   PI.A.remplacerConvoc = d =>
     D.agir('convoc/replace', { oldId: d.id, newId: d.par }).then(() => {
       PI.fermerPanneau();
@@ -357,8 +351,7 @@
     )
       D.agir('draw/reset', {}).then(() => PI.fait('Tirage annulé', ''), rien);
   };
-  PI.A.rouvrir = () =>
-    D.agir('tournament/setClosed', { closed: false }).then(() => PI.fait('Tournoi rouvert', ''), rien);
+  PI.A.rouvrir = () => PI.cloture(false);
 
   /* ---------- les adresses à partager (étape Diffusion) ---------- */
   PI.adresses = () => {
@@ -380,7 +373,7 @@
   };
   PI.A.copierAdresse = d =>
     navigator.clipboard.writeText(d.u).then(
-      () => window.Socle.message({ etat: 'reussi', titre: 'Adresse copiée', duree: 2500 }),
+      () => window.Socle.message({ etat: 'reussi', titre: d.nom || 'Adresse copiée', duree: 2500 }),
       () => window.Socle.message({ etat: 'erreur', titre: 'Copie impossible', detail: d.u })
     );
 })();
