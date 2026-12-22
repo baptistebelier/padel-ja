@@ -94,6 +94,7 @@
     if (g) await ecrire(g, [d.id]);
   };
   async function ecrire(g, ids) {
+    if (D.simu) return PI.pasEnSimu('En simulation, aucun message ne part');
     await lireCarnet();
     enCours = { ids, texte: texte(g) };
     const sans = ids.filter(id => !contacts([id]).tel.length && !contacts([id]).mail.length);
@@ -128,6 +129,7 @@
 
   /* ---------- téléphones et e-mails d'une paire ---------- */
   PI.A.contactsPaire = async d => {
+    if (D.simu) return PI.pasEnSimu('Pas de contacts en simulation');
     await lireCarnet();
     const p = M.paire(d.id),
       t = (carnet.tel || {})[d.id] || [],

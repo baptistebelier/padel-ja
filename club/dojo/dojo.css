@@ -21,16 +21,11 @@ body { background: var(--c-background); }
   .dj-page { padding: 0 var(--space-4) var(--space-8); }
   .dj-entete { padding-inline: var(--space-4); }
 }
-@media (min-width: 768px) and (max-width: 1099px) {
-  /* iPad : barre latérale repliée sur ses pictos */
-  .dj-laterale { --larg: 4.5rem; }
-  .dj-laterale .lien-menu__nom, .dj-laterale .dj-nom-appli, .dj-laterale .laterale__club, .dj-laterale .laterale__nouveau span { display: none; }
-  .dj-laterale .lien-menu .nombre { position: absolute; top: 0.25rem; right: 0.25rem; }
-  .dj-laterale .lien-menu { position: relative; justify-content: center; }
-}
+/* menu réduit à ses pictos (bouton en haut du menu) */
+.dj-laterale[data-repliee] .laterale__logo, .dj-laterale[data-repliee] .laterale__club { display: none; }
+.dj-laterale[data-repliee] .laterale__tete, .dj-laterale[data-repliee] .lien-menu { justify-content: center; }
+.dj-laterale[data-repliee] .lien-menu, .dj-laterale[data-repliee] .laterale__nouveau { padding-inline: 0; }
 .dj-demo { margin-bottom: var(--space-4); }
-.dj-chargement { display: grid; gap: var(--space-4); }
-.dj-chargement .squelette { height: 6rem; border-radius: var(--radius-card); }
 .dj-menu-tel .ligne > .picto:first-child { width: 1.5rem; height: 1.5rem; }
 
 /* ---------- titres de section ---------- */
@@ -231,14 +226,12 @@ body { background: var(--c-background); }
 .dj-montant { display: flex; flex-direction: column; align-items: flex-end; font: var(--t-score); font-size: 1.25rem; white-space: nowrap; }
 .dj-montant .dj-du { font: var(--t-petit-fort); color: var(--c-error); }
 .dj-stats-periodes { margin-bottom: var(--space-4); }
-.dj-stats-graphes { display: grid; gap: var(--space-4); margin-top: var(--space-4); }
-@media (min-width: 1100px) { .dj-stats-graphes { grid-template-columns: 1.3fr 1fr; align-items: start; } }
-.dj-graphe { display: grid; gap: var(--space-4); }
-.dj-barres { display: flex; align-items: flex-end; gap: var(--space-2); height: 12rem; overflow-x: auto; }
-.dj-barre { flex: 1 0 2rem; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.25rem; height: 100%; }
-.dj-barre b { font: var(--t-petit-fort); }
-.dj-barre__trait { width: 100%; max-width: 3.5rem; height: max(var(--h), 2px); border-radius: var(--radius-small); background: var(--c-structure); }
-.dj-barre--actuel .dj-barre__trait { background: var(--c-primary); box-shadow: inset 0 0 0 2px var(--c-text); }
+
+/* le mois en courbes : le mois choisi devant, celui d'avant en pointillés derrière */
+.dj-mois-tete { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-6) 0 var(--space-2); }
+.dj-mois-tete .dj-section { flex: 1; margin: 0; }
+.dj-courbes { display: grid; gap: var(--space-4); }
+@media (min-width: 900px) { .dj-courbes { grid-template-columns: 1fr 1fr; } }
 
 /* ---------- Mon tableau ---------- */
 .dj-bascule { flex: 0 0 auto; width: 16rem; }
@@ -286,8 +279,19 @@ button.ligne { width: 100%; text-align: left; }
 .dj-bloc--glisse { z-index: 3; cursor: grabbing; box-shadow: var(--elevation-2, var(--elevation-1)); opacity: 0.92; }
 
 /* ---------- progression et saison ---------- */
-.dj-technique { display: grid; gap: var(--space-2) var(--space-6); }
-@media (min-width: 600px) { .dj-technique { grid-template-columns: 1fr 1fr; } }
+.dj-technique { display: grid; gap: var(--space-4) var(--space-6); align-items: center; }
+.dj-technique__notes { display: grid; gap: var(--space-2) var(--space-6); }
+@media (min-width: 600px) { .dj-technique__notes { grid-template-columns: 1fr 1fr; } }
+.dj-tech__nom { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.dj-tech__nom .picto { flex: none; width: 1.25rem; height: 1.25rem; }
+.dj-toile { position: relative; width: 100%; max-width: 22rem; aspect-ratio: 1; margin: 0 auto; }
+.dj-toile svg:not(.picto) { display: block; width: 100%; height: 100%; }
+.dj-toile__fil { fill: none; stroke: var(--c-text-secondary); stroke-opacity: 0.4; stroke-width: 0.35; }
+.dj-toile__forme { fill: var(--c-info); fill-opacity: 0.25; stroke: var(--c-info); stroke-width: 1; stroke-linejoin: round; }
+.dj-toile__points { fill: var(--c-info); }
+.dj-toile__coup { position: absolute; display: grid; place-items: center; width: 2rem; height: 2rem; margin: -1rem; border-radius: 50%; background: var(--c-sunken); color: var(--c-text); }
+.dj-toile__coup .picto { width: 1.25rem; height: 1.25rem; }
+.dj-toile__coup[data-vide] { color: var(--c-text-secondary); background: none; }
 .dj-tech { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem var(--space-2); font: var(--t-petit); }
 .dj-jauge { grid-column: 1 / -1; height: 0.5rem; border-radius: var(--radius-pill); background: var(--c-sunken); overflow: hidden; }
 .dj-jauge i { display: block; height: 100%; background: var(--c-text); }
@@ -308,3 +312,38 @@ div.dj-objectif__tete { cursor: default; flex-wrap: wrap; }
 .dj-frise__meso[data-rang="2"] { background: var(--c-surface); color: var(--c-text); }
 .dj-frise__tournoi { position: absolute; top: 0.375rem; transform: translateX(-50%); }
 .dj-frise__auj { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--c-error); }
+/* « Dans quel club ? » en tête des formulaires, quand tous les clubs sont affichés */
+.dj-ou { margin: 0; flex-wrap: wrap; overflow: visible; }
+
+/* ---------- Aujourd'hui : les séances du jour, l'une sous l'autre ---------- */
+.dj-pile-seances { display: grid; gap: var(--space-4); }
+.dj-jour .liste + .dj-pile-seances, .dj-jour .liste + .carte { margin-top: var(--space-4); }
+/* ---------- tournois /Pista : à la couleur de /Pista, jamais celle d'un cours ---------- */
+.dj-tournoi { --pista: #8c1d40; box-shadow: inset 4px 0 0 var(--pista), var(--elevation-1); }
+.dj-tournoi .dj-heure .picto { color: var(--pista); }
+.dj-semaine__longs { display: grid; align-content: start; gap: 2px; margin: 0 2px var(--space-2); min-width: 0; }
+.dj-long {
+  min-height: 1.75rem; padding: 0 0.375rem; border: 0; border-radius: var(--radius-inner);
+  background: #8c1d40; color: #fff; font: var(--t-petit-fort); font-size: 0.75rem; text-align: left;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
+}
+.dj-long:focus-visible { outline: 2px solid var(--c-text); outline-offset: 2px; }
+.dj-bloc--tournoi { background: #8c1d40; color: #fff; }
+[data-mode="nuit"] .dj-tournoi { --pista: #f08cae; }
+@media (prefers-color-scheme: dark) { :root:not([data-mode]) .dj-tournoi { --pista: #f08cae; } }
+.dj-niveau { flex: 0 0 auto; white-space: nowrap; }
+.dj-doublons { margin: 0; }
+
+/* ---------- recherche et tri ---------- */
+.dj-chercher { display: flex; gap: var(--space-2); }
+.dj-chercher .recherche { flex: 1; min-width: 0; }
+.dj-tri[data-actif] { background: var(--c-text); color: var(--c-surface); }
+.dj-tri__sens { margin-bottom: var(--space-4); }
+.dj-tri__ligne > .picto { visibility: hidden; }
+.dj-tri__ligne[aria-checked="true"] { background: var(--c-sunken); }
+.dj-tri__ligne[aria-checked="true"] > .picto { visibility: visible; }
+.dj-stats-trois { display: grid; gap: var(--space-4); }
+@media (min-width: 900px) { .dj-stats-trois { grid-template-columns: repeat(3, 1fr); align-items: start; } }
+.dj-stats-deux { display: grid; gap: var(--space-4); margin-top: var(--space-4); }
+@media (min-width: 900px) { .dj-stats-deux { grid-template-columns: 1fr 1fr; align-items: start; } }
+.dj-rang { flex: 0 0 1.5rem; font: var(--t-corps-fort); text-align: center; }

@@ -20,7 +20,7 @@
       dl.getMonth() === df.getMonth()
         ? `${dl.getDate()} – ${df.getDate()} ${DJ.MOIS[df.getMonth()]}`
         : `${dl.getDate()} ${DJ.moisCourt(dl.getMonth())} – ${df.getDate()} ${DJ.moisCourt(df.getMonth())}`;
-    const l7 = M.seances(l, fin, qui()).filter(x => !x.annulee),
+    const l7 = M.partout(l, fin, qui()).filter(x => !x.annulee),
       min = l7.reduce((t, x) => t + window.REGLES.durMin(x.dur), 0);
     return [
       vue() === 'jour' ? DJ.jourLong(jour()) : semaine,
@@ -50,13 +50,14 @@
     const bande = `<div class="dj-jours" role="group" aria-label="Jours de la semaine">${[0, 1, 2, 3, 4, 5, 6]
       .map(i => {
         const d = DJ.plus(l, i),
-          a = M.seances(d, d, qui()).some(x => !x.annulee);
+          a = M.partout(d, d, qui()).some(x => !x.annulee) || !!M.tournois(d).length;
         return `<button class="jour-sem" type="button" data-a="planJour" data-id="${d}" aria-pressed="${d === j}"${a ? ' data-seance' : ''}${d === DJ.auj() ? ' aria-current="date"' : ''}><span class="jour-sem__nom">${DJ.JOURS[DJ.date(d).getDay()].slice(0, 3)}</span><span class="jour-sem__num">${DJ.date(d).getDate()}</span></button>`;
       })
       .join('')}</div>`;
-    const l1 = M.seances(j, j, qui());
+    const l1 = M.partout(j, j, qui());
     const conge = DJ.congeDu(j),
-      bloques = DJ.creneauxDu(j);
+      bloques = DJ.creneauxDu(j),
+      tournois = M.tournois(j);
     return (
       bande +
       (conge ? `<p class="carte dj-conge">${P('agenda')}${esc(conge.nom || 'Vacances')}</p>` : '') +
@@ -65,7 +66,12 @@
         : '') +
       (l1.length
         ? `<div class="liste">${l1.map(x => DJ.ligneSeance(x)).join('')}</div>`
-        : DJ.etat('agenda', 'Pas de séance ce jour-là', 'Choisis un autre jour ou pose un nouveau cours.'))
+        : tournois.length
+          ? ''
+          : DJ.etat('agenda', 'Pas de séance ce jour-là', 'Choisis un autre jour ou pose un nouveau cours.')) +
+      (tournois.length
+        ? `<h2 class="dj-section">Au club</h2><div class="liste">${tournois.map(DJ.ligneTournoi).join('')}</div>`
+        : '')
     );
   }
 
@@ -97,7 +103,7 @@
   function vueSemaine() {
     const l = lundi(),
       jours = [0, 1, 2, 3, 4, 5, 6].map(i => DJ.plus(l, i)),
-      tout = M.seances(l, DJ.plus(l, 6), qui());
+      tout = M.partout(l, DJ.plus(l, 6), qui());
     // les heures affichées : de la première à la dernière séance de la semaine (au moins 9 h – 21 h)
     let h0 = 9,
       h1 = 21;
@@ -107,7 +113,7 @@
       h1 = Math.max(h1, Math.ceil((m + window.REGLES.durMin(x.dur)) / 60));
     });
     jours.forEach(d =>
-      DJ.creneauxDu(d).forEach(b => {
+      [...DJ.creneauxDu(d), ...M.tournois(d).filter(b => b.fixe)].forEach(b => {
         h0 = Math.min(h0, Math.floor(b.du / 60));
         h1 = Math.max(h1, Math.ceil(b.au / 60));
       })
@@ -132,6 +138,7 @@
     for (let h = h0; h <= h1; h++) traits.push(`<span class="dj-semaine__trait" style="top:${y(h * 60)}"></span>`);
     const cols = jours
       .map(d => {
+        const tournois = M.tournois(d).filter(b => b.fixe);
         const pos = partage(
           tout
             .filter(x => x.d === d)
@@ -140,6 +147,7 @@
               return { id: x.id, m, f: m + (window.REGLES.durMin(x.dur) || 60) };
             })
             .concat(DJ.creneauxDu(d).map(b => ({ id: 'c:' + b.c.id, m: b.du, f: b.au })))
+            .concat(tournois.map(b => ({ id: 't:' + b.id, m: b.du, f: b.au })))
         );
         const blocs = tout
           .filter(x => x.d === d)
@@ -154,7 +162,7 @@
                 : x.coach !== DJ.D.moi
                   ? ' dj-bloc--autre'
                   : '';
-            return `<a class="dj-bloc${genre}" draggable="false"${x.annulee ? '' : ` data-glisse="${esc(x.id)}"`} href="#/seance/${encodeURIComponent(x.id)}" style="${pos.get(x.id)}top:${y(m)};height:calc(${dur / 60} * var(--pas) - 3px)" title="${esc(x.g.name + ' · ' + x.h)}"><b>${esc(x.g.name)}</b><span>${esc(x.h)}${x.annulee ? ' · annulée' : ''}</span></a>`;
+            return `<a class="dj-bloc${genre}" draggable="false"${x.annulee || x.club ? '' : ` data-glisse="${esc(x.id)}"`} href="#/seance/${encodeURIComponent(x.id)}" style="${pos.get(x.id)}top:${y(m)};height:calc(${dur / 60} * var(--pas) - 3px)" title="${esc(x.g.name + ' · ' + x.h)}"><b>${esc(x.g.name)}</b><span>${esc(x.h)}${x.club ? ' · ' + esc(x.club.name) : ''}${x.annulee ? ' · annulée' : ''}</span></a>`;
           })
           .join('');
         const bloques = DJ.creneauxDu(d)
@@ -163,10 +171,27 @@
               `<button class="dj-bloc dj-bloc--bloque" type="button" data-a="creneau" data-id="${esc(b.c.id)}" data-jour="${d}" style="${pos.get('c:' + b.c.id)}top:${y(b.du)};height:calc(${(b.au - b.du) / 60} * var(--pas) - 3px)"><b>${esc(DJ.nomCreneau(b.c))}</b><span>${DJ.heure(b.du)}</span></button>`
           )
           .join('');
-        return `<div class="dj-semaine__col" data-jour="${d}" data-h0="${h0}" data-h1="${h1}"${DJ.congeDu(d) ? ' data-conge' : ''} style="height:${haut}">${traits.join('')}${bloques}${blocs}</div>`;
+        const blocsT = tournois
+          .map(
+            b =>
+              `<button class="dj-bloc dj-bloc--tournoi" type="button" data-a="tournoi" data-id="${esc(b.id)}" data-dans="${esc(b.dans || '')}" style="${pos.get('t:' + b.id)}top:${y(b.du)};height:calc(${(b.au - b.du) / 60} * var(--pas) - 3px)" title="${esc(b.nom)}"><b>${esc(b.nom)}</b><span>${DJ.heure(b.du)} · /Pista${DJ.D.tous ? ' · ' + esc(DJ.D.nomDe(b.dans)) : ''}</span></button>`
+          )
+          .join('');
+        return `<div class="dj-semaine__col" data-jour="${d}" data-h0="${h0}" data-h1="${h1}"${DJ.congeDu(d) ? ' data-conge' : ''} style="height:${haut}">${traits.join('')}${blocsT}${bloques}${blocs}</div>`;
       })
       .join('');
-    return `<div class="dj-semaine" role="grid" aria-label="Semaine">${tetes}<div class="dj-semaine__heures" style="height:${haut}">${heures.join('')}</div>${cols}</div>`;
+    // tournois sans heure de début (tournois internes sur plusieurs semaines) : au-dessus de la grille
+    const longs = jours.map(d => M.tournois(d).filter(b => !b.fixe)),
+      bande = longs.some(l => l.length)
+        ? '<span></span>' +
+          longs
+            .map(
+              l =>
+                `<div class="dj-semaine__longs">${l.map(b => `<button class="dj-long" type="button" data-a="tournoi" data-id="${esc(b.id)}" data-dans="${esc(b.dans || '')}" title="${esc(b.nom)}">${esc(b.nom)}</button>`).join('')}</div>`
+            )
+            .join('')
+        : '';
+    return `<div class="dj-semaine" role="grid" aria-label="Semaine">${tetes}${bande}<div class="dj-semaine__heures" style="height:${haut}">${heures.join('')}</div>${cols}</div>`;
   }
 
   DJ.ECRANS.planning = {
@@ -263,7 +288,7 @@
       return refus('Ce groupe a déjà une séance ce jour-là');
     const m = DJ.minutes(h),
       fin = m + window.REGLES.durMin(x.dur);
-    const autre = M.seances(jour2, jour2).find(
+    const autre = M.partout(jour2, jour2, 'moi', true).find(
       s => s.id !== x.id && !s.annulee && DJ.minutes(s.h) < fin && DJ.minutes(s.h) + window.REGLES.durMin(s.dur) > m
     );
     // « Annuler » remet le groupe et la séance exactement comme avant

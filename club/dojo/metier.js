@@ -59,6 +59,45 @@
     });
     return out.sort((a, b) => a.d.localeCompare(b.d) || DJ.minutes(a.h) - DJ.minutes(b.h));
   };
+  /* mes séances dans tous mes clubs : celles du club ouvert, et celles que j'enseigne ailleurs (x.club : leur club).
+     Leur identifiant « club~groupe.date » ouvre la séance dans son club (coque.js). */
+  /* « toujours » : même quand un seul club est affiché (deux cours à la même heure, dans deux clubs) */
+  M.partout = (du, au, qui = 'moi', toujours = false) => {
+    const out = M.seances(du, au, qui);
+    if (!D.tous && !toujours) return out;
+    D.autres.forEach(a => {
+      const parId = new Map(),
+        parJour = new Map(),
+        cours = [];
+      a.items.forEach((v, k) => {
+        if (k.startsWith('seance/')) {
+          parId.set(v.id, v);
+          parJour.set(v.g + '.' + v.d, v);
+        } else if (k.startsWith('cours/') || (k.startsWith('group/') && v.type === 'train' && !v.old)) cours.push(v);
+      });
+      cours.forEach(g => {
+        for (let d = du; d <= au; d = DJ.plus(d, 1)) {
+          if (!R.trainOn(g, d)) continue;
+          const id = M.idSeance(g, d),
+            s = parId.get(id) || parJour.get(id) || null;
+          if (R.coachDe(g, d, s) !== a.moi) continue;
+          out.push({
+            g,
+            d,
+            s,
+            id: a.id + '~' + id,
+            club: a,
+            h: R.hAt(g, d),
+            dur: R.durAt(g, d),
+            coach: D.moi,
+            annulee: M.annulee(g, d),
+            lieu: (g.loc || {})[d] || g.defLoc || ''
+          });
+        }
+      });
+    });
+    return out.sort((a, b) => a.d.localeCompare(b.d) || DJ.minutes(a.h) - DJ.minutes(b.h));
+  };
   M.trouver = id => {
     const i = id.lastIndexOf('.'),
       g = M.groupe(id.slice(0, i)),

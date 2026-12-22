@@ -22,6 +22,7 @@
     R: null, // qui joue quoi (Engine.resolve), recalculé à chaque état
     rev: 0,
     canUndo: false,
+    simu: null, // simulation ouverte : { reel, histo } ; D.T est alors une copie, et rien ne part au serveur
     connecte: false,
     erreur: ''
   });
@@ -59,6 +60,10 @@
         /* refusée par le serveur entre-temps : sans effet */
       }
     });
+    if (D.simu) {
+      D.simu.reel = T; // le vrai tournoi continue de se mettre à jour derrière la simulation
+      return prevenir();
+    }
     D.T = T;
     D.R = resoudre(T);
     prevenir();
@@ -115,7 +120,32 @@
     if (flux) flux.close();
     flux = null;
     D.tid = '';
-    D.T = D.R = null;
+    D.T = D.R = D.simu = null;
+  };
+
+  /* ---------- la simulation : une copie du tournoi, sur cet appareil seulement ---------- */
+  const cleSimu = () => 'pista-simu-' + D.tid;
+  const jouerSimu = T => {
+    D.T = T;
+    D.R = resoudre(T);
+    ecrire(cleSimu(), { at: Date.now(), T });
+    prevenir();
+  };
+  D.simuGardee = () => lire(cleSimu(), null);
+  D.simuler = T => {
+    D.simu = { reel: D.simu ? D.simu.reel : D.T, histo: [] };
+    jouerSimu(T);
+  };
+  D.quitterSimu = () => {
+    if (!D.simu) return;
+    D.T = D.simu.reel;
+    D.simu = null;
+    D.R = resoudre(D.T);
+    prevenir();
+  };
+  /* attendre que le serveur ait confirmé les actions parties (5 s au plus) */
+  D.confirme = async () => {
+    for (let i = 0; i < 50 && envoyees.length; i++) await new Promise(ok => setTimeout(ok, 100));
   };
 
   /* ---------- ouvrir un tournoi en direct ---------- */
@@ -124,7 +154,7 @@
     if (D.tid === id && D.T) return Promise.resolve();
     if (flux) flux.close();
     D.tid = id;
-    D.T = null;
+    D.T = D.simu = null;
     if (D.mode === 'demo') {
       if (id === PI.DEMO.ID) poser(PI.DEMO.etat());
       else prevenir(); // les autres tournois de démonstration n'ont que leur résumé
@@ -191,6 +221,11 @@
       window.Socle.message({ etat: 'erreur', titre: e.message });
       return Promise.reject(e);
     }
+    if (D.simu) {
+      D.simu.histo = D.simu.histo.slice(-29).concat([D.T]);
+      jouerSimu(essai);
+      return Promise.resolve({ ok: true });
+    }
     if (D.mode === 'demo') {
       PI.DEMO.historique.push(PI.copie(D.T));
       D.T = essai;
@@ -250,6 +285,11 @@
 
   /* défaire la dernière action (bandeau « Annuler ») */
   D.annuler = async () => {
+    if (D.simu) {
+      const avant = D.simu.histo.pop();
+      if (avant) jouerSimu(avant);
+      return;
+    }
     if (D.mode === 'demo') {
       const avant = PI.DEMO.historique.pop();
       if (avant) {

@@ -86,8 +86,7 @@
         `<a class="bouton bouton--principal" href="${esc(D.adresseConnexion())}">Se connecter</a>`
       );
     if (!S.etat) demarrer();
-    if (S.etat === 'chargement')
-      return '<div class="pi-chargement"><div class="squelette"></div><div class="squelette"></div></div>';
+    if (S.etat === 'chargement') return window.Socle.squelette('liste');
     if (S.etat === 'erreur')
       return PI.etat(
         'attention',

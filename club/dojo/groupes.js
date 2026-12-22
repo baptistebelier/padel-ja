@@ -20,16 +20,24 @@
       .sort((a, b) => a.day - b.day || DJ.minutes(a.h) - DJ.minutes(b.h) || a.name.localeCompare(b.name, 'fr'));
   const detail = g => `${M.creneau(g).split(' · ')[0]} · ${DJ.pluriel(M.eleves(g).length, 'élève')}`;
 
+  M.groupesAffiches = () =>
+    DJ.classer(
+      'groupes',
+      D.reunir(() =>
+        DJ.mesurer(
+          'groupes',
+          M.listeGroupes().map(g => ({ id: g.id, name: g.name, g, fini: M.termine(g), detail: detail(g) }))
+        )
+      )
+    );
   /* ---------- la liste ---------- */
   function liste(choisi) {
     const q = DJ.plat(S.q.trim()),
-      tous = M.listeGroupes(),
-      l = tous.filter(
-        g => (S.filtre === 'encours' ? !M.termine(g) : M.termine(g)) && (!q || DJ.plat(g.name).includes(q))
-      );
+      tous = M.groupesAffiches(),
+      l = tous.filter(g => (S.filtre === 'encours' ? !g.fini : g.fini) && (!q || DJ.plat(g.name).includes(q)));
     return `<div class="pile dj-groupes__liste">
-      <label class="recherche">${P('recherche')}<input type="search" placeholder="Rechercher un groupe" value="${esc(S.q)}" data-saisie="groupesQ" aria-label="Rechercher un groupe"></label>
-      <div class="filtres" role="group" aria-label="Filtrer">${[
+      <div class="dj-chercher"><label class="recherche">${P('recherche')}<input type="search" placeholder="Rechercher un groupe" value="${esc(S.q)}" data-saisie="groupesQ" aria-label="Rechercher un groupe"></label>${DJ.boutonTri('groupes')}</div>
+      <div class="filtres" data-un-seul role="group" aria-label="Filtrer">${[
         ['encours', 'En cours'],
         ['termines', 'Terminés'],
         ['ouverts', 'Ouverts aux inscriptions']
@@ -46,7 +54,7 @@
             ? `<div class="liste">${l
                 .map(
                   g =>
-                    `<a class="ligne" href="#/groupe/${encodeURIComponent(g.id)}"${g.id === choisi ? ' aria-selected="true"' : ''}>${DJ.avatar(g.name)}<span class="ligne__textes"><span class="ligne__titre">${esc(g.name)}</span><span class="ligne__detail">${esc(detail(g))}</span></span>${P('droite', 'ligne__chevron')}</a>`
+                    `<a class="ligne" href="#/groupe/${encodeURIComponent(D.ref(g, g.id))}"${g.id === choisi && g.dans === D.club ? ' aria-selected="true"' : ''}>${DJ.avatar(g.name)}<span class="ligne__textes"><span class="ligne__titre">${esc(g.name)}</span><span class="ligne__detail">${esc([g.detail, DJ.detailTri('groupes', g), D.tous && D.nomDe(g.dans)].filter(Boolean).join(' · '))}</span></span>${P('droite', 'ligne__chevron')}</a>`
                 )
                 .join('')}</div>`
             : DJ.etat(
@@ -155,6 +163,11 @@
 
   const grand = () => matchMedia('(min-width: 1100px)').matches;
   DJ.ECRANS.groupes = {
+    choisir: id => {
+      const g = M.groupe(id);
+      S.choisi = id;
+      if (g) S.filtre = M.termine(g) ? 'termines' : 'encours';
+    },
     titre: () => {
       const l = M.listeGroupes();
       const fin = l.filter(M.termine).length;
@@ -182,11 +195,6 @@
     corps: id => {
       const g = M.groupe(id);
       if (!g) return DJ.etat('groupe', 'Groupe introuvable', 'Il a peut-être été supprimé.');
-      if (grand()) {
-        S.choisi = id;
-        setTimeout(() => DJ.aller('groupes'));
-        return '';
-      }
       return page(g, true);
     }
   };
@@ -203,7 +211,7 @@
     const eleves = M.mesEleves();
     DJ.panneau(
       'Nouveau groupe',
-      `<form class="dj-feuille" data-form="groupe">
+      `${DJ.ouCreer('nouveauGroupe', d)}<form class="dj-feuille" data-form="groupe">
         <p class="t-petit t-second">Sa discussion /Buvette est créée avec.</p>
         ${DJ.champ('nom', 'Nom du groupe', '', { requis: true, max: 60 })}
         <div class="dj-champs-2">${DJ.choix('jour', 'Jour', jours, d.jour ? String(DJ.date(d.jour).getDay()) : '2')}${DJ.choix('h', 'Heure', heures(), d.h || '18 h')}</div>

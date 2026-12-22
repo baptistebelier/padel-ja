@@ -33,7 +33,7 @@
   PI.attendre = id => {
     if (D.T && D.tid === id) return '';
     D.ouvrir(id);
-    return '<div class="pi-chargement"><div class="squelette"></div><div class="squelette"></div></div>';
+    return window.Socle.squelette('page');
   };
   PI.titreTournoi = (id, quoi) => {
     const t = D.T && D.tid === id ? D.T.tournament : D.tournois.find(x => x.id === id) || {};

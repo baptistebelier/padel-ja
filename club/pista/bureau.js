@@ -192,7 +192,7 @@
             `<a class="bouton" href="#/tournoi/${PI.DEMO.ID}">Ouvrir l’Open /RAM Padel</a>`
           );
         D.ouvrir(id);
-        return '<div class="pi-chargement"><div class="squelette"></div><div class="squelette"></div></div>';
+        return window.Socle.squelette('page');
       }
       if (SE.id !== id) {
         SE.id = id;
@@ -233,6 +233,7 @@
                     `<button class="ligne${p.withdrawn ? ' pi-retire' : ''}" type="button" data-a="fichePaire" data-id="${esc(p.id)}">${PI.avatar(PI.nomJoueur(p.p1) + ' ' + PI.nomJoueur(p.p2))}<span class="ligne__textes"><span class="ligne__titre">${esc(M.nomPaire(p.id))}</span><span class="ligne__detail">${esc(
                       [
                         'Poids ' + E.weightLabel(p),
+                        p.fictif ? 'Fictive' : '',
                         p.withdrawn ? 'Forfait' : attente.has(p.id) ? 'Liste d’attente' : ''
                       ]
                         .filter(Boolean)
@@ -242,6 +243,7 @@
                 .join('')}</div>`
             : PI.etat('joueur', 'Aucun inscrit', 'Ajoute les paires une par une, ou colle une liste.')
         }<button class="bouton bouton--surface bouton--plein" type="button" data-a="ajouterPaire">${P('plus')}<span class="bouton__nom">Ajouter une paire</span></button></div><aside class="pi-bureau__cote">
+        ${PI.blocPrevoir()}
         <h2 class="pi-section">Le tournoi</h2><div class="chiffres pi-chiffres">${chiffre('Catégorie', t.category || '—', t.gender || '')}${chiffre('Début', PI.hm(t.startTime) || '—', t.dateStart ? PI.jourCourt(t.dateStart) : '')}</div>
         <button class="bouton bouton--surface bouton--plein" type="button" data-a="reglerTournoi">${P('crayon')}<span class="bouton__nom">Modifier le tournoi</span></button>${T.draw ? '' : `<button class="bouton bouton--surface bouton--plein" type="button" data-a="choisirModele">Partir d’un modèle</button>`}
         <h2 class="pi-section">Terrains · ${T.courts.length}</h2><div class="liste">${T.courts
@@ -258,7 +260,14 @@
     /* Jour J : le pilotage */
     jourj: () => {
       if (!D.T.draw || !D.T.draw.built)
-        return PI.etat('terrain', 'Le tirage n’est pas fait', 'Passe par l’étape Convocations pour faire le tirage.');
+        return PI.etat(
+          'terrain',
+          'Le tirage n’est pas fait',
+          'Passe par l’étape Convocations pour faire le tirage, ou essaie d’abord avec des joueurs fictifs.',
+          D.simu
+            ? ''
+            : `<button class="bouton" type="button" data-a="simuler">${P('jouer')}<span class="bouton__nom">Simuler le tournoi</span></button>`
+        );
       const ONG = [
         ['suivre', 'À suivre'],
         ['repos', 'Repos'],
@@ -476,23 +485,6 @@
     }
   });
 
-  /* ---------- Statistiques du tournoi ouvert (moteur : liveStats) ---------- */
-  PI.ECRANS.statistiques = {
-    menu: 'statistiques',
-    titre: () => ['Statistiques', D.T ? D.T.tournament.name : ''],
-    corps: () => {
-      if (!D.T || !D.T.draw || !D.T.draw.built)
-        return PI.etat('statistiques', 'Pas encore de chiffres', 'Les statistiques se remplissent pendant le tournoi.');
-      const c = M.compte(),
-        ms = D.T.matches.filter(
-          m => M.reel(m) && M.etat(m) === 'done' && m.startedAt && m.endedAt && m.endedAt - m.startedAt > 60000
-        );
-      const moy = ms.length ? Math.round(ms.reduce((n, m) => n + (m.endedAt - m.startedAt), 0) / ms.length / 60000) : 0;
-      const f = M.finEstimee();
-      return `<div class="chiffres pi-chiffres pi-chiffres--4">${chiffre('Matchs joués', c.faits, 'sur ' + c.total)}${chiffre('Durée moyenne', moy ? moy + ' min' : '—', ms.length ? 'sur ' + PI.pluriel(ms.length, 'match', 'matchs') : 'pas encore mesurée')}${chiffre('Paires', D.T.pairs.filter(p => !p.withdrawn).length)}${chiffre('Fin estimée', f ? PI.heure(f) : '—')}</div>`;
-    }
-  };
-
   /* ---------- Réglages ---------- */
   PI.ECRANS.reglages = {
     menu: 'reglages',
@@ -500,7 +492,7 @@
     corps: () => {
       const mode = localStorage.getItem('pista-mode') || 'auto';
       return `<div class="reglages"><section class="reglages__groupe"><h2 class="reglages__titre">Apparence</h2><div class="segments" role="radiogroup" aria-label="Apparence" data-seg-nom="modePista">${[
-        ['auto', 'Automatique'],
+        ['auto', 'Auto'],
         ['jour', 'Jour'],
         ['nuit', 'Nuit']
       ]
@@ -516,16 +508,17 @@
         }</section></div>`;
     }
   };
-  const appliquerMode = () => {
+  const appliquerMode = (PI.appliquerMode = () => {
     const m = localStorage.getItem('pista-mode');
     if (m === 'jour' || m === 'nuit') document.documentElement.dataset.mode = m;
     else delete document.documentElement.dataset.mode;
-  };
+  });
   appliquerMode();
   document.addEventListener('choix', ev => {
     if (!ev.target.closest('[data-seg-nom="modePista"]')) return;
     localStorage.setItem('pista-mode', ev.detail.valeur);
     appliquerMode();
+    PI.redessiner();
   });
   PI.A.deconnexion = async () => {
     await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});

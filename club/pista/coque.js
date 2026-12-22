@@ -60,18 +60,37 @@
   /* ---------- morceaux de la coque ---------- */
   const actif = () => (PI.ECRANS[PI.S.vue] || {}).menu || PI.S.vue;
   const lien = ([v, p, n]) =>
-    `<a class="lien-menu" href="#/${v}"${actif() === v ? ' aria-current="page"' : ''}>${P(p)}<span class="lien-menu__nom">${n}</span></a>`;
+    `<a class="lien-menu" href="#/${v}" title="${n}" aria-label="${n}"${actif() === v ? ' aria-current="page"' : ''}>${P(p)}<span class="lien-menu__nom">${n}</span></a>`;
+  /* jour ou nuit d'un toucher ; « Automatique » reste dans Réglages */
+  const sombre = () => {
+    const m = document.documentElement.dataset.mode;
+    return m ? m === 'nuit' : matchMedia('(prefers-color-scheme: dark)').matches;
+  };
+  const boutonMode = () => window.Socle.jourNuit(sombre());
+  PI.A.changerMode = () => {
+    try {
+      localStorage.setItem('pista-mode', sombre() ? 'jour' : 'nuit');
+    } catch (e) {
+      /* stockage interdit */
+    }
+    PI.appliquerMode();
+    // le curseur glisse sur place : rien d'autre à redessiner, les couleurs viennent du mode
+    document.querySelectorAll('.jour-nuit').forEach(x => x.setAttribute('aria-checked', String(sombre())));
+    if (PI.S.vue === 'reglages') setTimeout(PI.redessiner, 320);
+  };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => PI.redessiner());
   function laterale() {
     const vue = PI.vueDe(D.T),
-      enCours = D.T && (vue !== 'tournoi' || M.etape() !== 'preparer');
-    return `<div class="laterale__tete"><span class="laterale__logo"><span data-logo="pista" data-taille="28"></span><span class="pi-nom-appli">/Pista</span></span></div>
-      <button class="bouton bouton--plein laterale__nouveau" type="button" data-a="nouveauTournoi">${P('plus')}<span>Nouveau tournoi</span></button>
+      nom = D.T ? esc(D.T.tournament.name) : '',
+      plie = document.getElementById('pi-laterale').hasAttribute('data-repliee');
+    return `<div class="laterale__tete"><button class="bouton-picto" type="button" data-a="replierMenu" aria-expanded="${!plie}" aria-label="${plie ? 'Agrandir le menu' : 'Réduire le menu'}" title="${plie ? 'Agrandir le menu' : 'Réduire le menu'}">${P('menu')}</button><span class="laterale__logo"><span data-logo="pista" data-taille="28"></span><span class="pi-nom-appli">/Pista</span></span></div>
+      <button class="bouton bouton--plein laterale__nouveau" type="button" data-a="nouveauTournoi" title="Nouveau tournoi" aria-label="Nouveau tournoi">${P('plus')}<span>Nouveau tournoi</span></button>
       <nav class="laterale__nav">${MENU.map(lien).join('')}${
-        enCours
-          ? `<a class="lien-menu pi-lien-direct" href="#/${vue}/${encodeURIComponent(D.tid)}"${(vue === 'tournoi' ? actif() : PI.S.vue) === vue ? ' aria-current="page"' : ''}>${P('jouer')}<span class="lien-menu__nom">${esc(D.T.tournament.name)}</span></a>`
+        D.T
+          ? `<a class="lien-menu pi-lien-direct" href="#/${vue}/${encodeURIComponent(D.tid)}" title="${nom}" aria-label="Tournoi ouvert : ${nom}"${(vue === 'tournoi' ? actif() : PI.S.vue) === vue ? ' aria-current="page"' : ''}>${P('jouer')}<span class="lien-menu__nom">${nom}</span></a>`
           : ''
       }</nav>
-      <nav class="laterale__nav laterale__nav--bas">${menuBas().map(lien).join('')}</nav>`;
+      <nav class="laterale__nav laterale__nav--bas">${boutonMode()}${menuBas().map(lien).join('')}</nav>`;
   }
   function barreBas() {
     return (
@@ -103,7 +122,29 @@
       `<div class="pi-entete__outils">${outils}</div>`
     );
   }
+  /* le menu réduit à ses pictos : au choix, retenu sur l'appareil ; sans choix, réduit sur iPad et grand sur ordinateur */
+  const etroit = matchMedia('(max-width: 1099px)');
+  function plierMenu() {
+    const c = localStorage.getItem('pista-menu');
+    document.getElementById('pi-laterale').toggleAttribute('data-repliee', c ? c === 'reduit' : etroit.matches);
+  }
+  PI.A.replierMenu = () => {
+    const l = document.getElementById('pi-laterale');
+    localStorage.setItem('pista-menu', l.hasAttribute('data-repliee') ? 'grand' : 'reduit');
+    plierMenu();
+    l.innerHTML = laterale();
+    window.Socle.init(l);
+    if (window.SocleLogos && SocleLogos.poser) SocleLogos.poser(l);
+    l.querySelector('[data-a="replierMenu"]').focus();
+  };
+  etroit.addEventListener('change', () => {
+    plierMenu();
+    PI.redessiner();
+  });
+  plierMenu();
   function bandeau() {
+    if (D.simu)
+      return `<div class="bandeau bandeau--attention pi-bandeau pi-bandeau--simu">${P('jouer')}<span class="bandeau__textes"><span class="bandeau__titre">Simulation</span><span class="bandeau__detail">Le vrai tournoi ne change pas, personne n’est prévenu.</span></span><span class="pi-bandeau__boutons"><button class="bouton bouton--surface bouton--petit" type="button" data-a="bilanSimu">Bilan</button><button class="bouton bouton--surface bouton--petit" type="button" data-a="quitterSimu">Quitter</button></span></div>`;
     if (D.mode === 'demo')
       return `<div class="bandeau pi-bandeau">${P('info')}<span class="bandeau__textes"><span class="bandeau__titre">Tournoi de démonstration</span><span class="bandeau__detail">Rien n’est enregistré.</span></span>${/^https?:$/.test(location.protocol) ? `<a class="bouton bouton--surface bouton--petit" href="${esc(D.adresseConnexion())}">Se connecter</a>` : ''}</div>`;
     if (D.mode === 'live' && D.tid && !D.connecte)
@@ -138,12 +179,15 @@
       page = document.getElementById('pi-page'),
       haut = nouvelEcran ? 0 : scrollY,
       racine = document.getElementById('pi');
+    const finir = window.Socle.avantDessin(racine, racine.dataset.vue || '');
     racine.dataset.vue = PI.S.vue;
+    racine.classList.toggle('sans-entree', !nouvelEcran);
     racine.classList.toggle('pi--sous-page', !!e.parent);
     racine.classList.toggle('pi--sans-barre', D.mode === 'chargement' || D.mode === 'erreur');
     if (D.mode === 'chargement') {
-      page.innerHTML =
-        '<div class="pi-chargement"><div class="squelette"></div><div class="squelette"></div><div class="squelette"></div></div>';
+      page.innerHTML = window.Socle.squelette(PI.S.vue === 'statistiques' ? 'chiffres' : 'page');
+    } else if (e.tournoi && !D.T && D.tid && D.mode === 'live') {
+      page.innerHTML = bandeau() + window.Socle.squelette('page');
     } else if (D.mode === 'erreur') {
       page.innerHTML = PI.etat(
         'attention',
@@ -185,6 +229,7 @@
     document.title = (e.titre ? e.titre(PI.S.id)[0] + ' · ' : '') + '/Pista';
     window.Socle.init(racine);
     if (window.SocleLogos && SocleLogos.poser) SocleLogos.poser(racine);
+    finir(PI.S.vue);
     scrollTo(0, haut);
     if (nouvelEcran) page.focus({ preventScroll: true });
   }
@@ -192,7 +237,7 @@
 
   /* ---------- briques communes ---------- */
   PI.etat = (picto, titre, texte, bouton, genre) =>
-    `<div class="etat${genre ? ' etat--' + genre : ''}"><span class="etat__signe">${P(picto)}</span><p class="etat__titre">${esc(titre)}</p>${texte ? `<p class="etat__texte">${esc(texte)}</p>` : ''}${bouton || ''}</div>`;
+    `<div class="etat${genre ? ' etat--' + genre : ''}">${window.Socle.ko(picto) || `<span class="etat__signe">${P(picto)}</span>`}<p class="etat__titre">${esc(titre)}</p>${texte ? `<p class="etat__texte">${esc(texte)}</p>` : ''}${bouton || ''}</div>`;
   PI.avatar = (nom, classe) => `<span class="avatar${classe ? ' ' + classe : ''}">${esc(PI.initiales(nom))}</span>`;
   PI.panneau = (titre, corps, pied, sous) => {
     const d = document.getElementById('pi-panneau');
@@ -271,7 +316,7 @@
           ([v, p, n]) =>
             `<a class="ligne" href="#/${v}" data-fermer>${P(p)}<span class="ligne__textes"><span class="ligne__titre">${n}</span></span>${P('droite', 'ligne__chevron')}</a>`
         )
-        .join('')}</nav>`
+        .join('')}</nav>${boutonMode()}`
     );
   PI.A.choisirTournoi = () => {
     const l = D.tournois.filter(t => !t.closed);

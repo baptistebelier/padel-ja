@@ -44,6 +44,7 @@
   /* « Roux – Faure » */
   M.nomPaire = id => {
     const p = M.paire(id);
+    if (p && p.fictif) return 'Paire fictive ' + (String(p.p1.last).match(/\d+/) || [''])[0];
     return p ? `${PI.nomJoueur(p.p1)} – ${PI.nomJoueur(p.p2)}` : '';
   };
   /* le nom d'un côté d'un match, même avant qu'on sache qui joue (« Vainqueur M12 », « 2e poule B ») */
@@ -159,7 +160,7 @@
   /* la ligne du tournoi ouvert, dans la liste, suit son état (clôturé, matchs joués, nom, dates…) */
   D.ecouter(() => {
     const l = T() && D.tournois.find(x => x.id === D.tid);
-    if (!l || D.mode === 'demo') return;
+    if (!l || D.mode === 'demo' || D.simu) return;
     const t = T().tournament,
       c = M.compte();
     ['name', 'category', 'gender', 'dateStart', 'dateEnd', 'startTime', 'club', 'maxPairs'].forEach(k => (l[k] = t[k]));

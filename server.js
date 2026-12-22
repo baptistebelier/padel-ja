@@ -49,6 +49,7 @@ const comptesProches = require('./lib/comptes-proches.js').createComptesProches(
 const fiches = require('./lib/fiches.js').createFiches({ store, ram, mainClubOf: id => mainClubOf(id),
   relier: (spaceId, de, vers) => reconciliation.relier(spaceId, de, vers),
   accountPlayer: async u => { const id = await store.getIdentity(u.id).catch(() => null); if (id && id.player) return id.player; const full = await store.getUser(u.id).catch(() => null); return full && !full.guest ? syncAccountPlayer(full) : null; } });   // profil sportif et enfants → fiches joueurs
+const Fusion = require('./club/fusion.js');   // deux fiches du même élève réunies (/Dojo)
 const reconciliation = require('./lib/reconciliation.js').createReconciliation({ store, ram });   // fusion des fiches en double (Administration)
 // notifications sur le téléphone ; heures calmes : ce qui attend part au réveil, par la file de tâches (une seule fois par nuit et par compte)
 const push = require('./lib/webpush.js').createWebPush({ store, log: m => console.warn('/Buvette : ' + m), planifier: (uid, at) => taches.enqueue('push-reveil', { uid }, { at, key: 'reveil:' + uid + ':' + at }) });
@@ -854,6 +855,7 @@ async function accountStats(owner) {
   const list = (await store.listTournaments(owner)).slice(0, 300);
   const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
   const agg = {};
+  const durees = [];   // durée réelle des matchs, par tournoi et par format : la page les trie par saison et par catégorie
   let nT = 0, nM = 0;
   for (const meta of list) {
     const row = rooms.has(meta.id) ? rooms.get(meta.id).row : await store.getTournament(meta.id);
@@ -861,6 +863,7 @@ async function accountStats(owner) {
     if (!T || !T.draw || !T.draw.built) continue;
     const R = Engine.resolve(T);
     const done = T.matches.filter(m => !R[m.id].staticBye && R[m.id].state === 'done');
+    if (!T.tournament.example) Engine.dureesReelles(T, R).forEach(x => durees.push(Object.assign(x, { c: T.tournament.category || '', d: T.tournament.dateStart || '' })));
     const finished = T.tournament.closed || T.matches.every(m => R[m.id].staticBye || R[m.id].state === 'done');
     const FR = finished ? Engine.finalResults(T, R) : [], pts = {};
     FR.forEach(x => { pts[x.pair] = x.points || 0; });
@@ -884,7 +887,7 @@ async function accountStats(owner) {
   }
   const players = Object.values(agg).map(({ lastAt, ...x }) => x);
   const top = (k, k2) => players.slice().sort((a, b) => b[k] - a[k] || b[k2] - a[k2] || a.last.localeCompare(b.last)).slice(0, 10);
-  return { tournaments: nT, matches: nM, players: players.length,
+  return { tournaments: nT, matches: nM, players: players.length, durees,
     byTournaments: top('tournaments', 'points'), byPoints: top('points', 'tournaments'), byMatches: top('matches', 'wins') };
 }
 
@@ -1880,6 +1883,17 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/coach/compte-par-mail' && req.method === 'POST') {
       const u = await currentUser(req); if (!u || u.guest) return json(res, 401, { error: 'Connexion requise' });
       return json(res, 200, await comptesProches.parMail(u.id, (await readBody(req)).mail));
+    }
+    // réunir deux fiches du même élève (club/fusion.js) : tout l'historique, en une seule écriture
+    if (p === '/api/coach/fusionner' && req.method === 'POST') {
+      const u = await currentUser(req); if (!u || u.guest) return json(res, 401, { error: 'Connexion requise' });
+      if (limite('fusion|' + u.id, 30, 60000)) return json(res, 429, { error: 'Trop de demandes : réessaie dans une minute.' });
+      const b = await readBody(req), club = String(b.club || ''), garder = String(b.garder || ''), doublon = String(b.doublon || '');
+      if (!(await ram.myClubs(u.id)).some(c => c.id === club && (c.role === 'coach' || c.role === 'bureau'))) return json(res, 403, { error: 'Réservé aux enseignants de ce club.' });
+      let r, refus = null;
+      try { await ram.serverLot(club, items => { try { r = Fusion.preparer(items, garder, doublon); } catch (e) { refus = e; throw e; } return r.ops; }); }
+      catch (e) { if (refus) return json(res, 400, { error: refus.message }); throw e; }
+      return json(res, 200, { bilan: r.bilan });
     }
     // tableau de bord de l'enseignant, calculé par le serveur : séances des 400 derniers jours et chiffre d'affaires réel
     if (p === '/api/coach/tableau' && req.method === 'GET') {

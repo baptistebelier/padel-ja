@@ -9,6 +9,9 @@
     esc = PI.esc;
   /* une requête simple : rend la réponse, ou l'erreur en clair */
   PI.appel = async (url, methode = 'GET', corps) => {
+    // en simulation, rien de ce qui touche au tournoi ouvert ne part au serveur
+    if (D.simu && methode !== 'GET' && url.includes(encodeURIComponent(D.tid)))
+      throw new Error('Tu es en simulation : quitte-la pour le faire vraiment.');
     const r = await fetch(url, {
       method: methode,
       credentials: 'include',
@@ -137,13 +140,14 @@
 
   /* ---------- les actions rares : copier, clôturer, supprimer ---------- */
   PI.A.plusTournoi = () => {
+    if (D.simu) return PI.A.bilanSimu();
     const t = D.tournois.find(x => x.id === D.tid) || {},
       vue = PI.vueDe(D.T),
       l = (a, picto, nom, detail) =>
         `<button class="ligne" type="button" data-a="${a}">${P(picto)}<span class="ligne__textes"><span class="ligne__titre">${nom}</span><span class="ligne__detail">${detail}</span></span></button>`;
     PI.panneau(
       'Autres actions',
-      `<div class="liste">${vue === 'tournoi' ? l('versDocuments', 'document', 'Documents', 'Imprimer, images, tableur') : ''}${
+      `<div class="liste">${vue === 'tournoi' ? l('versDocuments', 'document', 'Documents', 'Imprimer, images, tableur') + (D.T.tournament.closed ? '' : l('simuler', 'jouer', 'Simuler', 'Essayer tirage et horaires, sans rien changer')) : ''}${
         t.adjoint ? '' : l('adjoints', 'joueur', 'Juges-arbitres adjoints', 'Gérer le tournoi à plusieurs')
       }${l('dupliquer', 'plus', 'Dupliquer', 'Mêmes réglages, sans les inscrits')}${
         D.T.tournament.closed
@@ -177,9 +181,11 @@
     });
     return true;
   };
+  PI.pasEnSimu = titre => window.Socle.message({ etat: 'info', titre, detail: 'Le vrai tournoi, lui, n’a pas bougé.' });
   const adresse = suite => '/api/tournaments/' + encodeURIComponent(D.tid) + suite;
   /* clôturer passe par le serveur : c'est lui qui écrit les résultats sur les fiches des joueurs */
   PI.cloture = async oui => {
+    if (D.simu) return PI.pasEnSimu('La simulation ne se clôture pas');
     if (D.mode !== 'live')
       return D.agir('tournament/setClosed', { closed: oui }).then(
         () => PI.fait(oui ? 'Tournoi clôturé' : 'Tournoi rouvert', ''),

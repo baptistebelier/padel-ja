@@ -1084,6 +1084,20 @@
      PROGRAMMATION — estimation des horaires par terrain
      --------------------------------------------------------------------- */
   const letter = fk => (fk || 'B').charAt(0);
+  /* durée réelle des matchs joués, par format : [{ f, n, min (total) }]. Sans les forfaits ni les saisies après coup
+     (moins de 5 min) ni les matchs oubliés ouverts (plus de 4 h). */
+  function dureesReelles(T, R) {
+    const o = {};
+    T.matches.forEach(m => {
+      const r = R[m.id];
+      if (!r || r.staticBye || r.state !== 'done' || m.wo || r.woTeam || !m.startedAt || !m.endedAt) return;
+      const min = (m.endedAt - m.startedAt) / MIN;
+      if (min < 5 || min > 240) return;
+      const x = o[r.fk] = o[r.fk] || { f: r.fk, n: 0, min: 0 };
+      x.n++; x.min += min;
+    });
+    return Object.values(o).map(x => Object.assign(x, { min: Math.round(x.min) }));
+  }
   const durOf = (T, fk) => ((T.tournament.durations || {})[letter(fk)] || DEFAULT_DUR[letter(fk)]) * MIN;
   const restOf = fk => REST[letter(fk)] * MIN;
 
@@ -2030,7 +2044,7 @@
     FORMATS, FORMAT_KEYS, CATEGORIES, FORMULAS, PRESETS, TEMPLATE_FIELDS, templateFromState, PROFILE_FIELDS, profileFromState, applyProfile, pointsFor, liveStandings, REST, DEFAULT_DUR, ROUND_NAMES, ROUND_SHORT, RAM_COLORS, DEFAULT_LOOK, LOOK_FONTS,
     computeScore, pointFlags, pointLabels, setsText, scoreText, winnerScoreText, manualToSets,
     contactsDe, googleCsv, weightOf, weightLabel, rankOf, isPair, isFictif, hasFictifs, fictifsMissing, tokenLabel, selection, plan, restChecks, convocState, convocPossible, apercuConvoc, SCENARIOS, scenarioOf, scenarioPour, pouleSizes, seedOrder, nextPow2, defaultSeeds,
-    prepareDraw, currentPot, sessionSlots, posLabel, buildAll, matchLabel, pouleLabel, formatOf,
+    prepareDraw, currentPot, sessionSlots, posLabel, buildAll, matchLabel, pouleLabel, formatOf, dureesReelles,
     resolve, pouleStandings, standings, finalResults, matchKey, orderedMatches, orderIssues, previewStructure, timeline, autoSchedule, depsOf, pairsStatus, dayChecks, restMsAfter, liveStats,
     checkRules, initialState, migrate, reduce, localNow, diffState, applyDiff
   };

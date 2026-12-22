@@ -9,22 +9,75 @@
     R = window.REGLES,
     esc = DJ.esc;
   const dire = (etat, titre, detail) => window.Socle.message({ etat, titre, detail });
-  const COUPS = {
-    Padel: [
-      'Coup droit',
-      'Revers',
-      'Volée coup droit',
-      'Volée revers',
-      'Bandeja',
-      'Víbora',
-      'Smash',
-      'Lob',
-      'Sortie de vitre',
-      'Service / retour',
-      'Placement à deux'
-    ],
-    Tennis: ['Coup droit', 'Revers', 'Service', 'Retour', 'Volée', 'Smash', 'Jeu de jambes', 'Tactique']
+  /* les coups notés, et leur pictogramme (les noms servent de clé dans la fiche : ne pas les changer) */
+  const PICTOS = {
+    Padel: {
+      'Coup droit': 'coup-droit',
+      Revers: 'coup-revers',
+      'Volée coup droit': 'coup-volee-droit',
+      'Volée revers': 'coup-volee-revers',
+      Bandeja: 'coup-bandeja',
+      Víbora: 'coup-vibora',
+      Smash: 'coup-smash',
+      Lob: 'coup-lob',
+      'Sortie de vitre': 'coup-vitre',
+      'Service / retour': 'coup-echange',
+      'Placement à deux': 'coup-placement'
+    },
+    Tennis: {
+      'Coup droit': 'coup-droit',
+      Revers: 'coup-revers',
+      Service: 'coup-service',
+      Retour: 'coup-retour',
+      Volée: 'coup-volee-droit',
+      Smash: 'coup-smash',
+      'Jeu de jambes': 'coup-jambes',
+      Tactique: 'coup-tactique'
+    }
   };
+  const COUPS = { Padel: Object.keys(PICTOS.Padel), Tennis: Object.keys(PICTOS.Tennis) };
+
+  /* ---------- la toile : un axe par coup, 10 au bord ; un coup pas encore noté reste au centre ---------- */
+  const point = (i, n, r) => {
+    const a = (i / n) * 2 * Math.PI - Math.PI / 2;
+    return [50 + r * Math.cos(a), 50 + r * Math.sin(a)].map(v => v.toFixed(2));
+  };
+  const forme = (sp, notes) =>
+    COUPS[sp].map((c, i, l) => point(i, l.length, 3.6 * Math.min(10, +notes[c] || 0)).join(',')).join(' ');
+  const points = (sp, notes) =>
+    COUPS[sp]
+      .map((c, i, l) => {
+        const [x, y] = point(i, l.length, 3.6 * Math.min(10, +notes[c] || 0));
+        return +notes[c] ? `<circle cx="${x}" cy="${y}" r="1.3"/>` : '';
+      })
+      .join('');
+  function toile(sp, notes) {
+    const l = COUPS[sp],
+      n = l.length,
+      dit = l
+        .filter(c => +notes[c])
+        .map(c => `${c} ${notes[c]}`)
+        .join(', ');
+    return `<div class="dj-toile" role="img" aria-label="${esc(`Technique, notes sur 10 : ${dit || 'aucune note'}.`)}"><svg viewBox="0 0 100 100" aria-hidden="true">${[
+      2, 4, 6, 8, 10
+    ]
+      .map(
+        r => `<polygon class="dj-toile__fil" points="${l.map((c, i) => point(i, n, 3.6 * r).join(',')).join(' ')}"/>`
+      )
+      .join('')}${l
+      .map((c, i) => {
+        const [x, y] = point(i, n, 36);
+        return `<path class="dj-toile__fil" d="M50 50L${x} ${y}"/>`;
+      })
+      .join(
+        ''
+      )}<polygon class="dj-toile__forme" points="${forme(sp, notes)}"/><g class="dj-toile__points">${points(sp, notes)}</g></svg>${l
+      .map((c, i) => {
+        const [x, y] = point(i, n, 44);
+        return `<span class="dj-toile__coup"${+notes[c] ? '' : ' data-vide'} style="left:${x}%;top:${y}%" title="${esc(c)}">${P(PICTOS[sp][c])}</span>`;
+      })
+      .join('')}</div>`;
+  }
   const f = k => D.get('eleve', k) || {};
   const sport = k => (f(k).sport === 'Tennis' ? 'Tennis' : 'Padel');
 
@@ -78,7 +131,7 @@
       <p class="t-carte">${e.lvl ? esc(nomNiveau(sp, e.lvl)) : 'Pas encore évalué'}</p>
       ${niv && (niv.att || []).length ? `<p class="t-petit t-second">À travailler : ${esc(niv.att.join(' · '))}</p>` : ''}
       ${tete('Technique', 'noterTechnique', k, 'Noter', 'crayon')}
-      ${coups.length ? `<div class="dj-technique">${coups.map(c => `<div class="dj-tech"><span>${esc(c)}</span><b>${notes[c]}/10</b><span class="dj-jauge" role="img" aria-label="${notes[c]} sur 10"><i style="width:${Math.min(10, notes[c]) * 10}%"></i></span></div>`).join('')}</div>` : '<p class="t-petit t-second">Note chaque coup de 1 à 10 pour suivre les progrès.</p>'}
+      ${coups.length ? `<div class="dj-technique">${toile(sp, notes)}<div class="dj-technique__notes">${COUPS[sp].map(c => `<div class="dj-tech"><span class="dj-tech__nom">${P(PICTOS[sp][c])}${esc(c)}</span><b>${notes[c] ? `${notes[c]}/10` : '–'}</b><span class="dj-jauge" aria-hidden="true"><i style="width:${Math.min(10, notes[c] || 0) * 10}%"></i></span></div>`).join('')}</div></div>` : '<p class="t-petit t-second">Note chaque coup de 1 à 10 pour suivre les progrès.</p>'}
       ${tete('Objectifs', 'nouvelObjectif', k, 'Ajouter')}
       ${
         objectifs.length
@@ -118,20 +171,33 @@
     );
   };
   DJ.A.noterTechnique = d => {
-    const notes = f(d.id).tech || {};
+    const notes = f(d.id).tech || {},
+      sp = sport(d.id);
     DJ.panneau(
       'Technique',
-      `<form class="dj-feuille" data-progres="technique" data-id="${esc(d.id)}">${COUPS[sport(d.id)]
+      `<form class="dj-feuille" data-progres="technique" data-id="${esc(d.id)}" data-sport="${sp}">${toile(sp, notes)}${COUPS[
+        sp
+      ]
         .map(
           (c, i) =>
-            `<label class="dj-curseur"><span>${esc(c)}</span><output>${notes[c] || '–'}</output><input type="range" min="0" max="10" step="1" name="t${i}" value="${notes[c] || 0}" aria-label="${esc(c)}, note sur 10"></label>`
+            `<label class="dj-curseur"><span class="dj-tech__nom">${P(PICTOS[sp][c])}${esc(c)}</span><output>${notes[c] || '–'}</output><input type="range" min="0" max="10" step="1" name="t${i}" value="${notes[c] || 0}" aria-label="${esc(c)}, note sur 10"></label>`
         )
         .join('')}<p class="t-petit t-second">0 : pas encore noté.</p>${fermer('Enregistrer')}</form>`
     );
   };
   document.addEventListener('input', ev => {
     const c = ev.target.closest('.dj-curseur');
-    if (c) c.querySelector('output').textContent = +ev.target.value || '–';
+    if (!c) return;
+    c.querySelector('output').textContent = +ev.target.value || '–';
+    /* la toile suit le doigt */
+    const form = c.closest('[data-progres="technique"]'),
+      sp = form && form.dataset.sport;
+    if (!sp) return;
+    const notes = {};
+    COUPS[sp].forEach((nom, i) => (notes[nom] = +form.elements['t' + i].value));
+    form.querySelector('.dj-toile__forme').setAttribute('points', forme(sp, notes));
+    form.querySelector('.dj-toile__points').innerHTML = points(sp, notes);
+    form.querySelectorAll('.dj-toile__coup').forEach((x, i) => x.toggleAttribute('data-vide', !notes[COUPS[sp][i]]));
   });
   const feuilleObjectif = (k, o) =>
     DJ.panneau(

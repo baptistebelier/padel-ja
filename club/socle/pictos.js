@@ -4,6 +4,24 @@
 (function () {
   const C = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
   window.SoclePictos = {
+    /* les coups de la grille technique (/Dojo, onglet Progression) */
+    'coup-droit': [C(15.5, 8.5, 5), 'M12 12L5 19', C(5, 7, 1.5)],
+    'coup-revers': [C(8.5, 8.5, 5), 'M12 12L19 19', C(19, 7, 1.5)],
+    'coup-volee-droit': [C(16, 7, 4), 'M13 10L9 14', C(6, 7, 1.5), 'M3 21V17H21V21M9 17V21M15 17V21'],
+    'coup-volee-revers': [C(8, 7, 4), 'M11 10L15 14', C(18, 7, 1.5), 'M3 21V17H21V21M9 17V21M15 17V21'],
+    'coup-bandeja': [C(12, 6, 2.5), 'M3 12H21M7 12C7 16 17 16 17 12M12 15V21'],
+    'coup-vibora': [
+      'M3 18C6 21 10 19 10 15.5C10 12 14 11 16 13.5C18.5 16.5 21.5 13 20 9C18.5 5 14 5 12.5 7.5L9 5M12.5 7.5L8.5 9.5'
+    ],
+    'coup-smash': [C(7, 6, 3), 'M9.5 8.5L18 17M18 10.5V17H11.5M4 21H20'],
+    'coup-lob': ['M3 19C5 1 17 1 19 15M15 12L19 15.5L22 11.5', C(3.5, 20, 1)],
+    'coup-vitre': ['M20 3V21M4 5L20 11L7 18M12 19L7 18L8.5 13'],
+    'coup-service': [C(6, 18, 2.5), 'M9 15L19 5M12 5H19V12'],
+    'coup-retour': ['M9 4L4 9L9 14M4 9H14A5.5 5.5 0 0 1 14 20H9'],
+    'coup-echange': ['M4 8H20L16 4M20 16H4L8 20'],
+    'coup-placement': ['M4 3H20V21H4V3ZM4 10H20', C(8.5, 15.5, 1.5), C(15.5, 15.5, 1.5)],
+    'coup-jambes': ['M3 6V16H21C21 13 18.5 12 16 11.5L11 5.5C9 8 6 8 3 6ZM3 20H21'],
+    'coup-tactique': [C(6, 6, 2), 'M15 4L20 9M20 4L15 9M6 11C6 17 12 19 20 18M17 15L20 18L17 21'],
     accueil: ['M3 11L12 4L21 11V20H15V14H9V20H3V11Z'],
     agenda: ['M4 10H20M8 3V8M16 3V8M4 6H20V20H4V6Z'],
     joueur: [C(12, 8, 4), 'M4 21C4 17 8 15 12 15C16 15 20 17 20 21'],
@@ -63,6 +81,8 @@
     plusdoptions: ['M5 12V12.1M12 12V12.1M19 12V12.1'],
     deplacer: ['M9 5V5.1M15 5V5.1M9 12V12.1M15 12V12.1M9 19V19.1M15 19V19.1'],
     oeil: ['M2 12C2 12 6 5 12 5C18 5 22 12 22 12C22 12 18 19 12 19C6 19 2 12 2 12Z', C(12, 12, 3)],
+    soleil: [C(12, 12, 4), 'M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6.4 6.4M17.6 17.6L19 19M5 19L6.4 17.6M17.6 6.4L19 5'],
+    lune: ['M20 14.5A8.5 8.5 0 1 1 9.5 4A7 7 0 0 0 20 14.5Z'],
     menu: ['M4 7H20M4 12H20M4 17H20'],
     jouer: ['M7 4L20 12L7 20V4Z'],
     chargement: ['M12 3A9 9 0 1 0 21 12'],

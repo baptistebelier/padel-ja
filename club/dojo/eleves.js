@@ -19,6 +19,17 @@
       .map(k => ({ k, n: M.nom(k), fiche: D.get('eleve', k) || {} }))
       .sort((a, b) => a.n.localeCompare(b.n, 'fr'));
   };
+  /* la liste affichée : celle du club ouvert, ou de tous mes clubs réunis (situation calculée dans son club) */
+  M.elevesAffiches = () =>
+    DJ.classer(
+      'eleves',
+      D.reunir(() =>
+        DJ.mesurer(
+          'eleves',
+          M.mesEleves().map(e => Object.assign(e, { sit: M.situation(e.k) }))
+        )
+      )
+    );
   M.groupesDe = k => M.groupes().filter(g => !M.termine(g) && M.eleves(g).includes(k));
   M.achats = k => {
     const f = D.get('eleve', k) || {};
@@ -44,29 +55,28 @@
   /* ---------- la liste ---------- */
   function liste(choisi) {
     const q = DJ.plat(S.q.trim());
-    const tous = M.mesEleves();
-    const l = tous.filter(
-      e => (!q || DJ.plat(e.n).includes(q)) && (S.filtre === 'tous' || M.situation(e.k).filtre === S.filtre)
-    );
+    const tous = M.elevesAffiches();
+    const l = tous.filter(e => (!q || DJ.plat(e.n).includes(q)) && (S.filtre === 'tous' || e.sit.filtre === S.filtre));
     const filtres = [
       ['tous', 'Tous'],
       ['abonnes', 'Abonnés'],
       ['encaisser', 'À encaisser']
     ];
     return `<div class="pile dj-eleves__liste">
-      <label class="recherche">${P('recherche')}<input type="search" placeholder="Rechercher un élève" value="${esc(S.q)}" data-saisie="elevesQ" aria-label="Rechercher un élève"></label>
-      <div class="filtres" role="group" aria-label="Filtrer">${filtres
+      <div class="dj-chercher"><label class="recherche">${P('recherche')}<input type="search" placeholder="Rechercher un élève" value="${esc(S.q)}" data-saisie="elevesQ" aria-label="Rechercher un élève"></label>${DJ.boutonTri('eleves')}</div>
+      <div class="filtres" data-un-seul role="group" aria-label="Filtrer">${filtres
         .map(
           ([v, n]) =>
             `<button class="filtre" type="button" aria-pressed="${S.filtre === v}" data-a="elevesFiltre" data-id="${v}">${S.filtre === v ? P('cocher') : ''}${n}</button>`
         )
         .join('')}</div>
+      ${DJ.carteDoublons()}
       ${
         l.length
           ? `<div class="liste">${l
               .map(
                 e =>
-                  `<a class="ligne" href="#/eleve/${encodeURIComponent(e.k)}"${e.k === choisi ? ' aria-selected="true"' : ''}>${DJ.avatar(e.n)}<span class="ligne__textes"><span class="ligne__titre">${esc(e.n)}</span><span class="ligne__detail">${esc(M.situation(e.k).txt)}</span></span>${P('droite', 'ligne__chevron')}</a>`
+                  `<a class="ligne" href="#/eleve/${encodeURIComponent(D.ref(e, e.k))}"${e.k === choisi && e.dans === D.club ? ' aria-selected="true"' : ''}>${DJ.avatar(e.n)}<span class="ligne__textes"><span class="ligne__titre">${esc(e.n)}</span><span class="ligne__detail">${esc([DJ.detailTri('eleves', e) || e.sit.txt, D.tous && D.nomDe(e.dans)].filter(Boolean).join(' · '))}</span></span>${+e.fiche.lvl ? `<span class="etiquette etiquette--neutre dj-niveau">${P('etoile')}Niveau ${esc(String(e.fiche.lvl))}</span>` : ''}${P('droite', 'ligne__chevron')}</a>`
               )
               .join('')}</div>`
           : DJ.etat(
@@ -186,9 +196,10 @@
       ${info('joueur', 'Main', f.hand === 'G' ? 'Gauche' : f.hand === 'D' ? 'Droite' : '')}
       ${info('lien', 'E-mail', f.mail)}
       ${info('lien', 'Téléphone', f.tel)}
+      ${info('agenda', 'Fiche créée le', DJ.dateCreation(k))}
       ${(f.parents || []).map(p => info('maison', 'Parent', [p.n, p.tel].filter(Boolean).join(' · '))).join('')}
     </div>
-    <div class="dj-pied" style="margin-top:var(--space-4)"><button class="bouton bouton--surface" type="button" data-a="modifierEleve" data-id="${esc(k)}">${P('crayon')}<span class="bouton__nom">Modifier la fiche</span></button></div>
+    <div class="dj-pied" style="margin-top:var(--space-4)"><button class="bouton bouton--surface" type="button" data-a="modifierEleve" data-id="${esc(k)}">${P('crayon')}<span class="bouton__nom">Modifier la fiche</span></button>${D.get('eleve', k) || D.get('member', k) ? `<button class="bouton bouton--surface" type="button" data-a="choisirDoublon" data-id="${esc(k)}">${P('groupe')}<span class="bouton__nom">Fusionner</span></button>` : ''}</div>
     <div class="carte dj-champ-bloc" style="margin-top:var(--space-4)">
       <label class="champ champ--long"><span class="champ__boite"><span class="champ__contenu"><textarea class="champ__saisie" rows="2" placeholder=" " data-fiche="goals">${esc(f.goals || '')}</textarea><span class="champ__nom">Objectifs</span></span></span></label>
       <label class="champ champ--long"><span class="champ__boite"><span class="champ__contenu"><textarea class="champ__saisie" rows="3" placeholder=" " data-fiche="note">${esc(f.note || '')}</textarea><span class="champ__nom">Note privée</span></span></span><span class="champ__aide">Visible par toi seulement.</span></label>
@@ -222,7 +233,8 @@
   }
 
   DJ.ECRANS.eleves = {
-    titre: () => ['Élèves', DJ.pluriel(M.mesEleves().length, 'élève')],
+    choisir: k => (S.choisi = k),
+    titre: () => ['Élèves', DJ.pluriel(D.reunir(M.mesEleves).length, 'élève')],
     corps: () => {
       if (!DJ.large() || !matchMedia('(min-width: 1100px)').matches) return liste('');
       const l = M.mesEleves(),
@@ -240,12 +252,6 @@
         .join(', ')
     ],
     corps: k => {
-      // sur grand écran, la fiche s'affiche à côté de la liste
-      if (matchMedia('(min-width: 1100px)').matches) {
-        S.choisi = k;
-        setTimeout(() => DJ.aller('eleves'));
-        return '';
-      }
       return fiche(k, true);
     }
   };

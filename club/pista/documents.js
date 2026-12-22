@@ -155,7 +155,10 @@
   };
   const infos = () => {
     const t = D.T.tournament;
-    return [[t.category, t.gender].filter(Boolean).join(' '), t.dateStart ? PI.jourLong(t.dateStart) : '']
+    return [
+      (D.simu ? 'Prévision · ' : '') + [t.category, t.gender].filter(Boolean).join(' '),
+      t.dateStart ? PI.jourLong(t.dateStart) : ''
+    ]
       .filter(Boolean)
       .join(' · ');
   };
@@ -192,7 +195,7 @@
         <article class="pi-feuille${d.portrait ? ' pi-feuille--portrait' : ''}" data-mode="jour"><header class="pi-feuille__tete">${l ? `<img src="${esc(l)}" alt="${esc(t.club || '')}">` : `<strong>${esc(t.club || '')}</strong>`}<div><h2>${esc(d.nom)}</h2><p>${esc(t.name)}</p><p>${esc(infos())}</p></div></header>${d.libre ? d.libre() : s.map(table).join('')}<footer class="pi-feuille__pied"><span>${esc(t.ja ? 'Juge-arbitre : ' + t.ja : '')}</span><span>/Pista</span></footer></article>`
             : PI.etat('document', 'Rien à imprimer pour l’instant', `« ${d.nom} » se remplit au fil du tournoi.`)
         }
-        ${D.mode === 'live' ? `<a class="bouton bouton--discret bouton--plein" href="/api/t/${encodeURIComponent(D.tid)}/export" download>${P('telecharger')}<span class="bouton__nom">Fichier complet du tournoi</span></a>` : ''}`;
+        ${D.mode === 'live' && !D.simu ? `<a class="bouton bouton--discret bouton--plein" href="/api/t/${encodeURIComponent(D.tid)}/export" download>${P('telecharger')}<span class="bouton__nom">Fichier complet du tournoi</span></a>` : ''}`;
     }
   };
   PI.A.documents = () => PI.aller('documents');

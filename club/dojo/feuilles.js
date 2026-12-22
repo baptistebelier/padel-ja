@@ -155,7 +155,7 @@
   const occupe = (d, h, dur, sauf) => {
     const a = DJ.minutes(h),
       b = a + R.durMin(dur);
-    return M.seances(d, d, 'moi').some(y => {
+    return M.partout(d, d, 'moi', true).some(y => {
       if (y.id === sauf || y.annulee) return false;
       const c = DJ.minutes(y.h);
       return c < b && a < c + R.durMin(y.dur);
@@ -227,7 +227,7 @@
     const fin = DJ.minutes(x.h) + R.durMin(x.dur);
     const l = M.enseignants().filter(k => k !== x.coach);
     const dispo = k => {
-      const conflit = M.seances(x.d, x.d, 'tous').find(
+      const conflit = M.partout(x.d, x.d, 'tous', true).find(
         y => y.coach === k && !y.annulee && DJ.minutes(y.h) < fin && DJ.minutes(x.h) < DJ.minutes(y.h) + R.durMin(y.dur)
       );
       return conflit

@@ -1,5 +1,5 @@
 /* Nouvelle /Dojo — dojo/aujourdhui.js : l'écran Aujourd'hui (maquettes Figma 19:182 et 20:1612).
-   La séance en cours (ou la prochaine) avec l'appel Présent / Absent, la suite de la journée,
+   Toutes les séances du jour, chacune avec son appel et ses actions, puis les prochains jours,
    ce qu'il reste à faire et les chiffres du mois. */
 (function () {
   const DJ = window.DJ,
@@ -9,6 +9,8 @@
     esc = DJ.esc;
 
   /* ---------- briques partagées avec Planning et Séance ---------- */
+  /* séance d'un autre de mes clubs : le geste ouvre d'abord ce club (coque.js) */
+  const ailleurs = x => (x.dans ? ` data-club="${esc(x.dans)}"` : '');
   /* l'appel d'une séance : une ligne par élève, Présent ou Absent */
   DJ.appel = x => {
     const pres = M.presences(x),
@@ -19,7 +21,7 @@
         const v = pres[k],
           etat = v === 'P' ? 'present' : v === 'A' ? 'absent' : '',
           nom = DJ.nomCourt(M.nom(k));
-        return `<div class="dj-appel__ligne"><span class="dj-appel__nom">${esc(nom)}</span><div class="segments presence"${etat ? ` data-etat="${etat}"` : ''} role="radiogroup" aria-label="${esc(nom)}" data-choix="presence" data-id="${esc(x.id)}" data-k="${esc(k)}"><button class="segment" type="button" role="radio" aria-checked="${v === 'P'}" data-valeur="present">${P('cocher')}Présent</button><button class="segment" type="button" role="radio" aria-checked="${v === 'A'}" data-valeur="absent">${P('fermer')}Absent</button></div></div>`;
+        return `<div class="dj-appel__ligne"><span class="dj-appel__nom">${esc(nom)}</span><div class="segments presence"${etat ? ` data-etat="${etat}"` : ''} role="radiogroup" aria-label="${esc(nom)}" data-choix="presence" data-id="${esc(x.id)}"${ailleurs(x)} data-k="${esc(k)}"><button class="segment" type="button" role="radio" aria-checked="${v === 'P'}" data-valeur="present">${P('cocher')}Présent</button><button class="segment" type="button" role="radio" aria-checked="${v === 'A'}" data-valeur="absent">${P('fermer')}Absent</button></div></div>`;
       })
       .join('')}</div>`;
   };
@@ -29,28 +31,84 @@
   };
   /* la grande carte sombre d'une séance */
   DJ.carteSeance = (x, titreLien = true) => {
-    const detail = [x.lieu, x.s && x.s.theme].filter(Boolean).join(' · ');
+    const detail = [x.club && x.club.name, x.lieu, x.s && x.s.theme].filter(Boolean).join(' · ');
     const titre = esc(x.g.name || 'Cours');
     return `<section class="dj-seance${x.annulee ? ' dj-seance--annulee' : ''}" aria-label="${titre}">
       <div class="dj-seance__tete">
         <span class="dj-seance__heure">${x.d === DJ.auj() ? '' : esc(DJ.quand(x.d)) + ' · '}${esc(DJ.plage(x.h, x.dur))}</span>
-        <span class="dj-seance__pointes">${x.annulee ? 'Annulée' : esc(DJ.pointes(x))}</span>
-        <h2 class="dj-seance__titre">${titreLien ? `<a href="#/seance/${encodeURIComponent(x.id)}">${titre}</a>` : titre}</h2>
+        <span class="dj-seance__pointes">${x.annulee ? 'Annulée' : M.eleves(x.g).length ? esc(DJ.pointes(x)) : ''}</span>
+        <h2 class="dj-seance__titre">${titreLien ? `<a href="#/seance/${encodeURIComponent(D.ref(x, x.id))}">${titre}</a>` : titre}</h2>
         ${detail ? `<p class="dj-seance__detail">${esc(detail)}</p>` : ''}
       </div>
       ${x.annulee ? '' : DJ.appel(x)}
       <div class="dj-seance__actions">
-        <button class="dj-action" type="button" data-a="reporter" data-id="${esc(x.id)}">${P('reporter')}Reporter</button>
-        <button class="dj-action" type="button" data-a="${x.annulee ? 'retablir' : 'annuler'}" data-id="${esc(x.id)}">${P(x.annulee ? 'recharger' : 'interdit')}${x.annulee ? 'Rétablir' : 'Annuler'}</button>
-        <button class="dj-action" type="button" data-a="ecrire" data-id="${esc(x.id)}">${P('message')}Écrire</button>
-        <button class="dj-action" type="button" data-a="bilan" data-id="${esc(x.id)}">${P('crayon')}Bilan</button>
+        <button class="dj-action" type="button" data-a="reporter" data-id="${esc(x.id)}"${ailleurs(x)}>${P('reporter')}Reporter</button>
+        <button class="dj-action" type="button" data-a="${x.annulee ? 'retablir' : 'annuler'}" data-id="${esc(x.id)}"${ailleurs(x)}>${P(x.annulee ? 'recharger' : 'interdit')}${x.annulee ? 'Rétablir' : 'Annuler'}</button>
+        <button class="dj-action" type="button" data-a="ecrire" data-id="${esc(x.id)}"${ailleurs(x)}>${P('message')}Écrire</button>
+        <button class="dj-action" type="button" data-a="bilan" data-id="${esc(x.id)}"${ailleurs(x)}>${P('crayon')}Bilan</button>
       </div>
     </section>`;
   };
+  /* la même carte pour une séance d'un autre club : élèves et noms lus dans ce club */
+  DJ.carteDuJour = x =>
+    x.club
+      ? D.dans(x.club.id, () => DJ.carteSeance(Object.assign({}, x, { id: x.id.split('~').pop(), dans: x.club.id })))
+      : DJ.carteSeance(x);
+
+  /* ---------- tournois et animations /Pista du club ----------
+     /Pista les publie dans le club (publications « jatour » et « jaint ») : ici on les lit, sans rien y écrire */
+  M.tournois = jour =>
+    D.reunir(() =>
+      D.liste('post')
+        .filter(p => /^ja(tour|int)$/.test(p.kind) && p.ja && p.d && !p.arch && jour >= p.d && jour <= (p.d2 || p.d))
+        .map(p => {
+          const lire = window.REGLES.hhmmMin,
+            du = lire(p.ja.time) || 9 * 60;
+          let au = lire(p.ja.fin);
+          if (!au || au <= du) au = Math.min(24 * 60 - 1, du + (p.ja.ani || p.kind === 'jaint' ? 180 : 480));
+          return {
+            p,
+            id: p.id,
+            du,
+            au,
+            fixe: !!lire(p.ja.time), // sans heure de début : un tournoi « de la journée »
+            nom: String(p.title || '').replace(/<[^>]*>/g, '') || (p.ja.ani ? 'Animation' : 'Tournoi')
+          };
+        })
+    ).sort((a, b) => a.du - b.du);
+  const ETAT_TOURNOI = { open: 'Inscriptions ouvertes', drawn: 'Tirage fait', live: 'En cours', done: 'Terminé' };
+  DJ.ligneTournoi = x =>
+    `<button class="ligne dj-tournoi" type="button" data-a="tournoi" data-id="${esc(x.id)}" data-dans="${esc(x.dans || '')}"><span class="dj-heure">${x.fixe ? esc(DJ.heure(x.du)) : P('trophee')}</span><span class="ligne__textes"><span class="ligne__titre">${esc(x.nom)}</span><span class="ligne__detail">${esc(['Tournoi /Pista', ETAT_TOURNOI[x.p.ja.status], D.tous && D.nomDe(x.dans)].filter(Boolean).join(' · '))}</span></span>${P('droite', 'ligne__chevron')}</button>`;
+  DJ.A.tournoi = d => {
+    const p = D.dans(d.dans || D.club, () => D.get('post', d.id));
+    if (!p) return;
+    const info = (picto, txt) => (txt ? `<span class="dj-info">${P(picto)}${esc(txt)}</span>` : ''),
+      n = +p.ja.count || (p.ja.players || p.ja.list || []).length;
+    DJ.panneau(
+      String(p.title || 'Tournoi').replace(/<[^>]*>/g, ''),
+      `<div class="dj-infos">
+        ${info('agenda', DJ.jourLong(p.d) + (p.d2 && p.d2 !== p.d ? ' au ' + DJ.jourLong(p.d2).toLowerCase() : ''))}
+        ${info('horloge', p.ja.time ? DJ.heure(window.REGLES.hhmmMin(p.ja.time)) + (p.ja.fin ? ' à ' + DJ.heure(window.REGLES.hhmmMin(p.ja.fin)) : '') : '')}
+        ${info('lieu', p.place || D.nomDe(d.dans))}
+        ${info('trophee', ETAT_TOURNOI[p.ja.status] || '')}
+        ${info('groupe', n ? DJ.pluriel(n, p.ja.ani || p.kind === 'jaint' ? 'inscrit' : 'paire inscrite', p.ja.ani || p.kind === 'jaint' ? 'inscrits' : 'paires inscrites') : '')}
+        ${info('joueur', p.ja.jaName ? 'Juge-arbitre : ' + p.ja.jaName : '')}
+      </div>`,
+      p.ja.tid
+        ? `<a class="bouton bouton--principal bouton--plein" href="pista.html#/${p.kind === 'jaint' ? 'interne' : p.ja.ani ? 'animation' : 'tournoi'}/${encodeURIComponent(p.ja.tid)}">${P('trophee')}<span class="bouton__nom">Ouvrir dans /Pista</span></a>`
+        : ''
+    );
+  };
+
   /* une ligne de séance : « 19 h  Adultes compétition  4 élèves · Salle 1 » */
   DJ.ligneSeance = (x, avecJour) =>
     `<a class="ligne${x.annulee ? ' dj-ligne-annulee' : ''}" href="#/seance/${encodeURIComponent(x.id)}"><span class="dj-heure">${esc(x.h.replace(/\s*h\s*00$/, ' h'))}</span><span class="ligne__textes"><span class="ligne__titre">${esc(x.g.name || 'Cours')}</span><span class="ligne__detail">${esc(
-      [avecJour ? DJ.quand(x.d) : '', x.annulee ? 'Annulée' : DJ.pluriel(M.eleves(x.g).length, 'élève'), x.lieu]
+      [
+        avecJour ? DJ.quand(x.d) : '',
+        x.annulee ? 'Annulée' : DJ.pluriel(M.eleves(x.g).length, 'élève'),
+        x.lieu,
+        x.club && x.club.name
+      ]
         .filter(Boolean)
         .join(' · ')
     )}</span></span>${P('droite', 'ligne__chevron')}</a>`;
@@ -58,7 +116,7 @@
   /* ---------- ce qu'il reste à faire ---------- */
   M.aFaire = () => {
     const auj = DJ.auj(),
-      passees = M.seances(DJ.plus(auj, -21), DJ.plus(auj, -1)).filter(x => !x.annulee && M.eleves(x.g).length);
+      passees = M.partout(DJ.plus(auj, -21), DJ.plus(auj, -1)).filter(x => !x.annulee && M.eleves(x.g).length);
     const sansAppel = passees.filter(x => !M.appelFait(x)),
       sansBilan = passees.filter(x => M.appelFait(x) && !(x.s && x.s.recap));
     const out = [];
@@ -83,14 +141,14 @@
   M.mois = (an, mois) => {
     const du = `${an}-${String(mois + 1).padStart(2, '0')}-01`,
       au = DJ.plus(DJ.iso(new Date(an, mois + 1, 1, 12)), -1),
-      l = M.seances(du, au).filter(x => !x.annulee);
+      l = M.partout(du, au).filter(x => !x.annulee);
     return { n: l.length, min: l.reduce((t, x) => t + window.REGLES.durMin(x.dur), 0) };
   };
 
   /* ---------- l'écran ---------- */
   function duJour() {
     const auj = DJ.auj();
-    return M.seances(auj, auj);
+    return M.partout(auj, auj);
   }
   DJ.ECRANS.aujourdhui = {
     titre: () => {
@@ -102,32 +160,23 @@
       ];
     },
     corps: () => {
+      // toutes les séances du jour, à égalité et jusqu'au soir : l'appel et le bilan se font souvent en rentrant
       const auj = DJ.auj(),
-        maintenant = new Date().getHours() * 60 + new Date().getMinutes(),
-        jour = duJour();
-      // la séance mise en avant : celle qui se joue (ou la prochaine) aujourd'hui, sinon la prochaine des 14 jours
-      let vedette = jour.find(x => !x.annulee && DJ.minutes(x.h) + window.REGLES.durMin(x.dur) > maintenant);
-      const avenir = M.seances(DJ.plus(auj, 1), DJ.plus(auj, 14)).filter(x => !x.annulee);
-      if (!vedette) vedette = jour.filter(x => !x.annulee).pop() || avenir[0];
-      const ensuite = jour.filter(
-        x => x !== vedette && (!vedette || x.d !== vedette.d || DJ.minutes(x.h) >= DJ.minutes(vedette.h))
-      );
-      const plusTard = avenir.filter(x => x !== vedette).slice(0, ensuite.length ? 3 : 5);
-
+        jour = duJour(),
+        tournois = M.tournois(auj),
+        plusTard = M.partout(DJ.plus(auj, 1), DJ.plus(auj, 30)).filter(x => !x.annulee);
       const gauche =
-        (vedette
-          ? DJ.carteSeance(vedette)
-          : DJ.etat(
-              'agenda',
-              'Aucune séance à venir',
-              'Pose ton premier cours : il apparaîtra ici avec l’appel.',
-              `<button class="bouton bouton--principal" type="button" data-a="nouveau">${P('plus')}<span class="bouton__nom">Nouveau cours</span></button>`
-            )) +
-        (ensuite.length
-          ? `<h2 class="dj-section">Ensuite</h2><div class="liste">${ensuite.map(x => DJ.ligneSeance(x)).join('')}</div>`
+        (jour.length
+          ? `<div class="dj-pile-seances">${jour.map(DJ.carteDuJour).join('')}</div>`
+          : `<div class="carte">${DJ.etat('agenda', 'Pas de séance aujourd’hui', plusTard.length ? 'Profite de ta journée.' : 'Pose ton premier cours : il apparaîtra ici avec l’appel.', plusTard.length ? '' : `<button class="bouton bouton--principal" type="button" data-a="nouveau">${P('plus')}<span class="bouton__nom">Nouveau cours</span></button>`)}</div>`) +
+        (tournois.length
+          ? `<h2 class="dj-section">Au club</h2><div class="liste">${tournois.map(DJ.ligneTournoi).join('')}</div>`
           : '') +
         (plusTard.length
-          ? `<h2 class="dj-section">Plus tard</h2><div class="liste">${plusTard.map(x => DJ.ligneSeance(x, true)).join('')}</div>`
+          ? `<h2 class="dj-section">Les prochains jours</h2><div class="liste">${plusTard
+              .slice(0, 6)
+              .map(x => DJ.ligneSeance(x, true))
+              .join('')}</div>`
           : '');
 
       const af = M.aFaire();
@@ -147,7 +196,7 @@
                   `<a class="ligne" href="#/seance/${encodeURIComponent(t.id)}"><span class="dj-pastille">${t.n}</span><span class="ligne__textes"><span class="ligne__titre">${esc(t.titre)}</span><span class="ligne__detail">${esc(t.detail)}</span></span>${P('droite', 'ligne__chevron')}</a>`
               )
               .join('')}</div>`
-          : `<div class="carte carte--creuse"><p class="t-petit t-second">Rien en retard : appels et bilans sont à jour.</p></div>`) +
+          : `<div class="carte">${DJ.etat('cocher', 'Rien en retard', 'Appels et bilans sont à jour.', '', 'reussi')}</div>`) +
         `<h2 class="dj-section">${DJ.maj(DJ.MOIS[d.getMonth()])}</h2>
         <div class="dj-chiffres">
           <div class="carte-chiffre"><span class="carte-chiffre__nom">Séances</span><span class="carte-chiffre__valeur">${ce.n}</span><span class="carte-chiffre__detail">${esc(ecart(ce.n, avant.n, ''))}</span></div>
@@ -158,9 +207,10 @@
   };
 
   /* ---------- gestes ---------- */
-  document.addEventListener('choix', ev => {
+  document.addEventListener('choix', async ev => {
     const g = ev.target.closest('[data-choix="presence"]');
     if (!g) return;
+    if (g.dataset.club) await D.ouvrirClub(g.dataset.club);
     const x = M.trouver(g.dataset.id);
     if (!x) return;
     M.marquer(x, g.dataset.k, ev.detail.valeur === 'absent' ? 'A' : 'P');

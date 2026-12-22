@@ -23,7 +23,7 @@
     else document.documentElement.dataset.mode = m;
   };
   DJ.appliquerMode();
-  const MODES = { auto: 'Automatique', jour: 'Jour', nuit: 'Nuit' };
+  const MODES = { auto: 'Auto', jour: 'Jour', nuit: 'Nuit' };
   const adresseResa = () =>
     `${location.origin}/r/${encodeURIComponent(D.club || '')}/${encodeURIComponent(D.moi || '')}`;
 
@@ -44,12 +44,7 @@
     clubs: () => `<h2 class="dj-section">Mes clubs</h2>
       ${
         D.clubs.length
-          ? `<div class="liste">${D.clubs
-              .map(
-                c =>
-                  `<button class="ligne" type="button" data-a="ouvrirClub" data-id="${esc(c.id)}"${c.id === D.club ? ' aria-selected="true"' : ''}>${DJ.avatar(c.name)}<span class="ligne__textes"><span class="ligne__titre">${esc(c.name)}</span><span class="ligne__detail">${c.id === D.club ? 'Ouvert' : 'Ouvrir ce club'}</span></span>${c.id === D.club ? P('cocher') : P('droite', 'ligne__chevron')}</button>`
-              )
-              .join('')}</div>`
+          ? `<div class="liste">${DJ.lignesClubs()}</div>`
           : `<div class="carte"><p class="t-corps">${esc((D.get('conf', 'main') || {}).name || 'Club de démonstration')}</p><p class="t-petit t-second">Connecte-toi pour retrouver tes clubs.</p></div>`
       }`,
     reservation: () => `<h2 class="dj-section">Réservation</h2>
@@ -82,6 +77,7 @@
 
   const grand = () => matchMedia('(min-width: 1100px)').matches;
   DJ.ECRANS.reglages = {
+    choisir: id => (S.choisi = id),
     titre: () => ['Réglages', M.nom(D.moi)],
     corps: () => {
       if (!grand()) return liste('');
@@ -94,11 +90,6 @@
     menu: 'reglages',
     titre: id => [(SECTIONS.find(s => s[0] === id) || [, , 'Réglages'])[2], ''],
     corps: id => {
-      if (grand()) {
-        S.choisi = id;
-        setTimeout(() => DJ.aller('reglages'));
-        return '';
-      }
       return contenu[id]
         ? contenu[id]().replace(/<h2 class="dj-section">[^<]*<\/h2>/, '')
         : DJ.etat('reglages', 'Réglage introuvable', '');

@@ -43,7 +43,7 @@
   function tableau() {
     const cols = colonnes(),
       n = cols.reduce((s, c) => s + fiches(c.id).length, 0);
-    return `<div class="dj-tableau-barre"><div class="filtres" role="group" aria-label="Tableau">${[
+    return `<div class="dj-tableau-barre"><div class="filtres" data-un-seul role="group" aria-label="Tableau">${[
       ['club', 'Club'],
       ['perso', 'Perso']
     ]

@@ -50,14 +50,6 @@ body {
 .pi-bandeau {
   margin-bottom: var(--space-4);
 }
-.pi-chargement {
-  display: grid;
-  gap: var(--space-4);
-}
-.pi-chargement .squelette {
-  height: 6rem;
-  border-radius: var(--radius-card);
-}
 .pi-menu-tel .ligne > .picto:first-child {
   width: 1.5rem;
   height: 1.5rem;
@@ -102,15 +94,72 @@ body {
     padding-inline: var(--space-4);
   }
 }
-@media (min-width: 768px) and (max-width: 1099px) {
-  /* iPad : barre latérale repliée sur ses pictos */
-  .pi-laterale .lien-menu__nom,
-  .pi-laterale .pi-nom-appli,
-  .pi-laterale .laterale__nouveau span {
-    display: none;
+/* menu réduit à ses pictos (bouton en haut du menu) */
+.pi-laterale[data-repliee] .laterale__logo {
+  display: none;
+}
+.pi-laterale[data-repliee] .laterale__tete,
+.pi-laterale[data-repliee] .lien-menu {
+  justify-content: center;
+}
+.pi-laterale[data-repliee] .lien-menu,
+.pi-laterale[data-repliee] .laterale__nouveau {
+  padding-inline: 0;
+}
+.pi-bandeau__boutons {
+  display: flex;
+  gap: var(--space-2);
+}
+@media (max-width: 599px) {
+  .pi-bandeau--simu {
+    flex-wrap: wrap;
   }
-  .pi-laterale .lien-menu {
-    justify-content: center;
+  .pi-bandeau__boutons {
+    flex: 1 0 100%;
+  }
+  .pi-bandeau__boutons .bouton {
+    flex: 1;
+  }
+}
+
+/* ---------- réglages ---------- */
+.pi-page .reglages__groupe {
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+.pi-page .reglages__groupe > .bouton {
+  align-self: flex-start;
+}
+
+/* ---------- statistiques ---------- */
+.pi-valeur {
+  flex: 0 0 auto;
+  font: var(--t-corps-fort);
+  font-variant-numeric: tabular-nums;
+}
+.pi-saison {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.pi-saison .pi-section {
+  flex: 1;
+  margin: 0;
+}
+.pi-graphes {
+  display: grid;
+  gap: var(--space-4);
+}
+.pi-graphes--3 {
+  margin-top: var(--space-4);
+}
+@media (min-width: 900px) {
+  .pi-graphes {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .pi-graphes--3 {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
@@ -1126,5 +1175,17 @@ button.pi-boite:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .pi-carte--vue {
     animation: none;
+  }
+}
+/* cartes de chiffres : côte à côte, deux par ligne au téléphone */
+.pi-chiffres {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: var(--space-4);
+}
+@media (max-width: 479px) {
+  .pi-chiffres {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
   }
 }

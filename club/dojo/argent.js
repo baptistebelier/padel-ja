@@ -75,12 +75,26 @@
       .filter(x => !x.annulee && M.eleves(x.g).length && !M.appelFait(x))
       .reverse();
 
+  /* ce qui s'affiche : un club, ou tous réunis (chaque ligne garde le sien) */
+  const A = {
+    encaisser: () => D.reunir(M.aEncaisser).sort((x, y) => (x.a.d || '').localeCompare(y.a.d || '')),
+    bientot: () => D.reunir(bientotFini).sort((x, y) => x.reste - y.reste),
+    verifier: () => D.reunir(aVerifier).sort((x, y) => y.d.localeCompare(x.d)),
+    encaisse: (du, au) => D.reunir(() => M.encaisse(du, au)).sort((x, y) => y.d.localeCompare(x.d)),
+    chiffre: (du, au) =>
+      D.reunir(() => [M.chiffreMois(du, au)]).reduce(
+        (t, c) => ({ encaisse: t.encaisse + (c.encaisse || 0), prepaye: t.prepaye + (c.prepaye || 0) }),
+        { encaisse: 0, prepaye: 0 }
+      )
+  };
+  const leClub = x => (D.tous ? D.nomDe(x.dans) : '');
+
   /* ---------- l'écran ---------- */
   const ligneEncaisser = x =>
-    `<div class="ligne dj-ligne-argent">${DJ.avatar(x.n)}<span class="ligne__textes"><span class="ligne__titre">${esc(x.n)} · ${esc(x.a.nom || 'Achat')}</span><span class="ligne__detail">${esc(x.a.d ? `Depuis ${DJ.quand(x.a.d) === DJ.jourLong(x.a.d) ? 'le ' + DJ.jourCourt(x.a.d).toLowerCase() : DJ.quand(x.a.d).toLowerCase()}` : '')}</span></span><span class="dj-montant"><b>${esc(DJ.euros(x.a.aPayer))}</b><span class="t-petit dj-du">À encaisser</span></span><button class="bouton bouton--surface bouton--petit" type="button" data-a="regle" data-id="${esc(x.k)}" data-achat="${esc(x.a.id)}">${P('cocher')}<span class="bouton__nom">Réglé</span></button></div>`;
+    `<div class="ligne dj-ligne-argent">${DJ.avatar(x.n)}<span class="ligne__textes"><span class="ligne__titre">${esc(x.n)} · ${esc(x.a.nom || 'Achat')}</span><span class="ligne__detail">${esc([x.a.d && `Depuis ${DJ.quand(x.a.d) === DJ.jourLong(x.a.d) ? 'le ' + DJ.jourCourt(x.a.d).toLowerCase() : DJ.quand(x.a.d).toLowerCase()}`, leClub(x)].filter(Boolean).join(' · '))}</span></span><span class="dj-montant"><b>${esc(DJ.euros(x.a.aPayer))}</b><span class="t-petit dj-du">À encaisser</span></span><button class="bouton bouton--surface bouton--petit" type="button" data-a="regle" data-club="${esc(x.dans)}" data-id="${esc(x.k)}" data-achat="${esc(x.a.id)}">${P('cocher')}<span class="bouton__nom">Réglé</span></button></div>`;
   function ongletEncaisser() {
-    const l = M.aEncaisser(),
-      b = bientotFini();
+    const l = A.encaisser(),
+      b = A.bientot();
     return (
       (l.length
         ? `<div class="liste">${l.map(ligneEncaisser).join('')}</div>`
@@ -89,30 +103,30 @@
         ? `<h3 class="dj-sous-titre">Bientôt fini</h3><div class="liste">${b
             .map(
               x =>
-                `<a class="ligne" href="#/eleve/${encodeURIComponent(x.k)}">${DJ.avatar(x.n)}<span class="ligne__textes"><span class="ligne__titre">${esc(x.n)}</span><span class="ligne__detail">${esc(`${x.a.nom || 'Pack'} · ${x.reste ? DJ.pluriel(x.reste, 'restante') : 'terminé'}`)}</span></span>${P('droite', 'ligne__chevron')}</a>`
+                `<a class="ligne" href="#/eleve/${encodeURIComponent(D.ref(x, x.k))}">${DJ.avatar(x.n)}<span class="ligne__textes"><span class="ligne__titre">${esc(x.n)}</span><span class="ligne__detail">${esc([x.a.nom || 'Pack', x.reste ? DJ.pluriel(x.reste, 'restante') : 'terminé', leClub(x)].filter(Boolean).join(' · '))}</span></span>${P('droite', 'ligne__chevron')}</a>`
             )
             .join('')}</div>`
         : '')
     );
   }
   function ongletVerifier() {
-    const l = aVerifier();
+    const l = A.verifier();
     if (!l.length) return DJ.etat('cocher', 'Rien à vérifier', 'Tous les appels du mois sont faits.', '', 'reussi');
     return `<p class="t-petit t-second" style="margin-bottom:var(--space-2)">Sans appel, ces séances ne se décomptent d’aucun pack et ne se facturent pas.</p><div class="liste">${l
       .map(
         x =>
-          `<a class="ligne" href="#/seance/${encodeURIComponent(x.id)}"><span class="dj-heure">${esc(x.h.replace(/\s*h\s*00$/, ' h'))}</span><span class="ligne__textes"><span class="ligne__titre">${esc(x.g.name)}</span><span class="ligne__detail">${esc(DJ.jourLong(x.d))}</span><span><span class="etiquette etiquette--attention">${P('attention')}Appel à faire</span></span></span>${P('droite', 'ligne__chevron')}</a>`
+          `<a class="ligne" href="#/seance/${encodeURIComponent(D.ref(x, x.id))}"><span class="dj-heure">${esc(x.h.replace(/\s*h\s*00$/, ' h'))}</span><span class="ligne__textes"><span class="ligne__titre">${esc(x.g.name)}</span><span class="ligne__detail">${esc([DJ.jourLong(x.d), leClub(x)].filter(Boolean).join(' · '))}</span><span><span class="etiquette etiquette--attention">${P('attention')}Appel à faire</span></span></span>${P('droite', 'ligne__chevron')}</a>`
       )
       .join('')}</div>`;
   }
   function ongletEncaisse() {
     const auj = DJ.auj(),
-      l = M.encaisse(debutMois(auj), auj);
+      l = A.encaisse(debutMois(auj), auj);
     if (!l.length) return DJ.etat('argent', 'Rien d’encaissé ce mois-ci', 'Les paiements notés apparaîtront ici.');
     return `<div class="liste">${l
       .map(
         x =>
-          `<a class="ligne" href="#/eleve/${encodeURIComponent(x.k)}">${DJ.avatar(x.n)}<span class="ligne__textes"><span class="ligne__titre">${esc(x.n)} · ${esc(x.nom)}</span><span class="ligne__detail">${esc([DJ.jourCourt(x.d), x.moyen].filter(Boolean).join(' · '))}</span></span><b class="dj-montant">${esc(DJ.euros(x.m))}</b></a>`
+          `<a class="ligne" href="#/eleve/${encodeURIComponent(D.ref(x, x.k))}">${DJ.avatar(x.n)}<span class="ligne__textes"><span class="ligne__titre">${esc(x.n)} · ${esc(x.nom)}</span><span class="ligne__detail">${esc([DJ.jourCourt(x.d), x.moyen, leClub(x)].filter(Boolean).join(' · '))}</span></span><b class="dj-montant">${esc(DJ.euros(x.m))}</b></a>`
       )
       .join('')}</div>`;
   }
@@ -134,11 +148,11 @@
       `<button class="bouton bouton--surface" type="button" data-a="exporterArgent">${P('telecharger')}<span class="bouton__nom">Exporter</span></button>`,
     corps: () => {
       const auj = DJ.auj(),
-        ce = M.chiffreMois(debutMois(auj), auj),
-        avant = M.chiffreMois(debutMois(finMoisAvant(auj)), finMoisAvant(auj)),
+        ce = A.chiffre(debutMois(auj), auj),
+        avant = A.chiffre(debutMois(finMoisAvant(auj)), finMoisAvant(auj)),
         ecart = Math.round(ce.encaisse - avant.encaisse),
-        dus = M.aEncaisser(),
-        nEleves = new Set(dus.map(x => x.k)).size,
+        dus = A.encaisser(),
+        nEleves = new Set(dus.map(x => x.dans + x.k)).size,
         du = dus.reduce((s, x) => s + x.a.aPayer, 0);
       const o = ONGLETS.find(x => x[0] === S.onglet) || ONGLETS[0];
       return `<div class="dj-chiffres dj-chiffres--3">
@@ -162,6 +176,7 @@
   DJ.A.regle = d => {
     const r = M.achats(d.id).achats.find(a => a.id === d.achat);
     if (!r) return;
+    const club = D.club;
     let reste = r.aPayer;
     const faits = [];
     D.modifier('eleve', d.id, e => {
@@ -181,6 +196,7 @@
       action: {
         nom: 'Annuler',
         faire: h => {
+          if (club !== D.club) D.ouvrirClub(club).catch(e => console.warn(e));
           D.modifier('eleve', d.id, e => {
             const a = (e.achats || []).find(x => x.id === d.achat);
             if (a && a.pay) faits.forEach(i => a.pay.ech[i] && (a.pay.ech[i].ok = ''));
@@ -194,12 +210,16 @@
   DJ.A.exporterArgent = () => {
     const auj = DJ.auj(),
       q = s => `"${String(s == null ? '' : s).replace(/"/g, '""')}"`;
-    const lignes = [['Date', 'Élève', 'Achat', 'Montant', 'Moyen', 'État'].map(q).join(';')];
-    M.encaisse(debutMois(auj), auj).forEach(x =>
-      lignes.push([x.d, x.n, x.nom, String(x.m).replace('.', ','), x.moyen, 'Encaissé'].map(q).join(';'))
+    const lignes = [['Date', 'Élève', 'Achat', 'Montant', 'Moyen', 'État', 'Club'].map(q).join(';')];
+    A.encaisse(debutMois(auj), auj).forEach(x =>
+      lignes.push(
+        [x.d, x.n, x.nom, String(x.m).replace('.', ','), x.moyen, 'Encaissé', D.nomDe(x.dans)].map(q).join(';')
+      )
     );
-    M.aEncaisser().forEach(x =>
-      lignes.push([x.a.d, x.n, x.a.nom, String(x.a.aPayer).replace('.', ','), '', 'À encaisser'].map(q).join(';'))
+    A.encaisser().forEach(x =>
+      lignes.push(
+        [x.a.d, x.n, x.a.nom, String(x.a.aPayer).replace('.', ','), '', 'À encaisser', D.nomDe(x.dans)].map(q).join(';')
+      )
     );
     const url = URL.createObjectURL(new Blob(['\ufeff' + lignes.join('\n')], { type: 'text/csv;charset=utf-8' }));
     const a = Object.assign(document.createElement('a'), { href: url, download: `argent-${auj.slice(0, 7)}.csv` });

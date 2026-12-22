@@ -60,3 +60,66 @@ for (const [appli, objet] of [['dojo', 'DJ'], ['pista', 'PI']])
       assert.deepEqual(r.soucis, []);
       assert.deepEqual(errs, []);
     });
+
+async function ouvrir(appli, objet, width, ecran) {
+  const page = await (await browser.newContext({ viewport: { width, height: 800 } })).newPage(), errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  await page.goto(`${B}/club/${appli}.html#/${ecran}`);
+  await page.waitForFunction(o => window[o] && window[o].D && window[o].D.mode === 'demo' && document.querySelector('h1'), objet);
+  return { page, errs };
+}
+
+test('nouvelle /Dojo : trier les élèves, les sans niveau en dernier dans les deux sens', async () => {
+  const { page, errs } = await ouvrir('dojo', 'DJ', 390, 'eleves');
+  const r = await page.evaluate(async () => {
+    const w = ms => new Promise(ok => setTimeout(ok, ms)), out = {};
+    const lire = () => [...document.querySelectorAll('.dj-eleves__liste a.ligne')].map(x => { const m = x.innerText.match(/Niveau (\d+)/); return m ? +m[1] : null; });
+    DJ.A.trier({ quoi: 'eleves' }); await w(200);
+    document.querySelector('#dj-panneau [data-c=niveau]').click(); await w(200); out.un = lire();
+    [...document.querySelectorAll('#dj-panneau .segment')].find(s => s.getAttribute('aria-checked') !== 'true' && s.getAttribute('aria-selected') !== 'true').click(); await w(200); out.deux = lire();
+    return out;
+  });
+  for (const l of [r.un, r.deux]) {
+    assert.ok(l.length > 2);
+    const fin = l.indexOf(null);
+    if (fin >= 0) assert.ok(l.slice(fin).every(x => x === null), 'sans niveau en dernier : ' + l);
+  }
+  assert.notDeepEqual(r.un, r.deux);
+  assert.deepEqual(errs, []);
+});
+
+test('nouvelle /Dojo : la toile de la technique suit la note', async () => {
+  const { page, errs } = await ouvrir('dojo', 'DJ', 360, 'eleves');
+  const r = await page.evaluate(async () => {
+    const w = ms => new Promise(ok => setTimeout(ok, ms));
+    DJ.A.noterTechnique({ id: DJ.M.mesEleves()[0].k }); await w(300);
+    const forme = () => document.querySelector('#dj-panneau .dj-toile__forme').getAttribute('points');
+    const i = document.querySelector('#dj-panneau input[type=range]'), avant = forme();
+    i.value = +i.value === 9 ? 3 : 9; i.dispatchEvent(new Event('input', { bubbles: true }));
+    return { bouge: avant !== forme(), coups: document.querySelectorAll('#dj-panneau .dj-toile__coup svg path').length, large: document.documentElement.scrollWidth };
+  });
+  assert.ok(r.bouge); assert.ok(r.coups > 10); assert.ok(r.large <= 360);
+  assert.deepEqual(errs, []);
+});
+
+test('nouvelle /Pista : simuler chaque formule, le vrai tournoi ne bouge pas', async () => {
+  const { page, errs } = await ouvrir('pista', 'PI', 390, 'accueil');
+  const r = await page.evaluate(async () => {
+    const w = ms => new Promise(ok => setTimeout(ok, ms)), out = [];
+    PI.aller('tournoi', PI.D.tid); await w(300);
+    const vrai = JSON.stringify(PI.D.T);
+    for (const f of Object.values(TENUP_ENGINE_FORMULES())) for (const n of [8, 16]) {
+      PI.A.simuler(); await w(150);
+      document.querySelector('[data-choix-nom=formule] .option[data-v="' + f + '"]')?.click();
+      const p = document.querySelector('input[name=paires]'); p.value = n;
+      PI.A.lancerSimu({}); await w(250);
+      out.push({ f, eu: PI.D.simu && PI.D.T.tournament.formula, n, entrants: PI.D.T.draw && PI.D.T.draw.entrants.length, bilan: /Fin prévue/i.test(document.body.innerText), zero: /dont 0/.test(document.body.innerText) });
+      PI.A.quitterSimu(); await w(150);
+    }
+    return { out, pareil: vrai === JSON.stringify(PI.D.T) };
+    function TENUP_ENGINE_FORMULES() { return ['tf', 'qualif_tf', 'poules_tf', 'poules']; }
+  });
+  for (const x of r.out) assert.deepEqual([x.eu, x.entrants, x.bilan, x.zero], [x.f, x.n, true, false], JSON.stringify(x));
+  assert.ok(r.pareil);
+  assert.deepEqual(errs, []);
+});

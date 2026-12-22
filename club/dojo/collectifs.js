@@ -30,12 +30,12 @@
   const total = (nv, d) => (nv.tiers || []).reduce((n, t) => n + inscrits(nv, d, t).length, 0);
 
   DJ.listeCollectifs = () => {
-    const l = M.collectifs();
+    const l = D.reunir(M.collectifs);
     return l.length
       ? `<div class="liste">${l
           .map(p => {
             const d = prochaine(p);
-            return `<a class="ligne" href="#/collectif/${encodeURIComponent(p.id)}">${P('cours')}<span class="ligne__textes"><span class="ligne__titre">${esc(nomDe(p))}</span><span class="ligne__detail">${esc(`${DJ.jourCourt(d)} · ${p.nv.time} · ${DJ.pluriel(total(p.nv, d), 'inscrit')}`)}</span></span>${P('droite', 'ligne__chevron')}</a>`;
+            return `<a class="ligne" href="#/collectif/${encodeURIComponent(D.ref(p, p.id))}">${P('cours')}<span class="ligne__textes"><span class="ligne__titre">${esc(nomDe(p))}</span><span class="ligne__detail">${esc(`${DJ.jourCourt(d)} · ${p.nv.time} · ${DJ.pluriel(total(p.nv, d), 'inscrit')}`)}</span></span>${P('droite', 'ligne__chevron')}</a>`;
           })
           .join('')}</div>`
       : DJ.etat(
@@ -192,7 +192,7 @@
     for (let m = 7 * 60; m <= 22 * 60; m += 30) heures.push([DJ.heure(m), DJ.heure(m)]);
     DJ.panneau(
       'Cours ouvert',
-      `<form class="dj-feuille" data-form="collectif">
+      `${DJ.ouCreer('nouveauCollectif', d)}<form class="dj-feuille" data-form="collectif">
         ${DJ.segments(
           'mode',
           'Type',

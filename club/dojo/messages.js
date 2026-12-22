@@ -62,7 +62,8 @@
       .filter(c => c.der || c.sorte === 'groupe')
       .sort((a, b) => b.at - a.at);
   };
-  DJ.nonLus = () => M.conversations().filter(c => c.nonLu).length;
+  M.conversationsAffichees = () => D.reunir(M.conversations).sort((a, b) => b.at - a.at);
+  DJ.nonLus = () => M.conversationsAffichees().filter(c => c.nonLu).length;
   const titreConv = cid => {
     const id = cid.slice(2);
     return cid[0] === 'e' ? M.nom(id) : (D.get('chan', id) || {}).name || 'Discussion';
@@ -77,7 +78,7 @@
   /* ---------- la liste ---------- */
   function liste(choisi) {
     const q = DJ.plat(S.q.trim()),
-      tous = M.conversations();
+      tous = M.conversationsAffichees();
     const l = tous.filter(
       c =>
         (S.filtre === 'tout' || (S.filtre === 'eleves' ? c.sorte === 'eleve' : c.sorte === 'groupe')) &&
@@ -90,13 +91,13 @@
     ];
     return `<div class="pile dj-messages__liste">
       <label class="recherche">${P('recherche')}<input type="search" placeholder="Rechercher une conversation" value="${esc(S.q)}" data-saisie="messagesQ" aria-label="Rechercher une conversation"></label>
-      <div class="filtres" role="group" aria-label="Filtrer">${filtres.map(([v, n]) => `<button class="filtre" type="button" aria-pressed="${S.filtre === v}" data-a="messagesFiltre" data-id="${v}">${S.filtre === v ? P('cocher') : ''}${n}</button>`).join('')}</div>
+      <div class="filtres" data-un-seul role="group" aria-label="Filtrer">${filtres.map(([v, n]) => `<button class="filtre" type="button" aria-pressed="${S.filtre === v}" data-a="messagesFiltre" data-id="${v}">${S.filtre === v ? P('cocher') : ''}${n}</button>`).join('')}</div>
       ${
         l.length
           ? `<div class="liste">${l
               .map(
                 c =>
-                  `<a class="ligne${c.nonLu ? ' dj-non-lu' : ''}" href="#/conversation/${encodeURIComponent(c.cid)}"${c.cid === choisi ? ' aria-selected="true"' : ''}>${DJ.avatar(c.nom)}<span class="ligne__textes"><span class="ligne__titre">${esc(c.nom)}</span><span class="ligne__detail">${esc(c.der ? `${c.der.txt.slice(0, 60)} · ${DJ.moment(c.der.at)}` : 'Pas encore de message')}</span></span>${c.nonLu ? '<span class="nombre" aria-label="Non lu">1</span>' : P('droite', 'ligne__chevron')}</a>`
+                  `<a class="ligne${c.nonLu ? ' dj-non-lu' : ''}" href="#/conversation/${encodeURIComponent(D.ref(c, c.cid))}"${c.cid === choisi && c.dans === D.club ? ' aria-selected="true"' : ''}>${DJ.avatar(c.nom)}<span class="ligne__textes"><span class="ligne__titre">${esc(c.nom)}</span><span class="ligne__detail">${esc(c.der ? `${c.der.txt.slice(0, 60)} · ${DJ.moment(c.der.at)}` : 'Pas encore de message')}</span></span>${c.nonLu ? '<span class="nombre" aria-label="Non lu">1</span>' : P('droite', 'ligne__chevron')}</a>`
               )
               .join('')}</div>`
           : DJ.etat(
@@ -136,6 +137,7 @@
 
   const grand = () => matchMedia('(min-width: 1100px)').matches;
   DJ.ECRANS.messages = {
+    choisir: cid => (S.choisi = cid),
     titre: () => {
       const n = DJ.nonLus();
       return ['Messages', n ? DJ.pluriel(n, 'non lu', 'non lus') : ''];
@@ -163,11 +165,6 @@
           ? `<a class="bouton-picto" href="#/groupe/${encodeURIComponent(cid.slice(2))}" aria-label="Le groupe">${P('groupe')}</a>`
           : '',
     corps: cid => {
-      if (grand()) {
-        S.choisi = cid;
-        setTimeout(() => DJ.aller('messages'));
-        return '';
-      }
       setTimeout(() => {
         const b = document.querySelector('.dj-echanges');
         if (b) scrollTo(0, document.body.scrollHeight);
@@ -225,9 +222,10 @@
       `<button class="ligne" type="button" data-fermer data-a="ouvrirConv" data-id="${esc(cid)}">${DJ.avatar(nom)}<span class="ligne__textes"><span class="ligne__titre">${esc(nom)}</span><span class="ligne__detail">${esc(detail)}</span></span>${P('droite', 'ligne__chevron')}</button>`;
     DJ.panneau(
       'Nouveau message',
-      (groupes.length
-        ? `<h3 class="dj-sous-titre">Groupes</h3><div class="liste">${groupes.map(g => ligne('c:' + g.id, g.name, DJ.pluriel(M.eleves(g).length, 'élève'))).join('')}</div>`
-        : '') +
+      DJ.ouCreer('nouveauMessage') +
+        (groupes.length
+          ? `<h3 class="dj-sous-titre">Groupes</h3><div class="liste">${groupes.map(g => ligne('c:' + g.id, g.name, DJ.pluriel(M.eleves(g).length, 'élève'))).join('')}</div>`
+          : '') +
         (eleves.length
           ? `<h3 class="dj-sous-titre">Élèves</h3><div class="liste">${eleves.map(e => ligne('e:' + e.k, e.n, M.situation(e.k).txt)).join('')}</div>`
           : DJ.etat('joueur', 'Pas encore d’élève', 'Ajoute des élèves à tes cours pour leur écrire.'))

@@ -28,16 +28,45 @@
   const BARRE = ['aujourdhui', 'planning', 'eleves', 'messages'];
   DJ.large = () => matchMedia('(min-width: 768px)').matches;
 
+  const DU_CLUB = ['seance', 'eleve', 'groupe', 'conversation', 'collectif']; // ces fiches sont dans un club
   /* ---------- adresse ↔ écran ---------- */
   function lireAdresse() {
     const [vue, ...reste] = location.hash.replace(/^#\/?/, '').split('/');
     DJ.S.vue = DJ.ECRANS[vue] ? vue : 'aujourdhui';
     DJ.S.id = decodeURIComponent(reste.join('/'));
+    // une séance d'un autre de mes clubs : on ouvre ce club, puis la séance
+    const [ailleurs, la] = DJ.S.id.split('~');
+    if (la && D.mode === 'live' && D.clubs.some(c => c.id === ailleurs)) {
+      DJ.S.id = la;
+      if (ailleurs !== D.club) {
+        D.ouvrirClub(ailleurs).catch(e =>
+          window.Socle.message({ etat: 'erreur', titre: 'Le club ne s’ouvre pas', detail: e.message })
+        );
+        if (!D.tous)
+          window.Socle.message({ etat: 'info', titre: D.nomDe(D.club), detail: 'Tu es maintenant dans ce club.' });
+      }
+    } else if (DJ.S.id && D.plusieurs() && DU_CLUB.includes(DJ.S.vue))
+      // l'adresse garde le club : « retour » retrouve la bonne fiche même après être passé par un autre club
+      history.replaceState(null, '', `#/${DJ.S.vue}/${encodeURIComponent(D.club + '~' + DJ.S.id)}`);
+    // sur grand écran, une fiche s'ouvre à côté de sa liste : on reste sur l'écran de la liste, qui ne bouge pas
+    const p = (DJ.ECRANS[DJ.S.vue] || {}).parent;
+    if (p && (DJ.ECRANS[p] || {}).choisir && cote.matches && D.mode !== 'chargement') {
+      DJ.ECRANS[p].choisir(DJ.S.id);
+      DJ.S.vue = p;
+      DJ.S.id = '';
+    }
   }
+  const cote = matchMedia('(min-width: 1100px)');
+  cote.addEventListener('change', () => {
+    lireAdresse();
+    dessiner();
+  });
   DJ.aller = (vue, id) => {
     const h = '#/' + vue + (id ? '/' + encodeURIComponent(id) : '');
-    if (location.hash === h) dessiner();
-    else location.hash = h;
+    if (location.hash === h) {
+      lireAdresse();
+      dessiner();
+    } else location.hash = h;
   };
   DJ.retour = () => {
     if (history.length > 1 && DJ.S.depuis) history.back();
@@ -56,18 +85,59 @@
     return e.menu || DJ.S.vue;
   };
   const lien = ([v, p, n]) =>
-    `<a class="lien-menu" href="#/${v}"${actif() === v ? ' aria-current="page"' : ''}>${P(p)}<span class="lien-menu__nom">${n}</span>${badge(v)}</a>`;
+    `<a class="lien-menu" href="#/${v}" title="${n}"${actif() === v ? ' aria-current="page"' : ''}>${P(p)}<span class="lien-menu__nom">${n}</span>${badge(v)}</a>`;
   const badge = v => {
     const n = v === 'messages' && DJ.nonLus ? DJ.nonLus() : 0;
     return n ? `<span class="nombre">${n}</span>` : '';
   };
-  const nomClub = () => (D.clubs.find(c => c.id === D.club) || {}).name || (D.get('conf', 'main') || {}).name || '';
+  const nomClub = () =>
+    (D.tous && 'Tous les clubs') ||
+    (D.clubs.find(c => c.id === D.club) || {}).name ||
+    (D.get('conf', 'main') || {}).name ||
+    '';
+  /* jour ou nuit d'un toucher ; « Automatique » reste dans Réglages */
+  const sombre = () => {
+    const m = document.documentElement.dataset.mode;
+    return m ? m === 'nuit' : matchMedia('(prefers-color-scheme: dark)').matches;
+  };
+  const boutonMode = () => window.Socle.jourNuit(sombre());
+  DJ.A.changerMode = () => {
+    try {
+      localStorage.setItem('dojo-mode', sombre() ? 'jour' : 'nuit');
+    } catch (e) {
+      /* stockage interdit */
+    }
+    DJ.appliquerMode();
+    // le curseur glisse sur place : rien d'autre à redessiner, les couleurs viennent du mode
+    document.querySelectorAll('.jour-nuit').forEach(x => x.setAttribute('aria-checked', String(sombre())));
+    if (DJ.S.vue === 'reglages') setTimeout(DJ.redessiner, 320);
+  };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => DJ.redessiner());
+  /* le menu réduit à ses pictos : au choix, retenu sur l'appareil ; sans choix, réduit sur iPad et grand sur ordinateur */
+  const etroit = matchMedia('(max-width: 1099px)');
+  function plierMenu() {
+    const c = localStorage.getItem('dojo-menu');
+    document.getElementById('dj-laterale').toggleAttribute('data-repliee', c ? c === 'reduit' : etroit.matches);
+  }
+  DJ.A.replierMenu = () => {
+    const l = document.getElementById('dj-laterale');
+    localStorage.setItem('dojo-menu', l.hasAttribute('data-repliee') ? 'grand' : 'reduit');
+    plierMenu();
+    l.innerHTML = laterale();
+    window.Socle.init(l);
+    if (window.SocleLogos && SocleLogos.poser) SocleLogos.poser(l);
+    l.querySelector('[data-a="replierMenu"]').focus();
+  };
+  etroit.addEventListener('change', plierMenu);
+  plierMenu();
   function laterale() {
-    return `<div class="laterale__tete"><span class="laterale__logo"><span data-logo="dojo" data-taille="28"></span><span class="dj-nom-appli">/Dojo</span></span></div>
+    const plie = document.getElementById('dj-laterale').hasAttribute('data-repliee'),
+      nomMenu = plie ? 'Agrandir le menu' : 'Réduire le menu';
+    return `<div class="laterale__tete"><button class="bouton-picto" type="button" data-a="replierMenu" aria-expanded="${!plie}" aria-label="${nomMenu}" title="${nomMenu}">${P('menu')}</button><span class="laterale__logo"><span data-logo="dojo" data-taille="28"></span><span class="dj-nom-appli">/Dojo</span></span></div>
       <button class="laterale__club" type="button" data-a="choisirClub"><span>${esc(nomClub())}</span>${D.clubs.length > 1 ? P('bas', 'picto--petit') : ''}</button>
-      <button class="bouton bouton--plein laterale__nouveau" type="button" data-a="nouveau">${P('plus')}<span>Nouveau</span></button>
+      <button class="bouton bouton--plein laterale__nouveau" type="button" data-a="nouveau" title="Nouveau" aria-label="Nouveau">${P('plus')}<span>Nouveau</span></button>
       <nav class="laterale__nav">${MENU.map(lien).join('')}</nav>
-      <nav class="laterale__nav laterale__nav--bas">${MENU_BAS.map(lien).join('')}</nav>`;
+      <nav class="laterale__nav laterale__nav--bas">${boutonMode()}${MENU_BAS.map(lien).join('')}</nav>`;
   }
   function barreBas() {
     return (
@@ -111,16 +181,33 @@
       if (!DJ.enGlisse) dessiner(); // on ne redessine pas sous le doigt (le lâcher redessine)
     });
   };
+  let pret = false;
   function dessiner(nouvelEcran) {
+    if (!pret && D.mode !== 'chargement') {
+      pret = true;
+      lireAdresse(); // les données sont là : une fiche peut se ranger à côté de sa liste
+    }
     const e = DJ.ECRANS[DJ.S.vue],
       page = document.getElementById('dj-page'),
       haut = nouvelEcran ? 0 : scrollY;
     const racine = document.getElementById('dj');
+    const finir = window.Socle.avantDessin(racine, racine.dataset.vue || '');
     racine.dataset.vue = DJ.S.vue;
+    racine.classList.toggle('sans-entree', !nouvelEcran);
     racine.classList.toggle('dj--sous-page', !!e.parent);
     if (D.mode === 'chargement') {
-      page.innerHTML =
-        '<div class="dj-chargement"><div class="squelette"></div><div class="squelette"></div><div class="squelette"></div></div>';
+      page.innerHTML = window.Socle.squelette(
+        {
+          eleves: 'deux',
+          eleve: 'deux',
+          groupes: 'deux',
+          groupe: 'deux',
+          messages: 'deux',
+          conversation: 'deux',
+          argent: 'chiffres',
+          statistiques: 'chiffres'
+        }[DJ.S.vue]
+      );
     } else if (D.mode === 'erreur') {
       page.innerHTML = DJ.etat(
         'attention',
@@ -158,6 +245,7 @@
       const o = b.querySelector('[aria-selected="true"]');
       if (o && b.scrollWidth > b.clientWidth) b.scrollLeft = o.offsetLeft - (b.clientWidth - o.offsetWidth) / 2;
     });
+    finir(DJ.S.vue);
     scrollTo(0, haut);
     if (nouvelEcran) page.focus({ preventScroll: true });
   }
@@ -165,7 +253,7 @@
 
   /* ---------- briques communes ---------- */
   DJ.etat = (picto, titre, texte, bouton, genre) =>
-    `<div class="etat${genre ? ' etat--' + genre : ''}"><span class="etat__signe">${P(picto)}</span><p class="etat__titre">${esc(titre)}</p>${texte ? `<p class="etat__texte">${esc(texte)}</p>` : ''}${bouton || ''}</div>`;
+    `<div class="etat${genre ? ' etat--' + genre : ''}">${window.Socle.ko(picto) || `<span class="etat__signe">${P(picto)}</span>`}<p class="etat__titre">${esc(titre)}</p>${texte ? `<p class="etat__texte">${esc(texte)}</p>` : ''}${bouton || ''}</div>`;
   DJ.avatar = (nom, taille) =>
     `<span class="avatar${taille ? ' avatar--' + taille : ''}">${esc(DJ.initiales(nom))}</span>`;
 
@@ -210,6 +298,9 @@
     const a = ev.target.closest('[data-a]');
     if (a && DJ.A[a.dataset.a]) {
       ev.preventDefault();
+      // le geste porte sur un élément d'un autre club : c'est dans ce club qu'il s'écrit
+      const club = a.dataset.club;
+      if (club && club !== D.club && D.autres.has(club)) D.ouvrirClub(club).catch(e => console.warn(e));
       DJ.A[a.dataset.a](a.dataset, a, ev);
       return;
     }
@@ -230,23 +321,43 @@
           ([v, p, n]) =>
             `<a class="ligne" href="#/${v}" data-fermer>${P(p)}<span class="ligne__textes"><span class="ligne__titre">${n}</span></span>${P('droite', 'ligne__chevron')}</a>`
         )
-        .join('')}</nav>`
+        .join('')}</nav>${boutonMode()}`
     );
+  DJ.lignesClubs = () =>
+    (D.plusieurs()
+      ? `<button class="ligne" type="button" data-a="tousLesClubs"${D.tous ? ' aria-selected="true"' : ''}><span class="ligne__textes"><span class="ligne__titre">Tous les clubs</span><span class="ligne__detail">Planning, élèves, messages et argent réunis</span></span>${D.tous ? P('cocher') : ''}</button>`
+      : '') +
+    D.clubs
+      .map(c => {
+        const ici = c.id === D.club && !D.tous;
+        return `<button class="ligne" type="button" data-a="ouvrirClub" data-id="${esc(c.id)}"${ici ? ' aria-selected="true"' : ''}><span class="ligne__textes"><span class="ligne__titre">${esc(c.name)}</span>${D.plusieurs() ? '<span class="ligne__detail">Ce club seulement</span>' : ''}</span>${ici ? P('cocher') : ''}</button>`;
+      })
+      .join('');
+  DJ.A.tousLesClubs = () => {
+    DJ.fermerPanneau();
+    D.choisirTous(true);
+  };
+  /* où créer : demandé dans chaque formulaire quand tous les clubs sont affichés, jamais deviné */
+  DJ.ouCreer = (action, d = {}) =>
+    D.tous
+      ? `<p class="t-petit-fort">Dans quel club ?</p><div class="filtres dj-ou" role="group" aria-label="Club">${D.clubs
+          .filter(c => c.id === D.club || D.autres.has(c.id))
+          .map(
+            c =>
+              `<button class="filtre" type="button" aria-pressed="${c.id === D.club}" data-a="creerDans" data-club="${esc(c.id)}" data-suite="${action}" data-jour="${esc(d.jour || '')}" data-h="${esc(d.h || '')}">${c.id === D.club ? P('cocher') : ''}${esc(c.name)}</button>`
+          )
+          .join('')}</div>`
+      : '';
+  DJ.A.creerDans = d => DJ.A[d.suite]({ jour: d.jour, h: d.h });
   DJ.A.choisirClub = () => {
     if (D.clubs.length < 2) return;
-    DJ.panneau(
-      'Choisir le club',
-      `<div class="liste">${D.clubs
-        .map(
-          c =>
-            `<button class="ligne" type="button" data-a="ouvrirClub" data-id="${esc(c.id)}"${c.id === D.club ? ' aria-selected="true"' : ''}><span class="ligne__textes"><span class="ligne__titre">${esc(c.name)}</span></span>${c.id === D.club ? P('cocher') : ''}</button>`
-        )
-        .join('')}</div>`
-    );
+    DJ.panneau('Choisir le club', `<div class="liste">${DJ.lignesClubs()}</div>`);
   };
   DJ.A.ouvrirClub = d => {
     DJ.fermerPanneau();
     D.mode = 'live';
+    D.choisirTous(false);
+    if (d.id === D.club) return;
     D.ouvrirClub(d.id).catch(e =>
       window.Socle.message({ etat: 'erreur', titre: 'Le club ne s’ouvre pas', detail: e.message })
     );

@@ -355,7 +355,7 @@
 
   /* ---------- les adresses à partager (étape Diffusion) ---------- */
   PI.adresses = () => {
-    if (D.mode !== 'live') return '';
+    if (D.mode !== 'live' || D.simu) return '';
     const t = D.tournois.find(x => x.id === D.tid);
     if (!t || !t.key) return '';
     const id = encodeURIComponent(t.id),

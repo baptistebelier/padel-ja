@@ -47,7 +47,7 @@
       return (
         PI.segments('vueAdmin', VUES, S.vue, 'Vue') +
         (d.attente
-          ? '<div class="pi-chargement"><div class="squelette"></div><div class="squelette"></div></div>'
+          ? window.Socle.squelette('liste')
           : S.erreur
             ? PI.etat('attention', 'Rien n’a pu être lu', S.erreur, '', 'erreur')
             : { comptes, clubs, sauvegardes }[S.vue](d))

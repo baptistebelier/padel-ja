@@ -19,8 +19,8 @@
     offres: { formules: [], packs: [], abos: [] },
     erreur: ''
   });
-  const donnees = new Map(), // ce que l'appli affiche
-    enAttente = new Map(), // clé → opération pas encore acceptée par le serveur
+  let donnees = new Map(); // ce que l'appli affiche (celles du club ouvert, sauf le temps d'un D.dans)
+  const enAttente = new Map(), // clé → opération pas encore acceptée par le serveur
     J = o => JSON.stringify(o);
   const cle = (coll, id) => coll + '/' + id;
 
@@ -113,6 +113,7 @@
   }
   D.api = api;
   let envoi = null,
+    numero = 0, // change quand on ouvre un club : la réponse d'un envoi d'avant ne touche plus à l'écran
     encore = false,
     enVol = new Map();
   /* ce qui n'est pas encore accepté est gardé sur l'appareil : fermer la page hors ligne ne perd rien */
@@ -132,6 +133,34 @@
     ops.forEach(o => enAttente.set(cle(o.coll, o.id), o));
     if (ops.length) envoyer();
   }
+  /* un autre club a des modifications restées en attente : elles repartent vers ce club, sans l'ouvrir */
+  const renvois = new Set();
+  async function renvoyer(club) {
+    const nom = 'dojo-attente-' + club;
+    let avant = null;
+    try {
+      avant = localStorage.getItem(nom);
+    } catch (e) {}
+    if (!avant || renvois.has(club) || club === D.club) return;
+    renvois.add(club);
+    const oter = () => {
+      try {
+        if (localStorage.getItem(nom) === avant) localStorage.removeItem(nom);
+      } catch (e) {}
+    };
+    try {
+      await api('/api/ram/c/' + club + '/ops', { ops: JSON.parse(avant) });
+      oter();
+    } catch (e) {
+      // refus définitif : on le dit et on n'insiste pas ; sinon, nouvel essai à la prochaine lecture
+      if (e.status >= 400 && e.status < 500 && ![401, 408, 429].includes(e.status)) {
+        oter();
+        window.Socle.message({ etat: 'erreur', titre: 'Pas enregistré', detail: e.message });
+      }
+    } finally {
+      renvois.delete(club);
+    }
+  }
   async function envoyer() {
     if (envoi) {
       encore = true;
@@ -144,8 +173,10 @@
     enVol = partis;
     enAttente.clear();
     garder();
+    const n = numero;
     envoi = api('/api/ram/c/' + D.club + '/ops', { ops })
       .then(r => {
+        if (n !== numero) return; // club quitté : ce qui restait est reparti par renvoyer()
         enVol = new Map();
         garder();
         (r.rejected || []).forEach(x => {
@@ -158,6 +189,7 @@
         return synchroniser(true);
       })
       .catch(e => {
+        if (n !== numero) return;
         enVol = new Map();
         if (e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429) {
           // refus définitif : renvoyer la même chose n'y changerait rien
@@ -185,6 +217,7 @@
         console.warn(e);
       })
       .finally(() => {
+        if (n !== numero) return;
         envoi = null;
         if (encore) {
           encore = false;
@@ -208,7 +241,9 @@
   }
   async function synchroniser(forcer) {
     if (D.mode !== 'live') return;
-    const r = await api('/api/ram/c/' + D.club + '/sync?since=' + D.rev + (D.rev ? '' : '&fenetre=1'));
+    const club = D.club,
+      r = await api('/api/ram/c/' + club + '/sync?since=' + D.rev + (D.rev ? '' : '&fenetre=1'));
+    if (club !== D.club) return; // un autre club a été ouvert entre-temps : cette réponse n'est pas pour lui
     if (r.me) {
       D.moi = r.me.key;
       D.role = r.me.role;
@@ -219,18 +254,114 @@
     if (change || forcer) DJ.redessiner();
   }
   D.synchroniser = synchroniser;
+  /* attendre que mes dernières modifications soient enregistrées (avant une opération faite par le serveur) */
+  D.toutEnvoye = async () => {
+    for (let i = 0; i < 40; i++) {
+      if (!envoi && !enAttente.size) return true;
+      if (!envoi) envoyer();
+      await new Promise(ok => setTimeout(ok, 150));
+    }
+    return false;
+  };
+
+  /* ---------- mes autres clubs : lus à part, pour voir toutes mes séances au même endroit ----------
+     { id → { id, name, moi, role, roles, rev, items: Map } }. On les lit ici ; on les modifie en ouvrant leur club. */
+  D.autres = new Map();
+  /* « Tous les clubs » : les listes, le planning et les chiffres réunissent mes clubs ; une fiche ouvre le sien */
+  D.tous = false;
+  D.plusieurs = () => D.mode === 'live' && D.clubs.filter(enseigne).length > 1;
+  D.nomDe = id => (D.clubs.find(c => c.id === id) || {}).name || '';
+  /* lire comme si ce club était ouvert, le temps d'un calcul (jamais pour écrire) */
+  D.dans = (id, lire) => {
+    const a = D.autres.get(id);
+    if (!a || id === D.club) return lire();
+    const ici = { club: D.club, moi: D.moi, role: D.role, roles: D.roles },
+      miennes = donnees;
+    donnees = a.items;
+    Object.assign(D, { club: a.id, moi: a.moi, role: a.role, roles: a.roles });
+    try {
+      return lire();
+    } finally {
+      donnees = miennes;
+      Object.assign(D, ici);
+    }
+  };
+  /* la même lecture dans chaque club affiché ; chaque ligne garde son club (x.dans) pour s'ouvrir au bon endroit */
+  D.reunir = lire =>
+    (D.tous ? [D.club, ...D.autres.keys()] : [D.club]).flatMap(id =>
+      D.dans(id, lire).map(x => Object.assign({}, x, { dans: id }))
+    );
+  /* adresse d'un élément : « club~identifiant » dès que j'ai plusieurs clubs */
+  D.ref = (x, id) => (D.plusieurs() ? (x.dans || D.club) + '~' : '') + id;
+  D.choisirTous = oui => {
+    D.tous = !!oui && D.plusieurs();
+    try {
+      localStorage.setItem('dojo-tous', D.tous ? '1' : '0');
+    } catch (e) {}
+    DJ.redessiner();
+  };
+  function enseigne(c) {
+    return c.role === 'coach' || c.role === 'bureau';
+  }
+  async function lireAutres() {
+    if (D.mode !== 'live') return;
+    const l = D.clubs.filter(c => c.id !== D.club && enseigne(c));
+    await Promise.all(l.map(c => renvoyer(c.id)));
+    const faits = await Promise.all(
+      l.map(async c => {
+        const a = D.autres.get(c.id) || { id: c.id, name: c.name, rev: 0, items: new Map() },
+          r = await api('/api/ram/c/' + c.id + '/sync?since=' + a.rev + (a.rev ? '' : '&fenetre=1')).catch(() => null);
+        if (!r || c.id === D.club) return false;
+        if (r.me) Object.assign(a, { moi: r.me.key, role: r.me.role });
+        if (r.roles) a.roles = r.roles;
+        (r.items || []).forEach(it => {
+          if (it.del) a.items.delete(cle(it.coll, it.id));
+          else a.items.set(cle(it.coll, it.id), Object.assign({}, it.data, { id: it.id }));
+        });
+        a.rev = r.rev || a.rev;
+        const neuf = !D.autres.has(c.id);
+        D.autres.set(c.id, a);
+        return neuf || !!(r.items || []).length;
+      })
+    );
+    if (faits.some(Boolean)) DJ.redessiner();
+  }
 
   /* ---------- ouvrir un club ---------- */
   D.ouvrirClub = async id => {
-    donnees.clear();
+    // le club quitté reste lu à côté ; celui qu'on ouvre s'affiche tout de suite s'il l'était déjà
+    const quitte = D.clubs.find(c => c.id === D.club);
+    if (quitte && quitte.id !== id && enseigne(quitte) && D.rev)
+      D.autres.set(quitte.id, {
+        id: quitte.id,
+        name: quitte.name,
+        moi: D.moi,
+        role: D.role,
+        roles: D.roles,
+        rev: D.rev,
+        items: new Map(donnees)
+      });
+    garder(); // ce qui n'est pas encore accepté reste rangé au nom du club quitté
+    numero++;
+    envoi = null;
+    encore = false;
+    enVol = new Map();
+    const deja = D.autres.get(id);
+    D.autres.delete(id);
+    donnees = new Map();
     enAttente.clear();
     D.club = id;
     D.rev = 0;
+    if (deja) {
+      deja.items.forEach((v, k) => donnees.set(k, v));
+      Object.assign(D, { moi: deja.moi, role: deja.role, roles: deja.roles, rev: deja.rev });
+    }
     try {
       localStorage.setItem('dojo-club', id);
     } catch (e) {}
     await synchroniser(true);
     reprendre();
+    lireAutres();
   };
   function demo() {
     const d = DJ.DEMO();
@@ -264,6 +395,11 @@
     try {
       garde = localStorage.getItem('dojo-club') || '';
     } catch (e) {}
+    let tous = '';
+    try {
+      tous = localStorage.getItem('dojo-tous') || '';
+    } catch (e) {}
+    D.tous = D.plusieurs() && tous !== '0'; // plusieurs clubs : tous réunis, tant qu'on n'en choisit pas un
     const c = clubs.find(x => x.id === garde) || clubs.find(x => x.main) || clubs[0];
     try {
       await D.ouvrirClub(c.id);
@@ -280,8 +416,11 @@
       .catch(() => {});
     // les changements des autres : toutes les 6 s quand l'appli est à l'écran, et en revenant dessus
     setInterval(() => document.visibilityState === 'visible' && synchroniser().catch(() => {}), 6000);
+    setInterval(() => document.visibilityState === 'visible' && lireAutres(), 60000);
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') synchroniser().catch(() => {});
+      if (document.visibilityState !== 'visible') return;
+      synchroniser().catch(() => {});
+      lireAutres();
     });
   };
 })();

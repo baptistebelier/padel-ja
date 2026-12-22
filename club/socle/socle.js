@@ -231,6 +231,35 @@
     };
     d.addEventListener('animationend', fin);
   }
+  /* Kō, la mascotte : une scène par état vide. Le coup de pinceau prend la couleur de l'appli.
+     Les dessins sont servis par /css/ko/ ; décoratif, le texte de l'état dit tout. */
+  const SCENES = {
+    joueur: '13-dossier-joueur',
+    groupe: '06-banc-vide',
+    message: '01-banc-telephone',
+    agenda: '03-agenda-vierge',
+    argent: '21-caisse-vide',
+    cloche: '18-transat-ferme',
+    recherche: '23-main-tendue',
+    cours: '22-affiche-de-stage',
+    statistiques: '16-graphique-plat',
+    trophee: '05-etagere-trophees',
+    tableau: '04-tableau-de-tirage',
+    terrain: '02-terrain-desert',
+    jouer: '20-chrono-sifflet',
+    club: '17-porte-de-club',
+    cadenas: '17-porte-de-club',
+    reglages: '11-carnet-vierge',
+    attention: '19-tv-debranchee',
+    cocher: '08-tout-est-fait'
+  };
+  function ko(quoi) {
+    const s = SCENES[quoi];
+    return s
+      ? `<span class="ko" aria-hidden="true" style="--trait:url(/css/ko/ko-${s}-pinceau.webp)"><img src="/css/ko/ko-${s}.webp" alt="" width="152" height="152" decoding="async"></span>`
+      : '';
+  }
+
   /* Glisser le panneau vers le bas pour le fermer */
   let tire = null;
   function debutTire(e, p) {
@@ -484,15 +513,13 @@
 
     const on = t.closest('.dossier__onglet');
     if (on) {
-      const d = on.closest('.dossier');
-      $$('.dossier__onglet', d).forEach(o => o.setAttribute('aria-selected', String(o === on)));
+      choisir(on.closest('.dossier__onglets'), '.dossier__onglet', 'aria-selected', on);
     }
 
     const fi = t.closest('.filtre');
     if (fi) {
       const g = fi.closest('.filtres');
-      if (g?.hasAttribute('data-un-seul'))
-        $$('.filtre', g).forEach(o => o.setAttribute('aria-pressed', String(o === fi)));
+      if (g?.hasAttribute('data-un-seul')) choisir(g, '.filtre', 'aria-pressed', fi);
       else fi.setAttribute('aria-pressed', String(fi.getAttribute('aria-pressed') !== 'true'));
     }
 
@@ -647,6 +674,152 @@
     true
   );
 
+  /* ---------- Redessiner sans saut : la sélection glisse de l'ancien élément au nouveau ----------
+     Les écrans sont redessinés en entier. On note donc où sont les sélections avant, et après le dessin
+     une pastille part de là pour rejoindre la nouvelle. Les bandes qui défilent gardent leur position.
+     Usage : const finir = Socle.avantDessin(racine, 'écran'); …dessin…; Socle.init(racine); finir('écran'); */
+  const GLISSENT = [
+    ['.laterale', '.lien-menu', '[aria-current="page"]'],
+    ['.dossier__onglets', '.dossier__onglet', '[aria-selected="true"]'],
+    ['.etapes', '.etape', '[aria-current="step"]'],
+    ['.filtres', '.filtre', '[aria-pressed="true"], [aria-checked="true"]'],
+    ['.dj-jours', '.jour-sem', '[aria-pressed="true"]'],
+    ['.liste', '.ligne', '[aria-selected="true"]']
+  ];
+  const choisisDe = (hote, item, etat) => $$(item, hote).filter(x => x.matches(etat));
+  const place = (el, hote) => {
+    const a = el.getBoundingClientRect(),
+      b = hote.getBoundingClientRect();
+    return { x: a.left - b.left + hote.scrollLeft, y: a.top - b.top + hote.scrollTop, l: a.width, h: a.height };
+  };
+  const identite = el => {
+    const d = el.dataset;
+    return el.getAttribute('href') || d.id || d.v || d.valeur || el.textContent.trim();
+  };
+  function avantDessin(racine, ecran) {
+    const notes = new Map(),
+      defile = new Map(),
+      segs = new Map();
+    GLISSENT.forEach(([h, item, etat], g) =>
+      $$(h, racine).forEach((hote, i) => {
+        if (hote.scrollLeft) defile.set(g + ':' + i, hote.scrollLeft);
+        const l = choisisDe(hote, item, etat),
+          past = hote.querySelector(':scope > .glisse');
+        if (l.length === 1 && l[0].offsetWidth)
+          notes.set(g + ':' + i, { id: identite(l[0]), enRoute: !!past, ...place(past || l[0], hote) });
+      })
+    );
+    $$('.segments', racine).forEach((s, i) => {
+      const c = getComputedStyle(s, '::before'),
+        x = new DOMMatrix(c.transform === 'none' ? '' : c.transform).m41,
+        l = parseFloat(c.width);
+      if (l) segs.set(i + (s.getAttribute('aria-label') || ''), x / l);
+    });
+    const cur = racine.querySelector('.barre-bas__curseur'),
+      barre = cur && cur.offsetWidth ? [getComputedStyle(cur).transform, cur.offsetWidth + 'px'] : null;
+    return ecranApres => {
+      const meme = ecran === ecranApres;
+      if (meme)
+        GLISSENT.forEach(([h], g) =>
+          $$(h, racine).forEach((hote, i) => {
+            const x = defile.get(g + ':' + i);
+            if (x && !hote.scrollLeft) hote.scrollLeft = x;
+          })
+        );
+      if (reduit()) return;
+      GLISSENT.forEach(([h, item, etat], g) => {
+        if (!meme && h !== '.laterale') return;
+        $$(h, racine).forEach((hote, i) => {
+          const de = notes.get(g + ':' + i),
+            l = choisisDe(hote, item, etat);
+          if (!de || l.length !== 1 || !l[0].offsetWidth) return;
+          if (identite(l[0]) === de.id && !de.enRoute) return;
+          const vers = place(l[0], hote);
+          if (Math.abs(vers.x - de.x) + Math.abs(vers.y - de.y) > 1) glisser(hote, item, l[0], de, vers);
+        });
+      });
+      if (meme)
+        $$('.segments', racine).forEach((s, i) => {
+          const de = segs.get(i + (s.getAttribute('aria-label') || '')),
+            vers = s.style.getPropertyValue('--i');
+          if (de === undefined || Math.abs(de - vers) < 0.01) return;
+          s.style.setProperty('--i', de);
+          void getComputedStyle(s, '::before').transform;
+          s.style.setProperty('--i', vers);
+        });
+      const b = racine.querySelector('.barre-bas'),
+        c = b && b.querySelector('.barre-bas__curseur');
+      if (barre && c) {
+        c.style.transition = 'none';
+        [c.style.transform, c.style.width] = barre;
+        void c.offsetWidth;
+        c.style.transition = '';
+        majBarre(b);
+      }
+    };
+  }
+  /* un seul choix dans une bande : la pastille part au toucher, avant même que l'appli redessine */
+  function choisir(hote, item, etat, el) {
+    const avant = $$(item, hote).filter(o => o.getAttribute(etat) === 'true'),
+      de = avant.length === 1 && avant[0] !== el && avant[0].offsetWidth ? place(avant[0], hote) : null;
+    $$(item, hote).forEach(o => o.setAttribute(etat, String(o === el)));
+    if (de && !reduit()) glisser(hote, item, el, de, place(el, hote));
+  }
+  function glisser(hote, item, el, de, vers) {
+    const s = getComputedStyle(el),
+      p = doc.createElement('span');
+    p.className = 'glisse';
+    p.setAttribute('aria-hidden', 'true');
+    p.style.cssText = `width:${vers.l}px;height:${vers.h}px;background:${s.backgroundColor};border-radius:${s.borderRadius}`;
+    // le texte posé directement dans un bouton passerait sous la pastille : on lui donne sa boîte
+    $$(item, hote).forEach(x =>
+      [...x.childNodes].forEach(n => {
+        if (n.nodeType !== 3 || !n.data.trim()) return;
+        const b = doc.createElement('span');
+        n.replaceWith(b);
+        b.append(n);
+      })
+    );
+    hote.append(p);
+    hote.classList.add('en-glisse');
+    el.dataset.arrive = '';
+    const pose = r => ({ transform: `translate(${r.x}px, ${r.y}px)`, width: r.l + 'px', height: r.h + 'px' });
+    const fin = () => {
+      p.remove();
+      hote.classList.remove('en-glisse');
+      delete el.dataset.arrive;
+    };
+    p.animate([pose(de), pose(vers)], {
+      duration: 280,
+      easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)',
+      fill: 'both'
+    }).finished.then(fin, fin);
+  }
+
+  /* ---------- Jour / nuit : le soleil et la lune toujours visibles, plein = actif ----------
+     Barre réduite : un petit interrupteur, le picto du mode sur le curseur (composants.css). */
+  function jourNuit(nuit) {
+    const cote = (v, p, nom) =>
+      `<span class="jour-nuit__cote" data-cote="${v}">${picto(p)}<span class="jour-nuit__nom">${nom}</span></span>`;
+    return `<button class="jour-nuit" type="button" role="switch" aria-checked="${!!nuit}" aria-label="Mode nuit" title="Jour ou nuit" data-a="changerMode"><span class="jour-nuit__curseur"></span>${cote('jour', 'soleil', 'Jour')}${cote('nuit', 'lune', 'Nuit')}</button>`;
+  }
+
+  /* ---------- Squelettes : la forme de l'écran qui arrive, montrée tout de suite ---------- */
+  function squelette(forme = 'page') {
+    const os = (l, h) => `<span class="os" style="--l:${l}${h ? ';--h:' + h : ''}"></span>`,
+      ligne = `<div class="os-ligne"><span class="os os--rond"></span><div>${os('55%', '0.875rem')}${os('35%')}</div></div>`,
+      lignes = n => `<div class="liste">${ligne.repeat(n)}</div>`,
+      carte = `<div class="os-carte">${os('40%', '1.25rem')}${os('90%')}${os('70%')}</div>`,
+      chiffres = `<div class="os-chiffres">${`<div class="os-carte">${os('60%')}${os('40%', '1.75rem')}</div>`.repeat(4)}</div>`,
+      corps = {
+        deux: `<div class="os-deux">${lignes(7)}<div class="os-fiche">${ligne}${carte}${carte}</div></div>`,
+        liste: lignes(6),
+        chiffres: chiffres + carte + carte,
+        page: carte + lignes(4)
+      };
+    return `<div class="squelette squelette--page" role="status" aria-label="Chargement">${corps[forme] || corps.page}</div>`;
+  }
+
   function init(el = doc) {
     pictos(el);
     $$('.segments', el).forEach(majSegments);
@@ -674,6 +847,10 @@
     ouvrir,
     fermer,
     init,
+    avantDessin,
+    squelette,
+    ko,
+    jourNuit,
     majSegments
   };
 })();
