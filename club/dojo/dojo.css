@@ -347,3 +347,7 @@ div.dj-objectif__tete { cursor: default; flex-wrap: wrap; }
 .dj-stats-deux { display: grid; gap: var(--space-4); margin-top: var(--space-4); }
 @media (min-width: 900px) { .dj-stats-deux { grid-template-columns: 1fr 1fr; align-items: start; } }
 .dj-rang { flex: 0 0 1.5rem; font: var(--t-corps-fort); text-align: center; }
+
+/* réglages : les étapes pour relier Calendly */
+.dj-etapes-calendly { margin: 0; padding-left: 1.25rem; list-style: decimal; }
+.dj-etapes-calendly li + li { margin-top: var(--space-2); }

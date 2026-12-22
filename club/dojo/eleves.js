@@ -108,36 +108,70 @@
       <div class="dj-achat__pied"><span class="t-petit t-second">${prochaine ? `Prochaine : ${esc(DJ.quand(prochaine.d).toLowerCase())} ${esc(prochaine.h)}` : 'Aucune séance prévue'}</span>${a.aPayer > 0 ? `<span class="etiquette etiquette--attention">${P('attention')}${a.aPayer} € à encaisser</span>` : a.reste > 0 ? `<span class="etiquette etiquette--neutre">${a.reste} € à venir</span>` : `<span class="etiquette etiquette--reussi">${P('cocher')}Payé</span>`}</div>
     </div>`;
   }
+  /* toutes les séances passées d'un élève, la plus récente d'abord. L'appel fait foi : il y a aussi celles d'un groupe
+     qu'il a quitté, où il est venu une seule fois, ou dont le groupe n'existe plus (nom et heure gardés sur la séance).
+     S'y ajoutent les séances des 60 derniers jours où l'appel n'est pas fait. */
+  M.historique = k => {
+    const auj = DJ.auj(),
+      vues = new Map();
+    const ajouter = (gid, d) => {
+      const id = gid + '.' + d;
+      if (d >= auj || vues.has(id)) return;
+      const x = M.trouver(id),
+        s = x ? x.s : D.liste('seance').find(v => v.g === gid && v.d === d);
+      if (x && x.annulee) return;
+      vues.set(
+        id,
+        x || { id, d, s, g: { id: gid, name: (s && s.gnom) || 'Séance' }, h: (s && s.gh) || '', seule: true }
+      );
+    };
+    D.liste('seance').forEach(s => s.pres && s.pres[k] && s.g && s.d && ajouter(s.g, s.d));
+    M.groupes().forEach(g => Object.keys(g.att || {}).forEach(d => (g.att[d] || {})[k] != null && ajouter(g.id, d)));
+    M.seances(DJ.plus(auj, -60), DJ.plus(auj, -1), 'tous').forEach(
+      x => M.eleves(x.g).includes(k) && ajouter(x.g.id, x.d)
+    );
+    return [...vues.values()].sort((a, b) => b.d.localeCompare(a.d) || DJ.minutes(b.h) - DJ.minutes(a.h));
+  };
   function ongletSeances(k) {
     const auj = DJ.auj(),
-      l = M.seances(DJ.plus(auj, -60), DJ.plus(auj, 30), 'tous').filter(x => M.eleves(x.g).includes(k));
-    const avenir = l.filter(x => x.d >= auj).slice(0, 4),
-      faites = l
-        .filter(x => x.d < auj && !x.annulee)
-        .reverse()
-        .slice(0, 8);
+      recent = DJ.plus(auj, -60),
+      avenir = M.seances(auj, DJ.plus(auj, 30), 'tous')
+        .filter(x => M.eleves(x.g).includes(k))
+        .slice(0, 4),
+      passees = M.historique(k),
+      faites = S.tout === k ? passees : passees.slice(0, 8);
     const ligne = x => {
-      const p = M.presences(x)[k],
+      const p = x.seule ? x.s.pres[k] : M.presences(x)[k],
         etiq =
           x.d < auj
             ? p === 'A'
               ? `<span class="etiquette etiquette--neutre">Absent</span>`
-              : !p
-                ? `<span class="etiquette etiquette--attention">${P('attention')}Appel à faire</span>`
-                : !(x.s && x.s.recap)
-                  ? `<span class="etiquette etiquette--attention">${P('attention')}Bilan à écrire</span>`
-                  : ''
+              : p === 'E'
+                ? `<span class="etiquette etiquette--neutre">Excusé</span>`
+                : !p
+                  ? `<span class="etiquette etiquette--attention">${P('attention')}Appel à faire</span>`
+                  : x.d >= recent && !(x.s && x.s.recap)
+                    ? `<span class="etiquette etiquette--attention">${P('attention')}Bilan à écrire</span>`
+                    : ''
             : '';
-      return `<a class="ligne" href="#/seance/${encodeURIComponent(x.id)}"><span class="dj-heure">${esc(x.h.replace(/\s*h\s*00$/, ' h'))}</span><span class="ligne__textes"><span class="ligne__titre">${esc(DJ.jourLong(x.d))}</span><span class="ligne__detail">${esc([x.s && x.s.theme, x.g.name].filter(Boolean).join(' · '))}</span>${etiq ? `<span>${etiq}</span>` : ''}</span>${P('droite', 'ligne__chevron')}</a>`;
+      const an = x.d.slice(0, 4) === auj.slice(0, 4) ? '' : ' ' + x.d.slice(0, 4),
+        [debut, fin] = x.seule
+          ? ['<div class="ligne">', '</div>']
+          : [`<a class="ligne" href="#/seance/${encodeURIComponent(x.id)}">`, P('droite', 'ligne__chevron') + '</a>'];
+      return `${debut}<span class="dj-heure">${esc(x.h.replace(/\s*h\s*00$/, ' h'))}</span><span class="ligne__textes"><span class="ligne__titre">${esc(DJ.jourLong(x.d) + an)}</span><span class="ligne__detail">${esc([x.s && x.s.theme, x.g.name].filter(Boolean).join(' · '))}</span>${etiq ? `<span>${etiq}</span>` : ''}</span>${fin}`;
     };
-    if (!l.length)
+    if (!avenir.length && !passees.length)
       return DJ.etat('agenda', 'Pas encore de séance', 'Ajoute cet élève à un cours pour suivre ses séances.');
     return (
       (avenir.length
         ? `<h3 class="dj-sous-titre">À venir</h3><div class="liste">${avenir.map(ligne).join('')}</div>`
         : '') +
       (faites.length
-        ? `<h3 class="dj-sous-titre">Faites</h3><div class="liste">${faites.map(ligne).join('')}</div>`
+        ? `<h3 class="dj-sous-titre">Passées · ${passees.length}</h3><div class="liste">${faites.map(ligne).join('')}</div>${
+            passees.length > faites.length
+              ? `<button class="bouton bouton--surface bouton--plein" type="button" data-a="toutesSeances" data-id="${esc(k)}">${P('horloge')}<span class="bouton__nom">Voir les ${passees.length} séances</span></button>`
+              : ''
+          }`
         : '')
     );
   }
@@ -280,6 +314,10 @@
   });
   DJ.A.elevesFiltre = d => {
     S.filtre = d.id;
+    DJ.redessiner();
+  };
+  DJ.A.toutesSeances = d => {
+    S.tout = d.id;
     DJ.redessiner();
   };
   DJ.A.eleveOnglet = d => {

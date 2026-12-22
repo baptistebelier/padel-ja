@@ -27,11 +27,19 @@
   const adresseResa = () =>
     `${location.origin}/r/${encodeURIComponent(D.club || '')}/${encodeURIComponent(D.moi || '')}`;
 
+  /* la dernière réservation arrivée de Calendly dans ce club : la preuve que le lien fonctionne.
+     (une réservation prise sur la page /RAM a une adresse « ram:… ») */
+  const dernierCalendly = () =>
+    M.mesGroupes()
+      .filter(g => g.cal && !String(g.cal).startsWith('ram:'))
+      .sort((a, b) => (b.at || 0) - (a.at || 0))[0];
+
   const SECTIONS = [
     ['profil', 'joueur', 'Profil', () => DJ.nomCourt(M.nom(D.moi))],
     ['clubs', 'maison', 'Mes clubs', () => DJ.pluriel(D.clubs.length || 1, 'club')],
     ['reservation', 'agenda', 'Réservation', () => (DJ.pageOuverte() ? 'Page ouverte' : 'Page fermée')],
     ['horaires', 'horloge', 'Disponibilités', () => DJ.pluriel(((D.offres || {}).dispos || []).length, 'plage')],
+    ['calendly', 'lien', 'Calendly', () => (dernierCalendly() ? 'Relié' : 'À relier')],
     ['apparence', 'oeil', 'Apparence', () => MODES[mode()]],
     ['compte', 'cadenas', 'Compte', () => (D.mode === 'demo' ? 'Démonstration' : 'Connecté')]
   ];
@@ -55,6 +63,28 @@
         <div class="dj-pied"><button class="bouton bouton--surface" type="button" data-a="copierResa">${P('lien')}<span class="bouton__nom">Copier l’adresse</span></button><a class="bouton bouton--surface" href="${esc(adresseResa())}" target="_blank" rel="noopener">${P('oeil')}<span class="bouton__nom">Voir la page</span></a></div>
       </div>`,
     horaires: () => DJ.sectionHoraires(),
+    calendly: () => {
+      const g = dernierCalendly();
+      return `<h2 class="dj-section">Calendly</h2>
+      <div class="carte pile">
+        <p class="t-corps">${
+          g
+            ? `Tes réservations Calendly arrivent ici. Dernière reçue : ${esc(g.name)}, ${esc(DJ.jourLong(g.once).toLowerCase())} à ${esc(g.h)}.`
+            : 'Relie ton compte : chaque réservation Calendly crée la séance dans ton planning, avec la fiche de l’élève. Une annulation la retire.'
+        }</p>
+        <ol class="dj-etapes-calendly t-petit">
+          <li>Ouvre Calendly, puis <strong>Intégrations</strong> et <strong>API et webhooks</strong>.</li>
+          <li>Crée un <strong>jeton personnel</strong> et copie-le.</li>
+          <li>Colle-le ici.</li>
+        </ol>
+        <a class="bouton bouton--surface" href="https://calendly.com/integrations/api_webhooks" target="_blank" rel="noopener">${P('lien')}<span class="bouton__nom">Ouvrir Calendly</span></a>
+        <form class="dj-feuille" data-form="calendly" autocomplete="off">
+          ${DJ.champ('jeton', 'Jeton personnel Calendly', '', { requis: true, type: 'password', aide: 'Il sert une seule fois et n’est pas gardé.' })}
+          <button class="bouton bouton--principal" type="submit">${P('cocher')}<span class="bouton__nom">${g ? 'Relier de nouveau' : 'Relier Calendly'}</span></button>
+        </form>
+        <p class="t-petit t-second">Les séances vont dans ton club principal. Seules les nouvelles réservations arrivent, pas celles déjà prises.</p>
+      </div>`;
+    },
     apparence: () => `<h2 class="dj-section">Apparence</h2>
       <div class="carte pile">${DJ.segments(
         'mode',
@@ -105,6 +135,33 @@
     if (!n) return;
     D.modifier('member', D.moi, m => (m.n = n.slice(0, 60)));
     window.Socle.message({ etat: 'reussi', titre: 'Profil enregistré' });
+  });
+  document.addEventListener('submit', async ev => {
+    const f = ev.target.closest('[data-form="calendly"]');
+    if (!f) return;
+    ev.preventDefault();
+    const token = f.jeton.value.trim(),
+      b = f.querySelector('[type="submit"]');
+    if (!token || b.disabled) return;
+    if (D.mode !== 'live')
+      return window.Socle.message({
+        etat: 'info',
+        titre: 'Démonstration',
+        detail: 'Connecte-toi pour relier ton Calendly.'
+      });
+    b.disabled = true;
+    try {
+      await D.api('/api/coach/calendly', { token });
+      f.reset();
+      window.Socle.message({
+        etat: 'reussi',
+        titre: 'Calendly relié',
+        detail: 'La prochaine réservation arrivera ici.'
+      });
+    } catch (e) {
+      window.Socle.message({ etat: 'erreur', titre: 'Calendly n’est pas relié', detail: e.message });
+    }
+    b.disabled = false;
   });
   document.addEventListener('choix', ev => {
     if (!ev.target.closest('[data-seg-nom="mode"]')) return;

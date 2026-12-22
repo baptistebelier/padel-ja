@@ -123,3 +123,61 @@ test('nouvelle /Pista : simuler chaque formule, le vrai tournoi ne bouge pas', a
   assert.ok(r.pareil);
   assert.deepEqual(errs, []);
 });
+
+test('sélection qui glisse : ni clignotement à l’arrivée, ni onglet sans ses courbes', async () => {
+  const { page, errs } = await ouvrir('dojo', 'DJ', 1440, 'eleves');
+  const r = await page.evaluate(async () => {
+    const w = ms => new Promise(ok => setTimeout(ok, ms));
+    if (!document.querySelector('.dossier__onglet')) { document.querySelector('.liste a.ligne').click(); await w(600); }
+    // après l'arrivée de la pastille, le fond de l'élément choisi ne passe par aucune autre couleur
+    const suivre = async (clic, choisi) => {
+      const fonds = new Set(); let vue = false;
+      clic();
+      for (const t0 = performance.now(); performance.now() - t0 < 700;) {
+        await new Promise(ok => requestAnimationFrame(ok));
+        if (document.querySelector('.glisse')) vue = true;
+        else if (vue) fonds.add(getComputedStyle(document.querySelector(choisi)).backgroundColor);
+      }
+      return [vue, fonds.size];
+    };
+    const liste = await suivre(() => document.querySelectorAll('.liste a.ligne')[2].click(), '.liste .ligne[aria-selected="true"]');
+    const nav = await suivre(() => document.querySelector('.lien-menu[href="#/groupes"]').click(), '.lien-menu[aria-current="page"]');
+    DJ.aller('eleves', ''); await w(500);
+    document.querySelectorAll('.liste a.ligne')[0].click(); await w(600);
+    const coins = () => { const s = getComputedStyle(document.querySelector('.dossier__panneau')); return [s.borderTopLeftRadius === '0px', s.borderTopRightRadius === '0px']; };
+    const premier = coins();
+    document.querySelectorAll('.dossier__onglet')[2].click();
+    const p = document.querySelector('.glisse--onglet'), courbes = !!p && ['::before', '::after'].every(q => getComputedStyle(p, q).backgroundImage.includes('radial-gradient'));
+    await w(500);
+    return { liste, nav, premier, courbes, milieu: coins() };
+  });
+  assert.deepEqual(r, { liste: [true, 1], nav: [true, 1], premier: [true, false], courbes: true, milieu: [false, false] });
+  assert.deepEqual(errs, []);
+});
+
+test('nouvelle /Dojo : la fiche montre toutes les séances passées, même anciennes ou hors de ses groupes', async () => {
+  const { page, errs } = await ouvrir('dojo', 'DJ', 360, 'eleves');
+  const r = await page.evaluate(async () => {
+    const w = ms => new Promise(ok => setTimeout(ok, ms)), D = DJ.D, vieux = n => DJ.plus(DJ.auj(), -n);
+    D.modifier('eleve', 'ancien', e => { e.n = 'Élève Ancien'; });
+    // dix cours particuliers d'il y a plus de 60 jours, une venue dans un groupe où il n'est pas inscrit, une séance dont le groupe a disparu
+    for (let i = 0; i < 10; i++) {
+      const d = vieux(100 + i * 7), id = 'vx' + i;
+      D.modifier('group', id, g => Object.assign(g, { type: 'train', name: 'Cours individuel', once: d, h: '10 h', dur: '1 h', coach: D.moi, mem: [], ext: ['ancien'] }));
+      D.modifier('seance', id + '.' + d, s => Object.assign(s, { g: id, d, pres: { ancien: 'P' } }));
+    }
+    const d1 = vieux(200), d2 = vieux(300);
+    D.modifier('group', 'autre', g => Object.assign(g, { type: 'train', name: 'Groupe visité', once: d1, h: '18 h', dur: '1 h', coach: D.moi, mem: [], ext: [] }));
+    D.modifier('seance', 'autre.' + d1, s => Object.assign(s, { g: 'autre', d: d1, pres: { ancien: 'P' } }));
+    D.modifier('seance', 'parti.' + d2, s => Object.assign(s, { g: 'parti', d: d2, pres: { ancien: 'P' }, gnom: 'Groupe parti', gh: '9 h' }));
+    DJ.aller('eleve', 'ancien'); await w(400);
+    const lignes = () => document.querySelectorAll('.dossier__panneau .ligne').length, avant = lignes();
+    document.querySelector('[data-a="toutesSeances"]').click(); await w(200);
+    const t = document.querySelector('.dossier__panneau').innerText;
+    const fiche = [avant, lignes(), /Groupe visité/.test(t), /Groupe parti/.test(t)];
+    DJ.aller('reglage', 'calendly'); await w(300);
+    return { fiche, calendly: !!document.querySelector('[data-form="calendly"] input[type="password"]'), large: document.documentElement.scrollWidth };
+  });
+  assert.deepEqual(r, { fiche: [8, 12, true, true], calendly: true, large: 360 });
+  assert.deepEqual(errs, []);
+});

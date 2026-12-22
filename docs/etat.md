@@ -155,3 +155,8 @@ les demandes directes de Baptiste. Les lots V5 et V6 de l'audit sont donc rempla
       fusion de deux fiches d'un même club (`fusion.js`, `doublons.js`), étiquettes de niveau, tri des élèves et groupes
       (`tri.js`), statistiques des élèves et de la saison, toile d'araignée et pictos des coups dans Progression.
     - Essais : `test/fusion-eleves`, `test/durees-reelles`, `ecrans/nouvelles.ecran.mjs` (tri, toile, simulation).
+    - Curseurs (22/12 au soir) : la pastille qui glisse laisse place au vrai fond sans fondu (plus de clignotement) ;
+      l'onglet garde ses deux courbes en route, et les coins hauts de la carte suivent (`coinsPoses`, `coinsDuPanneau`).
+    - /Dojo, fiche élève : `M.historique` montre toutes les séances passées (avant : 60 jours et ses seuls groupes).
+    - /Dojo, Réglages › Calendly : relier par jeton personnel. Le lien lui-même est au serveur (`lib/calendly.js`) et
+      n'a jamais été coupé. Reste absent du nouveau /Dojo : Google Agenda et les agendas iCal.

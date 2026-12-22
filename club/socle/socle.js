@@ -763,6 +763,7 @@
     const avant = $$(item, hote).filter(o => o.getAttribute(etat) === 'true'),
       de = avant.length === 1 && avant[0] !== el && avant[0].offsetWidth ? place(avant[0], hote) : null;
     $$(item, hote).forEach(o => o.setAttribute(etat, String(o === el)));
+    coinsPoses(hote);
     if (de && !reduit()) glisser(hote, item, el, de, place(el, hote));
   }
   function glisser(hote, item, el, de, vers) {
@@ -770,6 +771,7 @@
       p = doc.createElement('span');
     p.className = 'glisse';
     p.setAttribute('aria-hidden', 'true');
+    if (el.classList.contains('dossier__onglet')) p.classList.add('glisse--onglet');
     p.style.cssText = `width:${vers.l}px;height:${vers.h}px;background:${s.backgroundColor};border-radius:${s.borderRadius}`;
     // le texte posé directement dans un bouton passerait sous la pastille : on lui donne sa boîte
     $$(item, hote).forEach(x =>
@@ -785,15 +787,58 @@
     el.dataset.arrive = '';
     const pose = r => ({ transform: `translate(${r.x}px, ${r.y}px)`, width: r.l + 'px', height: r.h + 'px' });
     const fin = () => {
+      // le vrai fond reprend la place de la pastille d'un coup : en fondu, il repartirait du transparent et clignoterait
+      el.style.transition = 'none';
       p.remove();
       hote.classList.remove('en-glisse');
       delete el.dataset.arrive;
+      void getComputedStyle(el).backgroundColor;
+      el.style.transition = '';
     };
-    p.animate([pose(de), pose(vers)], {
-      duration: 280,
-      easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)',
-      fill: 'both'
-    }).finished.then(fin, fin);
+    const temps = { duration: 280, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' };
+    coinsDuPanneau(hote, de, vers, temps);
+    p.animate([pose(de), pose(vers)], { ...temps, fill: 'both' }).finished.then(fin, fin);
+  }
+  /* onglets dossier : un coin haut de la carte est carré quand l'onglet ouvert touche ce bord, arrondi sinon ;
+     il s'ouvre et se ferme au passage de l'onglet, sans trou ni saut */
+  function mesureCarte(hote) {
+    const carte = hote.matches('.dossier__onglets') && hote.nextElementSibling;
+    if (!carte || !carte.matches('.dossier__panneau')) return null;
+    const r = parseFloat(getComputedStyle(carte).borderBottomLeftRadius) || 0,
+      gauche = q => q.x - hote.scrollLeft,
+      droite = q => carte.offsetWidth - gauche(q) - q.l;
+    return { carte, r, gauche, droite, coin: d => Math.min(r, Math.max(0, d - r)) + 'px' };
+  }
+  function coinsPoses(hote) {
+    const m = mesureCarte(hote),
+      on = m && hote.querySelector('[aria-selected="true"]');
+    if (!on || !on.offsetWidth) return;
+    const q = place(on, hote),
+      // l'onglet ouvert a défilé hors de vue : la carte garde ses deux coins ronds
+      cache = m.gauche(q) + q.l <= 0 || m.droite(q) + q.l <= 0;
+    m.carte.style.borderTopLeftRadius = cache ? m.r + 'px' : m.coin(m.gauche(q));
+    m.carte.style.borderTopRightRadius = cache ? m.r + 'px' : m.coin(m.droite(q));
+  }
+  doc.addEventListener('scroll', ev => ev.target.matches?.('.dossier__onglets') && coinsPoses(ev.target), {
+    capture: true,
+    passive: true
+  });
+  function coinsDuPanneau(hote, de, vers, temps) {
+    const m = mesureCarte(hote);
+    if (!m) return;
+    const { carte, r, gauche, droite, coin } = m;
+    [
+      ['borderTopLeftRadius', gauche(de), gauche(vers)],
+      ['borderTopRightRadius', droite(de), droite(vers)]
+    ].forEach(([cote, a, b]) => {
+      if (coin(a) === coin(b)) return;
+      // le coin ne bouge qu'entre une et deux fois le rayon : on place ces deux instants sur le trajet
+      const etapes = [r, 2 * r].map(d => (d - a) / (b - a)).filter(t => t > 0 && t < 1);
+      carte.animate(
+        [0, ...etapes.sort((x, y) => x - y), 1].map(t => ({ offset: t, [cote]: coin(a + (b - a) * t) })),
+        temps
+      );
+    });
   }
 
   /* ---------- Jour / nuit : le soleil et la lune toujours visibles, plein = actif ----------
@@ -824,10 +869,14 @@
     pictos(el);
     $$('.segments', el).forEach(majSegments);
     $$('.barre-bas', el).forEach(b => majBarre(b, false));
+    $$('.dossier__onglets', el).forEach(coinsPoses);
     $$('.roule[data-valeur]', el).forEach(r => roule(r, r.dataset.valeur));
     $$('.champ__aide', el).forEach(a => (a.dataset.defaut = a.dataset.defaut ?? a.textContent));
   }
-  addEventListener('resize', () => $$('.barre-bas').forEach(b => majBarre(b, false)));
+  addEventListener('resize', () => {
+    $$('.barre-bas').forEach(b => majBarre(b, false));
+    $$('.dossier__onglets').forEach(coinsPoses);
+  });
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', () => init());
   else init();
   doc.fonts?.ready.then(() => $$('.barre-bas').forEach(b => majBarre(b, false)));

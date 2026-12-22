@@ -671,7 +671,8 @@ button.lien-menu { width: 100%; border: 0; background: none; cursor: pointer; te
 }
 .dossier__onglet[aria-selected="true"] { background: var(--fond-dossier); color: var(--c-text); font: var(--t-petit-fort); }
 /* Courbe inverse aux pieds de l'onglet ouvert (dégradé radial, sans rupture) */
-.dossier__onglet[aria-selected="true"]::before, .dossier__onglet[aria-selected="true"]::after {
+.dossier__onglet[aria-selected="true"]::before, .dossier__onglet[aria-selected="true"]::after,
+.glisse--onglet::before, .glisse--onglet::after {
   content: '';
   position: absolute;
   bottom: 0;
@@ -679,12 +680,12 @@ button.lien-menu { width: 100%; border: 0; background: none; cursor: pointer; te
   height: var(--r);
   pointer-events: none;
 }
-.dossier__onglet[aria-selected="true"]::before { right: 100%; background: radial-gradient(circle at 0 0, transparent calc(var(--r) - 0.2px), var(--fond-dossier) var(--r)); }
-.dossier__onglet[aria-selected="true"]::after { left: 100%; background: radial-gradient(circle at 100% 0, transparent calc(var(--r) - 0.2px), var(--fond-dossier) var(--r)); }
+.dossier__onglet[aria-selected="true"]::before, .glisse--onglet::before { right: 100%; background: radial-gradient(circle at 0 0, transparent calc(var(--r) - 0.2px), var(--fond-dossier) var(--r)); }
+.dossier__onglet[aria-selected="true"]::after, .glisse--onglet::after { left: 100%; background: radial-gradient(circle at 100% 0, transparent calc(var(--r) - 0.2px), var(--fond-dossier) var(--r)); }
 .dossier__onglet:first-child[aria-selected="true"]::before { display: none; }
 .dossier__panneau { padding: var(--space-4); border-radius: var(--r); background: var(--fond-dossier); }
 .dossier:has(.dossier__onglet:first-child[aria-selected="true"]) .dossier__panneau { border-top-left-radius: 0; }
-.dossier__onglets:has(.dossier__onglet:last-child[aria-selected="true"]) + .dossier__panneau { border-top-right-radius: 0; }
+/* coin haut droit : Socle (coinsPoses), carré seulement si l'onglet ouvert touche vraiment ce bord */
 
 /* En-têtes : le titre est posé sur le fond, sans boîte, et défile avec la page */
 .entete {
