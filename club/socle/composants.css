@@ -1186,3 +1186,14 @@ dialog[data-sortie]::backdrop { animation: socle-fondu 200ms var(--ease-sortie) 
 .bandeau, .message { --r-dedans: calc(var(--radius-card) - 0.75rem); }
 .carte, .reglages__groupe { --r-dedans: calc(var(--radius-card) - var(--space-4)); }
 .ligne > * { --r-dedans: var(--radius-small); }
+
+/* ---------- appareil.js : notifications dans les Réglages ---------- */
+.appareil__boutons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.appareil__heure { display: flex; align-items: center; gap: var(--space-2); }
+.appareil__heure select { min-height: 2.75rem; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-small); background: var(--c-sunken); color: inherit; font: inherit; }
+/* bouton qui ouvre le choix d'un fichier : le vrai champ, transparent, couvre tout le bouton (souris, doigt et clavier) */
+.bouton-fichier { position: relative; }
+.bouton-fichier input[type='file'] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 1rem; }
+.bouton-fichier:focus-within { outline: 3px solid var(--c-text); outline-offset: 2px; }
+/* un bouton « surface » posé sur une carte de la même surface : un fond creusé, sinon il disparaît */
+.reglages__groupe .bouton--surface, .carte .bouton--surface { --fond: var(--c-sunken); }

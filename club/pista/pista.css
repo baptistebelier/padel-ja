@@ -1199,3 +1199,67 @@ button.pi-boite:focus-visible,
 .pi-encours .pi-terrain__sigle {
   border-radius: 4px;
 }
+
+/* ---------- réglages : mon profil, et ce que chaque nouveau tournoi reprend (profil.js) ---------- */
+@media (min-width: 1100px) {
+  .pi-reglages {
+    display: block;
+    columns: 2;
+    column-gap: var(--space-4);
+  }
+  .pi-reglages > * {
+    break-inside: avoid;
+    margin-bottom: var(--space-4);
+  }
+}
+.pi-image {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.pi-image__vue {
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  height: 3.5rem;
+  padding: var(--space-1);
+  border-radius: var(--radius-small);
+  background: #fff;
+}
+.pi-image__vue--sombre {
+  background: #14101a;
+}
+.pi-image__vue img {
+  max-width: 100%;
+  max-height: 100%;
+}
+.pi-image__nom {
+  flex: 1 1 8rem;
+}
+.pi-couleur {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+}
+.pi-couleur input {
+  width: 3.5rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.pi-rangee {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5rem auto;
+  gap: var(--space-2);
+  align-items: center;
+}
+.pi-photo {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+}

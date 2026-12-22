@@ -6,6 +6,15 @@ Dernière mise à jour : 22/12/2026.
 
 ## Où on en est (19/12) — à lire en premier
 
+- **Bascule du 22/12 : les adresses habituelles ouvrent les nouvelles /Dojo et /Pista** (« Tu bascule tout dès que c'est possible »).
+  Serveur : `lib/bascule.js` (/, /demo et /coach/ → dojo.html ; /dashboard, /app, /calendrier, /joueurs, /championnats,
+  /statistiques, /profil et /t/<id> → club/pista.html). Écrans TV, pages publiques, connexion, /admin et /Buvette inchangés.
+  **Retour en arrière** : tout le monde, variable Render ANCIENNES_APPLIS=1 ; un appareil, /ancienne (24 h) et /nouvelle,
+  lien dans Réglages. Mêmes données des deux côtés. Anciennes pages à retirer vers le 05/01/2027.
+  Ajouté pour la bascule : `club/socle/appareil.js` (installation, mises à jour, notifications, mémoire hors connexion),
+  `club/dojo/profil.js` (photo, fiche d'enseignant), `club/pista/profil.js` (profil, mot de passe, réglages repris dans
+  chaque tournoi, logos et écran TV, modèles). Sans réseau, les deux applis rouvrent les dernières données vues.
+  Les anciens tests d'écran tournent avec ANCIENNES_APPLIS=1 ; les nouveaux dans ecrans/nouvelles.ecran.mjs et test/bascule.test.js.
 - **Serveur et guide des 50 règles (21/12)** : délais maximaux sur la base (20 s), le stockage, Calendly et les notifications ; /health vérifie la base (Render : healthCheckPath /health) ; HTTPS strict ; erreurs non rattrapées journalisées. Déjà en place : compression, limites 429, webhooks signés, file de tâches, sauvegardes. À trancher par Baptiste : chemin de santé dans le tableau Render, essai de restauration réel, alertes de dépense, service de suivi des erreurs, hébergement (VPS Docker de la règle 49 ou Render).
 **Chantier principal : refonte complète des 3 applis** (organisation, écrans, design system commun), décidée le 15/12.
 On garde le serveur, Supabase et Render. Les applis actuelles restent en ligne ; on n'y corrige que les vrais bugs et

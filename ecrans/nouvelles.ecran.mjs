@@ -69,6 +69,91 @@ async function ouvrir(appli, objet, width, ecran) {
   return { page, errs };
 }
 
+test('bascule : la démonstration de /Pista s’ouvre dans la nouvelle, sur son tournoi', async () => {
+  const page = await (await browser.newContext()).newPage(), errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  await page.goto(B + '/demo');
+  await page.waitForFunction(() => window.PI && PI.D.T && document.querySelector('h1'));
+  const r = await page.evaluate(() => ({ url: location.pathname + location.hash, mode: PI.D.mode, tid: PI.D.tid, nom: PI.D.T.tournament.name, texte: document.body.textContent }));
+  assert.equal(r.mode, 'live');
+  assert.equal(r.url, '/club/pista.html#/tournoi/' + r.tid);
+  assert.ok(r.texte.includes(r.nom), 'le tournoi est à l’écran');
+  // logos, partenaires et couleurs du tournoi ouvert
+  await page.evaluate(() => PI.A.habillageTournoi());
+  await page.click('[data-a="ajouterPartenaire"]');
+  await page.locator('#pi-panneau [name^="sp"]').last().fill('Partenaire Un');
+  await page.click('[data-a="garderHabillage"]');
+  await page.waitForFunction(() => PI.D.T.tournament.sponsors.some(s => s.name === 'Partenaire Un'));
+  assert.deepEqual(errs, []);
+});
+
+test('sans réseau : /Pista rouvre le dernier tournoi, puis se remet à jour', async () => {
+  const ctx = await browser.newContext(), page = await ctx.newPage(), errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  const pret = () => page.waitForFunction(() => window.PI && PI.D.T && document.querySelector('h1'));
+  await page.goto(B + '/demo');
+  await pret();
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
+  await page.reload();   // cette fois, le mode hors connexion garde la page et ses fichiers
+  await pret();
+  await page.waitForTimeout(2500);
+  const lire = () => page.evaluate(() => ({ mode: PI.D.mode, tid: PI.D.tid, n: PI.D.tournois.length, nom: PI.D.T.tournament.name, hors: document.body.textContent.includes('Tes actions sont gardées') }));
+  const avant = await lire();
+  assert.equal(avant.hors, false);
+  await ctx.setOffline(true);
+  await page.reload();
+  await pret();
+  assert.deepEqual(await lire(), { ...avant, hors: true });
+  await page.goto(B + '/dashboard');   // l'icône de l'appli installée
+  await page.waitForFunction(() => window.PI && PI.D.mode === 'live');
+  const tid = avant.tid;
+  await ctx.setOffline(false);
+  await page.goto(B + '/t/' + tid);
+  await pret();
+  await page.waitForFunction(() => PI.D.connecte);
+  await page.waitForTimeout(300);
+  assert.equal((await lire()).hors, false);
+  assert.deepEqual(errs, []);
+});
+
+test('sans réseau : /Dojo rouvre le dernier planning ; plus de compte, plus rien sur l’appareil', async () => {
+  const ctx = await browser.newContext(), page = await ctx.newPage(), errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  let etat = 'ok';
+  const items = [{ coll: 'member', id: 'moi', data: { name: 'Camille' } }, { coll: 'eleve', id: 'e1', data: { n: 'Zoé Essai', coach: 'moi' } }];
+  await page.route('**/api/**', r => {
+    const u = r.request().url();
+    if (etat === 'coupé') return r.abort();
+    if (etat === 'déconnecté') return r.fulfill({ status: 401, json: { error: 'Connexion requise' } });
+    return r.fulfill({ json: /\/ram\/clubs$/.test(u) ? { clubs: [{ id: 'k1', name: 'Club Essai', role: 'coach', main: true }] } : /\/sync/.test(u) ? { me: { key: 'moi', role: 'coach' }, roles: [], rev: 5, items: /since=0/.test(u) ? items : [] } : {} });
+  });
+  const lire = () => page.evaluate(() => ({ mode: DJ.D.mode, eleve: (DJ.D.get('eleve', 'e1') || {}).n, hors: document.body.textContent.includes('Voici tes dernières données') }));
+  const pret = () => page.waitForFunction(() => window.DJ && DJ.D.mode !== 'chargement' && document.querySelector('h1') && (DJ.D.mode !== 'live' || DJ.D.rev));
+  await page.goto(B + '/club/dojo.html');
+  await pret();
+  assert.deepEqual(await lire(), { mode: 'live', eleve: 'Zoé Essai', hors: false });
+  await page.waitForTimeout(2500);
+  etat = 'coupé';
+  await page.reload();
+  await pret();
+  await page.waitForTimeout(400);
+  assert.deepEqual(await lire(), { mode: 'live', eleve: 'Zoé Essai', hors: true });
+  etat = 'ok';
+  await page.waitForFunction(() => !DJ.D.horsLigne, null, { timeout: 12000 });
+  etat = 'déconnecté';
+  await page.reload();
+  await page.waitForFunction(() => window.DJ && DJ.D.mode === 'demo');
+  assert.equal(await page.evaluate(() => Appareil.memoire.lire('dojo')), undefined);
+  assert.deepEqual(errs, []);
+});
+
+test('nouvelle /Dojo : les liens des notifications et des e-mails ouvrent le bon écran', async () => {
+  const { page, errs } = await ouvrir('dojo', 'DJ', 390, 'agenda?club=c1');
+  const r = await page.evaluate(() => [DJ.S.vue, ...['#/today', '#/seance/g1.2026-12-22?club=c1', '#/dm/abc?club=c1', '/#/chan/x', '#/post/p1', '#/eleve/k?club=c1', '#/rec/zz'].map(DJ.lienDe)]);
+  assert.deepEqual(r, ['planning', '#/aujourdhui', '#/seance/c1~g1.2026-12-22', '#/conversation/c1~e%3Aabc', '#/conversation/c%3Ax', '#/collectif/p1', '#/eleve/c1~k', '']);
+  assert.deepEqual(errs, []);
+});
+
 test('nouvelle /Dojo : trier les élèves, les sans niveau en dernier dans les deux sens', async () => {
   const { page, errs } = await ouvrir('dojo', 'DJ', 390, 'eleves');
   const r = await page.evaluate(async () => {

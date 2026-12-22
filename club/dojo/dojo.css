@@ -352,3 +352,6 @@ div.dj-objectif__tete { cursor: default; flex-wrap: wrap; }
 .dj-etapes-calendly { margin: 0; padding-left: 1.25rem; list-style: decimal; }
 .dj-etapes-calendly li + li { margin-top: var(--space-2); }
 .dj-agendas { display: grid; gap: var(--space-4); }
+.dj-section--suite { margin-top: var(--space-6); }
+.dj-photo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.dj-photo__image { width: 4.5rem; height: 4.5rem; border-radius: 50%; object-fit: cover; }

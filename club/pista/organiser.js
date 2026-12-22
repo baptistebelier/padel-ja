@@ -149,7 +149,7 @@
       'Autres actions',
       `<div class="liste">${vue === 'tournoi' ? l('versDocuments', 'document', 'Documents', 'Imprimer, images, tableur') + (D.T.tournament.closed ? '' : l('simuler', 'jouer', 'Simuler', 'Essayer tirage et horaires, sans rien changer')) : ''}${
         t.adjoint ? '' : l('adjoints', 'joueur', 'Juges-arbitres adjoints', 'Gérer le tournoi à plusieurs')
-      }${l('dupliquer', 'plus', 'Dupliquer', 'Mêmes réglages, sans les inscrits')}${
+      }${l('habillageTournoi', 'tv', 'Logos et écran TV', 'Logos, partenaires, couleurs')}${D.mode === 'live' && vue === 'tournoi' ? l('enModele', 'etoile', 'Garder comme modèle', 'Pour tes prochains tournois') : ''}${l('dupliquer', 'plus', 'Dupliquer', 'Mêmes réglages, sans les inscrits')}${
         D.T.tournament.closed
           ? l(
               { animation: 'rouvrirAnim', interne: 'rouvrirInt' }[vue] || 'rouvrir',

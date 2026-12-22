@@ -227,6 +227,7 @@ function sendFile(res, rel, versioned) {
 // /Buvette : fichiers de l'appli (dossier club/). Pages, scripts et icônes toujours revérifiés,
 // le service worker de l'appli gère le hors-ligne.
 const CLUB_ROOT = path.join(__dirname, 'club');
+const Bascule = require('./lib/bascule.js');   // les adresses habituelles ouvrent les applis réécrites, retour possible
 // pages de /Buvette à adresse propre : connexion (et inscription, mot de passe oublié), présentation et démo.
 // L'adresse de base (comme /Pista) : l'appli pour un compte connecté, sinon la présentation ;
 // /demo : l'appli de démonstration (club fictif), connecté ou non.
@@ -244,17 +245,18 @@ function sendClub(res, rel, logged) {
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Page introuvable'); }
     const ext = path.extname(file);
-    if (/\/(index|coach)\.html$/.test(rel)) data = bundler.page(rel, data);
+    const appli = APPLI.exec(rel);
+    if (appli) data = bundler.page(rel, data);
     else if (ext === '.html' && familleSortie(res._req) === 'nouveaux') data = Noms.reecrire(data.toString('utf8'), 'nouveaux', nomsOfficiels() === 'anciens');
     const longCache = /\.(png|webp|jpg|woff2)$/.test(ext) && !/icon|favicon/.test(rel);
     // l'appli elle-même : le service worker ne garde en cache (hors ligne) que cette page, jamais la présentation ni la connexion
-    sendStatic(res, file, data, Object.assign({ 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': longCache ? 'public, max-age=604800' : 'no-cache' }, /\/(index|coach)\.html$/.test(rel) ? { 'X-Club-Page': 'appli', _csp: bundler.empreintes(data) } : {}));
+    sendStatic(res, file, data, Object.assign({ 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': longCache ? 'public, max-age=604800' : 'no-cache' }, appli ? { 'X-Club-Page': { dojo: 'dojo', pista: 'pista' }[appli[1]] || 'appli',_csp: bundler.empreintes(data) } : {}));
   });
 }
 /* Compression définitive de tous les fichiers de l'appli : mise en file au démarrage (après le démarrage et la réponse du
    contrôle de santé), préparée en arrière-plan un fichier à la fois par lib/compress.js. Un visiteur arrivé avant reçoit
    une compression rapide. Les mêmes clés (chemin + empreinte) que sendStatic : un fichier préparé est servi tel quel. */
-const TEXTE = /\.(html|js|css|svg|json|webmanifest)$/, APPLI = /\/(index|coach)\.html$/;
+const TEXTE = /\.(html|js|css|svg|json|webmanifest)$/, APPLI = /\/(index|coach|dojo|pista)\.html$/;
 function preparerCompression() {
   const walk = (dir, out) => {
     let l = []; try { l = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return out; }
@@ -990,15 +992,19 @@ const server = http.createServer(async (req, res) => {
       return sendClub(res, appHote === 'coach' ? (fav ? '/img/dojo-favicon.png' : '/dojo-icon-180.png') : (fav ? '/img/favicon.png' : '/icon-180.png'), true);
     }
     if (/^\/apple-touch-icon(-precomposed)?\.png$/.test(p)) return sendFile(res, '/img/app-icon-180.png');
+    // /ancienne et /nouvelle : choisir sa version sur cet appareil (lib/bascule.js)
+    const ancien = Bascule.anciennes(req), pageDojo = ancien ? '/coach.html' : '/dojo.html', ch = Bascule.choix(p);
+    if (ch && ch.dojo && coachLive && appHote !== 'coach') return redirect(res, Noms.urlApp('coach', nomsOfficiels()) + p.slice(p.lastIndexOf('/')));
+    if (ch) return redirect(res, appHote === 'coach' ? '/' : ch.dojo ? '/coach/' : '/dashboard', { 'Set-Cookie': Bascule.cookie(req, ch.on) });
     if (appHote === 'coach' && !p.startsWith('/api/') && !PARTAGES_PUBLICS.test(p)) {
-      if (p === '/')return sendClub(res, await clubLogged() ? '/coach.html' : '/coach-presentation.html', true);
-      return sendClub(res, p === '/demo' ? '/coach.html' : p === '/presentation' ? '/coach-presentation.html' : p, true);
+      if (p === '/')return sendClub(res, await clubLogged() ? pageDojo : '/coach-presentation.html', true);
+      return sendClub(res, p === '/demo' ? pageDojo : p === '/presentation' ? '/coach-presentation.html' : p, true);
     }
     // ailleurs, /coach/ : renvoyé sur coach.riseandmove.fr dès que ce domaine répond ; la démo en attendant
     if (p === '/coach' || p.startsWith('/coach/')) {
       if (coachLive) return redirect(res, Noms.urlApp('coach', nomsOfficiels()) + (p.length <= 7 ? '/demo' : p.slice(6)));
       if (p === '/coach') return redirect(res, '/coach/');
-      return sendClub(res, p === '/coach/' ? '/coach.html' : p.slice(6), true);
+      return sendClub(res, p === '/coach/' || p === '/coach/demo' ? pageDojo : p.slice(6), true);
     }
     if (appHote === 'club' && !p.startsWith('/api/') && !PARTAGES_PUBLICS.test(p)) return sendClub(res, p, p === '/' && await clubLogged());
     if (p === '/club') return redirect(res, '/club/');
@@ -1054,10 +1060,10 @@ const server = http.createServer(async (req, res) => {
       return sendFile(res, '/auth.html');
     }
     if (p === '/admin') { if (!isAdmin(await currentUser(req))) return redirect(res, '/app'); return sendFile(res, '/admin.html'); }
-    if (p === '/app') { const u0 = await currentUser(req); if (!u0) return redirect(res, '/connexion'); await firstJaVisit(u0); return sendFile(res, '/app.html'); }
+    if (p === '/app') { const u0 = await currentUser(req); if (!u0) return redirect(res, '/connexion'); await firstJaVisit(u0); return ancien ? sendFile(res, '/app.html') : redirect(res, Bascule.versPista(p)); }
     // espace du juge-arbitre : tableau de bord, calendrier, joueurs, profil
     const ACCOUNT_PAGES = { '/championnats': 'championnats.html', '/dashboard': 'dashboard.html', '/calendrier': 'calendrier.html', '/joueurs': 'joueurs.html', '/statistiques': 'statistiques.html', '/profil': 'profil.html' };
-    if (ACCOUNT_PAGES[p]) { const u0 = await currentUser(req); if (!u0) return redirect(res, '/connexion?retour=' + p); await firstJaVisit(u0); return sendFile(res, '/' + ACCOUNT_PAGES[p]); }
+    if (ACCOUNT_PAGES[p]) { const u0 = await currentUser(req); if (!u0) return redirect(res, '/connexion?retour=' + p); await firstJaVisit(u0); return ancien ? sendFile(res, '/' + ACCOUNT_PAGES[p]) : redirect(res, Bascule.versPista(p)); }
     if (p === '/en-cours') {   // raccourci vers le tournoi en cours le plus récent
       const u = await currentUser(req); if (!u) return redirect(res, '/connexion');
       const [own, partages] = await Promise.all([store.listTournaments(u.id), u.guest ? [] : store.listShared(u.email).catch(() => [])]);
@@ -1089,6 +1095,7 @@ const server = http.createServer(async (req, res) => {
         const row = await store.getTournament(m[1]);
         if (!row) return redirect(res, '/app');
         if (!peutGerer(me, row)) return redirect(res, '/connexion?retour=' + encodeURIComponent(p));
+        if (!ancien) return redirect(res, Bascule.versTournoi(row.id));
         return sendFile(res, Int.isInterne(row.state) ? '/interne.html' : Ani.isAnimation(row.state) ? '/animation.html' : '/editor.html');
       }
       // animation : une seule page, qui s'adapte (écran TV, saisie des scores par les joueurs)

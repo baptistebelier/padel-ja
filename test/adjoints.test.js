@@ -34,7 +34,8 @@ test('juge-arbitre adjoint : invitation, droits et limites', async () => {
     const liste = (await adj('/api/tournaments').then(j)).tournaments;
     const t = liste.find(x => x.id === id);
     assert.ok(t && t.adjoint === true, 'tournoi partagé dans la liste');
-    assert.equal((await adj('/t/' + id)).status, 200);
+    const ouvre = async qui => /^\/club\/pista\.html#\/tournoi\//.test((await qui('/t/' + id)).headers.get('location') || '');   // la nouvelle /Pista ; sinon la connexion
+    assert.equal(await ouvre(adj), true);
     const info = await adj('/api/t/' + id + '/info').then(j);
     assert.equal(info.level, 'owner');
     assert.equal(info.proprio, false);
@@ -45,10 +46,10 @@ test('juge-arbitre adjoint : invitation, droits et limites', async () => {
     assert.deepEqual(await adj('/api/t/' + id + '/adjoints').then(j), { proprio: false, adjoints: ['adj@exemple.test'] });
     // un autre compte : rien
     assert.ok(!(await autre('/api/tournaments').then(j)).tournaments.some(x => x.id === id));
-    assert.notEqual((await autre('/t/' + id)).status, 200);
+    assert.equal(await ouvre(autre), false);
     // retrait : l'accès disparaît
     await prin('/api/t/' + id + '/adjoints', { email: 'adj@exemple.test', remove: true });
     assert.ok(!(await adj('/api/tournaments').then(j)).tournaments.some(x => x.id === id));
-    assert.notEqual((await adj('/t/' + id)).status, 200);
+    assert.equal(await ouvre(adj), false);
   } finally { srv.kill(); }
 });

@@ -20,7 +20,7 @@ let server, dataDir, browser;
 
 before(async () => {
   dataDir = mkdtempSync(join(tmpdir(), 'ram-secu-'));
-  const env = { ...process.env, PORT: String(PORT), DATA_DIR: dataDir };
+  const env = { ...process.env, PORT: String(PORT), DATA_DIR: dataDir, ANCIENNES_APPLIS: '1' };
   ['SUPABASE_URL', 'SUPABASE_SERVICE_KEY', 'BREVO_API_KEY', 'RESEND_API_KEY'].forEach(k => delete env[k]);
   server = spawn(process.execPath, [join(ROOT, 'server.js')], { env, stdio: 'ignore' });
   for (let i = 0; i < 80; i++) {

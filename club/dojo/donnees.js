@@ -262,7 +262,17 @@
   async function synchroniser(forcer) {
     if (D.mode !== 'live') return;
     const club = D.club,
-      r = await api('/api/ram/c/' + club + '/sync?since=' + D.rev + (D.rev ? '' : '&fenetre=1'));
+      r = await api('/api/ram/c/' + club + '/sync?since=' + D.rev + (D.rev ? '' : '&fenetre=1')).catch(e => {
+        if (!e.status && !D.horsLigne) {
+          D.horsLigne = true;
+          DJ.redessiner();
+        }
+        throw e;
+      });
+    if (D.horsLigne) {
+      D.horsLigne = false;
+      forcer = true;
+    }
     if (club !== D.club) return; // un autre club a été ouvert entre-temps : cette réponse n'est pas pour lui
     if (r.me) {
       D.moi = r.me.key;
@@ -271,7 +281,29 @@
     if (r.roles) D.roles = r.roles;
     const change = appliquer(r.items);
     D.rev = r.rev || D.rev;
-    if (change || forcer) DJ.redessiner();
+    if (change || forcer) {
+      retenir();
+      DJ.redessiner();
+    }
+  }
+  /* mes clubs tels que je les vois, gardés sur l'appareil : le planning s'ouvre même sans réseau */
+  let attendu = 0;
+  function retenir() {
+    clearTimeout(attendu);
+    attendu = setTimeout(() => {
+      if (D.mode !== 'live' || !D.rev) return;
+      const { clubs, club, moi, role, roles, rev, offres, autres } = D;
+      window.Appareil.memoire.ecrire('dojo', { clubs, club, moi, role, roles, rev, offres, autres, items: donnees });
+    }, 2000);
+  }
+  async function rouvrirSansReseau() {
+    const g = await window.Appareil.memoire.lire('dojo');
+    if (!g || !g.items) return false;
+    const { items, ...reste } = g;
+    donnees = items;
+    Object.assign(D, reste, { mode: 'live', horsLigne: true });
+    reprendre();
+    return true;
   }
   D.synchroniser = synchroniser;
   /* attendre que mes dernières modifications soient enregistrées (avant une opération faite par le serveur) */
@@ -344,7 +376,10 @@
         return neuf || !!(r.items || []).length;
       })
     );
-    if (faits.some(Boolean)) DJ.redessiner();
+    if (faits.some(Boolean)) {
+      retenir();
+      DJ.redessiner();
+    }
   }
 
   /* ---------- ouvrir un club ---------- */
@@ -395,13 +430,20 @@
     appliquer(d.items);
   }
   D.adresseConnexion = () =>
-    (location.pathname.startsWith('/club/') ? '/club' : '') +
+    (/^\/(club|coach)\//.test(location.pathname) ? '/club' : '') +
     '/acces.html?app=dojo&retour=' +
     encodeURIComponent(location.pathname + location.search);
 
+  const lireChoix = nom => {
+    try {
+      return localStorage.getItem(nom) || '';
+    } catch (e) {
+      return '';
+    }
+  };
   D.demarrer = async () => {
     const servi = /^https?:$/.test(location.protocol) && !/github\.io$/.test(location.hostname);
-    if (!servi) return demo();
+    if (!servi || /\/demo$/.test(location.pathname)) return demo();
     let clubs;
     const lireClubs = async () => (await api('/api/ram/clubs')).clubs || [];
     try {
@@ -411,7 +453,11 @@
         return lireClubs();
       });
     } catch (e) {
-      if (e.status === 401 || e.status === 404) return demo(); // pas connecté : la démonstration
+      if (e.status === 401 || e.status === 404) {
+        window.Appareil.memoire.vider(); // plus de compte ici : rien de lui ne reste sur l'appareil
+        return demo(); // la démonstration
+      }
+      if (await rouvrirSansReseau()) return suivre();
       // une panne n'est pas une démonstration : on le dit, sinon on croit ses données perdues
       D.mode = 'erreur';
       D.erreur = 'Pas de réseau, ou le serveur ne répond pas. Tes données sont bien gardées.';
@@ -420,15 +466,8 @@
     if (!clubs.length) return demo();
     D.clubs = clubs;
     D.mode = 'live';
-    let garde = '';
-    try {
-      garde = localStorage.getItem('dojo-club') || '';
-    } catch (e) {}
-    let tous = '';
-    try {
-      tous = localStorage.getItem('dojo-tous') || '';
-    } catch (e) {}
-    D.tous = D.plusieurs() && tous !== '0'; // plusieurs clubs : tous réunis, tant qu'on n'en choisit pas un
+    const garde = lireChoix('dojo-club');
+    D.tous = D.plusieurs() && lireChoix('dojo-tous') !== '0'; // plusieurs clubs : tous réunis, tant qu'on n'en choisit pas un
     const c = clubs.find(x => x.id === garde) || clubs.find(x => x.main) || clubs[0];
     try {
       await D.ouvrirClub(c.id);
@@ -437,6 +476,10 @@
       D.erreur = e.message;
       return;
     }
+    suivre();
+  };
+  function suivre() {
+    D.tous = D.plusieurs() && lireChoix('dojo-tous') !== '0';
     api('/api/coach/formules')
       .then(r => {
         if (r.formules) D.offres = r.formules;
@@ -451,5 +494,6 @@
       synchroniser().catch(() => {});
       lireAutres();
     });
-  };
+    addEventListener('online', () => synchroniser().catch(() => {}));
+  }
 })();

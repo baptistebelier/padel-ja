@@ -491,7 +491,7 @@
     titre: () => ['Réglages', ''],
     corps: () => {
       const mode = localStorage.getItem('pista-mode') || 'auto';
-      return `<div class="reglages"><section class="reglages__groupe"><h2 class="reglages__titre">Apparence</h2><div class="segments" role="radiogroup" aria-label="Apparence" data-seg-nom="modePista">${[
+      return `<div class="reglages pi-reglages">${PI.sectionsProfil()}<section class="reglages__groupe"><h2 class="reglages__titre">Notifications</h2>${window.Appareil.reglages()}</section><section class="reglages__groupe"><h2 class="reglages__titre">Apparence</h2><div class="segments" role="radiogroup" aria-label="Apparence" data-seg-nom="modePista">${[
         ['auto', 'Auto'],
         ['jour', 'Jour'],
         ['nuit', 'Nuit']
@@ -504,7 +504,7 @@
         <section class="reglages__groupe"><h2 class="reglages__titre">Compte</h2>${
           D.mode === 'demo'
             ? `<a class="bouton bouton--principal" href="${esc(D.adresseConnexion())}">Se connecter</a>`
-            : `${D.compte ? `<p class="t-petit t-second">Connecté avec ${esc(D.compte)}</p>` : ''}<button class="bouton bouton--surface" type="button" data-a="deconnexion">Se déconnecter</button>`
+            : `${D.compte ? `<p class="t-petit t-second">Connecté avec ${esc(D.compte)}</p>` : ''}<button class="bouton bouton--surface" type="button" data-a="deconnexion">Se déconnecter</button><a class="bouton bouton--discret" href="/ancienne">Ouvrir l’ancienne version pour 24 h</a>`
         }</section></div>`;
     }
   };
@@ -521,6 +521,7 @@
     PI.redessiner();
   });
   PI.A.deconnexion = async () => {
+    await window.Appareil.memoire.vider();
     await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
     location.reload();
   };

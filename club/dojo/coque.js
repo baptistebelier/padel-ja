@@ -30,7 +30,46 @@
 
   const DU_CLUB = ['seance', 'eleve', 'groupe', 'conversation', 'collectif']; // ces fiches sont dans un club
   /* ---------- adresse ↔ écran ---------- */
+  /* les liens des notifications et des e-mails (« #/seance/id.date?club=x ») → l'adresse d'un écran d'ici */
+  const VERS = {
+    today: 'aujourdhui',
+    agenda: 'planning',
+    ecole: 'planning',
+    resa: 'planning',
+    me: 'reglages',
+    club: 'reglages',
+    msgs: 'messages',
+    chans: 'messages',
+    notifs: 'aujourdhui'
+  };
+  DJ.lienDe = url => {
+    const m = String(url || '').match(/#\/([a-z]+)(?:\/([^?#]+))?(?:\?club=([\w-]+))?/i);
+    if (!m) return '';
+    let [, v, id, club] = m;
+    if (id)
+      try {
+        id = decodeURIComponent(id);
+      } catch (e) {
+        /* déjà lisible */
+      }
+    if (v === 'post') v = 'collectif';
+    else if (v === 'chan' || v === 'dm') [v, id] = ['conversation', (v === 'dm' ? 'e:' : 'c:') + id];
+    else if (VERS[v]) [v, id] = [VERS[v], ''];
+    if (!DJ.ECRANS[v]) return '';
+    return `#/${v}${id ? '/' + encodeURIComponent((club && !id.includes('~') ? club + '~' : '') + id) : ''}`;
+  };
+  DJ.ouvrirLien = url => {
+    const l = DJ.lienDe(url);
+    if (l) location.hash = l;
+    if (/#\/notifs/.test(url)) setTimeout(() => DJ.A.notifications(), 300);
+  };
+  const traduire = () => {
+    if (!/\?club=|^#\/(today|agenda|ecole|resa|me|msgs|chans?|dm|post|notifs|club)\b/.test(location.hash)) return;
+    const l = DJ.lienDe(location.hash);
+    if (l) history.replaceState(null, '', l);
+  };
   function lireAdresse() {
+    traduire();
     const [vue, ...reste] = location.hash.replace(/^#\/?/, '').split('/');
     DJ.S.vue = DJ.ECRANS[vue] ? vue : 'aujourdhui';
     DJ.S.id = decodeURIComponent(reste.join('/'));
@@ -167,6 +206,8 @@
     );
   }
   function bandeauDemo() {
+    if (D.mode === 'live' && D.horsLigne)
+      return `<div class="bandeau bandeau--attention dj-demo">${P('horsligne')}<span class="bandeau__textes"><span class="bandeau__titre">Hors ligne</span><span class="bandeau__detail">Voici tes dernières données. Tes changements partiront au retour du réseau.</span></span></div>`;
     if (D.mode !== 'demo') return '';
     const servi = /^https?:$/.test(location.protocol);
     return `<div class="bandeau dj-demo">${P('info')}<span class="bandeau__textes"><span class="bandeau__titre">Club de démonstration</span><span class="bandeau__detail">Tu n’es pas connecté sur cet appareil.</span></span>${servi ? `<a class="bouton bouton--surface bouton--petit" href="${esc(D.adresseConnexion())}">Se connecter</a>` : ''}</div>`;
@@ -373,6 +414,7 @@
     );
   };
 
+  DJ.lireAdresse = lireAdresse;
   DJ.lancer = () => {
     lireAdresse();
     dessiner(true);

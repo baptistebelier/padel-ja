@@ -41,6 +41,7 @@
     ['horaires', 'horloge', 'Disponibilités', () => DJ.pluriel(((D.offres || {}).dispos || []).length, 'plage')],
     ['agendas', 'agenda', 'Agendas', () => DJ.resumeAgendas()],
     ['calendly', 'lien', 'Calendly', () => (dernierCalendly() ? 'Relié' : 'À relier')],
+    ['notifications', 'cloche', 'Notifications', () => ''],
     ['apparence', 'oeil', 'Apparence', () => MODES[mode()]],
     ['compte', 'cadenas', 'Compte', () => (D.mode === 'demo' ? 'Démonstration' : 'Connecté')]
   ];
@@ -49,7 +50,7 @@
       <form class="dj-feuille carte" data-form="profil">
         ${DJ.champ('nom', 'Nom affiché', M.nom(D.moi), { requis: true, max: 60, aide: 'Tes élèves le voient dans /Buvette.' })}
         <button class="bouton bouton--principal" type="submit">${P('cocher')}<span class="bouton__nom">Enregistrer</span></button>
-      </form>`,
+      </form>${DJ.sectionFiche()}`,
     clubs: () => `<h2 class="dj-section">Mes clubs</h2>
       ${
         D.clubs.length
@@ -94,11 +95,13 @@
         Object.entries(MODES),
         mode()
       )}<p class="t-petit t-second">Automatique suit le réglage de l’appareil (nuit le soir).</p></div>${window.Ambiance.reglages()}`,
+    notifications: () =>
+      `<h2 class="dj-section">Notifications</h2><div class="carte pile">${window.Appareil.reglages()}</div>`,
     compte: () => `<h2 class="dj-section">Compte</h2>
       <div class="carte pile">${
         D.mode === 'demo'
           ? `<p class="t-corps">Tu regardes le club de démonstration : rien n’est enregistré.</p><a class="bouton bouton--principal" href="${esc(D.adresseConnexion())}">Se connecter</a>`
-          : `<p class="t-corps">Connecté à /RAM.</p><button class="bouton bouton--surface" type="button" data-a="deconnecter">${P('annuler')}<span class="bouton__nom">Se déconnecter</span></button>`
+          : `<p class="t-corps">Connecté à /RAM.</p><a class="bouton bouton--surface" href="ancienne">Ouvrir l’ancienne version pour 24 h</a><button class="bouton bouton--surface" type="button" data-a="deconnecter">${P('annuler')}<span class="bouton__nom">Se déconnecter</span></button>`
       }</div>`
   };
   const liste = choisi =>
@@ -190,6 +193,7 @@
       non: 'Rester'
     });
     if (!ok) return;
+    await window.Appareil.memoire.vider();
     await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
     location.reload();
   };

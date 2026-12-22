@@ -96,7 +96,22 @@
     });
     return l.sort((a, b) => b.at - a.at).slice(0, 30);
   };
-  const notifs = () => D.reunir(M.notifications).sort((a, b) => b.at - a.at);
+  /* réservations, absences, paiements, alertes : gardés par le serveur 30 jours (les messages sont déjà lus dans le club) */
+  let avis = [];
+  DJ.lireAvis = async () => {
+    if (D.mode !== 'live') return;
+    const lus = await D.api('/api/ram/notifs?app=coach').catch(() => null);
+    if (!lus) return;
+    const nb = avis.length;
+    avis = (lus.items || []).filter(x => !/#\/(dm|chan)\//.test(x.url || ''));
+    if (avis.length !== nb) DJ.redessiner();
+  };
+  setInterval(() => document.visibilityState === 'visible' && DJ.lireAvis(), 60000);
+  DJ.A.ouvrirAvis = d => DJ.ouvrirLien(d.url);
+  const notifs = () =>
+    D.reunir(M.notifications)
+      .concat(avis.map(x => ({ at: x.at, qui: x.title, txt: x.body, url: x.url || '' })))
+      .sort((a, b) => b.at - a.at);
   DJ.nNotifs = () => {
     const v = vu();
     return notifs().filter(n => n.at > v).length;
@@ -107,7 +122,7 @@
       nouvelles = l.filter(n => n.at > v),
       avant = l.filter(n => n.at <= v);
     const ligne = n =>
-      `<button class="ligne" type="button" data-fermer data-a="ouvrirConv" data-club="${esc(n.dans)}" data-id="${esc(n.cid)}">${DJ.avatar(n.qui)}<span class="ligne__textes"><span class="ligne__titre">${esc(n.txt)}</span><span class="ligne__detail">${esc(DJ.depuis(n.at))}</span></span>${P('droite', 'ligne__chevron')}</button>`;
+      `<button class="ligne" type="button" data-fermer data-a="${n.url === undefined ? 'ouvrirConv' : 'ouvrirAvis'}" data-url="${esc(n.url || '')}" data-club="${esc(n.dans)}" data-id="${esc(n.cid)}">${DJ.avatar(n.qui)}<span class="ligne__textes"><span class="ligne__titre">${esc(n.txt)}</span><span class="ligne__detail">${esc(DJ.depuis(n.at))}</span></span>${P('droite', 'ligne__chevron')}</button>`;
     DJ.panneau(
       'Notifications',
       l.length

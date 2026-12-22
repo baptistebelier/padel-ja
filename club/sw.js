@@ -1,9 +1,10 @@
 /* ---------- Service worker de l'appli du club : hors connexion + notifications push ----------
    Changer VERSION à chaque mise en ligne : l'ancien cache est supprimé à l'activation. */
-const VERSION = '2026-12-22-connexion';
-/* /Dojo (coach.html) enregistre ce même fichier avec « ?app=coach » : sa page et ses fichiers à lui */
+const VERSION = '2026-12-22-bascule';
+/* /Dojo (dojo.html) enregistre ce même fichier avec « ?app=coach » : sa page et ses fichiers à lui */
 const APP = new URL(location.href).searchParams.get('app') === 'coach' ? 'coach' : 'club';
-const SHELL = APP === 'coach' ? 'coach.html' : 'index.html';
+const SHELL = APP === 'coach' ? 'dojo.html' : 'index.html',
+  PAGE = APP === 'coach' ? 'dojo' : 'appli'; // la page à garder hors connexion (en-tête X-Club-Page) : jamais l'ancienne /Dojo
 const CACHE = 'appli-' + APP + '-' + VERSION;
 /* regroupement des notifications d'une même discussion (FIL_NOTIF) */
 try {
@@ -88,37 +89,16 @@ const CORE = [
   'icon-180.png',
   'icon-512.png'
 ];
+/* /Dojo : ses scripts et ses styles sont lus dans sa page (voir « cites ») ; ici ses images et ses polices */
 if (APP === 'coach')
   CORE.splice(
     0,
     CORE.length,
-    ...CORE.map(f =>
-      f === 'index.html'
-        ? 'coach.html'
-        : f === 'manifest.webmanifest'
-          ? 'coach.webmanifest'
-          : /^icon-/.test(f)
-            ? 'dojo-' + f
-            : f.replace('buvette-detoure-', 'dojo-detoure-')
-    ),
-    'coach/1-donnees.js',
-    'coach/2-ecrans.js',
-    'coach/3-actions.js',
-    'coach/4-finitions.js',
-    'coach/5-formules.js',
-    'coach/6-groupes.js',
-    'coach/7-refonte.js',
-    'coach/8-ui2.js',
-    'coach/9-creneaux.js',
-    'coach/10-annules.js',
-    'coach/11-tableau.js',
-    'coach/12-retro.js',
-    'coach/13-sport.js',
-    'coach/14-mobile.js',
-    'coach/15-pile.js',
-    'dojo-ui2.css',
-    'dojo-sport.css',
-    'img/dojo-picto-masque.svg',
+    ...CORE.filter(f => /^fonts\/.*woff2$/.test(f)),
+    'coach.webmanifest',
+    'dojo-icon-180.png',
+    'dojo-icon-192.png',
+    'dojo-icon-512.png',
     'img/dojo-favicon.png'
   );
 
@@ -164,7 +144,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(
       fetch(req)
         .then(res => {
-          if (res.ok && res.headers.get('X-Club-Page') === 'appli') {
+          if (res.ok && res.headers.get('X-Club-Page') === PAGE) {
             const copy = res.clone();
             caches.open(CACHE).then(c => c.put(SHELL, copy));
           }

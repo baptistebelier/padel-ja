@@ -16,7 +16,13 @@ self.addEventListener('fetch', e => {
     fetch(req).then(res => {
       if (res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;
-    }).catch(() => caches.match(req, { ignoreSearch: url.pathname.startsWith('/t/') }).then(r => r || new Response('Hors ligne', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })))
+    }).catch(() => caches.match(req, { ignoreSearch: url.pathname.startsWith('/t/') })
+      // /dashboard, /app et /t/<id> renvoient sur la nouvelle /Pista : hors ligne aussi, si sa page est gardée
+      .then(r => {
+        const m = req.mode === 'navigate' && /^\/(?:dashboard|app|t\/([\w-]+))$/.exec(url.pathname);
+        return m ? caches.match('/club/pista.html').then(n => (n ? Response.redirect('/club/pista.html' + (m[1] ? '#/tournoi/' + m[1] : ''), 302) : r)) : r;
+      })
+      .then(r => r || new Response('Hors ligne', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })))
   );
 });
 

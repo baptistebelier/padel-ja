@@ -37,7 +37,7 @@ async function dojoPro(email) {
 before(async () => {
   dataDir = mkdtempSync(join(tmpdir(), 'ram-ecrans-'));
   PORT = await freePort(); JA = `http://127.0.0.1:${PORT}`;
-  const env = { ...process.env, PORT: String(PORT), DATA_DIR: dataDir, SHOPIFY_WEBHOOK_SECRET: SECRET_SHOP };
+  const env = { ...process.env, PORT: String(PORT), DATA_DIR: dataDir, ANCIENNES_APPLIS: '1', SHOPIFY_WEBHOOK_SECRET: SECRET_SHOP };
   ['SUPABASE_URL', 'SUPABASE_SERVICE_KEY', 'BREVO_API_KEY', 'RESEND_API_KEY'].forEach(k => delete env[k]);
   server = spawn(process.execPath, [join(ROOT, 'server.js')], { env, stdio: 'ignore' });
   // prêt quand il répond, même lentement sur une machine chargée ; sinon on s'arrête net plutôt que d'échouer plus loin

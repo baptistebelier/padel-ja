@@ -2,8 +2,20 @@
 (function () {
   const DJ = window.DJ;
   DJ.lancer();
+  // l'appli installée : à son adresse à elle seulement (sous /club/, ce mode hors connexion est celui de /Buvette)
+  window.Appareil.demarrer({
+    app: 'coach',
+    sw: /^https?:$/.test(location.protocol) && !location.pathname.startsWith('/club/') ? 'sw.js?app=coach' : '',
+    connecte: () => DJ.D.mode === 'live',
+    ouvrir: DJ.ouvrirLien,
+    redessiner: DJ.redessiner
+  });
   DJ.D.demarrer().then(
-    () => DJ.dessiner(),
+    () => {
+      DJ.lireAdresse(); // une fiche demandée par une notification : son club est connu maintenant
+      DJ.dessiner();
+      DJ.lireAvis();
+    },
     e => {
       console.error(e);
       DJ.D.mode = 'erreur';

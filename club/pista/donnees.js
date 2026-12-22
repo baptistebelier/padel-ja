@@ -78,14 +78,19 @@
       await new Promise(ok => setTimeout(ok, 1500)); // réseau qui accroche : un second essai
       r = await lireListe();
     }
-    if (r && (r.status === 401 || r.status === 404)) return demo(); // pas connecté
-    if (!r || !r.ok) {
+    if (r && (r.status === 401 || r.status === 404)) {
+      window.Appareil.memoire.vider(); // plus de compte ici : rien de lui ne reste sur l'appareil
+      return demo();
+    }
+    const garde = r ? null : await window.Appareil.memoire.lire('pista'); // sans réseau : la dernière liste vue
+    if (!garde && (!r || !r.ok)) {
       // une panne n'est pas une démonstration : on le dit, sinon on croit ses données perdues
       D.mode = 'erreur';
       D.erreur = 'Pas de réseau, ou le serveur ne répond pas. Tes tournois sont bien gardés.';
       return prevenir();
     }
-    const d = await r.json();
+    const d = garde || (await r.json());
+    if (!garde) window.Appareil.memoire.ecrire('pista', d);
     D.mode = 'live';
     D.modeles = d.presets || [];
     D.mesModeles = d.mine || [];
@@ -151,7 +156,16 @@
   };
 
   /* ---------- ouvrir un tournoi en direct ---------- */
-  let flux = null;
+  let flux = null,
+    attendu = 0;
+  function retenir(id) {
+    clearTimeout(attendu);
+    attendu = setTimeout(
+      () => D.tid === id && serveur && window.Appareil.memoire.ecrire('pista-tournoi', { id, etat: serveur }),
+      1500
+    );
+  }
+  addEventListener('online', () => D.relire());
   D.ouvrir = id => {
     if (D.tid === id && D.T) return Promise.resolve();
     if (flux) flux.close();
@@ -198,10 +212,18 @@
           D.canUndo = !!d.canUndo;
           envoyees = envoyees.filter(a => a.cid !== d.cid && (!a.rev || a.rev > d.rev));
           D.connecte = true;
+          retenir(id);
           poser(serveur);
         };
         flux.onerror = () => {
           D.connecte = false;
+          // pas de réseau et rien à l'écran : le tournoi tel que cet appareil l'a vu la dernière fois
+          if (!D.T && flux.readyState === EventSource.CONNECTING)
+            window.Appareil.memoire.lire('pista-tournoi').then(g => {
+              if (!g || g.id !== id || D.tid !== id || D.T) return;
+              serveur = g.etat;
+              poser(serveur);
+            });
           prevenir();
           ok();
         };

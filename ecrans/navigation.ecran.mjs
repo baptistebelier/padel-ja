@@ -19,7 +19,7 @@ let JA, server, dataDir, browser;
 before(async () => {
   dataDir = mkdtempSync(join(tmpdir(), 'ram-nav-'));
   const port = await freePort(); JA = `http://127.0.0.1:${port}`;
-  const env = { ...process.env, PORT: String(port), DATA_DIR: dataDir };
+  const env = { ...process.env, PORT: String(port), DATA_DIR: dataDir, ANCIENNES_APPLIS: '1' };
   ['SUPABASE_URL', 'SUPABASE_SERVICE_KEY', 'BREVO_API_KEY', 'RESEND_API_KEY'].forEach(k => delete env[k]);
   server = spawn(process.execPath, [join(ROOT, 'server.js')], { env, stdio: 'ignore' });
   let exited = null; server.once('exit', c => { exited = c; });
