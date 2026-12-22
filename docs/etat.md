@@ -2,7 +2,7 @@
 
 À lire au début de chaque session (Claude ou Codex), puis à tenir à jour à la fin : ce qui est fait, ce qui reste,
 les décisions prises. Court et factuel ; le détail est dans le code et l'historique git.
-Dernière mise à jour : 20/12/2026.
+Dernière mise à jour : 22/12/2026.
 
 ## Où on en est (19/12) — à lire en premier
 
@@ -144,3 +144,14 @@ les demandes directes de Baptiste. Les lots V5 et V6 de l'audit sont donc rempla
      L’administration n’a été essayée qu’avec des réponses simulées (aucun compte administrateur en local).
    - RESTE dans /Pista : réconciliation des fiches (administration) ; envoi réel vers Google Agenda non essayé (pas de clé
      en local).
+16. **Deuxième vague de /Pista et /Dojo (22/12)**. Ordre fixé par Baptiste : **/Pista et /Dojo entièrement prêtes AVANT de
+    commencer /Buvette**, qui récupère leurs données.
+    - Les deux : bouton jour/nuit (soleil et lune toujours visibles, petit interrupteur quand la barre est réduite),
+      squelettes, sélection qui glisse, graphiques communs `club/socle/graphes.js`, Kō dans les états vides.
+    - /Pista : barre réductible, paires fictives, simulation (`simulation.js` : une copie locale, le vrai tournoi ne bouge
+      pas), statistiques du compte (`statistiques.js`) avec la durée réelle des matchs par format et catégorie
+      (`dureesReelles` dans `engine.js`, champ `durees` de /api/stats).
+    - /Dojo : « Tous les clubs », cartes de tous les cours du jour et des suivants, tournois /Pista publiés dans le club,
+      fusion de deux fiches d'un même club (`fusion.js`, `doublons.js`), étiquettes de niveau, tri des élèves et groupes
+      (`tri.js`), statistiques des élèves et de la saison, toile d'araignée et pictos des coups dans Progression.
+    - Essais : `test/fusion-eleves`, `test/durees-reelles`, `ecrans/nouvelles.ecran.mjs` (tri, toile, simulation).
