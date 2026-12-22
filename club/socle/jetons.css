@@ -121,7 +121,7 @@
   --c-error: #f0948b;
   --c-info: #b49ce6;
   --c-scrim: #08070b80;
-  --c-relief: var(--c-text-secondary);
+  --c-relief: #9a5cff;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -146,7 +146,7 @@
     --c-error: #f0948b;
     --c-info: #b49ce6;
     --c-scrim: #08070b80;
-    --c-relief: var(--c-text-secondary);
+    --c-relief: #9a5cff;
     color-scheme: dark;
   }
 }
@@ -198,7 +198,7 @@
   --c-error: #f0a27c;
   --c-info: #7fc4cf;
   --c-scrim: #050b0d80;
-  --c-relief: var(--c-text-secondary);
+  --c-relief: #12cfe3;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -223,7 +223,7 @@
     --c-error: #f0a27c;
     --c-info: #7fc4cf;
     --c-scrim: #050b0d80;
-    --c-relief: var(--c-text-secondary);
+    --c-relief: #12cfe3;
     color-scheme: dark;
   }
 }
