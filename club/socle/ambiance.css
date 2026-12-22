@@ -1,0 +1,106 @@
+/* Socle /RAM — ambiance.css : le motif et les effets derrière la page (socle/ambiance.js).
+   --force va de 0 à 1 (le curseur) ; --plafond est ce que vaut 100 % : discret, le texte reste lisible. */
+/* --ambiance-doux : le rouge de /Pista est foncé, il pèse plus vite que le lime sur un fond clair ; la nuit, c'est l'inverse */
+:root { --ambiance-encre: var(--c-structure); --ambiance-a: var(--c-primary); --ambiance-b: var(--c-structure); --ambiance-doux: 0.75; }
+:root[data-app="pista"] { --ambiance-doux: 0.4; }
+:root[data-mode="nuit"][data-app] { --ambiance-encre: var(--c-on-structure-secondary); --ambiance-b: var(--c-structure-raised); --ambiance-doux: 0.33; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode])[data-app] { --ambiance-encre: var(--c-on-structure-secondary); --ambiance-b: var(--c-structure-raised); --ambiance-doux: 0.33; }
+}
+
+.ambiance { position: fixed; inset: 0; height: 100lvh; z-index: -1; pointer-events: none; overflow: hidden; }
+.ambiance__couche { position: absolute; inset: 0; opacity: calc(var(--force, 0) * var(--plafond, 1)); }
+.ambiance__motif {
+  --plafond: 0.16;
+  background: var(--ambiance-encre);
+  -webkit-mask: var(--motif) 0 0 / var(--motif-taille) repeat;
+  mask: var(--motif) 0 0 / var(--motif-taille) repeat;
+}
+.ambiance__degrade {
+  --plafond: calc(0.4 * var(--ambiance-doux) * var(--partage, 1));
+  background: linear-gradient(155deg, var(--ambiance-a), transparent 45%, color-mix(in srgb, var(--ambiance-b) 45%, transparent));
+}
+.ambiance__halos {
+  --plafond: calc(0.45 * var(--ambiance-doux) * var(--partage, 1));
+  background:
+    radial-gradient(40rem 32rem at 88% 4%, var(--ambiance-a), transparent 70%),
+    radial-gradient(36rem 36rem at 8% 62%, color-mix(in srgb, var(--ambiance-b) 40%, transparent), transparent 70%),
+    radial-gradient(30rem 26rem at 78% 98%, color-mix(in srgb, var(--ambiance-a) 70%, transparent), transparent 70%);
+}
+.ambiance__aurore {
+  --plafond: calc(0.4 * var(--ambiance-doux) * var(--partage, 1));
+  inset: -20%;
+  background:
+    linear-gradient(115deg, transparent 22%, var(--ambiance-a) 34%, transparent 46%),
+    linear-gradient(115deg, transparent 40%, color-mix(in srgb, var(--ambiance-b) 40%, transparent) 54%, transparent 68%),
+    linear-gradient(115deg, transparent 62%, color-mix(in srgb, var(--ambiance-a) 60%, transparent) 74%, transparent 86%);
+  filter: blur(36px);
+}
+.ambiance__lueur { --plafond: calc(0.6 * var(--ambiance-doux) * var(--partage, 1)); background: radial-gradient(90% 55% at 50% -8%, var(--ambiance-a), transparent 75%); }
+.ambiance__vignette { --plafond: 0.1; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, var(--c-structure)); }
+.ambiance__grain {
+  --plafond: 0.1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 3 -1.2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 180px;
+}
+@media print { .ambiance { display: none; } }
+
+/* ---------- les réglages ---------- */
+.ambiance-reglages { display: grid; gap: var(--space-4); }
+.carte + .ambiance-reglages { margin-top: var(--space-4); }
+.ambiance-reglages > section.reglages__groupe { gap: 0; padding: 0; }
+.ambiance-reglages__suite { display: grid; gap: var(--space-4); padding: var(--space-2) var(--space-4) var(--space-4); }
+.ambiance-reglages__suite[hidden] { display: none; }
+.ambiance-effet + .ambiance-effet { box-shadow: inset 0 1px 0 var(--c-border); }
+.ambiance-choix { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: var(--space-2); }
+.ambiance-tuile {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--c-sunken);
+  color: var(--c-text);
+  font: var(--t-petit);
+  text-align: left;
+}
+.ambiance-tuile[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--c-text); font: var(--t-petit-fort); }
+.ambiance-tuile__vue {
+  position: relative;
+  display: block;
+  height: 4.5rem;
+  border-radius: calc(var(--radius-control) - var(--space-1));
+  background: var(--c-background);
+  overflow: hidden;
+}
+.ambiance-tuile__vue::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.4;
+  background: var(--ambiance-encre);
+  -webkit-mask: var(--motif) 0 0 / var(--motif-taille) repeat;
+  mask: var(--motif) 0 0 / var(--motif-taille) repeat;
+}
+.ambiance-tuile__nom { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); min-height: 1.75rem; padding: 0 var(--space-1); }
+.ambiance-tuile__nom .picto { width: 1rem; height: 1rem; flex: none; visibility: hidden; }
+.ambiance-tuile[aria-checked="true"] .picto { visibility: visible; }
+
+/* Réglette : un curseur de 0 à 100 % */
+.reglette { display: grid; font: var(--t-petit); }
+.reglette__tete { display: flex; justify-content: space-between; }
+.reglette output { font: var(--t-petit-fort); font-variant-numeric: tabular-nums; }
+.reglette input { -webkit-appearance: none; appearance: none; width: 100%; height: var(--size-tap); margin: 0; background: none; cursor: pointer; }
+.reglette input::-webkit-slider-runnable-track { height: 0.5rem; border-radius: var(--radius-pill); background: linear-gradient(to right, var(--c-text) var(--v), var(--c-border) var(--v)); }
+.reglette input::-moz-range-track { height: 0.5rem; border-radius: var(--radius-pill); background: linear-gradient(to right, var(--c-text) var(--v), var(--c-border) var(--v)); }
+.reglette input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: -0.5rem;
+  border: 2px solid var(--c-text);
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--c-primary);
+}
+.reglette input::-moz-range-thumb { box-sizing: border-box; width: 1.5rem; height: 1.5rem; border: 2px solid var(--c-text); border-radius: 50%; background: var(--c-primary); }

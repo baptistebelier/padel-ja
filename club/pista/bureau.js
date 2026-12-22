@@ -500,7 +500,7 @@
           ([v, n]) =>
             `<button class="segment" type="button" role="radio" aria-checked="${mode === v}" data-valeur="${v}">${n}</button>`
         )
-        .join('')}</div></section>
+        .join('')}</div></section>${window.Ambiance.reglages()}
         <section class="reglages__groupe"><h2 class="reglages__titre">Compte</h2>${
           D.mode === 'demo'
             ? `<a class="bouton bouton--principal" href="${esc(D.adresseConnexion())}">Se connecter</a>`

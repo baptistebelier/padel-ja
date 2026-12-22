@@ -181,3 +181,44 @@ test('nouvelle /Dojo : la fiche montre toutes les séances passées, même ancie
   assert.deepEqual(r, { fiche: [8, 12, true, true], calendly: true, large: 360 });
   assert.deepEqual(errs, []);
 });
+
+for (const [appli, objet, nom, id] of [['dojo', 'DJ', 'reglage', 'apparence'], ['pista', 'PI', 'reglages', '']])
+  test(`nouvelle /${appli} : arrière-plan et effets se règlent, restent, et laissent le texte lisible`, async () => {
+    const { page, errs } = await ouvrir(appli, objet, 360, nom);
+    const r = await page.evaluate(async ([o, nom, id, appli]) => {
+      const w = ms => new Promise(ok => setTimeout(ok, ms)), $ = s => document.querySelector(s);
+      window[o].aller(nom, id); await w(400);
+      const avant = document.querySelectorAll('.ambiance__couche').length;
+      $('[data-ambiance-inter="fond"]').click(); $('[data-ambiance-motif="vagues"]').click();
+      const c = $('[data-ambiance-force="fond"]'), op = v => { c.value = v; c.dispatchEvent(new Event('input', { bubbles: true })); return +getComputedStyle($('.ambiance__motif')).opacity; };
+      const zero = op(0), plein = op(100);
+      document.querySelectorAll('[data-ambiance-inter]:not([data-ambiance-inter="fond"])').forEach(x => x.click());
+      const garde = JSON.parse(localStorage.getItem(appli + '-ambiance'));
+      return { avant, zero, discret: plein > 0 && plein <= 0.2, couches: document.querySelectorAll('.ambiance__couche').length, garde: garde.fond, large: document.documentElement.scrollWidth };
+    }, [objet, nom, id, appli]);
+    assert.deepEqual(r, { avant: 0, zero: 0, discret: true, couches: 7, garde: { on: true, id: 'vagues', force: 100 }, large: 360 });
+    await page.reload(); await page.waitForSelector('h1');
+    assert.equal(await page.locator('.ambiance__couche').count(), 7, 'le choix est gardé');
+    // tout allumé à 100 % : le texte secondaire se lit sur chaque point du fond, de jour et de nuit
+    const mesures = {};
+    for (const [w, h] of [[360, 740], [1440, 900]]) for (const mode of ['jour', 'nuit']) for (const motif of [true, false]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.evaluate(([mode, motif]) => {
+        document.documentElement.dataset.mode = mode;
+        const E = Ambiance.etat; E.fond.on = motif; Object.values(E.effets).forEach(e => Object.assign(e, { on: true, force: 100 })); Ambiance.appliquer();
+        [...document.body.children].forEach(x => { if (!x.matches('.ambiance, script')) x.style.setProperty('display', 'none', 'important'); });
+      }, [mode, motif]);
+      const img = (await page.screenshot()).toString('base64');
+      mesures[`${w} ${mode}${motif ? ' motif' : ''}`] = await page.evaluate(async b => {
+        const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode();
+        const c = Object.assign(document.createElement('canvas'), { width: i.width, height: i.height }), x = c.getContext('2d'); x.drawImage(i, 0, 0);
+        const lin = v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4, lum = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+        const hex = getComputedStyle(document.documentElement).getPropertyValue('--c-text-secondary').trim(), t = lum(...[1, 3, 5].map(k => parseInt(hex.slice(k, k + 2), 16)));
+        const d = x.getImageData(0, 0, c.width, c.height).data; let min = 99;
+        for (let k = 0; k < d.length; k += 4) { const f = lum(d[k], d[k + 1], d[k + 2]); min = Math.min(min, (Math.max(f, t) + 0.05) / (Math.min(f, t) + 0.05)); }
+        return Math.round(min * 100) / 100;
+      }, img);
+    }
+    for (const [cas, c] of Object.entries(mesures)) assert.ok(c >= (/motif/.test(cas) ? 3 : 4.5), `contraste ${cas} : ${JSON.stringify(mesures)}`);
+    assert.deepEqual(errs, []);
+  });

@@ -91,7 +91,7 @@
         'Apparence',
         Object.entries(MODES),
         mode()
-      )}<p class="t-petit t-second">Automatique suit le réglage de l’appareil (nuit le soir).</p></div>`,
+      )}<p class="t-petit t-second">Automatique suit le réglage de l’appareil (nuit le soir).</p></div>${window.Ambiance.reglages()}`,
     compte: () => `<h2 class="dj-section">Compte</h2>
       <div class="carte pile">${
         D.mode === 'demo'
