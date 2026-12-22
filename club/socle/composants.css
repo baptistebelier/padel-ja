@@ -45,7 +45,7 @@
   min-height: var(--size-button);
   padding: var(--pb) var(--pi);
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: var(--r-dedans, var(--radius-control));
   background: var(--fond);
   color: var(--encre);
   font: var(--t-corps-fort);
@@ -152,15 +152,17 @@
   position: absolute;
   top: -6px;
   right: -6px;
-  min-width: 1.25rem;
-  height: 1.25rem;
-  padding: 0 0.3rem;
-  border-radius: var(--radius-pill);
+  /* toujours un rond : aussi large que haut, le chiffre au centre */
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
   background: var(--c-primary);
   color: var(--c-on-primary);
-  font: 600 0.75rem/1.25rem var(--font-texte);
+  font: 600 0.75rem/1 var(--font-texte);
   font-variant-numeric: tabular-nums;
-  text-align: center;
 }
 
 /* Action définitive : maintenir 1,2 s, relâcher tôt annule */
@@ -195,7 +197,7 @@
   gap: var(--space-2);
   min-height: 4rem;
   padding: 0 var(--space-4);
-  border-radius: var(--radius-control);
+  border-radius: var(--r-dedans, var(--radius-control));
   background: var(--c-surface);
   box-shadow: inset 0 0 0 1px var(--c-border);
   transition: box-shadow var(--duree-courte) var(--ease-vif);
@@ -393,7 +395,7 @@ textarea.champ__saisie { resize: vertical; min-height: 4.5rem; }
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
   padding: var(--space-1);
-  border-radius: var(--radius-control);
+  border-radius: var(--r-dedans, var(--radius-control));
   background: var(--c-sunken);
   isolation: isolate;
 }
@@ -405,7 +407,7 @@ textarea.champ__saisie { resize: vertical; min-height: 4.5rem; }
   bottom: var(--space-1);
   left: var(--space-1);
   width: calc((100% - 2 * var(--space-1)) / var(--n));
-  border-radius: var(--radius-inner);
+  border-radius: max(4px, var(--r-dedans, var(--radius-control)) - var(--space-1));
   background: var(--c-surface);
   box-shadow: var(--elevation-1);
   transform: translateX(calc(100% * var(--i)));
@@ -421,7 +423,7 @@ textarea.champ__saisie { resize: vertical; min-height: 4.5rem; }
   min-height: var(--size-tap);
   padding: 0 var(--space-2);
   border: 0;
-  border-radius: var(--radius-inner);
+  border-radius: max(4px, var(--r-dedans, var(--radius-control)) - var(--space-1));
   background: none;
   color: var(--c-text-secondary);
   font: var(--t-petit);
@@ -587,7 +589,7 @@ textarea.champ__saisie { resize: vertical; min-height: 4.5rem; }
   gap: 0.75rem;
   min-height: var(--size-tap);
   padding: 0 var(--space-2) 0 0.625rem;
-  border-radius: var(--radius-inner);
+  border-radius: var(--radius-control);
   color: var(--c-on-structure-secondary);
   font: var(--t-petit);
   text-decoration: none;
@@ -604,7 +606,7 @@ button.lien-menu { width: 100%; border: 0; background: none; cursor: pointer; te
 .lien-menu .nombre { position: static; margin-left: auto; }
 .laterale[data-repliee] .lien-menu__nom, .laterale[data-repliee] .laterale__logo span,
 .laterale[data-repliee] .laterale__club span, .laterale[data-repliee] .laterale__club .picto, .laterale[data-repliee] .laterale__nouveau span { display: none; }
-.laterale[data-repliee] .lien-menu .nombre { position: absolute; top: 2px; left: 1.5rem; }
+.laterale[data-repliee] .lien-menu .nombre { position: absolute; top: 0; left: 1.5rem; right: auto; }
 .laterale[data-repliee] .laterale__club { justify-content: center; padding: 0; }
 
 /* Jour / nuit : deux moitiés, le curseur sous celle qui est active ; picto plein = actif, contour = l'autre */
@@ -725,6 +727,8 @@ button.lien-menu { width: 100%; border: 0; background: none; cursor: pointer; te
   white-space: nowrap;
 }
 .etape__num {
+  position: relative;
+  flex: none;
   display: grid;
   place-items: center;
   width: 1.25rem;
@@ -737,7 +741,7 @@ button.lien-menu { width: 100%; border: 0; background: none; cursor: pointer; te
 .etape[aria-current="step"] .etape__num { background: var(--c-text); color: var(--c-surface); box-shadow: none; }
 .etape[data-faite] { color: var(--c-text); }
 .etape[data-faite] .etape__num { background: var(--c-success); color: var(--c-surface); box-shadow: none; font-size: 0; }
-.etape[data-faite] .etape__num::after { content: ''; width: 0.875rem; height: 0.875rem; background: currentColor; -webkit-mask: var(--m-cocher) center/contain no-repeat; mask: var(--m-cocher) center/contain no-repeat; }
+.etape[data-faite] .etape__num::after { content: ''; position: absolute; inset: 0; margin: auto; width: 0.875rem; height: 0.875rem; background: currentColor; -webkit-mask: var(--m-cocher) center/contain no-repeat; mask: var(--m-cocher) center/contain no-repeat; }
 
 /* Étapes au téléphone (réservation) : barres reliées */
 .etapes-tel { display: flex; flex-direction: column; gap: var(--space-2); }
@@ -756,7 +760,7 @@ button.lien-menu { width: 100%; border: 0; background: none; cursor: pointer; te
   min-height: 4.25rem;
   padding: 0.75rem var(--space-4);
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: var(--r-dedans, var(--radius-control));
   background: var(--c-surface);
   color: var(--c-text);
   text-align: left;
@@ -772,8 +776,8 @@ button.lien-menu { width: 100%; border: 0; background: none; cursor: pointer; te
 @media (hover: hover) { a.ligne:hover, button.ligne:hover { background: var(--c-sunken); } }
 a.ligne:active, button.ligne:active { background: var(--c-border); }
 .ligne[aria-selected="true"] { background: var(--c-sunken); }
-.ligne[aria-selected="true"] > .avatar { background: var(--c-text); color: var(--c-surface); font-size: 0; }
-.ligne[aria-selected="true"] > .avatar::after { content: ''; width: 1.5rem; height: 1.5rem; background: currentColor; -webkit-mask: var(--m-cocher) center/contain no-repeat; mask: var(--m-cocher) center/contain no-repeat; }
+.ligne[aria-selected="true"] > .avatar { position: relative; background: var(--c-text); color: var(--c-surface); font-size: 0; }
+.ligne[aria-selected="true"] > .avatar::after { content: ''; position: absolute; inset: 0; margin: auto; width: 1.5rem; height: 1.5rem; background: currentColor; -webkit-mask: var(--m-cocher) center/contain no-repeat; mask: var(--m-cocher) center/contain no-repeat; }
 .ligne[data-deplacee] { box-shadow: var(--elevation-3); transform: scale(1.02); z-index: 2; }
 /* Une ligne retirée garde sa place le temps de pouvoir annuler */
 .ligne[data-retiree] { background: none; box-shadow: inset 0 0 0 1px var(--c-border); }
@@ -781,7 +785,7 @@ a.ligne:active, button.ligne:active { background: var(--c-border); }
 .barre-liste { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font: var(--t-petit-fort); color: var(--c-text-secondary); }
 
 .reglages { display: flex; flex-direction: column; gap: var(--space-4); }
-.reglages__groupe { display: flex; flex-direction: column; border-radius: var(--radius-control); background: var(--c-surface); box-shadow: var(--elevation-1); overflow: hidden; }
+.reglages__groupe { display: flex; flex-direction: column; border-radius: var(--radius-card); background: var(--c-surface); box-shadow: var(--elevation-1); overflow: hidden; }
 .reglages__titre { font: var(--t-section); text-transform: uppercase; }
 .ligne-reglage {
   position: relative;
@@ -859,7 +863,7 @@ a.ligne:active, button.ligne:active { background: var(--c-border); }
   width: min(100%, 26rem);
   min-height: 3.5rem;
   padding: 0.75rem;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-card);
   background: var(--c-structure);
   color: var(--c-on-structure);
   box-shadow: var(--elevation-3);
@@ -901,7 +905,7 @@ a.ligne:active, button.ligne:active { background: var(--c-border); }
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-card);
   background: var(--c-sunken);
 }
 .bandeau > .picto { color: var(--c-warning); }
@@ -1171,3 +1175,11 @@ dialog[data-sortie]::backdrop { animation: socle-fondu 200ms var(--ease-sortie) 
 .colonnes__une i { width: 100%; max-width: 3rem; flex: 0 1 max(var(--h), 2px); border-radius: var(--radius-small); background: var(--c-text-secondary); }
 .colonnes__une[data-max] i { background: var(--c-primary); box-shadow: inset 0 0 0 1.5px var(--c-text); }
 .colonnes__une span { font: var(--t-petit); color: var(--c-text-secondary); white-space: nowrap; }
+
+/* ============================== Arrondis imbriqués ============================== */
+/* Une boîte posée près du coin d'une autre a le même centre d'arrondi, pas le même rayon :
+   rayon de dedans = rayon de dehors - marge entre les deux. Chaque boîte annonce --r-dedans, ce qu'elle
+   contient le suit (bouton, champ, segments, ligne). Au-delà de sa marge, une pièce garde au moins 4 à 8 px. */
+.bandeau, .message { --r-dedans: calc(var(--radius-card) - 0.75rem); }
+.carte, .reglages__groupe { --r-dedans: calc(var(--radius-card) - var(--space-4)); }
+.ligne > * { --r-dedans: var(--radius-small); }

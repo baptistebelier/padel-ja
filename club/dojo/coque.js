@@ -88,7 +88,7 @@
     `<a class="lien-menu" href="#/${v}" title="${n}"${actif() === v ? ' aria-current="page"' : ''}>${P(p)}<span class="lien-menu__nom">${n}</span>${badge(v)}</a>`;
   const badge = v => {
     const n = v === 'messages' && DJ.nonLus ? DJ.nonLus() : 0;
-    return n ? `<span class="nombre">${n}</span>` : '';
+    return n ? `<span class="nombre">${Math.min(n, 99)}</span>` : '';
   };
   const nomClub = () =>
     (D.tous && 'Tous les clubs') ||
@@ -163,7 +163,7 @@
       `<div class="dj-entete__outils">${outils}</div>` +
       (sousPage && !DJ.large()
         ? ''
-        : `<button class="bouton-picto dj-cloche" type="button" data-a="notifications" aria-label="Notifications${DJ.nNotifs && DJ.nNotifs() ? ', ' + DJ.nNotifs() + ' nouvelles' : ''}">${P('cloche')}${DJ.nNotifs && DJ.nNotifs() ? `<span class="nombre">${DJ.nNotifs()}</span>` : ''}</button>`)
+        : `<button class="bouton-picto dj-cloche" type="button" data-a="notifications" aria-label="Notifications${DJ.nNotifs && DJ.nNotifs() ? ', ' + DJ.nNotifs() + ' nouvelles' : ''}">${P('cloche')}${DJ.nNotifs && DJ.nNotifs() ? `<span class="nombre">${Math.min(DJ.nNotifs(), 99)}</span>` : ''}</button>`)
     );
   }
   function bandeauDemo() {

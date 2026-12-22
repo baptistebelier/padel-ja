@@ -23,7 +23,7 @@ a { color: inherit; }
 /* Coins continus (squircle) partout où le navigateur sait les dessiner ; Safari garde l'arrondi rond */
 @supports (corner-shape: squircle) {
   :where(*, *::before, *::after) { corner-shape: squircle; }
-  :where(.rond, .avatar, .interrupteur__bouton, .pilule) { corner-shape: round; }
+  :where(.rond, .avatar, .nombre, .etape__num, .dj-pastille, .interrupteur__bouton, .pilule) { corner-shape: round; }
 }
 
 /* Textes : une classe par style Figma */

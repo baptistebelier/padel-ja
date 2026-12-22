@@ -59,7 +59,7 @@
     }
   };
   PI.outilsTournoi = () =>
-    `<button class="bouton-picto" type="button" data-a="notifications" aria-label="Alertes">${P('cloche')}${M.alertes().length ? `<span class="nombre">${M.alertes().length}</span>` : ''}</button>`;
+    `<button class="bouton-picto" type="button" data-a="notifications" aria-label="Alertes">${P('cloche')}${M.alertes().length ? `<span class="nombre">${Math.min(M.alertes().length, 99)}</span>` : ''}</button>`;
 
   /* ---------- lancer un match ---------- */
   PI.A.lancer = d => {

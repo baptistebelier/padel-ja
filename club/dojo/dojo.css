@@ -55,7 +55,7 @@ body { background: var(--c-background); }
 .dj-appel {
   display: flex; flex-direction: column; gap: var(--space-1);
   padding: var(--space-1);
-  border-radius: var(--radius-inner);
+  border-radius: var(--radius-control); --r-dedans: 10px;
   background: var(--c-surface);
   color: var(--c-text);
 }
@@ -67,7 +67,7 @@ body { background: var(--c-background); }
 .dj-action {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem;
   min-height: 3.5rem; padding: var(--space-2) var(--space-1);
-  border: 0; border-radius: var(--radius-inner);
+  border: 0; border-radius: var(--radius-control);
   background: var(--c-structure-raised);
   color: var(--c-on-structure);
   font: var(--t-petit-fort);
