@@ -513,8 +513,12 @@
 
     const on = t.closest('.dossier__onglet');
     if (on) {
-      choisir(on.closest('.dossier__onglets'), '.dossier__onglet', 'aria-selected', on);
+      const h = on.closest('.dossier__onglets');
+      choisir(h, '.dossier__onglet', 'aria-selected', on);
+      noterGeste(h.nextElementSibling?.matches('.dossier__panneau') ? h.nextElementSibling : null);
     }
+
+    activer(t, e);
 
     const fi = t.closest('.filtre');
     if (fi) {
@@ -678,8 +682,8 @@
      Les écrans sont redessinés en entier. On note donc où sont les sélections avant, et après le dessin
      une pastille part de là pour rejoindre la nouvelle. Les bandes qui défilent gardent leur position.
      Usage : const finir = Socle.avantDessin(racine, 'écran'); …dessin…; Socle.init(racine); finir('écran'); */
+  // le menu d'ordinateur n'y est pas : on y passe du survol à l'actif, sans pastille (choix de Baptiste, 22/12/2026)
   const GLISSENT = [
-    ['.laterale', '.lien-menu', '[aria-current="page"]'],
     ['.dossier__onglets', '.dossier__onglet', '[aria-selected="true"]'],
     ['.etapes', '.etape', '[aria-current="step"]'],
     ['.filtres', '.filtre', '[aria-pressed="true"], [aria-checked="true"]'],
@@ -696,6 +700,19 @@
     const d = el.dataset;
     return el.getAttribute('href') || d.id || d.v || d.valeur || el.textContent.trim();
   };
+  /* l'élément cliqué garde l'allure qu'il avait sous la souris jusqu'à ce que la pastille le recouvre :
+     sans cela le survol s'éteint au clic, puis la sélection se rallume, et l'œil voit un clignotement */
+  let touche = null;
+  window.addEventListener(
+    'click',
+    e => {
+      const el = e.target.closest?.(GLISSENT.map(g => g[1]).join());
+      if (!el) return (touche = null);
+      const s = getComputedStyle(el);
+      touche = { id: identite(el), fond: s.backgroundColor, encre: s.color, t: performance.now() };
+    },
+    true
+  );
   function avantDessin(racine, ecran) {
     const notes = new Map(),
       defile = new Map(),
@@ -728,7 +745,7 @@
         );
       if (reduit()) return;
       GLISSENT.forEach(([h, item, etat], g) => {
-        if (!meme && h !== '.laterale') return;
+        if (!meme) return;
         $$(h, racine).forEach((hote, i) => {
           const de = notes.get(g + ':' + i),
             l = choisisDe(hote, item, etat);
@@ -758,16 +775,87 @@
       }
     };
   }
+  /* ---------- Répondre au toucher sans attendre le contenu ----------
+     L'élément touché s'active sur place, le navigateur le montre, et l'appli ne dessine qu'ensuite. Un écran connu
+     pour être long à dessiner laisse d'abord la pastille finir sa course, avec un squelette à la place du contenu.
+     Usage : Socle.dessinerApres(fn, { cle, page, detail }) ; detail : la zone que remplit une ligne de liste. */
+  let geste = null;
+  const couts = {}, // écran → durée de son dernier dessin (ms)
+    LONG = 50,
+    COURSE = 280;
+  function noterGeste(zone, sorte = 'zone') {
+    geste = { zone, sorte, t: performance.now() };
+  }
+  function activer(t, e) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    const lien = t.closest('.lien-menu[href^="#/"], .onglet-bas[href^="#/"]');
+    if (lien) {
+      const item = lien.matches('.lien-menu') ? '.lien-menu' : '.onglet-bas',
+        hote = lien.closest('.laterale, .barre-bas');
+      if (!hote || lien.getAttribute('aria-current') === 'page') return;
+      $$(item, hote).forEach(o => o.removeAttribute('aria-current'));
+      lien.setAttribute('aria-current', 'page');
+      if (hote.matches('.barre-bas')) majBarre(hote);
+      return noterGeste(null, 'page');
+    }
+    const ligne = t.closest('.liste a.ligne[href^="#/"]'),
+      l = ligne && ligne.closest('.liste');
+    if (l && !t.closest('button') && choisisDe(l, '.ligne', '[aria-selected="true"]').length === 1) {
+      choisir(l, '.ligne', 'aria-selected', ligne);
+      return noterGeste(null, 'detail');
+    }
+    const etape = t.closest('.etape'),
+      jour = t.closest('.dj-jours .jour-sem');
+    if (etape?.closest('.etapes')) choisir(etape.closest('.etapes'), '.etape', 'aria-current', etape, 'step');
+    else if (jour && choisisDe(jour.parentElement, '.jour-sem', '[aria-pressed="true"]').length === 1)
+      choisir(jour.parentElement, '.jour-sem', 'aria-pressed', jour);
+  }
+  /* une image est passée à l'écran (ou presque : un onglet caché n'en reçoit pas) */
+  function apresImage(f) {
+    let fait = false;
+    const go = () => fait || ((fait = true), f());
+    if (doc.hidden) return setTimeout(go);
+    requestAnimationFrame(() => setTimeout(go));
+    setTimeout(go, 100);
+  }
+  function dessinerApres(f, { cle = '', page, detail } = {}) {
+    const g = geste && performance.now() - geste.t < 400 ? geste : null,
+      mesure = () => {
+        const t = performance.now();
+        f();
+        couts[cle] = performance.now() - t;
+      };
+    geste = null;
+    const zone =
+      g && (g.zone || (g.sorte === 'page' ? page : g.sorte === 'detail' ? doc.querySelector(detail || 'none') : null));
+    if (!zone || !zone.isConnected || !(couts[cle] > LONG)) return apresImage(mesure);
+    zone.style.minHeight = Math.min(zone.offsetHeight, innerHeight) + 'px';
+    zone.innerHTML = squelette(g.zone ? 'liste' : 'page');
+    zone.setAttribute('aria-busy', 'true');
+    setTimeout(
+      () => {
+        zone.style.minHeight = '';
+        zone.removeAttribute('aria-busy');
+        mesure();
+      },
+      doc.querySelector('.glisse') ? COURSE + 20 : 30
+    );
+  }
   /* un seul choix dans une bande : la pastille part au toucher, avant même que l'appli redessine */
-  function choisir(hote, item, etat, el) {
-    const avant = $$(item, hote).filter(o => o.getAttribute(etat) === 'true'),
-      de = avant.length === 1 && avant[0] !== el && avant[0].offsetWidth ? place(avant[0], hote) : null;
-    $$(item, hote).forEach(o => o.setAttribute(etat, String(o === el)));
+  function choisir(hote, item, etat, el, vrai = 'true') {
+    const avant = $$(item, hote).filter(o => o.getAttribute(etat) === vrai),
+      de =
+        avant.length === 1 && avant[0] !== el && avant[0].offsetWidth
+          ? { id: identite(avant[0]), ...place(avant[0], hote) }
+          : null;
+    $$(item, hote).forEach(o => o.setAttribute(etat, o === el ? vrai : 'false'));
     coinsPoses(hote);
     if (de && !reduit()) glisser(hote, item, el, de, place(el, hote));
   }
   function glisser(hote, item, el, de, vers) {
+    el.style.transition = 'none'; // la couleur d'arrivée se lit tout de suite, pas au milieu d'un fondu
     const s = getComputedStyle(el),
+      vu = touche && touche.id === identite(el) && performance.now() - touche.t < 1000 ? touche : null,
       p = doc.createElement('span');
     p.className = 'glisse';
     p.setAttribute('aria-hidden', 'true');
@@ -785,10 +873,17 @@
     hote.append(p);
     hote.classList.add('en-glisse');
     el.dataset.arrive = '';
+    // l'encre change en même temps que la pastille passe : celle de l'ancien choix s'en va, celle du nouveau arrive
+    const parti = $$(item, hote).find(x => x !== el && identite(x) === de.id);
+    if (parti) parti.animate([{ color: s.color }, { color: getComputedStyle(parti).color }], { duration: 140 });
+    if (vu) {
+      el.style.backgroundColor = vu.fond;
+      el.animate([{ color: vu.encre }, { color: s.color }], { duration: 140 });
+    }
     const pose = r => ({ transform: `translate(${r.x}px, ${r.y}px)`, width: r.l + 'px', height: r.h + 'px' });
     const fin = () => {
       // le vrai fond reprend la place de la pastille d'un coup : en fondu, il repartirait du transparent et clignoterait
-      el.style.transition = 'none';
+      el.style.backgroundColor = '';
       p.remove();
       hote.classList.remove('en-glisse');
       delete el.dataset.arrive;
@@ -897,6 +992,7 @@
     fermer,
     init,
     avantDessin,
+    dessinerApres,
     squelette,
     ko,
     jourNuit,

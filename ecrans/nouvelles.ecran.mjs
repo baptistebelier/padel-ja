@@ -151,7 +151,7 @@ test('sélection qui glisse : ni clignotement à l’arrivée, ni onglet sans se
     await w(500);
     return { liste, nav, premier, courbes, milieu: coins() };
   });
-  assert.deepEqual(r, { liste: [true, 1], nav: [true, 1], premier: [true, false], courbes: true, milieu: [false, false] });
+  assert.deepEqual(r, { liste: [true, 1], nav: [false, 0], premier: [true, false], courbes: true, milieu: [false, false] });
   assert.deepEqual(errs, []);
 });
 
@@ -253,5 +253,94 @@ test('nouvelle /Dojo : relier Google Agenda et un agenda iCal, sans jamais montr
     return { ...res, fin: [cal, offres.icals.length] };
   });
   assert.deepEqual(r, { compte: true, relie: true, calendly: true, refuse: 0, icals: 1, lu: true, secret: false, patch: true, large: 360, fin: ['', 0] });
+  assert.deepEqual(errs, []);
+});
+
+test('clic sous la souris : le survol reste jusqu’à l’arrivée de la pastille, sans troisième couleur', async () => {
+  for (const [appli, objet, ecran, item, actif] of [
+    ['dojo', 'DJ', 'aujourdhui', '.laterale .lien-menu', 'aria-current'],
+    ['pista', 'PI', 'tournois', '.laterale .lien-menu', 'aria-current'],
+    ['dojo', 'DJ', 'eleves', '.dj-eleves__liste a.ligne', 'aria-selected']
+  ]) {
+    const { page, errs } = await ouvrir(appli, objet, 1280, ecran);
+    await page.waitForTimeout(500);
+    if (actif === 'aria-selected') { await page.locator(item).first().click(); await page.waitForTimeout(600); }
+    const cible = page.locator(item).nth(2), b = await cible.boundingBox();
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.waitForTimeout(400);
+    // la couleur de l'élément sous la souris et la présence de la pastille, à chaque image
+    await page.evaluate(([x, y, item]) => {
+      window.__vus = [];
+      const lire = () => {
+        const el = document.elementsFromPoint(x, y).map(e => e.closest(item)).find(Boolean), p = document.querySelector('.glisse');
+        __vus.push([el ? getComputedStyle(el).backgroundColor : 'absent', p ? getComputedStyle(p).backgroundColor : '']);
+        window.__suite = requestAnimationFrame(lire);
+      };
+      lire();
+    }, [b.x + b.width / 2, b.y + b.height / 2, item]);
+    await page.waitForTimeout(100);
+    await page.mouse.down(); await page.waitForTimeout(120); await page.mouse.up(); await page.waitForTimeout(700);
+    const r = await page.evaluate(() => (cancelAnimationFrame(__suite), __vus)), nom = appli + ' ' + ecran, fin = r.at(-1)[0];
+    const suite = r.map(v => v[0]).filter((c, i, l) => c !== l[i - 1]);
+    assert.equal(r.some(v => v[1]), actif === 'aria-selected', nom + ' : la pastille glisse dans les listes, pas dans le menu');
+    assert.equal(suite.length, 2, nom + ' : l’actif se distingue du survol');
+    assert.ok(suite.length <= 2, nom + ' : du survol à la sélection, rien d’autre : ' + suite.join(' | '));
+    assert.ok(!suite.includes('rgba(0, 0, 0, 0)'), nom + ' : jamais transparent');
+    if (actif === 'aria-selected') assert.deepEqual([...new Set(r.map(v => v[1]).filter(Boolean))], [fin], nom + ' : la pastille a la couleur d’arrivée');
+    assert.deepEqual(errs, []);
+    await page.close();
+  }
+});
+
+test('fiches à onglets : même largeur sur un onglet long et un onglet court', async () => {
+  // Playwright cache les barres de défilement : on les montre, comme dans le vrai navigateur d'un ordinateur
+  const nav = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
+  try {
+    const page = await nav.newPage({ viewport: { width: 1280, height: 800 } });
+    await page.goto(`${B}/club/dojo.html#/groupes`);
+    await page.waitForFunction(() => window.DJ && DJ.D.mode === 'demo' && document.querySelector('a[href*="#/groupe/"]'));
+    const r = await page.evaluate(async () => {
+      const w = ms => new Promise(ok => setTimeout(ok, ms)), out = {}, l = [document.querySelector('a[href*="#/groupe/"]').getAttribute('href'), '#/argent'];
+      for (const h of l) {
+        location.hash = h; await w(500); out[h] = { larg: [], haut: [] };
+        for (let i = 0; i < document.querySelectorAll('.dossier__onglet').length; i++) {
+          document.querySelectorAll('.dossier__onglet')[i].click(); await w(400);
+          out[h].larg.push(document.querySelector('.dossier__panneau').offsetWidth);
+          out[h].haut.push(document.documentElement.scrollHeight > innerHeight);
+        }
+      }
+      return out;
+    });
+    for (const [h, { larg, haut }] of Object.entries(r)) {
+      assert.equal(new Set(haut).size, 2, h + ' : un onglet long et un court');
+      assert.equal(new Set(larg).size, 1, h + ' : ' + larg.join(', '));
+    }
+  } finally { await nav.close(); }
+});
+
+test('toucher : l’élément s’active sans attendre un contenu long, qui passe par un squelette', async () => {
+  const { page, errs } = await ouvrir('dojo', 'DJ', 1280, 'eleves');
+  const r = await page.evaluate(async () => {
+    const w = ms => new Promise(ok => setTimeout(ok, ms)), $ = (s, i = 0) => document.querySelectorAll(s)[i], out = {};
+    // un contenu volontairement long à préparer
+    const e = DJ.ECRANS.eleves, vrai = e.corps; let dessins = 0;
+    e.corps = id => { const t = performance.now(); while (performance.now() - t < 120); dessins++; return vrai(id); };
+    $('.dj-eleves__liste a.ligne', 0).click(); await w(700);
+    dessins = 0;
+    $('.dossier__onglet', 1).click();
+    out.onglet = [$('.dossier__onglet', 1).getAttribute('aria-selected'), !!$('.glisse--onglet'), dessins];
+    await w(80); out.squelette = [!!$('.dossier__panneau .squelette'), dessins];
+    await w(700); out.contenu = [!!$('.squelette'), dessins, $('.dossier__onglet', 1).getAttribute('aria-selected')];
+    dessins = 0;
+    $('.dj-eleves__liste a.ligne', 2).click();
+    out.ligne = [$('.dj-eleves__liste a.ligne', 2).getAttribute('aria-selected'), dessins];
+    await w(80); out.fiche = [!!$('.dj-deux > .squelette, .dj-deux > :last-child .squelette'), dessins];
+    await w(700); out.fini = [!!$('.squelette'), dessins];
+    $('.lien-menu[href="#/groupes"]').click();
+    out.menu = [...document.querySelectorAll('.lien-menu[aria-current="page"]')].map(x => x.getAttribute('href'));
+    await w(400); out.ecran = DJ.S.vue; e.corps = vrai;
+    return out;
+  });
+  assert.deepEqual(r, { onglet: ['true', true, 0], squelette: [true, 0], contenu: [false, 1, 'true'], ligne: ['true', 0], fiche: [true, 0], fini: [false, 1], menu: ['#/groupes'], ecran: 'groupes' });
   assert.deepEqual(errs, []);
 });

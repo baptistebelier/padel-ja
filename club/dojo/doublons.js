@@ -13,7 +13,15 @@
     M.mesEleves()
       .filter(e => D.get('eleve', e.k) || D.get('member', e.k))
       .map(e => Object.assign(e, { compte: !!D.get('member', e.k) }));
-  const trouver = () => D.reunir(() => F.chercher(lignes()));
+  /* comparer tous les noms deux à deux est long : on ne recommence que si les fiches ont changé */
+  const deja = new Map(); // club → [les fiches comparées, le résultat]
+  const chercher = () => {
+    const l = lignes(),
+      sig = JSON.stringify(l);
+    if ((deja.get(D.club) || [])[0] !== sig) deja.set(D.club, [sig, F.chercher(l)]);
+    return deja.get(D.club)[1];
+  };
+  const trouver = () => D.reunir(chercher);
   const longue = t => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   DJ.dateCreation = k => {
     const f = D.get('eleve', k),

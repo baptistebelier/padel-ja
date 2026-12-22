@@ -31,12 +31,19 @@
 
   /* ---------- séances ---------- */
   M.idSeance = (g, d) => g.id + '.' + d;
-  M.seance = (g, d) =>
-    D.get('seance', M.idSeance(g, d)) || D.liste('seance').find(s => s.g === g.id && s.d === d) || null;
+  const parGroupeEtJour = () =>
+    D.uneFois('seances rangées', () => {
+      const m = new Map();
+      D.liste('seance').forEach(s => m.has(s.g + ' ' + s.d) || m.set(s.g + ' ' + s.d, s));
+      return m;
+    });
+  M.seance = (g, d) => D.get('seance', M.idSeance(g, d)) || parGroupeEtJour().get(g.id + ' ' + d) || null;
   M.annulee = (g, d) => (g.cancel || []).includes(d);
   /* toutes les séances d'une période, triées par jour puis par heure.
      qui : 'moi' (celles que j'enseigne) ou 'tous' (tous les cours du club) */
-  M.seances = (du, au, qui = 'moi') => {
+  M.seances = (du, au, qui = 'moi') =>
+    D.uneFois(`seances ${du} ${au} ${qui}`, () => compter(du, au, qui)).map(x => Object.assign({}, x));
+  const compter = (du, au, qui) => {
     const out = [];
     M.groupes().forEach(g => {
       for (let d = du; d <= au; d = DJ.plus(d, 1)) {

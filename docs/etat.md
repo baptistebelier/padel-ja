@@ -155,6 +155,13 @@ les demandes directes de Baptiste. Les lots V5 et V6 de l'audit sont donc rempla
       fusion de deux fiches d'un même club (`fusion.js`, `doublons.js`), étiquettes de niveau, tri des élèves et groupes
       (`tri.js`), statistiques des élèves et de la saison, toile d'araignée et pictos des coups dans Progression.
     - Essais : `test/fusion-eleves`, `test/durees-reelles`, `ecrans/nouvelles.ecran.mjs` (tri, toile, simulation).
+    - Toucher : l’élément s’active sur place, le navigateur le montre, puis l’appli dessine (`Socle.dessinerApres`) ;
+      un écran long à dessiner (> 50 ms) montre un squelette le temps de la glisse. /Dojo ne refait plus deux fois un
+      même calcul pendant un dessin (`D.uneFois`).
+    - Menu d’ordinateur : survol puis actif, sans pastille qui glisse ; listes : la ligne ouverte a la couleur du menu
+      (`--c-structure-raised`), bien distincte du survol, et la pastille y glisse toujours.
+    - Clic sous la souris : l’élément garde sa couleur de survol jusqu’à ce que la pastille le recouvre, sans état « cliqué »
+      (socle.js, `touche`) ; largeur de page stable d’un onglet à l’autre (`scrollbar-gutter: stable`, base.css).
     - Curseurs (22/12 au soir) : la pastille qui glisse laisse place au vrai fond sans fondu (plus de clignotement) ;
       l'onglet garde ses deux courbes en route, et les coins hauts de la carte suivent (`coinsPoses`, `coinsDuPanneau`).
     - /Dojo, fiche élève : `M.historique` montre toutes les séances passées (avant : 60 jours et ses seuls groupes).

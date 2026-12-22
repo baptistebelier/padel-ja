@@ -54,7 +54,7 @@
   addEventListener('hashchange', () => {
     const avant = PI.S.vue;
     lireAdresse();
-    dessiner(avant !== PI.S.vue);
+    demander(avant !== PI.S.vue);
   });
 
   /* ---------- morceaux de la coque ---------- */
@@ -153,21 +153,28 @@
   }
 
   /* ---------- dessiner ---------- */
-  let prevu = 0;
-  PI.redessiner = () => {
+  /* plusieurs demandes à la suite font un seul dessin, après que l'élément touché s'est montré actif */
+  let prevu = false,
+    neuf = false;
+  PI.redessiner = () => demander(false);
+  function demander(nouvelEcran) {
+    neuf = neuf || !!nouvelEcran;
     if (prevu) return;
-    prevu = setTimeout(() => {
-      prevu = 0;
+    prevu = true;
+    const faire = () => {
+      const n = neuf;
+      prevu = neuf = false;
       try {
-        dessiner();
+        dessiner(n);
       } catch (e) {
         // un écran qui plante ne fige plus la page : on le dit, la navigation reste
         console.error(e);
         const page = document.getElementById('pi-page');
         if (page) page.innerHTML = PI.etat('attention', 'Cet écran n’a pas pu s’afficher', e.message || '');
       }
-    });
-  };
+    };
+    window.Socle.dessinerApres(faire, { cle: PI.S.vue, page: document.getElementById('pi-page') });
+  }
   function dessiner(nouvelEcran) {
     if (!PI.ECRANS[PI.S.vue]) lireAdresse();
     // les écrans du jour J ne connaissent que le tournoi homologué : une animation ouvre le sien
@@ -347,7 +354,9 @@
         detail: `« ${t ? t.name : 'Ce tournoi'} » n’existe que dans la liste.`
       });
     if (PI.vueDe(t) !== 'tournoi') return PI.aller(PI.vueDe(t), d.id);
-    await D.ouvrir(d.id);
+    const ouvert = D.ouvrir(d.id);
+    if (PI.large()) return PI.aller('tournoi', d.id); // l'écran vient tout de suite, en squelette s'il le faut
+    await ouvert;
     // au téléphone : le jour J s'ouvre sur les terrains, un tournoi pas encore tiré sur sa préparation
     const etapes = PI.large() || !D.T || !D.T.draw || !D.T.draw.built;
     PI.aller(etapes ? 'tournoi' : 'terrains', etapes ? d.id : '');

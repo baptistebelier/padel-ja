@@ -76,7 +76,7 @@
     const avant = DJ.S.vue;
     lireAdresse();
     DJ.S.depuis = true;
-    dessiner(avant !== DJ.S.vue);
+    demander(avant !== DJ.S.vue);
   });
 
   /* ---------- morceaux de la coque ---------- */
@@ -173,16 +173,26 @@
   }
 
   /* ---------- dessiner ---------- */
-  let prevu = 0;
-  DJ.redessiner = () => {
+  /* plusieurs demandes à la suite font un seul dessin, après que l'élément touché s'est montré actif */
+  let prevu = false,
+    neuf = false;
+  function demander(nouvelEcran) {
+    neuf = neuf || !!nouvelEcran;
     if (prevu) return;
-    prevu = setTimeout(() => {
-      prevu = 0;
-      if (!DJ.enGlisse) dessiner(); // on ne redessine pas sous le doigt (le lâcher redessine)
-    });
-  };
+    prevu = true;
+    window.Socle.dessinerApres(
+      () => {
+        const n = neuf;
+        prevu = neuf = false;
+        if (n || !DJ.enGlisse) dessiner(n); // on ne redessine pas sous le doigt (le lâcher redessine)
+      },
+      { cle: DJ.S.vue, page: document.getElementById('dj-page'), detail: '.dj-deux > :last-child' }
+    );
+  }
+  DJ.redessiner = () => demander(false);
   let pret = false;
-  function dessiner(nouvelEcran) {
+  const dessiner = nouvelEcran => D.pendantDessin(() => peindre(nouvelEcran));
+  function peindre(nouvelEcran) {
     if (!pret && D.mode !== 'chargement') {
       pret = true;
       lireAdresse(); // les données sont là : une fiche peut se ranger à côté de sa liste

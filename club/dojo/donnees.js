@@ -26,7 +26,25 @@
 
   /* ---------- lire ---------- */
   D.get = (coll, id) => donnees.get(cle(coll, id)) || null;
-  D.liste = coll => {
+  /* le temps d'un dessin, un même calcul n'est fait qu'une fois (toutes les séances étaient relues pour chaque élève) */
+  let vus = null;
+  D.pendantDessin = f => {
+    if (vus) return f();
+    vus = new Map();
+    try {
+      return f();
+    } finally {
+      vus = null;
+    }
+  };
+  D.uneFois = (nom, f) => {
+    if (!vus) return f();
+    const k = D.club + '|' + nom;
+    if (!vus.has(k)) vus.set(k, f());
+    return vus.get(k);
+  };
+  D.liste = coll => D.uneFois('liste ' + coll, () => lister(coll)).slice();
+  const lister = coll => {
     const out = [],
       deb = coll + '/';
     donnees.forEach((v, k) => k.startsWith(deb) && out.push(v));
@@ -67,6 +85,7 @@
     change(apres);
     if (J(avant) === J(apres)) return apres;
     donnees.set(cle(coll, id), apres);
+    if (vus) vus.clear();
     if (D.mode === 'live') {
       const deja = enAttente.get(cle(coll, id));
       // une création pas encore partie reste une création, avec son contenu à jour

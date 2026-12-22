@@ -462,7 +462,6 @@ textarea.champ__saisie { resize: vertical; min-height: 4.5rem; }
   flex: none;
   transition: transform var(--duree-courte) var(--ease-vif), background-color var(--duree-courte) var(--ease-vif);
 }
-.filtre:active { transform: scale(0.96); background: var(--c-border); }
 .filtre .picto { width: 1rem; height: 1rem; display: none; }
 .filtre[aria-pressed="true"], .filtre[aria-checked="true"] { background: var(--c-text); color: var(--c-surface); }
 .filtre[aria-pressed="true"] .picto, .filtre[aria-checked="true"] .picto { display: block; }
@@ -598,11 +597,11 @@ textarea.champ__saisie { resize: vertical; min-height: 4.5rem; }
 }
 /* Aucune zone morte entre deux liens : l'espace appartient au lien du dessous */
 .lien-menu + .lien-menu::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--space-1); }
-@media (hover: hover) { .lien-menu:hover { background: color-mix(in srgb, var(--c-structure-raised) 70%, transparent); } }
-.lien-menu[aria-current="page"] { background: var(--c-structure-raised); color: var(--c-on-structure); font: var(--t-petit-fort); }
+@media (hover: hover) { .lien-menu:hover:not([aria-current="page"]) { background: color-mix(in srgb, var(--c-structure-raised) 70%, transparent); } }
+.lien-menu[aria-current="page"] { transition: none; background: var(--c-structure-raised); color: var(--c-on-structure); font: var(--t-petit-fort); }
 .lien-menu[aria-current="page"] .picto { color: var(--c-structure-accent); }
 button.lien-menu { width: 100%; border: 0; background: none; cursor: pointer; text-align: left; }
-@media (hover: hover) { button.lien-menu:hover { background: color-mix(in srgb, var(--c-structure-raised) 70%, transparent); } }
+@media (hover: hover) { button.lien-menu:hover:not([aria-current="page"]) { background: color-mix(in srgb, var(--c-structure-raised) 70%, transparent); } }
 .lien-menu .nombre { position: static; margin-left: auto; }
 .laterale[data-repliee] .lien-menu__nom, .laterale[data-repliee] .laterale__logo span,
 .laterale[data-repliee] .laterale__club span, .laterale[data-repliee] .laterale__club .picto, .laterale[data-repliee] .laterale__nouveau span { display: none; }
@@ -775,9 +774,12 @@ button.lien-menu { width: 100%; border: 0; background: none; cursor: pointer; te
 .ligne__detail { font: var(--t-petit); color: var(--c-text-secondary); }
 .ligne__chevron { width: var(--size-icon-small); height: var(--size-icon-small); color: var(--c-text-secondary); }
 @media (hover: hover) { a.ligne:hover, button.ligne:hover { background: var(--c-sunken); } }
-a.ligne:active, button.ligne:active { background: var(--c-border); }
-.ligne[aria-selected="true"] { background: var(--c-sunken); }
-.ligne[aria-selected="true"] > .avatar { position: relative; background: var(--c-text); color: var(--c-surface); font-size: 0; }
+/* au doigt, le toucher a la même teinte que le survol : jamais une troisième couleur le temps du clic */
+a.ligne:active, button.ligne:active { background: var(--c-sunken); }
+/* La ligne ouverte a la couleur du menu : pleine et foncée, impossible à confondre avec le survol */
+.ligne.ligne[aria-selected="true"] { background: var(--c-structure-raised); color: var(--c-on-structure); }
+.ligne[aria-selected="true"] :is(.ligne__detail, .ligne__chevron, .t-second) { color: inherit; opacity: 0.8; }
+.ligne[aria-selected="true"] > .avatar { position: relative; background: var(--c-structure-accent); color: var(--c-structure); font-size: 0; }
 .ligne[aria-selected="true"] > .avatar::after { content: ''; position: absolute; inset: 0; margin: auto; width: 1.5rem; height: 1.5rem; background: currentColor; -webkit-mask: var(--m-cocher) center/contain no-repeat; mask: var(--m-cocher) center/contain no-repeat; }
 .ligne[data-deplacee] { box-shadow: var(--elevation-3); transform: scale(1.02); z-index: 2; }
 /* Une ligne retirée garde sa place le temps de pouvoir annuler */
@@ -1064,7 +1066,7 @@ dialog[data-sortie]::backdrop { animation: socle-fondu 200ms var(--ease-sortie) 
 /* La sélection qui glisse (Socle.avantDessin) : une pastille entre le fond des éléments et leur texte */
 .glisse { position: absolute; z-index: 1; top: 0; left: 0; margin: 0; pointer-events: none; }
 .en-glisse { position: relative; }
-:where(.en-glisse) :where(.lien-menu, .dossier__onglet, .etape, .filtre, .jour-sem, .ligne) > * { position: relative; z-index: 2; }
+:where(.en-glisse) :where(.dossier__onglet, .etape, .filtre, .jour-sem, .ligne) > * { position: relative; z-index: 2; }
 .en-glisse [data-arrive] { background: transparent; box-shadow: none; transition: none; }
 .en-glisse .ligne[data-arrive] { background: var(--c-surface); }
 .en-glisse .dossier__onglet[data-arrive]::before, .en-glisse .dossier__onglet[data-arrive]::after { opacity: 0; }

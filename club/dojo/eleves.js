@@ -32,6 +32,10 @@
     );
   M.groupesDe = k => M.groupes().filter(g => !M.termine(g) && M.eleves(g).includes(k));
   M.achats = k => {
+    const r = D.uneFois('achats ' + k, () => resumer(k));
+    return Object.assign({}, r, { achats: r.achats.slice() });
+  };
+  const resumer = k => {
     const f = D.get('eleve', k) || {};
     return R.resumeAchats(k, f.achats || [], D.liste('seance'), M.groupes(), D.offres, DJ.auj());
   };
