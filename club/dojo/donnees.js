@@ -95,15 +95,16 @@
   };
 
   /* ---------- serveur ---------- */
-  async function api(chemin, corps) {
+  /* sans corps : GET ; avec : POST ; methode pour PATCH et DELETE */
+  async function api(chemin, corps, methode) {
     const r = await fetch(
       chemin,
-      corps
+      corps || methode
         ? {
-            method: 'POST',
+            method: methode || 'POST',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
-            body: J(corps)
+            body: J(corps || {})
           }
         : { credentials: 'include' }
     );

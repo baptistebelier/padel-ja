@@ -222,3 +222,36 @@ for (const [appli, objet, nom, id] of [['dojo', 'DJ', 'reglage', 'apparence'], [
     for (const [cas, c] of Object.entries(mesures)) assert.ok(c >= (/motif/.test(cas) ? 3 : 4.5), `contraste ${cas} : ${JSON.stringify(mesures)}`);
     assert.deepEqual(errs, []);
   });
+
+test('nouvelle /Dojo : relier Google Agenda et un agenda iCal, sans jamais montrer l’adresse secrète', async () => {
+  const { page, errs } = await ouvrir('dojo', 'DJ', 360, 'aujourdhui');
+  const r = await page.evaluate(async () => {
+    const w = ms => new Promise(ok => setTimeout(ok, ms)), D = DJ.D, appels = [], $ = s => document.querySelector(s), page = () => document.querySelector('.dj-agendas');
+    // le serveur est joué ici : aucun vrai agenda n'est touché
+    let cal = '', calendly = false, offres = { icals: [] };
+    const etat = () => ({ dispo: true, compte: 'service@exemple.test', cal, seances: 3, calendly, erreur: '' });
+    D.mode = 'live'; D.offres = offres;
+    D.api = async (u, corps, m) => {
+      appels.push((m || (corps ? 'POST' : 'GET')) + ' ' + u);
+      if (u.endsWith('google-agenda')) { if (m === 'DELETE') cal = ''; else if (m === 'PATCH') calendly = corps.calendly; else if (corps) cal = corps.cal; return etat(); }
+      if (u.endsWith('agenda-verifier')) return corps ? (corps.url.includes('prive') ? { ok: false, raison: 'privee' } : { ok: true, evenements: 4 }) : { agendas: offres.icals.map(() => ({ ok: true, evenements: 4 })) };
+      if (u.endsWith('formules')) { if (corps) offres = corps.formules; return { formules: offres }; }
+      return {};
+    };
+    const envoyer = async (form, nom, v) => { const f = $(`[data-form="${form}"]`); f[nom].value = v; f.requestSubmit(); await w(250); };
+    DJ.aller('reglage', 'agendas'); await w(400);
+    const compte = page().innerText.includes('service@exemple.test');
+    await envoyer('googleAgenda', 'cal', 'cours@group.calendar.google.com');
+    const relie = /Agenda relié/.test(page().innerText);
+    $('[name="agendaCalendly"]').click(); await w(200);
+    await envoyer('ical', 'url', 'https://calendar.google.com/prive.ics');
+    const refuse = offres.icals.length; await w(800); // la garde contre le double appui
+    await envoyer('ical', 'url', 'https://calendar.google.com/secret-abc.ics');
+    const res = { compte, relie, calendly, refuse, icals: offres.icals.length, lu: /4 événements/.test(page().innerText), secret: document.body.innerHTML.includes('secret-abc'), patch: appels.includes('PATCH /api/coach/google-agenda'), large: document.documentElement.scrollWidth };
+    $('[data-a="retirerIcal"]').click(); await w(200); $('#dj-fenetre .bouton--danger').click(); await w(300);
+    $('[data-a="delierGoogle"]').click(); await w(200); $('#dj-fenetre .bouton--danger').click(); await w(300);
+    return { ...res, fin: [cal, offres.icals.length] };
+  });
+  assert.deepEqual(r, { compte: true, relie: true, calendly: true, refuse: 0, icals: 1, lu: true, secret: false, patch: true, large: 360, fin: ['', 0] });
+  assert.deepEqual(errs, []);
+});

@@ -159,7 +159,9 @@ les demandes directes de Baptiste. Les lots V5 et V6 de l'audit sont donc rempla
       l'onglet garde ses deux courbes en route, et les coins hauts de la carte suivent (`coinsPoses`, `coinsDuPanneau`).
     - /Dojo, fiche élève : `M.historique` montre toutes les séances passées (avant : 60 jours et ses seuls groupes).
     - /Dojo, Réglages › Calendly : relier par jeton personnel. Le lien lui-même est au serveur (`lib/calendly.js`) et
-      n'a jamais été coupé. Reste absent du nouveau /Dojo : Google Agenda et les agendas iCal.
+      n'a jamais été coupé.
+    - /Dojo, Réglages › Agendas (`dojo/agendas.js`) : séances vers Google Agenda, agendas iCal qui bloquent les créneaux
+      (adresses secrètes, jamais affichées), lien d'abonnement pour Outlook et iCloud.
     - Arrière-plan et effets (/Pista et /Dojo, Réglages › Apparence) : `club/socle/ambiance.js` et `ambiance.css`. Neuf
       motifs ton sur ton et six effets cumulables, chacun avec interrupteur et visibilité de 0 à 100 %. Gardé sur
       l'appareil. Les plafonds (`--plafond`, `--ambiance-doux`) sont vérifiés par un essai d'écran qui mesure le contraste :

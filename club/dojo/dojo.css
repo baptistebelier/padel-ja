@@ -351,3 +351,4 @@ div.dj-objectif__tete { cursor: default; flex-wrap: wrap; }
 /* réglages : les étapes pour relier Calendly */
 .dj-etapes-calendly { margin: 0; padding-left: 1.25rem; list-style: decimal; }
 .dj-etapes-calendly li + li { margin-top: var(--space-2); }
+.dj-agendas { display: grid; gap: var(--space-4); }

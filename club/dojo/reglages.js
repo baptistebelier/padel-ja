@@ -39,6 +39,7 @@
     ['clubs', 'maison', 'Mes clubs', () => DJ.pluriel(D.clubs.length || 1, 'club')],
     ['reservation', 'agenda', 'Réservation', () => (DJ.pageOuverte() ? 'Page ouverte' : 'Page fermée')],
     ['horaires', 'horloge', 'Disponibilités', () => DJ.pluriel(((D.offres || {}).dispos || []).length, 'plage')],
+    ['agendas', 'agenda', 'Agendas', () => DJ.resumeAgendas()],
     ['calendly', 'lien', 'Calendly', () => (dernierCalendly() ? 'Relié' : 'À relier')],
     ['apparence', 'oeil', 'Apparence', () => MODES[mode()]],
     ['compte', 'cadenas', 'Compte', () => (D.mode === 'demo' ? 'Démonstration' : 'Connecté')]
@@ -63,6 +64,7 @@
         <div class="dj-pied"><button class="bouton bouton--surface" type="button" data-a="copierResa">${P('lien')}<span class="bouton__nom">Copier l’adresse</span></button><a class="bouton bouton--surface" href="${esc(adresseResa())}" target="_blank" rel="noopener">${P('oeil')}<span class="bouton__nom">Voir la page</span></a></div>
       </div>`,
     horaires: () => DJ.sectionHoraires(),
+    agendas: () => DJ.sectionAgendas(),
     calendly: () => {
       const g = dernierCalendly();
       return `<h2 class="dj-section">Calendly</h2>
