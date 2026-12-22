@@ -133,7 +133,7 @@ les demandes directes de Baptiste. Les lots V5 et V6 de l'audit sont donc rempla
    - /Dojo, EN LIGNE (86d5e92) : `offres.js`, `collectifs.js` (stages et parties), `progression.js`, `saison.js`, créneau
      bloqué, vacances, glisser une séance. Pas essayés à l’écran : création d’un stage et d’une partie, suppression d’un
      cours entier.
-   - /Pista : `tirage.js` (convocations, tirage d’un coup ou par carte, format par match, tableau, poules), `envoi.js`
+   - /Pista, EN LIGNE (2ce7038) : `tirage.js` (convocations, tirage d’un coup ou par carte, format par match, tableau, poules), `envoi.js`
      (messages et contacts), `documents.js` (impression, tableur, images), `organiser.js` (calendrier, Google Agenda,
      adjoints, dupliquer, clôturer, supprimer, refus d’offre expliqué), `animation.js`, `interne.js`, `championnats.js`,
      `admin.js`. Le type du tournoi (`T.kind`) choisit le moteur dans `donnees.js` ; `PI.vueDe(t)` choisit l’écran.
