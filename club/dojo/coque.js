@@ -108,7 +108,7 @@
     if (prevu) return;
     prevu = setTimeout(() => {
       prevu = 0;
-      dessiner();
+      if (!DJ.enGlisse) dessiner(); // on ne redessine pas sous le doigt (le lâcher redessine)
     });
   };
   function dessiner(nouvelEcran) {
@@ -153,6 +153,11 @@
     document.title = (e.titre ? e.titre(DJ.S.id)[0] + ' · ' : '') + '/Dojo';
     window.Socle.init(document.getElementById('dj'));
     if (window.SocleLogos && SocleLogos.poser) SocleLogos.poser(document.getElementById('dj'));
+    // la bande d'onglets défile au téléphone : l'onglet ouvert y reste visible
+    page.querySelectorAll('.dossier__onglets').forEach(b => {
+      const o = b.querySelector('[aria-selected="true"]');
+      if (o && b.scrollWidth > b.clientWidth) b.scrollLeft = o.offsetLeft - (b.clientWidth - o.offsetWidth) / 2;
+    });
     scrollTo(0, haut);
     if (nouvelEcran) page.focus({ preventScroll: true });
   }

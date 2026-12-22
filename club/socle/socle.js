@@ -278,6 +278,12 @@
     }
     return z;
   }
+  /* un message peut citer un nom saisi par quelqu'un : toujours du texte, jamais du HTML */
+  const texte = s =>
+    String(s ?? '').replace(
+      /[&<>"']/g,
+      c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
+    );
   function message(o) {
     const z = zoneMessages();
     let el = courant?.el;
@@ -295,10 +301,12 @@
     el.setAttribute('role', o.etat === 'erreur' ? 'alert' : 'status');
     el.innerHTML =
       `<span class="message__signe">${picto(SIGNES[o.etat] || 'info')}</span>` +
-      `<span class="message__textes"><span class="message__titre">${o.titre || ''}</span>` +
-      (o.detail ? `<span class="message__detail">${o.detail}</span>` : '') +
+      `<span class="message__textes"><span class="message__titre">${texte(o.titre)}</span>` +
+      (o.detail ? `<span class="message__detail">${texte(o.detail)}</span>` : '') +
       '</span>' +
-      (o.action ? `<button class="bouton bouton--petit message__action" type="button">${o.action.nom}</button>` : '');
+      (o.action
+        ? `<button class="bouton bouton--petit message__action" type="button">${texte(o.action.nom)}</button>`
+        : '');
     if (o.action) el.querySelector('.message__action').onclick = () => o.action.faire?.(courant);
     if (!reduit()) {
       delete el.dataset.entree;

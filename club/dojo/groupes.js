@@ -31,7 +31,8 @@
       <label class="recherche">${P('recherche')}<input type="search" placeholder="Rechercher un groupe" value="${esc(S.q)}" data-saisie="groupesQ" aria-label="Rechercher un groupe"></label>
       <div class="filtres" role="group" aria-label="Filtrer">${[
         ['encours', 'En cours'],
-        ['termines', 'Terminés']
+        ['termines', 'Terminés'],
+        ['ouverts', 'Ouverts aux inscriptions']
       ]
         .map(
           ([v, n]) =>
@@ -39,23 +40,25 @@
         )
         .join('')}</div>
       ${
-        l.length
-          ? `<div class="liste">${l
-              .map(
-                g =>
-                  `<a class="ligne" href="#/groupe/${encodeURIComponent(g.id)}"${g.id === choisi ? ' aria-selected="true"' : ''}>${DJ.avatar(g.name)}<span class="ligne__textes"><span class="ligne__titre">${esc(g.name)}</span><span class="ligne__detail">${esc(detail(g))}</span></span>${P('droite', 'ligne__chevron')}</a>`
+        S.filtre === 'ouverts'
+          ? DJ.listeCollectifs()
+          : l.length
+            ? `<div class="liste">${l
+                .map(
+                  g =>
+                    `<a class="ligne" href="#/groupe/${encodeURIComponent(g.id)}"${g.id === choisi ? ' aria-selected="true"' : ''}>${DJ.avatar(g.name)}<span class="ligne__textes"><span class="ligne__titre">${esc(g.name)}</span><span class="ligne__detail">${esc(detail(g))}</span></span>${P('droite', 'ligne__chevron')}</a>`
+                )
+                .join('')}</div>`
+            : DJ.etat(
+                'groupe',
+                tous.length ? 'Aucun groupe ici' : 'Pas encore de groupe',
+                tous.length
+                  ? 'Essaie l’autre filtre ou un autre nom.'
+                  : 'Crée ton premier groupe : sa discussion /Buvette est créée avec.',
+                tous.length
+                  ? ''
+                  : `<button class="bouton bouton--principal" type="button" data-a="nouveauGroupe">${P('plus')}<span class="bouton__nom">Nouveau groupe</span></button>`
               )
-              .join('')}</div>`
-          : DJ.etat(
-              'groupe',
-              tous.length ? 'Aucun groupe ici' : 'Pas encore de groupe',
-              tous.length
-                ? 'Essaie l’autre filtre ou un autre nom.'
-                : 'Crée ton premier groupe : sa discussion /Buvette est créée avec.',
-              tous.length
-                ? ''
-                : `<button class="bouton bouton--principal" type="button" data-a="nouveauGroupe">${P('plus')}<span class="bouton__nom">Nouveau groupe</span></button>`
-            )
       }
     </div>`;
   }
@@ -161,6 +164,7 @@
       `<button class="bouton bouton--principal" type="button" data-a="nouveauGroupe">${P('plus')}<span class="bouton__nom">Nouveau groupe</span></button>`,
     corps: () => {
       if (!grand()) return liste('');
+      if (S.filtre === 'ouverts') return liste('');
       const l = M.listeGroupes().filter(g => (S.filtre === 'encours' ? !M.termine(g) : M.termine(g)));
       const g = (S.choisi && M.groupe(S.choisi)) || l[0];
       return `<div class="dj-deux">${liste(g ? g.id : '')}${g ? page(g) : ''}</div>`;
@@ -195,14 +199,14 @@
   };
   const durees = [45, 60, 75, 90, 120].map(m => [DJ.duree(m), DJ.duree(m)]);
   const jours = [1, 2, 3, 4, 5, 6, 0].map(j => [String(j), DJ.maj(DJ.JOURS[j])]);
-  DJ.A.nouveauGroupe = () => {
+  DJ.A.nouveauGroupe = d => {
     const eleves = M.mesEleves();
     DJ.panneau(
       'Nouveau groupe',
       `<form class="dj-feuille" data-form="groupe">
         <p class="t-petit t-second">Sa discussion /Buvette est créée avec.</p>
         ${DJ.champ('nom', 'Nom du groupe', '', { requis: true, max: 60 })}
-        <div class="dj-champs-2">${DJ.choix('jour', 'Jour', jours, '2')}${DJ.choix('h', 'Heure', heures(), '18 h')}</div>
+        <div class="dj-champs-2">${DJ.choix('jour', 'Jour', jours, d.jour ? String(DJ.date(d.jour).getDay()) : '2')}${DJ.choix('h', 'Heure', heures(), d.h || '18 h')}</div>
         <div class="dj-champs-2">${DJ.choix('dur', 'Durée', durees, '1 h 30')}${DJ.choix(
           'sport',
           'Sport',

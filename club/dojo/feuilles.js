@@ -11,6 +11,18 @@
     esc = DJ.esc;
 
   /* ---------- règles d'écriture ---------- */
+  /* la date d'un cours ouvert appartient à ses inscriptions : le serveur annulerait un cours déplacé à la main */
+  M.inscriptionsFigees = id => {
+    const x = M.trouver(id);
+    if (!x || !x.g.nv) return false;
+    window.Socle.message({
+      etat: 'info',
+      titre: 'Cours ouvert aux inscriptions',
+      detail: 'Retire cette date dans Groupes, puis propose-en une autre.',
+      action: { nom: 'Voir', faire: h => (h.fermer(), DJ.aller('collectif', x.g.nv)) }
+    });
+    return true;
+  };
   M.coll = g => (D.get('group', g.id) ? 'group' : 'cours');
   M.lieux = () => {
     const l = new Set(['En salle', 'Extérieur']);
@@ -122,6 +134,7 @@
 
   /* ---------- Reporter ---------- */
   DJ.A.reporter = d => {
+    if (M.inscriptionsFigees(d.id)) return;
     const x = M.trouver(d.id);
     if (!x) return;
     const n = M.eleves(x.g).length,
@@ -193,7 +206,7 @@
       </form>`;
     }
   };
-  DJ.A.deplacer = d => DJ.aller('deplacer', d.id);
+  DJ.A.deplacer = d => M.inscriptionsFigees(d.id) || DJ.aller('deplacer', d.id);
   DJ.A.depJour = d => {
     SD.jour = d.id;
     DJ.redessiner();

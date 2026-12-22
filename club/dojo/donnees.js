@@ -34,6 +34,12 @@
   };
 
   /* ---------- écrire : on modifie une copie, l'écart part au serveur ---------- */
+  const cles = l => Array.isArray(l) && l.every(v => typeof v === 'string') && new Set(l).size === l.length;
+  /* vrai si on passe de x à y en retirant des clés puis en ajoutant à la fin (l'ordre du reste ne change pas) */
+  const ajoutsRetraits = (x, y) =>
+    cles(y) &&
+    (x === undefined ? y.length > 0 : cles(x)) &&
+    J((x || []).filter(v => y.includes(v)).concat(y.filter(v => !(x || []).includes(v)))) === J(y);
   function ecart(a, b, chemin, out) {
     Object.keys(b).forEach(k => {
       const x = a[k],
@@ -42,7 +48,12 @@
       const p = chemin.concat(k);
       const objet = o => o && typeof o === 'object' && !Array.isArray(o);
       if (objet(x) && objet(y)) ecart(x, y, p, out);
-      else out.push({ p, t: 'set', v: y });
+      // une liste de clés (élèves, inscrits) : seulement ce qui entre et ce qui sort, pour ne pas effacer
+      // l'inscription qu'un autre appareil vient de faire
+      else if (ajoutsRetraits(x, y)) {
+        (x || []).filter(v => !y.includes(v)).forEach(v => out.push({ p, t: 'rm', v }));
+        y.filter(v => !(x || []).includes(v)).forEach(v => out.push({ p, t: 'add', v }));
+      } else out.push({ p, t: 'set', v: y });
     });
     Object.keys(a).forEach(k => {
       if (!(k in b)) out.push({ p: chemin.concat(k), t: 'unset' });

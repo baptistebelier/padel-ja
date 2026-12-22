@@ -132,16 +132,19 @@
   };
 
   /* ---------- Nouveau ---------- */
-  DJ.A.nouveau = () => {
+  /* depuis une case vide du planning : le jour et l'heure sont déjà choisis */
+  DJ.A.nouveau = d => {
+    const quand = d && d.jour ? ` data-jour="${esc(d.jour)}" data-h="${esc(d.h || '')}"` : '';
     const ligne = (a, picto, nom, detail) =>
-      `<button class="ligne" type="button" data-a="${a}">${P(picto)}<span class="ligne__textes"><span class="ligne__titre">${esc(nom)}</span></span><span class="t-petit t-second">${esc(detail)}</span>${P('droite', 'ligne__chevron')}</button>`;
+      `<button class="ligne" type="button" data-a="${a}"${quand}>${P(picto)}<span class="ligne__textes"><span class="ligne__titre">${esc(nom)}</span></span><span class="t-petit t-second">${esc(detail)}</span>${P('droite', 'ligne__chevron')}</button>`;
     DJ.panneau(
-      'Nouveau',
+      quand ? `${DJ.jourCourt(d.jour)} · ${d.h}` : 'Nouveau',
       `<div class="liste dj-nouveau">
         ${ligne('nouvelleSeance', 'agenda', 'Séance', 'Une date, 1 à 4 élèves')}
         ${ligne('nouveauGroupe', 'groupe', 'Groupe', 'Chaque semaine')}
-        ${ligne('nouvelAchat', 'argent', 'Achat d’un élève', 'Pack, abonnement, séance')}
-        ${ligne('nouveauMessage', 'message', 'Message', 'Élève ou groupe')}
+        ${ligne('nouveauCollectif', 'cours', 'Cours ouvert', 'Inscriptions, stage')}
+        ${ligne('nouveauCreneau', 'interdit', 'Créneau bloqué', 'Pas de réservation')}
+        ${quand ? '' : ligne('nouvelAchat', 'argent', 'Achat d’un élève', 'Pack, abonnement, séance') + ligne('nouveauMessage', 'message', 'Message', 'Élève ou groupe')}
       </div>`
     );
   };
@@ -157,7 +160,7 @@
       `<form class="dj-feuille" data-form="seancePonctuelle">
         ${eleves.length ? `<p class="t-petit-fort">Élèves</p><div class="filtres dj-eleves-choix" data-coche-nom="eleves">${eleves.map(e => `<button class="filtre" type="button" aria-pressed="${e.k === d.id}" data-v="${esc(e.k)}">${e.k === d.id ? P('cocher') : ''}${esc(e.n)}</button>`).join('')}</div>` : ''}
         ${DJ.champ('nouveau', eleves.length ? 'Ou un nouvel élève (prénom et nom)' : 'Élève (prénom et nom)', '', { max: 60 })}
-        <div class="dj-champs-2">${DJ.champ('date', 'Date', DJ.plus(DJ.auj(), 1), { type: 'date', requis: true })}${DJ.choix('h', 'Heure', heures(), '18 h')}</div>
+        <div class="dj-champs-2">${DJ.champ('date', 'Date', d.jour || DJ.plus(DJ.auj(), 1), { type: 'date', requis: true })}${DJ.choix('h', 'Heure', heures(), d.h || '18 h')}</div>
         <div class="dj-champs-2">${DJ.choix(
           'dur',
           'Durée',

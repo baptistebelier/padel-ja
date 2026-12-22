@@ -116,42 +116,11 @@
       )
       .join('')}</div>`;
   }
-  function ongletFormules() {
-    const O = D.offres || {},
-      ligne = (nom, detail, prix) =>
-        `<div class="ligne"><span class="ligne__textes"><span class="ligne__titre">${esc(nom)}</span><span class="ligne__detail">${esc(detail)}</span></span><b class="dj-montant">${esc(prix)}</b></div>`;
-    const f = O.formules || [],
-      p = O.packs || [],
-      a = O.abos || [];
-    if (!f.length && !p.length && !a.length)
-      return DJ.etat('document', 'Pas encore de formule', 'Tes formules, packs et abonnements apparaîtront ici.');
-    return (
-      (f.length
-        ? `<h3 class="dj-sous-titre">Formules</h3><div class="liste">${f
-            .map(x =>
-              ligne(
-                x.nom,
-                [x.sport, x.joueurs ? DJ.pluriel(x.joueurs, 'joueur') : '', x.duree ? DJ.duree(x.duree) : '']
-                  .filter(Boolean)
-                  .join(' · '),
-                `${DJ.euros(x.prix)}${x.par === 'personne' ? ' / pers.' : ''}`
-              )
-            )
-            .join('')}</div>`
-        : '') +
-      (p.length
-        ? `<h3 class="dj-sous-titre">Packs</h3><div class="liste">${p.map(x => ligne(x.nom || `Pack ${x.seances} séances`, DJ.pluriel(x.seances || 0, 'séance'), DJ.euros(x.prix))).join('')}</div>`
-        : '') +
-      (a.length
-        ? `<h3 class="dj-sous-titre">Abonnements</h3><div class="liste">${a.map(x => ligne(x.nom, x.periode || '', DJ.euros(x.prix))).join('')}</div>`
-        : '')
-    );
-  }
   const ONGLETS = [
     ['encaisser', 'À encaisser', ongletEncaisser],
     ['verifier', 'À vérifier', ongletVerifier],
     ['encaisse', 'Encaissé', ongletEncaisse],
-    ['formules', 'Formules', ongletFormules]
+    ['formules', 'Formules', () => DJ.ongletFormules()]
   ];
   const carte = (nom, valeur, detail) =>
     `<div class="carte-chiffre"><span class="carte-chiffre__nom">${esc(nom)}</span><span class="carte-chiffre__valeur">${esc(valeur)}</span>${detail ? `<span class="carte-chiffre__detail">${esc(detail)}</span>` : ''}</div>`;

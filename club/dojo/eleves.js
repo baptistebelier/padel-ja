@@ -165,7 +165,7 @@
         ? `<div class="dj-echanges">${l
             .map(s => {
               const moi = s.by === D.moi;
-              return `<div class="dj-bulle${moi ? ' dj-bulle--moi' : ''}"><span class="t-petit-fort">${esc(moi ? nom[s.k] || 'Message' : M.nom(s.by))}</span><p>${esc(s.txt)}</p><span class="t-petit t-second">${esc(s.at ? DJ.jourCourt(DJ.iso(new Date(s.at))) : '')}</span></div>`;
+              return `<div class="dj-bulle${moi ? ' dj-bulle--moi' : ''}"><span class="t-petit-fort">${esc(moi ? nom[s.k] || 'Message' : M.nom(s.by))}</span><p>${esc(s.txt || '')}</p>${DJ.lienSur(s.url)}<span class="t-petit t-second">${esc(s.at ? DJ.jourCourt(DJ.iso(new Date(s.at))) : '')}</span></div>`;
             })
             .join('')}</div>`
         : DJ.etat('message', 'Pas encore d’échange', 'Écris à cet élève : il retrouve tes messages dans /Buvette.')
@@ -198,7 +198,9 @@
   const ONGLETS = [
     ['seances', 'Séances', ongletSeances],
     ['paiements', 'Paiements', ongletPaiements],
+    ['progression', 'Progression', k => DJ.ongletProgression(k)],
     ['echanges', 'Échanges', ongletEchanges],
+    ['saison', 'Saison', k => DJ.ongletSaison(k)],
     ['fiche', 'Fiche', ongletFiche]
   ];
   function fiche(k, enPage) {

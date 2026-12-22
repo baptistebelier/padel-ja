@@ -30,7 +30,8 @@
   const SECTIONS = [
     ['profil', 'joueur', 'Profil', () => DJ.nomCourt(M.nom(D.moi))],
     ['clubs', 'maison', 'Mes clubs', () => DJ.pluriel(D.clubs.length || 1, 'club')],
-    ['reservation', 'agenda', 'Réservation', () => 'Page en ligne'],
+    ['reservation', 'agenda', 'Réservation', () => (DJ.pageOuverte() ? 'Page ouverte' : 'Page fermée')],
+    ['horaires', 'horloge', 'Disponibilités', () => DJ.pluriel(((D.offres || {}).dispos || []).length, 'plage')],
     ['apparence', 'oeil', 'Apparence', () => MODES[mode()]],
     ['compte', 'cadenas', 'Compte', () => (D.mode === 'demo' ? 'Démonstration' : 'Connecté')]
   ];
@@ -54,9 +55,11 @@
     reservation: () => `<h2 class="dj-section">Réservation</h2>
       <div class="carte pile">
         <p class="t-corps">Tes élèves réservent un cours sur ta page, sans compte.</p>
+        <div class="reglages__groupe">${DJ.inter('pagePublique', 'Page ouverte pour ce club', DJ.pageOuverte(), 'agenda')}</div>
         <p class="t-petit t-second dj-adresse">${esc(adresseResa())}</p>
         <div class="dj-pied"><button class="bouton bouton--surface" type="button" data-a="copierResa">${P('lien')}<span class="bouton__nom">Copier l’adresse</span></button><a class="bouton bouton--surface" href="${esc(adresseResa())}" target="_blank" rel="noopener">${P('oeil')}<span class="bouton__nom">Voir la page</span></a></div>
       </div>`,
+    horaires: () => DJ.sectionHoraires(),
     apparence: () => `<h2 class="dj-section">Apparence</h2>
       <div class="carte pile">${DJ.segments(
         'mode',

@@ -258,7 +258,15 @@
           { id: 'p1', formule: 'f1', nom: 'Pack Découverte', seances: 3, prix: 99 },
           { id: 'p2', formule: 'f4', nom: 'Pack 10 séances', seances: 10, prix: 240 }
         ],
-        abos: []
+        abos: [],
+        dispos: [
+          { jour: 1, du: '17:00', au: '21:00' },
+          { jour: 3, du: '14:00', au: '19:00' }
+        ],
+        conges: [],
+        creneaux: [
+          { id: 'b1', titre: 'Réunion du club', d: DJ.plus(DJ.lundi(auj), 3), du: '10:00', au: '11:30', rep: 'semaine' }
+        ]
       },
       items
     };
