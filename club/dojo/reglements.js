@@ -79,7 +79,7 @@
         a,
         ok,
         txt: (a.t === 'pack' && +a.n ? `${nom} · ${c.rang} sur ${a.n}` : nom) + (ok ? '' : ' · à encaisser'),
-        court: ok ? `Réglée · ${nom}` : `${nom} · à encaisser`
+        court: ok ? `Réglée · ${nom}` : `À encaisser · ${nom}`
       };
     }
     if ((f.payIgn || []).includes(x.d)) return { t: 'offerte', ok: true, txt: 'Offerte' };
@@ -107,7 +107,11 @@
     const lire = () => {
       const c = compte(x);
       if (!c.l.length) return '';
-      if (c.l.length === 1) return etiqReglement(c.l[0], true);
+      if (c.l.length === 1) {
+        const r = c.l[0],
+          dit = r.a && r.court && String(x.g.name || '').includes(nomAchat(r.a)); // le titre nomme déjà l'achat
+        return etiqReglement(dit ? { ...r, court: r.ok ? 'Réglée' : 'À encaisser' } : r, true);
+      }
       return c.ok === c.l.length
         ? etiquette('reussi', 'cocher', 'Tous réglés')
         : etiquette('attention', 'attention', `${c.ok} sur ${c.l.length} réglés`);

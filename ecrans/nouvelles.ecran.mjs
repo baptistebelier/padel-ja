@@ -53,6 +53,16 @@ for (const [appli, objet] of [['dojo', 'DJ'], ['pista', 'PI']])
           if (large > innerWidth) soucis.push(`${nom} déborde : ${large} px`);
           const t = document.body.innerText.match(/.{0,30}(undefined|NaN|\[object).{0,20}/);
           if (t) soucis.push(`${nom} : « ${t[0]} »`);
+          // une étiquette, même très longue, reste dans sa ligne ; l'en-tête reste en haut jusqu'au bout de la page
+          for (const x of document.querySelectorAll('.ligne .etiquette')) {
+            x.lastChild.textContent = 'À encaisser · Pack Perfectionnement · Individuel 1 h';
+            if (x.offsetWidth && x.getBoundingClientRect().right > x.closest('.ligne').getBoundingClientRect().right) soucis.push(`${nom} : étiquette hors de sa ligne`);
+          }
+          scrollTo(0, 1e5);
+          await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+          const tete = document.querySelector('.entete');
+          if (tete && tete.getBoundingClientRect().top < 0) soucis.push(`${nom} : l'en-tête part au défilement`);
+          scrollTo(0, 0);
         }
         return { vus, soucis };
       }, objet);

@@ -86,10 +86,10 @@
         .join(', ');
     return carte(
       titre,
-      `<div class="colonnes" role="img" aria-label="${esc(`${titre}. ${dit || 'Rien pour l’instant'}.`)}">${l
+      `<div class="histo" role="img" aria-label="${esc(`${titre}. ${dit || 'Rien pour l’instant'}.`)}">${l
         .map(
           ([nom, v]) =>
-            `<div class="colonnes__une"${v && v === max ? ' data-max' : ''}><b>${v ? nbCourt(v) : ''}</b><i style="--h:${Math.round((100 * v) / max)}%"></i><span>${esc(nom)}</span></div>`
+            `<div class="histo__une"${v && v === max ? ' data-max' : ''}><b>${v ? nbCourt(v) : ''}</b><i style="--h:${Math.round((100 * v) / max)}%"></i><span>${esc(nom)}</span></div>`
         )
         .join('')}</div>${o.note ? `<p class="t-petit t-second">${esc(o.note)}</p>` : ''}`
     );

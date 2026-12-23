@@ -511,6 +511,19 @@ textarea.champ__saisie { resize: vertical; min-height: 4.5rem; }
   box-shadow: var(--elevation-3);
   isolation: isolate;
 }
+/* un voile léger derrière la barre : la page s'estompe en approchant du bas, la barre ressort */
+@media (max-width: 767px) {
+  :is(.dj, .pi):not(.dj--sous-page, .pi--sous-page, .pi--sans-barre):has(> .barre-bas)::after {
+    content: '';
+    position: fixed;
+    z-index: 29;
+    inset: auto 0 0;
+    height: calc(var(--size-bottom-bar) + var(--space-4) + var(--safe-bas) + 3rem);
+    background: linear-gradient(to top, var(--c-background) 25%, color-mix(in srgb, var(--c-background) 75%, transparent) 60%, transparent);
+    pointer-events: none;
+  }
+}
+@media print { :is(.dj, .pi)::after { display: none; } }
 .barre-bas--statique { position: relative; left: auto; right: auto; bottom: auto; }
 .barre-bas__curseur {
   position: absolute;
@@ -853,15 +866,18 @@ a.ligne:active, button.ligne:active { background: var(--c-sunken); }
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  flex-shrink: 0;
+  max-width: 100%;
   min-height: 1.75rem;
-  padding: 0 0.75rem 0 var(--space-2);
-  border-radius: var(--radius-pill);
+  padding: 0.125rem 0.75rem 0.125rem var(--space-2);
+  border-radius: 0.875rem; /* la moitié de sa hauteur : pilule sur une ligne, boîte arrondie si le texte en prend deux */
   background: var(--c-sunken);
   color: var(--c-text);
   font: var(--t-petit-fort);
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
-.etiquette .picto { width: 1rem; height: 1rem; }
+.etiquette .picto { flex: none; width: 1rem; height: 1rem; }
+.ligne > .etiquette { max-width: 50%; } /* à droite d'un nom : elle lui laisse sa place */
 .etiquette--reussi .picto { color: var(--c-success); }
 .etiquette--attention .picto { color: var(--c-warning); }
 .etiquette--erreur .picto { color: var(--c-error); }
@@ -1237,15 +1253,15 @@ dialog[data-sortie]::backdrop { animation: socle-fondu 200ms var(--ease-sortie) 
 .courbe__legende span { display: inline-flex; align-items: center; gap: var(--space-2); }
 .courbe__legende i { width: 1.25rem; border-top: 3px solid var(--c-info); }
 .courbe__legende .courbe__trait-avant { border-top: 2px dotted var(--c-text-secondary); }
-.colonnes { display: flex; align-items: flex-end; gap: var(--space-1); height: 11rem; margin-top: var(--space-2); }
-.colonnes__une { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.25rem; height: 100%; }
-.colonnes__une b { font: var(--t-petit-fort); font-variant-numeric: tabular-nums; }
-.colonnes__une i { width: 100%; max-width: 3rem; flex: 0 1 max(var(--h), 2px); border-radius: var(--radius-small); background: var(--c-text-secondary); }
-.colonnes__une[data-max] i { background: var(--c-primary); box-shadow: inset 0 0 0 1.5px var(--c-text); }
-.colonnes__une span { font: var(--t-petit); color: var(--c-text-secondary); white-space: nowrap; }
+.histo { display: flex; align-items: flex-end; gap: var(--space-1); height: 11rem; margin-top: var(--space-2); }
+.histo__une { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.25rem; height: 100%; }
+.histo__une b { font: var(--t-petit-fort); font-variant-numeric: tabular-nums; }
+.histo__une i { width: 100%; max-width: 3rem; flex: 0 1 max(var(--h), 2px); border-radius: var(--radius-small); background: var(--c-text-secondary); }
+.histo__une[data-max] i { background: var(--c-primary); box-shadow: inset 0 0 0 1.5px var(--c-text); }
+.histo__une span { font: var(--t-petit); color: var(--c-text-secondary); white-space: nowrap; }
 @container (max-width: 24rem) {
-  .colonnes { gap: 2px; }
-  .colonnes__une b, .colonnes__une span { font-size: 0.75rem; letter-spacing: -0.02em; }
+  .histo { gap: 2px; }
+  .histo__une b, .histo__une span { font-size: 0.75rem; letter-spacing: -0.02em; }
 }
 
 /* ============================== Arrondis imbriqués ============================== */

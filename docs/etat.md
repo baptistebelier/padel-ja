@@ -16,6 +16,9 @@ Dernière mise à jour : 23/12/2026.
   pour /Buvette. Interrupteurs, filtres, étiquettes et jauges : bouts en demi-cercle, jamais en squircle (`base.css`).
 - **En-tête sans fond (23/12)** : le contenu qui passe dessous devient invisible, jamais recouvert d'un aplat. `.effaceur` (posé par `ambiance.js`)
   redessine le motif et les effets exactement au même endroit que le fond de la page, avec un bord bas fondu. À garder dans /Buvette.
+- **Téléphone (23/12)** : l'en-tête disparaissait sur l'accueil, car le graphique en barres et la mise en page à deux colonnes portaient la même
+  classe `.colonnes` ; le graphique s'appelle maintenant `.histo`. Une étiquette trop longue passe à la ligne dans sa carte. Voile léger derrière
+  la barre du bas (`composants.css`), à reprendre dans /Buvette.
 - **Logo en haut du menu (23/12), codé dans /Dojo et /Pista**. Dès 768 px, le logo réduit est en haut de la barre ; le bouton réduire ou agrandir
   est dans l'en-tête, avec une flèche dans le sens du mouvement de la barre, qui se retourne (`coque.js`, `composants.css`). À reprendre dans /Buvette.
 - **Packs et séances payées (23/12), codé dans /Dojo** (`club/dojo/reglements.js`, maquettes Figma page 85:2). Carte de l'achat case par case,
