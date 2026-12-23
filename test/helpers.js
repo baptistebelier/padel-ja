@@ -44,12 +44,27 @@ function playAll(T, pick = () => 'A') {
 const game = w => [w, w, w, w];
 const repeat = (arr, n) => Array.from({ length: n }, () => arr).flat();
 
-// port libre donné par le système : deux tests lancés en même temps n'ont jamais le même
+/* port libre, réservé par un fichier-verrou jusqu'à la fin de ce processus. Un port donné par le système est relâché
+   avant que le serveur le prenne : deux fichiers de tests lancés ensemble pouvaient recevoir le même, et l'un parlait
+   alors au serveur de l'autre. Plage sous celle que le système distribue (32768 et plus). */
+const verrous = [];
+process.on('exit', () => verrous.forEach(v => { try { require('fs').unlinkSync(v); } catch (e) { /* déjà retiré */ } }));
+function reserver(port) {
+  const fs = require('fs'), v = require('path').join(require('os').tmpdir(), 'ram-test-port-' + port);
+  try { if (Date.now() - fs.statSync(v).mtimeMs > 15 * 60000) fs.unlinkSync(v); } catch (e) { /* aucun verrou oublié */ }
+  try { fs.writeFileSync(v, '', { flag: 'wx' }); verrous.push(v); return true; } catch (e) { return false; }
+}
 function freePort() {
   return new Promise((ok, ko) => {
-    const s = require('net').createServer();
-    s.on('error', ko);
-    s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => ok(p)); });
+    const essai = reste => {
+      if (!reste) return ko(new Error('aucun port libre pour les tests'));
+      const port = 20000 + Math.floor(Math.random() * 12000);
+      if (!reserver(port)) return essai(reste - 1);
+      const s = require('net').createServer();
+      s.on('error', () => essai(reste - 1));
+      s.listen(port, '127.0.0.1', () => s.close(() => ok(port)));
+    };
+    essai(200);
   });
 }
 
