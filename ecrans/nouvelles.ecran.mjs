@@ -324,7 +324,7 @@ test('nouvelle /Dojo : la fiche montre toutes les séances passées, même ancie
   assert.deepEqual(errs, []);
 });
 
-for (const [appli, objet, nom, id] of [['dojo', 'DJ', 'reglage', 'apparence'], ['pista', 'PI', 'reglages', '']])
+for (const [appli, objet, nom, id] of [['dojo', 'DJ', 'reglage', 'apparence'], ['pista', 'PI', 'reglage', 'apparence']])
   test(`nouvelle /${appli} : arrière-plan et effets se règlent, restent, et laissent le texte lisible`, async () => {
     const { page, errs } = await ouvrir(appli, objet, 360, nom);
     const r = await page.evaluate(async ([o, nom, id, appli]) => {
@@ -365,6 +365,129 @@ for (const [appli, objet, nom, id] of [['dojo', 'DJ', 'reglage', 'apparence'], [
     assert.deepEqual(errs, []);
   });
 
+/* ---------- Réglages : la même structure dans les deux applis ---------- */
+const PAGES_REGLAGES = {
+  dojo: ['profil', 'clubs', 'reservation', 'horaires', 'agendas', 'google', 'abonnement', 'occupe', 'calendly', 'notifications', 'apparence', 'compte'],
+  pista: ['profil', 'club', 'durees', 'logos', 'tv', 'modeles', 'notifications', 'apparence', 'compte']
+};
+for (const [appli, objet] of [['dojo', 'DJ'], ['pista', 'PI']])
+  test(`nouvelle /${appli} : chaque réglage s'ouvre au téléphone et à côté de la liste sur ordinateur`, async () => {
+    for (const [l, h] of [[360, 780], [1280, 900]]) {
+      const { page, errs } = await ouvrir(appli, objet, l, 'reglages');
+      await page.setViewportSize({ width: l, height: h });
+      const r = await page.evaluate(async ([o, pages, grand]) => {
+        const w = ms => new Promise(ok => setTimeout(ok, ms)), rates = [];
+        const titres = [...document.querySelectorAll('.reglages__index .reglages__nom')].map(x => x.textContent);
+        for (const id of pages) {
+          window[o].aller('reglage', id); await w(180);
+          const p = document.querySelector('.reglages__page');
+          if (!p || p.innerText.trim().length < 20) rates.push(id + ' vide');
+          if (document.documentElement.scrollWidth > innerWidth) rates.push(id + ' déborde');
+          if (document.querySelectorAll('.reglages__index [aria-selected="true"]').length !== (grand ? 1 : 0)) rates.push(id + ' liste');
+        }
+        return { titres, rates };
+      }, [objet, PAGES_REGLAGES[appli], l > 1000]);
+      assert.deepEqual(r, { titres: ['Moi', appli === 'dojo' ? 'Mes cours' : 'Mes tournois', 'Cette appli'], rates: [] });
+      assert.deepEqual(errs, []);
+    }
+  });
+
+test('nouvelle /Dojo : disponibilités, un jour se règle et se copie sur d’autres', async () => {
+  for (const l of [360, 1280]) {
+    const { page, errs } = await ouvrir('dojo', 'DJ', l, 'aujourdhui');
+    if (l > 1000) await page.setViewportSize({ width: l, height: 900 });
+    const r = await page.evaluate(async () => {
+      const w = ms => new Promise(ok => setTimeout(ok, ms)), $ = s => document.querySelector(s), D = DJ.D;
+      D.offres = Object.assign({}, D.offres, { dispos: [{ jour: 1, du: '17:00', au: '21:00', lieu: 'Court 1' }, { jour: 3, du: '14:00', au: '19:00' }], conges: [] });
+      const jours = () => D.offres.dispos.map(x => [x.jour, x.du, x.au, x.lieu || ''].join(' ')).sort();
+      const ouvrirJour = async j => { $('.dj-sem__jour[data-j="' + j + '"]').click(); await w(300); };
+      const poser = (n, v) => { const i = $('[data-jour-dispo] [name="' + n + '"]'); i.value = v; i.dispatchEvent(new Event('change', { bubbles: true })); };
+      const envoyer = async () => { $('[data-jour-dispo]').requestSubmit(); await w(500); };
+      DJ.aller('reglage', 'horaires'); await w(400);
+      const total = $('.dj-sem__total').textContent;
+      // l'heure de fin avant le début, puis deux plages qui se chevauchent : rien n'est enregistré
+      await ouvrirJour(1); poser('au0', '16:00'); await envoyer();
+      const inverse = jours().length === 2 && !!$('[data-jour-dispo]');
+      poser('au0', '21:00'); $('[data-a="ajouterPlage"]').click(); await w(200); poser('du1', '18:00'); poser('au1', '20:00'); await envoyer();
+      const chevauche = jours().length === 2;
+      // une plage le matin, la même journée le mardi : le lieu suit
+      poser('du1', '09:00'); poser('au1', '12:00'); $('[data-a="aussiLe"][data-j="2"]').click(); await w(200);
+      const bouton = $('[data-jour-dispo] [type="submit"]').textContent.trim();
+      await envoyer();
+      const deux = jours(); await w(800);
+      await ouvrirJour(3); $('[data-dispo-on]').click(); await w(200); await envoyer();
+      const sans = jours().some(x => x[0] === '3');
+      // vacances : ajoutées, modifiées, supprimées
+      await w(800); $('[data-a="nouveauConge"]').click(); await w(300); $('[data-offre="conge"]').requestSubmit(); await w(500);
+      $('[data-a="nouveauConge"][data-i="0"]').click(); await w(300); $('[data-offre="conge"] [name="nom"]').value = 'Noël'; $('[data-offre="conge"]').requestSubmit(); await w(500);
+      const conges = D.offres.conges.map(c => c.nom);
+      $('[data-a="nouveauConge"][data-i="0"]').click(); await w(300); $('[data-a="retirerConge"]').click(); await w(400);
+      return { total, inverse, chevauche, bouton, deux, sans, conges, fin: D.offres.conges.length, large: document.documentElement.scrollWidth <= innerWidth };
+    });
+    assert.deepEqual(r, {
+      total: '9 h', inverse: true, chevauche: true, bouton: 'Enregistrer 2 jours',
+      deux: ['1 09:00 12:00 Court 1', '1 17:00 21:00 Court 1', '2 09:00 12:00 Court 1', '2 17:00 21:00 Court 1', '3 14:00 19:00 '],
+      sans: false, conges: ['Noël'], fin: 0, large: true
+    });
+    assert.deepEqual(errs, []);
+  }
+});
+
+test('nouvelle /Dojo : la fiche garde la saisie si l’écran se redessine, annule ou enregistre', async () => {
+  const { page, errs } = await ouvrir('dojo', 'DJ', 360, 'aujourdhui');
+  await page.evaluate(() => { DJ.D.modifier('member', DJ.D.moi, m => (m.pro = { autre: 'garde' })); DJ.aller('reglage', 'profil'); });
+  const barre = page.locator('[data-barre="fichePro"]');
+  await page.waitForSelector('[name="dip"]');
+  assert.equal(await barre.isVisible(), false);
+  await page.fill('[name="dip"]', 'Diplôme essai');
+  await page.locator('[name="on"]').evaluate(i => i.click());
+  assert.match(await barre.textContent(), /2 changements/);
+  await page.evaluate(() => DJ.redessiner());
+  await page.waitForTimeout(300);
+  assert.equal(await page.inputValue('[name="dip"]'), 'Diplôme essai');
+  await page.click('[data-reglages-annuler]');
+  await page.waitForTimeout(300);
+  assert.equal(await page.inputValue('[name="dip"]'), '');
+  await page.fill('[name="dip"]', 'Diplôme essai');
+  await page.locator('[name="on"]').evaluate(i => i.click());
+  await page.click('[data-barre] [type="submit"]');
+  await page.waitForFunction(() => DJ.D.get('member', DJ.D.moi).pro.dip === 'Diplôme essai');
+  const pro = await page.evaluate(() => DJ.D.get('member', DJ.D.moi).pro);
+  assert.deepEqual([pro.on, pro.autre], [true, 'garde']);
+  await page.waitForTimeout(300);
+  assert.equal(await barre.isVisible(), false);
+  assert.deepEqual(errs, []);
+});
+
+test('nouvelle /Pista : profil, terrains, durées, logos et écran TV repris dans chaque tournoi', async () => {
+  const { page, errs } = await ouvrir('pista', 'PI', 360, 'reglages');
+  const r = await page.evaluate(async () => {
+    const w = ms => new Promise(ok => setTimeout(ok, ms)), $ = s => document.querySelector(s), appels = [];
+    // le serveur est joué ici
+    let profil = { club: 'Club Essai', autre: 'garde', durations: { A: 90 }, courts: [{ name: 'Central', start: '09:00' }, { name: 'Court 2', start: '10:00' }] };
+    PI.vers = async (u, corps) => {
+      appels.push((corps ? 'POST ' : 'GET ') + u);
+      if (u === '/api/profile') { if (corps) profil = corps.profile; return { profile: JSON.parse(JSON.stringify(profil)) }; }
+      return { user: corps };
+    };
+    PI.D.mode = 'live'; PI.D.moi = { first: 'Jo', last: 'Essai', jaTitles: ['JAP1'] };
+    const poser = (n, v) => { const i = $('.reglages__page [name="' + n + '"]'); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); };
+    const envoyer = async () => { $('.reglages__page [data-garde]').requestSubmit(); await w(400); };
+    const page = async id => { PI.aller('reglage', id); await w(400); };
+    await page('profil'); poser('first', 'Joe'); poser('ja', 'Joe Essai'); await envoyer();
+    const moi = [PI.D.moi.first, PI.D.moi.jaTitles.join(), profil.ja, profil.autre];
+    await page('club'); $('[data-a="ajouterTerrainDefaut"]').click(); await w(200); poser('tn2', 'Annexe'); $('[data-a="retirerTerrainDefaut"][data-i="1"]').click(); await w(200); await envoyer();
+    const terrains = profil.courts.map(c => c.name + ' ' + c.start);
+    await page('durees'); $('[data-a="changerDuree"][data-k="A"][data-de="5"]').click(); await envoyer();
+    await page('logos'); $('[data-a="partenaire"]').click(); await w(300); $('#pi-panneau [name="nom"]').value = 'Partenaire Un'; $('[data-a="garderPartenaire"]').click(); await w(400);
+    await page('tv'); poser('cobg', '#112233'); await w(50);
+    const apercu = $('.pi-apercu-tv').style.getPropertyValue('--tv-fond'); await envoyer();
+    return { moi, terrains, duree: profil.durations.A, part: profil.sponsors.map(s => s.name), apercu, tv: profil.colors.bg, club: profil.club, large: document.documentElement.scrollWidth };
+  });
+  assert.deepEqual(r, { moi: ['Joe', 'JAP1', 'Joe Essai', 'garde'], terrains: ['Central 09:00', 'Annexe 09:00'], duree: 95, part: ['Partenaire Un'], apercu: '#112233', tv: '#112233', club: 'Club Essai', large: 360 });
+  assert.deepEqual(errs, []);
+});
+
 test('nouvelle /Dojo : relier Google Agenda et un agenda iCal, sans jamais montrer l’adresse secrète', async () => {
   const { page, errs } = await ouvrir('dojo', 'DJ', 360, 'aujourdhui');
   const r = await page.evaluate(async () => {
@@ -382,19 +505,25 @@ test('nouvelle /Dojo : relier Google Agenda et un agenda iCal, sans jamais montr
     };
     const envoyer = async (form, nom, v) => { const f = $(`[data-form="${form}"]`); f[nom].value = v; f.requestSubmit(); await w(250); };
     DJ.aller('reglage', 'agendas'); await w(400);
+    const index = [...document.querySelectorAll('.reglages__page a.ligne')].map(a => a.hash.split('/').pop() + (/À relier/.test(a.innerText) ? ' -' : ''));
+    DJ.aller('reglage', 'google'); await w(300);
     const compte = page().innerText.includes('service@exemple.test');
     await envoyer('googleAgenda', 'cal', 'cours@group.calendar.google.com');
     const relie = /Agenda relié/.test(page().innerText);
     $('[name="agendaCalendly"]').click(); await w(200);
+    DJ.aller('reglage', 'occupe'); await w(300);
     await envoyer('ical', 'url', 'https://calendar.google.com/prive.ics');
     const refuse = offres.icals.length; await w(800); // la garde contre le double appui
     await envoyer('ical', 'url', 'https://calendar.google.com/secret-abc.ics');
-    const res = { compte, relie, calendly, refuse, icals: offres.icals.length, lu: /4 événements/.test(page().innerText), secret: document.body.innerHTML.includes('secret-abc'), patch: appels.includes('PATCH /api/coach/google-agenda'), large: document.documentElement.scrollWidth };
+    const res = { index, compte, relie, calendly, refuse, icals: offres.icals.length, lu: /4 événements/.test(page().innerText), secret: document.body.innerHTML.includes('secret-abc'), patch: appels.includes('PATCH /api/coach/google-agenda'), large: document.documentElement.scrollWidth };
     $('[data-a="retirerIcal"]').click(); await w(200); $('#dj-fenetre .bouton--danger').click(); await w(300);
+    DJ.aller('reglage', 'agendas'); await w(300);
+    if (!/Relié/.test(document.querySelector('.reglages__page').innerText)) throw new Error('l’index dit ce qui est relié');
+    $('.reglages__page a[href$="google"]').click(); await w(300);
     $('[data-a="delierGoogle"]').click(); await w(200); $('#dj-fenetre .bouton--danger').click(); await w(300);
     return { ...res, fin: [cal, offres.icals.length] };
   });
-  assert.deepEqual(r, { compte: true, relie: true, calendly: true, refuse: 0, icals: 1, lu: true, secret: false, patch: true, large: 360, fin: ['', 0] });
+  assert.deepEqual(r, { index: ['google -', 'abonnement', 'occupe -', 'calendly -'], compte: true, relie: true, calendly: true, refuse: 0, icals: 1, lu: true, secret: false, patch: true, large: 360, fin: ['', 0] });
   assert.deepEqual(errs, []);
 });
 
@@ -411,7 +540,7 @@ test('nouvelle /Dojo : page de réservation, adresse personnalisée et club choi
       if (corps) offres = { ...corps.formules, nom: offres.nom };
       return { formules: offres };
     };
-    const inter = () => $('[name="pagePublique"]'), adresse = () => $('.dj-adresse').textContent.replace(location.origin, ''), choisi = () => $('[data-a="clubResa"][aria-checked="true"]').dataset.id;
+    const inter = () => $('[name="pagePublique"]'), adresse = () => $('.dj-adresse').textContent.trim().replace(location.host, ''), choisi = () => $('[data-a="clubResa"][aria-checked="true"]').dataset.id;
     DJ.aller('reglage', 'reservation'); await w(400);
     const avant = [inter().checked, choisi(), adresse(), document.querySelectorAll('[data-a="clubResa"]').length];
     $('[data-a="clubResa"][data-id="k1"]').click(); await w(300);

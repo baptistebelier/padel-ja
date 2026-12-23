@@ -1,5 +1,5 @@
 /* Nouvelle /Dojo — dojo/offres.js : ce que l'enseignant propose et quand il travaille.
-   Formules, packs et abonnements ; disponibilités, vacances et créneaux bloqués ; page publique ouverte ou fermée.
+   Formules, packs et abonnements ; vacances et créneaux bloqués (la semaine est dans horaires.js) ; page publique ouverte ou fermée.
    Tout vit dans un seul réglage du compte (GET et POST /api/coach/formules) : avant d'écrire, on relit la version du
    serveur, on n'y change que ce qui est demandé, et le serveur nettoie et vérifie la limite de l'offre. */
 (function () {
@@ -36,6 +36,7 @@
     dire('reussi', titre, detail);
     return true;
   };
+  DJ.garderOffres = enregistrer; // aussi pour horaires.js
   const poser = (l, x) => {
     const i = l.findIndex(y => y.id === x.id);
     if (i < 0) l.push(x);
@@ -202,58 +203,7 @@
     }, 'Supprimé');
   };
 
-  /* ---------- disponibilités, vacances, créneaux bloqués ---------- */
-  const SEM = [1, 2, 3, 4, 5, 6, 0];
-  const hm = s => DJ.heure(R.hhmmMin(s));
-  const periode = c => `Du ${DJ.jourCourt(c.du).toLowerCase()} au ${DJ.jourCourt(c.au).toLowerCase()}`;
-  const retirer = (sorte, i, nom) =>
-    `<button class="bouton-picto" type="button" data-a="retirerHoraire" data-sorte="${sorte}" data-id="${i}" aria-label="Retirer ${esc(nom)}">${P('fermer')}</button>`;
-  DJ.sectionHoraires = () => {
-    const o = O(),
-      dispos = (o.dispos || []).map((x, i) => Object.assign({ i }, x)),
-      conges = (o.conges || []).map((x, i) => Object.assign({ i }, x)),
-      creneaux = (o.creneaux || []).filter(c => (c.rep ? !c.jusqua || c.jusqua >= DJ.auj() : c.d >= DJ.auj()));
-    const tete = (t, a) =>
-      `<div class="dj-offres__tete"><h3 class="dj-sous-titre">${t}</h3><button class="bouton bouton--surface bouton--petit" type="button" data-a="${a}">${P('plus')}<span class="bouton__nom">Ajouter</span></button></div>`;
-    return `<h2 class="dj-section">Disponibilités</h2><div class="carte">
-      ${tete('Mes heures de cours', 'nouvelleDispo')}
-      ${
-        dispos.length
-          ? `<div class="liste">${SEM.flatMap(j =>
-              dispos.filter(x => x.jour === j).sort((a, b) => a.du.localeCompare(b.du))
-            )
-              .map(
-                x =>
-                  `<div class="ligne"><span class="ligne__textes"><span class="ligne__titre">${DJ.maj(DJ.JOURS[x.jour])}</span><span class="ligne__detail">${esc([`${hm(x.du)} – ${hm(x.au)}`, x.lieu].filter(Boolean).join(' · '))}</span></span>${retirer('dispos', x.i, DJ.JOURS[x.jour])}</div>`
-              )
-              .join('')}</div>`
-          : '<p class="t-petit t-second">Sans heures de cours, personne ne peut réserver sur ta page.</p>'
-      }
-      ${tete('Mes vacances', 'nouveauConge')}
-      ${
-        conges.length
-          ? `<div class="liste">${conges
-              .slice()
-              .sort((a, b) => a.du.localeCompare(b.du))
-              .map(
-                x =>
-                  `<div class="ligne"><span class="ligne__textes"><span class="ligne__titre">${esc(x.nom || 'Vacances')}</span><span class="ligne__detail">${esc(periode(x))}</span></span>${retirer('conges', x.i, x.nom || 'ces vacances')}</div>`
-              )
-              .join('')}</div>`
-          : '<p class="t-petit t-second">Aucune réservation n’est possible pendant tes vacances.</p>'
-      }
-      ${tete('Créneaux bloqués', 'nouveauCreneau')}
-      ${
-        creneaux.length
-          ? `<div class="liste">${creneaux
-              .map(
-                c =>
-                  `<button class="ligne" type="button" data-a="creneau" data-id="${esc(c.id)}"><span class="ligne__textes"><span class="ligne__titre">${esc(DJ.nomCreneau(c))}</span><span class="ligne__detail">${esc(`${c.rep ? 'Chaque ' + DJ.JOURS[DJ.date(c.d).getDay()] : DJ.jourLong(c.d)} · ${hm(c.du)} – ${hm(c.au)}`)}</span></span>${P('droite', 'ligne__chevron')}</button>`
-              )
-              .join('')}</div>`
-          : '<p class="t-petit t-second">Une réunion, de l’administratif : ces heures ne sont plus réservables.</p>'
-      }</div>`;
-  };
+  /* ---------- vacances, créneaux bloqués ---------- */
   DJ.nomCreneau = c => c.titre || ((O().typesCreneau || []).find(t => t.id === c.type) || {}).nom || 'Créneau bloqué';
   /* créneaux bloqués d'un jour, en minutes ; vacances comprises (toute la journée) */
   DJ.creneauxDu = iso => R.creneauxDu(O().creneaux, iso);
@@ -261,16 +211,13 @@
 
   const deuxHeures = (du, au) =>
     `<div class="dj-champs-2">${DJ.champ('du', 'De', du, { type: 'time', requis: true })}${DJ.champ('au', 'À', au, { type: 'time', requis: true })}</div>`;
-  DJ.A.nouvelleDispo = () =>
+  DJ.A.nouveauConge = d => {
+    const c = d.i == null ? null : (O().conges || [])[+d.i];
     DJ.panneau(
-      'Heures de cours',
-      `<form class="dj-feuille" data-offre="dispo"><p class="t-petit-fort">Jours</p><div class="filtres" data-coche-nom="jours">${SEM.map(j => `<button class="filtre" type="button" aria-pressed="false" data-v="${j}">${DJ.maj(DJ.JOURS[j])}</button>`).join('')}</div>${deuxHeures('09:00', '12:00')}${DJ.choix('lieu', 'Lieu', [['', 'Non précisé']].concat(DJ.M.lieux().map(l => [l, l])), '')}${bouton('Ajouter', 'plus')}</form>`
+      c ? 'Modifier les vacances' : 'Ajouter des vacances',
+      `<form class="dj-feuille" data-offre="conge" data-id="${c ? +d.i : ''}">${DJ.champ('nom', 'Nom', c ? c.nom : '', { max: 60, aide: 'Par exemple : vacances de Noël.' })}<div class="dj-champs-2">${DJ.champ('du', 'Du', c ? c.du : DJ.auj(), { type: 'date', requis: true })}${DJ.champ('au', 'Au (inclus)', c ? c.au : DJ.plus(DJ.auj(), 7), { type: 'date', requis: true })}</div>${bouton('Enregistrer')}${c ? `<button class="bouton bouton--discret bouton--plein" type="button" data-a="retirerConge" data-i="${+d.i}">${P('corbeille')}<span class="bouton__nom">Supprimer</span></button>` : ''}</form>`
     );
-  DJ.A.nouveauConge = () =>
-    DJ.panneau(
-      'Vacances',
-      `<form class="dj-feuille" data-offre="conge">${DJ.champ('nom', 'Nom', '', { max: 60, aide: 'Par exemple : vacances de Noël.' })}<div class="dj-champs-2">${DJ.champ('du', 'Du', DJ.auj(), { type: 'date', requis: true })}${DJ.champ('au', 'Au (inclus)', DJ.plus(DJ.auj(), 7), { type: 'date', requis: true })}</div>${bouton('Ajouter', 'plus')}</form>`
-    );
+  };
   const feuilleCreneau = (c, jour) =>
     DJ.panneau(
       c.id ? 'Créneau bloqué' : 'Bloquer un créneau',
@@ -286,14 +233,17 @@
       const c = (o.creneaux || []).find(x => x.id === d.id);
       if (c) c.sauf = (c.sauf || []).concat(d.jour);
     }, 'Créneau retiré ce jour-là');
-  DJ.A.retirerHoraire = d => {
-    const x = (O()[d.sorte] || [])[+d.id];
-    if (!x) return;
-    const cle = JSON.stringify(x);
+  /* les vacances n'ont pas d'identifiant : on retrouve la même ligne dans la version du serveur */
+  const memeConge = i => {
+    const cle = JSON.stringify((O().conges || [])[+i]);
+    return l => l.findIndex(y => JSON.stringify(y) === cle);
+  };
+  DJ.A.retirerConge = d => {
+    const ou = memeConge(d.i);
     enregistrer(o => {
-      const i = (o[d.sorte] || []).findIndex(y => JSON.stringify(y) === cle);
-      if (i >= 0) o[d.sorte].splice(i, 1);
-    }, 'Retiré');
+      const i = ou(o.conges || []);
+      if (i >= 0) o.conges.splice(i, 1);
+    }, 'Vacances supprimées');
   };
   /* la page publique réserve dans UN club, choisi ici : pas forcément celui qui est affiché */
   let clubPrefere = ''; // choisi avant d'ouvrir la page
@@ -365,22 +315,16 @@
     }
     if (sorte === 'conge') {
       if (v.du > v.au) return refus('La fin vient avant le début');
-      return enregistrer(
-        o => (o.conges = (o.conges || []).concat({ nom: v.nom, du: v.du, au: v.au })),
-        'Vacances ajoutées'
-      );
+      const ou = id === '' ? () => -1 : memeConge(id),
+        x = { nom: v.nom, du: v.du, au: v.au };
+      return enregistrer(o => {
+        o.conges = o.conges || [];
+        const i = ou(o.conges);
+        if (i < 0) o.conges.push(x);
+        else o.conges[i] = x;
+      }, 'Vacances enregistrées');
     }
     if (v.du >= v.au) return refus('L’heure de fin vient avant le début');
-    if (sorte === 'dispo') {
-      if (!v.jours.length) return refus('Choisis au moins un jour');
-      return enregistrer(
-        o =>
-          (o.dispos = (o.dispos || []).concat(
-            v.jours.map(j => Object.assign({ jour: +j, du: v.du, au: v.au }, v.lieu ? { lieu: v.lieu } : {}))
-          )),
-        'Heures ajoutées'
-      );
-    }
     const c = { id: id || DJ.nouvelId('c').slice(0, 24), titre: v.titre, d: v.d, du: v.du, au: v.au, note: v.note };
     c.rep = v.rep ? 'semaine' : '';
     c.jusqua = v.rep ? v.jusqua : '';

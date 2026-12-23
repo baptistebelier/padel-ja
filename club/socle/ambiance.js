@@ -146,12 +146,12 @@
     return `<button class="ambiance-tuile" type="button" role="radio" aria-checked="${S.fond.id === id}" data-ambiance-motif="${id}"><span class="ambiance-tuile__vue" style='--motif:${m.url};--motif-taille:${m.l * z}px ${m.h * z}px'></span><span class="ambiance-tuile__nom">${nom}${P('cocher')}</span></button>`;
   };
   const reglages = () => `<div class="ambiance-reglages">
-    <section class="reglages__groupe" aria-label="Arrière-plan">${inter('fond', 'Motif en arrière-plan', S.fond.on)}${suite(
+    <h3 class="reglages__nom">Motif</h3><section class="reglages__groupe" aria-label="Motif">${inter('fond', 'Motif en arrière-plan', S.fond.on)}${suite(
       'fond',
       S.fond.on,
       `<div class="ambiance-choix" role="radiogroup" aria-label="Motif">${Object.entries(MOTIFS).map(vignette).join('')}</div>${reglette('fond', 'motif', S.fond.force)}`
     )}</section>
-    <section class="reglages__groupe" aria-label="Effets">${Object.entries(EFFETS)
+    <h3 class="reglages__nom">Effets</h3><section class="reglages__groupe" aria-label="Effets">${Object.entries(EFFETS)
       .map(
         ([id, nom]) =>
           `<div class="ambiance-effet">${inter(id, nom, S.effets[id].on)}${suite(id, S.effets[id].on, reglette(id, nom, S.effets[id].force))}</div>`

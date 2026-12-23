@@ -128,15 +128,6 @@ body {
   }
 }
 
-/* ---------- réglages ---------- */
-.pi-page .reglages__groupe {
-  gap: var(--space-4);
-  padding: var(--space-4);
-}
-.pi-page .reglages__groupe > .bouton {
-  align-self: flex-start;
-}
-
 /* ---------- statistiques ---------- */
 .pi-valeur {
   flex: 0 0 auto;
@@ -1237,18 +1228,7 @@ button.pi-boite:focus-visible,
   border-radius: 4px;
 }
 
-/* ---------- réglages : mon profil, et ce que chaque nouveau tournoi reprend (profil.js) ---------- */
-@media (min-width: 1100px) {
-  .pi-reglages {
-    display: block;
-    columns: 2;
-    column-gap: var(--space-4);
-  }
-  .pi-reglages > * {
-    break-inside: avoid;
-    margin-bottom: var(--space-4);
-  }
-}
+/* ---------- logos et partenaires (habillage.js, reglages.js) ---------- */
 .pi-image {
   display: flex;
   flex-wrap: wrap;
@@ -1294,9 +1274,189 @@ button.pi-boite:focus-visible,
   gap: var(--space-2);
   align-items: center;
 }
-.pi-photo {
-  width: 4.5rem;
-  height: 4.5rem;
-  border-radius: 50%;
-  object-fit: cover;
+
+/* ---------- Réglages ---------- */
+.pi-durees {
+  display: grid;
+  gap: var(--space-2);
+}
+.pi-duree {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.pi-duree__lettre {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--r-dedans);
+  background: var(--c-structure);
+  color: var(--c-on-structure);
+  font: var(--t-petit-fort);
+}
+.pi-duree > .t-petit {
+  flex: 1;
+  min-width: 0;
+}
+.pi-duree__choix {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+.pi-duree__choix input {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--c-text);
+  font: var(--t-section);
+  text-align: center;
+}
+.pi-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.pi-logo .pi-image__vue {
+  flex: none;
+}
+.pi-partenaire {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.pi-partenaire img {
+  max-width: 100%;
+  max-height: 100%;
+}
+.pi-couleurs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.pi-teinte {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+  font: var(--t-petit);
+  text-align: center;
+  cursor: pointer;
+}
+.pi-teinte input {
+  width: 100%;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-dedans);
+  background: none;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--c-border);
+}
+.pi-teinte input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.pi-teinte input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 0;
+}
+.pi-teinte input::-moz-color-swatch {
+  border: 0;
+  border-radius: 0;
+}
+.pi-image__vue--vide {
+  background: var(--c-sunken);
+  color: var(--c-text-secondary);
+}
+/* l'écran TV en petit : les couleurs et le style choisis, pendant qu'on les choisit */
+.pi-apercu-tv {
+  --tv-rayon: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--tv-motif, none) var(--tv-fond);
+  color: #fff;
+}
+.pi-apercu-tv[data-angles='round'] {
+  --tv-rayon: 0.75rem;
+}
+.pi-apercu-tv[data-fond='dots'] {
+  --tv-motif: radial-gradient(rgb(255 255 255 / 0.18) 1.5px, transparent 2px) 0 0 / 14px 14px;
+}
+.pi-apercu-tv[data-fond='grid'] {
+  --tv-motif:
+    linear-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, rgb(255 255 255 / 0.1) 1px, transparent 1px) 0 0 / 20px 20px;
+}
+.pi-apercu-tv[data-fond='stripes'] {
+  --tv-motif: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.07) 0 8px, transparent 8px 18px);
+}
+.pi-apercu-tv[data-fond='court'] {
+  --tv-motif:
+    linear-gradient(90deg, transparent calc(50% - 1px), rgb(255 255 255 / 0.2) 0 calc(50% + 1px), transparent 0),
+    linear-gradient(transparent calc(50% - 1px), rgb(255 255 255 / 0.2) 0 calc(50% + 1px), transparent 0);
+}
+.pi-apercu-tv[data-fond='gradient'] {
+  --tv-motif: linear-gradient(135deg, transparent, var(--tv-carte));
+}
+.pi-apercu-tv__tete {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2rem;
+}
+.pi-apercu-tv b {
+  font:
+    400 1.375rem/1.2 var(--tv-police),
+    Anton,
+    sans-serif;
+  text-transform: uppercase;
+}
+.pi-apercu-tv__tete img {
+  max-height: 2rem;
+  max-width: 40%;
+}
+.pi-apercu-tv[data-titres='street'] .pi-apercu-tv__tete b span {
+  display: inline-block;
+  padding: 0 0.375rem;
+  background: var(--tv-accent);
+  color: var(--tv-fond);
+  transform: skewX(-8deg);
+}
+.pi-apercu-tv[data-deco='oui'] .pi-apercu-tv__tete {
+  border-bottom: 0.375rem solid var(--tv-accent);
+  padding-bottom: var(--space-1);
+}
+.pi-apercu-tv__match {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.75rem;
+  border-radius: var(--tv-rayon);
+  background: var(--tv-carte);
+  font: var(--t-petit-fort);
+}
+.pi-apercu-tv__match small {
+  font: var(--t-petit);
+  opacity: 0.8;
+}
+.pi-apercu-tv__match b {
+  color: var(--tv-accent);
+}
+.pi-apercu-tv__match:last-child b {
+  color: var(--tv-second);
+}
+.pi-apercu-tv[data-contours='oui'] .pi-apercu-tv__match {
+  box-shadow: inset 0 0 0 2px var(--tv-accent);
+}
+.pi-apercu-tv[data-ombres='oui'] .pi-apercu-tv__match {
+  filter: drop-shadow(4px 4px 0 rgb(0 0 0 / 0.45));
 }

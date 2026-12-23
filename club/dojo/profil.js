@@ -1,57 +1,75 @@
-/* Nouvelle /Dojo — dojo/profil.js : ma photo et ma fiche d'enseignant, montrées aux adhérents dans /Buvette.
-   Rangées dans ma fiche de membre du club : member.photo et member.pro (diplôme, coordonnées, tarifs, présentation). */
+/* Nouvelle /Dojo — dojo/profil.js : mon nom, ma photo et ma fiche d'enseignant (Figma 72:225 et 72:1119).
+   Rangés dans ma fiche de membre du club : member.n, member.photo et member.pro (diplôme, coordonnées, tarifs,
+   présentation). La fiche publiée se lit dans /Buvette, École, Enseignants. */
 (function () {
   const DJ = window.DJ,
     D = DJ.D,
     M = DJ.M,
     P = DJ.P,
-    esc = DJ.esc;
+    esc = DJ.esc,
+    R = window.Reglages;
   const moi = () => D.get('member', D.moi) || {};
   // seulement une image rangée sur le serveur ou incluse, jamais une adresse arbitraire
   const sure = u => (/^(\/medias\/[\w./-]+|data:image\/(png|jpeg|webp);base64,[\w+/=]+)$/.test(u || '') ? u : '');
+  DJ.maPhoto = () => sure(moi().photo);
+  const publiee = p => p.on !== undefined && p.on !== false;
+  DJ.fichePubliee = () => publiee(moi().pro || {});
 
-  DJ.sectionFiche = () => {
-    const m = moi(),
-      p = m.pro || {},
-      photo = sure(m.photo);
-    return `<h2 class="dj-section dj-section--suite">Ma photo</h2>
-      <div class="carte dj-photo">${
-        photo ? `<img class="dj-photo__image" src="${esc(photo)}" alt="Ma photo">` : DJ.avatar(M.nom(D.moi), '72')
-      }<label class="bouton bouton--surface bouton-fichier">${P('photo')}<span class="bouton__nom">${photo ? 'Changer' : 'Choisir une photo'}</span><input type="file" accept="image/*" data-photo-moi></label>${
-        photo ? '<button class="bouton bouton--discret" type="button" data-a="retirerPhoto">Retirer</button>' : ''
-      }</div>
-      <h2 class="dj-section dj-section--suite">Ma fiche d’enseignant</h2>
-      <form class="dj-feuille carte" data-form="fichePro">
-        ${DJ.inter('on', 'Publier ma fiche dans /Buvette', p.on !== undefined && p.on !== false, 'oeil')}
-        ${DJ.champ('dip', 'Diplôme', p.dip, { max: 120 })}
-        ${DJ.champ('since', 'Enseignant depuis (année)', p.since, { mode: 'numeric', max: 4 })}
-        ${DJ.champ('sports', 'Sports enseignés', p.sports, { max: 80 })}
-        ${DJ.champ('tel', 'Téléphone', p.tel, { type: 'tel', max: 30 })}
-        ${DJ.champ('mail', 'E-mail', p.mail, { type: 'email', max: 120 })}
-        ${DJ.champ('web', 'Site internet', p.web, { max: 200 })}
-        ${DJ.champ('book', 'Lien de réservation', p.book, { max: 200 })}
-        ${DJ.champ('tarifs', 'Tarifs, un par ligne', p.tarifs, { long: true })}
-        ${DJ.champ('bio', 'Présentation', p.bio, { long: true, lignes: 4 })}
-        ${DJ.inter('age', 'Montrer mon âge', !!p.age, 'joueur')}
-        <button class="bouton bouton--principal" type="submit">${P('cocher')}<span class="bouton__nom">Enregistrer ma fiche</span></button>
-      </form>`;
+  const CHAMPS = ['dip', 'since', 'sports', 'tel', 'mail', 'web', 'book', 'tarifs', 'bio'];
+  const depart = () => {
+    const p = moi().pro || {},
+      o = { nom: M.nom(D.moi), on: publiee(p), age: !!p.age };
+    CHAMPS.forEach(k => (o[k] = p[k] == null ? '' : String(p[k])));
+    return o;
+  };
+  DJ.pageProfil = () => {
+    const v = R.valeurs('fichePro', depart()),
+      su = depart(),
+      photo = DJ.maPhoto();
+    return `<form data-garde="fichePro" data-form="fichePro">
+      <div class="carte pile"><p class="reglages__nom">Ce que voient tes élèves</p>
+        <div class="reglages__fiche">${R.visage(su.nom, photo, '72')}<span class="ligne__textes"><span class="ligne__titre">${esc(su.nom)}</span>${[
+          [su.dip, su.since ? 'enseigne depuis ' + su.since : ''].filter(Boolean).join(' · '),
+          su.sports
+        ]
+          .filter(Boolean)
+          .map(t => `<span class="ligne__detail">${esc(t)}</span>`)
+          .join(
+            ''
+          )}</span><label class="bouton bouton--surface bouton-fichier">${P('photo')}<span class="bouton__nom">${photo ? 'Changer la photo' : 'Choisir une photo'}</span><input type="file" accept="image/*" data-photo-moi></label>${
+          photo ? '<button class="bouton bouton--discret" type="button" data-a="retirerPhoto">Retirer</button>' : ''
+        }</div>
+        <div class="reglages__separe">${DJ.inter('on', 'Publier dans /Buvette', v.on)}</div></div>
+      ${R.bloc(
+        'Enseignement',
+        `<div class="carte reglages__champs"><div class="reglages__large">${DJ.champ('nom', 'Nom affiché', v.nom, { requis: true, max: 60 })}</div>${DJ.champ('dip', 'Diplôme', v.dip, { max: 120 })}${DJ.champ('since', 'Enseigne depuis (année)', v.since, { mode: 'numeric', max: 4 })}<div class="reglages__large">${DJ.champ('sports', 'Sports enseignés', v.sports, { max: 80 })}</div></div>`
+      )}
+      ${R.bloc(
+        'Contact',
+        `<div class="carte reglages__champs">${DJ.champ('tel', 'Téléphone', v.tel, { type: 'tel', max: 30 })}${DJ.champ('mail', 'E-mail', v.mail, { type: 'email', max: 120 })}${DJ.champ('web', 'Site internet', v.web, { max: 200 })}${DJ.champ('book', 'Lien de réservation', v.book, { max: 200 })}</div>`
+      )}
+      ${R.bloc(
+        'Tarifs et présentation',
+        `<div class="carte pile"><div class="reglages__champs">${DJ.champ('tarifs', 'Tarifs, un par ligne', v.tarifs, { long: true, lignes: 4 })}${DJ.champ('bio', 'Présentation', v.bio, { long: true, lignes: 4 })}</div>${DJ.inter('age', 'Montrer mon âge', v.age)}</div>`
+      )}
+      ${R.barre('fichePro')}</form>`;
   };
 
-  document.addEventListener('submit', ev => {
-    const f = ev.target.closest('[data-form="fichePro"]');
-    if (!f) return;
-    ev.preventDefault();
-    const o = DJ.lire(f);
-    o.since = String(o.since || '')
-      .replace(/\D/g, '')
-      .slice(0, 4);
+  R.garder('fichePro', async v => {
+    const nom = v.nom.trim().slice(0, 60);
+    if (!nom) throw new Error('Écris ton nom.');
+    const o = { on: !!v.on, age: !!v.age };
+    CHAMPS.forEach(k => (o[k] = v[k].trim()));
+    o.since = o.since.replace(/\D/g, '').slice(0, 4);
     // on complète la fiche : un champ inconnu d'ici reste en place
-    D.modifier('member', D.moi, m => (m.pro = Object.assign({}, m.pro, o)));
-    window.Socle.message({
-      etat: 'reussi',
-      titre: 'Fiche enregistrée',
-      detail: o.on ? 'Visible dans /Buvette, École, Enseignants.' : 'Elle n’est pas publiée.'
+    D.modifier('member', D.moi, m => {
+      m.n = nom;
+      m.pro = Object.assign({}, m.pro, o);
     });
+    return {
+      titre: 'Profil enregistré',
+      detail: o.on ? 'Visible dans /Buvette, École, Enseignants.' : 'Ta fiche n’est pas publiée.'
+    };
   });
   document.addEventListener('change', async ev => {
     const i = ev.target.closest('[data-photo-moi]');

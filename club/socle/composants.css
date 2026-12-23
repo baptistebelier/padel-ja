@@ -1230,7 +1230,6 @@ dialog[data-sortie]::backdrop { animation: socle-fondu 200ms var(--ease-sortie) 
 .ligne > * { --r-dedans: var(--radius-small); }
 
 /* ---------- appareil.js : notifications dans les Réglages ---------- */
-.appareil__boutons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .appareil__heure { display: flex; align-items: center; gap: var(--space-2); }
 .appareil__heure select { min-height: 2.75rem; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-small); background: var(--c-sunken); color: inherit; font: inherit; }
 /* bouton qui ouvre le choix d'un fichier : le vrai champ, transparent, couvre tout le bouton (souris, doigt et clavier) */
@@ -1239,3 +1238,63 @@ dialog[data-sortie]::backdrop { animation: socle-fondu 200ms var(--ease-sortie) 
 .bouton-fichier:focus-within { outline: 3px solid var(--c-text); outline-offset: 2px; }
 /* un bouton « surface » posé sur une carte de la même surface : un fond creusé, sinon il disparaît */
 .reglages__groupe .bouton--surface, .carte .bouton--surface { --fond: var(--c-sunken); }
+
+/* ---------- reglages.js : la structure des Réglages, commune à /Dojo et /Pista ---------- */
+.reglages-deux { display: grid; gap: var(--space-6); }
+@media (min-width: 1100px) { .reglages-deux { grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr); align-items: start; } }
+.reglages__bloc { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.reglages__nom { font: var(--t-petit-fort); color: var(--c-text-secondary); }
+.reglages__bloc > p.t-petit { margin: 0; }
+.reglages__page { min-width: 0; }
+.reglages__page > .bouton { align-self: stretch; }
+.reglages__page form { display: flex; flex-direction: column; gap: var(--space-4); }
+.reglages__moi { display: flex; align-items: center; gap: 0.75rem; padding: var(--space-4); border-radius: var(--radius-card); background: var(--c-structure); color: var(--c-on-structure); }
+.reglages__moi .avatar { background: var(--c-structure-raised); color: var(--c-on-structure); }
+.reglages__moi .ligne__detail { color: var(--c-on-structure-secondary); }
+/* des lignes dans une seule boîte : un trait entre deux, l'arrondi reste celui de la boîte */
+.liste.rangs { gap: 0; border-radius: var(--radius-card); background: var(--c-surface); box-shadow: var(--elevation-1); overflow: hidden; }
+.rangs > .ligne { min-height: 3.75rem; border-radius: 0; box-shadow: none; }
+.rangs > .ligne + .ligne { box-shadow: inset 0 1px 0 var(--c-border); }
+.rangs > .ligne > .picto:first-child { flex: none; width: 1.5rem; height: 1.5rem; }
+.rangs > .ligne[aria-selected="true"] > .picto:first-child { color: var(--c-structure-accent); }
+.rang__valeur { flex: none; max-width: 45%; text-align: right; }
+.reglages__champs { display: grid; gap: var(--space-2); }
+@media (min-width: 700px) { .reglages__champs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .reglages__large { grid-column: 1 / -1; } }
+.reglages__fiche { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.reglages__fiche .ligne__textes { flex: 1 1 10rem; }
+.reglages__fiche .avatar img { border-radius: inherit; }
+.reglages__fiche .bouton { flex: 1 1 11rem; }
+@media (min-width: 700px) { .reglages__fiche .bouton { flex: 0 0 auto; } }
+.carte > .ligne-reglage, .reglages__separe > .ligne-reglage { padding-inline: 0; }
+.carte > .reglages__separe { margin-top: var(--space-2); box-shadow: inset 0 1px 0 var(--c-border); }
+.reglages__barre { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); border-radius: var(--radius-card); background: var(--c-surface); box-shadow: var(--elevation-1); --r-dedans: calc(var(--radius-card) - var(--space-2)); }
+.reglages__barre [role="status"] { flex: 1 1 100%; }
+.reglages__barre[hidden] { display: none; }
+.reglages__barre .bouton { flex: 1 1 7rem; }
+.reglages__barre .bouton--surface { --fond: var(--c-sunken); }
+/* un changement attend : la barre reste sous les yeux */
+.reglages__barre { position: sticky; bottom: calc(var(--space-2) + var(--safe-bas, 0px)); z-index: 4; box-shadow: var(--elevation-3); }
+@media (min-width: 700px) {
+  .reglages__barre { justify-content: flex-end; }
+  .reglages__barre [role="status"] { flex: 1 1 auto; }
+  .reglages__barre .bouton { flex: 0 0 auto; }
+}
+/* thème : trois petites vues de l'appli */
+.themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.theme { display: grid; gap: var(--space-2); padding: 0.375rem 0.375rem var(--space-2); border: 0; border-radius: var(--r-dedans); background: none; color: var(--c-text); box-shadow: inset 0 0 0 1px var(--c-border); font: var(--t-petit); cursor: pointer; }
+.theme[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--c-text); font: var(--t-petit-fort); }
+.theme__vues { display: flex; height: 5rem; border-radius: calc(var(--r-dedans) - 0.375rem); overflow: hidden; }
+.theme__vue { flex: 1; min-width: 0; display: flex; gap: 0.25rem; padding: 0.25rem; background: #f0eef4; --v-carte: #fff; --v-trait: #1b1626; }
+.theme__vue[data-vue="nuit"] { background: #14121a; --v-carte: #2c2838; --v-trait: #e6e8eb; }
+.theme__vue i { flex: 0 0 16%; border-radius: 0.25rem; background: var(--c-structure); }
+.theme__vue > span { flex: 1; display: grid; grid-template-rows: 0.375rem 1fr 1fr; gap: 0.25rem; }
+.theme__vue b { border-radius: 1rem; background: var(--v-trait); }
+.theme__vue u { border-radius: 0.25rem; background: var(--v-carte); }
+.theme__vue u:nth-child(2) { background: radial-gradient(circle at 0.75rem 50%, var(--c-primary) 0.25rem, transparent 0.27rem) var(--v-carte); }
+.theme__nom { display: flex; align-items: center; justify-content: center; gap: var(--space-1); }
+.theme__nom .picto { display: none; width: 1rem; height: 1rem; }
+.theme[aria-checked="true"] .picto { display: block; }
+.appareil__etat { display: flex; align-items: center; gap: var(--space-4); }
+.appareil__etat > .picto { flex: none; width: 1.75rem; height: 1.75rem; }
+.appareil__heures { display: flex; flex-wrap: wrap; gap: var(--space-4); padding: 0 var(--space-4) var(--space-4); }
+.appareil__detail { display: block; }

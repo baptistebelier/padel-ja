@@ -1,4 +1,4 @@
-/* Nouvelle /Dojo — dojo/agendas.js : relier ses agendas (Réglages › Agendas).
+/* Nouvelle /Dojo — dojo/agendas.js : relier ses agendas (Réglages › Agendas et Calendly : un index, puis une page par lien).
    - mes séances vers Google Agenda, en temps réel : /api/coach/google-agenda (GET, POST { cal }, PATCH { calendly }, DELETE) ;
    - mes rendez-vous personnels bloquent mes créneaux : adresses iCal gardées dans les offres (icals), essayées d'abord
      par /api/coach/agenda-verifier. Ces adresses sont secrètes : elles ne s'affichent jamais ;
@@ -8,6 +8,7 @@
     D = DJ.D,
     P = DJ.P,
     esc = DJ.esc,
+    R = window.Reglages,
     GOOGLE = '/api/coach/google-agenda',
     MAX = 5;
   const dire = (etat, titre, detail) => window.Socle.message({ etat, titre, detail });
@@ -53,13 +54,13 @@
         <p class="t-petit t-second">À allumer seulement si Calendly n’écrit pas déjà dans cet agenda, sinon ces cours y seraient deux fois.</p>
         <button class="bouton bouton--surface" type="button" data-a="delierGoogle">${P('corbeille')}<span class="bouton__nom">Retirer cet agenda</span></button>`;
     return `<p class="t-corps">Tes séances arrivent dans Google Agenda dès qu’elles sont posées ou réservées.</p>
-      <ol class="dj-etapes-calendly t-petit">
+      <ol class="dj-pas">
         <li>Sur ordinateur, dans Google Agenda, crée un agenda « Cours ».</li>
-        <li>Dans ses paramètres, partage-le avec l’adresse ci-dessous, droit <strong>Apporter des modifications aux événements</strong>.</li>
-        <li>Plus bas, dans <strong>Intégrer l’agenda</strong>, copie l’<strong>ID de l’agenda</strong> et colle-le ici.</li>
+        <li><span>Dans ses paramètres, partage-le avec cette adresse, droit <strong>Apporter des modifications aux événements</strong>.</span>
+          <span class="t-petit-fort dj-adresse">${esc(g.compte || '')}</span>
+          <button class="bouton bouton--surface" type="button" data-a="copierCompteGoogle">${P('lien')}<span class="bouton__nom">Copier l’adresse</span></button></li>
+        <li><span>Plus bas, dans <strong>Intégrer l’agenda</strong>, copie l’<strong>ID de l’agenda</strong> et colle-le ici.</span></li>
       </ol>
-      <p class="t-petit-fort dj-adresse">${esc(g.compte || '')}</p>
-      <button class="bouton bouton--surface" type="button" data-a="copierCompteGoogle">${P('lien')}<span class="bouton__nom">Copier l’adresse</span></button>
       <form class="dj-feuille" data-form="googleAgenda" autocomplete="off">
         ${DJ.champ('cal', 'ID de l’agenda', '', { requis: true, max: 200 })}
         <button class="bouton bouton--principal" type="submit">${P('cocher')}<span class="bouton__nom">Relier l’agenda</span></button>
@@ -72,7 +73,7 @@
     const ligne = (u, i) => {
       const x = (E.lus || [])[i],
         txt = !x ? 'Relié' : x.ok ? `Relié et lu · ${DJ.pluriel(x.evenements || 0, 'événement')}` : raison(x.raison);
-      return `<div class="ligne"><span class="ligne__textes"><span class="ligne__titre">Agenda ${i + 1}</span><span class="ligne__detail">${esc(txt)}</span>${x && !x.ok ? `<span><span class="etiquette etiquette--attention">${P('attention')}Ne bloque rien</span></span>` : ''}</span><button class="bouton-picto bouton-picto--plat" type="button" data-a="retirerIcal" data-id="${i}" aria-label="Retirer l’agenda ${i + 1}">${P('corbeille')}</button></div>`;
+      return `<div class="ligne"><span class="ligne__textes"><span class="ligne__titre">Agenda ${i + 1}</span><span class="ligne__detail">${esc(txt)}</span>${x && !x.ok ? `<span><span class="etiquette etiquette--erreur">${P('attention')}Ne bloque rien</span></span>` : ''}</span><button class="bouton-picto bouton-picto--plat" type="button" data-a="retirerIcal" data-id="${i}" aria-label="Retirer l’agenda ${i + 1}">${P('corbeille')}</button></div>`;
     };
     return `<p class="t-corps">Quand tu es pris dans ton agenda, tes élèves ne peuvent pas réserver.</p>
       ${l.length ? `<div class="liste">${l.map(ligne).join('')}</div>` : ''}
@@ -87,22 +88,81 @@
       <p class="t-petit t-second">Seules les heures sont lues, jamais les titres. Les journées entières ne bloquent rien.</p>`;
   }
 
-  DJ.sectionAgendas = () => {
+  DJ.pageAgendas = () => {
     charger();
-    return `<h2 class="dj-section">Agendas</h2>
-      <div class="dj-agendas">
-        <section class="carte pile"><h3 class="t-carte">Mes séances dans Google Agenda</h3>${carteGoogle()}</section>
-        <section class="carte pile"><h3 class="t-carte">Mes rendez-vous bloquent mes créneaux</h3>${carteOccupe()}</section>
-        <section class="carte pile"><h3 class="t-carte">Outlook, iCloud et autres</h3>
-          <p class="t-corps">Abonne ton agenda au lien de tes cours. Il se met à jour tout seul, avec parfois plusieurs heures de retard.</p>
-          <button class="bouton bouton--surface" type="button" data-a="copierLienCours">${P('lien')}<span class="bouton__nom">Copier le lien de mes cours</span></button>
-        </section>
-      </div>`;
+    const g = E.google || {},
+      n = icals().length,
+      souci = (E.lus || []).some(x => !x.ok);
+    return `<p class="t-corps t-second">Quatre liens possibles. Chacun s’allume séparément.</p>
+      ${R.bloc(
+        'Mes séances partent vers',
+        R.rangs([
+          R.rang({
+            picto: 'agenda',
+            titre: 'Google Agenda',
+            detail: g.cal
+              ? `${DJ.pluriel(g.seances || 0, 'séance envoyée', 'séances envoyées')}, en temps réel`
+              : 'En temps réel',
+            href: '#/reglage/google',
+            plus: g.cal
+              ? g.erreur
+                ? R.etiquette('erreur', 'Envoi manqué')
+                : R.etiquette('reussi', 'Relié')
+              : E.google
+                ? R.etiquette('neutre', 'À relier')
+                : ''
+          }),
+          R.rang({
+            picto: 'partager',
+            titre: 'Outlook, iCloud et autres',
+            detail: 'Un lien à copier dans ton agenda',
+            href: '#/reglage/abonnement'
+          })
+        ])
+      )}
+      ${R.bloc(
+        'Bloque ou remplit mon planning',
+        R.rangs([
+          R.rang({
+            picto: 'interdit',
+            titre: 'Mes rendez-vous personnels',
+            detail: 'Tes élèves ne réservent pas quand tu es pris',
+            href: '#/reglage/occupe',
+            plus: n
+              ? souci
+                ? R.etiquette('erreur', 'À vérifier')
+                : R.etiquette('reussi', DJ.pluriel(n, 'agenda lu', 'agendas lus'))
+              : R.etiquette('neutre', 'À relier')
+          }),
+          R.rang({
+            picto: 'lien',
+            titre: 'Calendly',
+            detail: 'Chaque réservation crée la séance',
+            href: '#/reglage/calendly',
+            plus: DJ.dernierCalendly() ? R.etiquette('reussi', 'Relié') : R.etiquette('neutre', 'À relier')
+          })
+        ])
+      )}`;
   };
-  DJ.resumeAgendas = () =>
-    (E.google && E.google.cal) || icals().length
-      ? DJ.pluriel(icals().length + (E.google && E.google.cal ? 1 : 0), 'relié')
-      : '';
+  DJ.pageGoogle = () => {
+    charger();
+    return `<section class="carte pile dj-agendas">${carteGoogle()}</section>`;
+  };
+  DJ.pageOccupe = () => {
+    charger();
+    return `<section class="carte pile dj-agendas">${carteOccupe()}</section>`;
+  };
+  DJ.pageAbonnement = () => `<section class="carte pile dj-agendas">
+      <p class="t-corps">Abonne ton agenda au lien de tes cours. Il se met à jour tout seul, avec parfois plusieurs heures de retard.</p>
+      <button class="bouton bouton--principal" type="button" data-a="copierLienCours">${P('lien')}<span class="bouton__nom">Copier le lien de mes cours</span></button>
+    </section>`;
+  DJ.nIcals = () => icals().length;
+  /* combien de liens marchent, pour l'index des Réglages */
+  DJ.resumeAgendas = () => {
+    charger();
+    const n = (E.google && E.google.cal ? 1 : 0) + (icals().length ? 1 : 0) + (DJ.dernierCalendly() ? 1 : 0);
+    return n ? DJ.pluriel(n, 'relié') : 'À relier';
+  };
 
   /* ---------- gestes ---------- */
   const copier = (txt, titre) =>

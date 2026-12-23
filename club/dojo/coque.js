@@ -109,7 +109,10 @@
   };
   DJ.retour = () => {
     if (history.length > 1 && DJ.S.depuis) history.back();
-    else DJ.aller((DJ.ECRANS[DJ.S.vue] || {}).parent || 'aujourdhui');
+    else {
+      const e = DJ.ECRANS[DJ.S.vue] || {};
+      DJ.aller(...(e.retour ? e.retour(DJ.S.id) : [e.parent || 'aujourdhui']));
+    }
   };
   addEventListener('hashchange', () => {
     const avant = DJ.S.vue;
@@ -227,7 +230,11 @@
         prevu = neuf = false;
         if (n || !DJ.enGlisse) dessiner(n); // on ne redessine pas sous le doigt (le lâcher redessine)
       },
-      { cle: DJ.S.vue, page: document.getElementById('dj-page'), detail: '.dj-deux > :last-child' }
+      {
+        cle: DJ.S.vue,
+        page: document.getElementById('dj-page'),
+        detail: '.dj-deux > :last-child, .reglages-deux > :last-child'
+      }
     );
   }
   DJ.redessiner = () => demander(false);

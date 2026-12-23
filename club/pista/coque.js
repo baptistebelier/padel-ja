@@ -45,7 +45,19 @@
     const [vue, ...reste] = location.hash.replace(/^#\/?/, '').split('/');
     PI.S.vue = PI.ECRANS[vue] ? vue : accueil();
     PI.S.id = decodeURIComponent(reste.join('/'));
+    // sur grand écran, un réglage s'ouvre à côté de la liste : on reste sur l'écran de la liste
+    const p = PI.ECRANS[(PI.ECRANS[PI.S.vue] || {}).parent];
+    if (p && p.choisir && cote.matches) {
+      p.choisir(PI.S.id);
+      PI.S.vue = PI.ECRANS[PI.S.vue].parent;
+      PI.S.id = '';
+    }
   }
+  const cote = matchMedia('(min-width: 1100px)');
+  cote.addEventListener('change', () => {
+    lireAdresse();
+    dessiner();
+  });
   PI.aller = (vue, id) => {
     const h = '#/' + vue + (id ? '/' + encodeURIComponent(id) : '');
     if (location.hash === h) dessiner();
@@ -173,7 +185,11 @@
         if (page) page.innerHTML = PI.etat('attention', 'Cet écran n’a pas pu s’afficher', e.message || '');
       }
     };
-    window.Socle.dessinerApres(faire, { cle: PI.S.vue, page: document.getElementById('pi-page') });
+    window.Socle.dessinerApres(faire, {
+      cle: PI.S.vue,
+      page: document.getElementById('pi-page'),
+      detail: '.reglages-deux > :last-child'
+    });
   }
   function dessiner(nouvelEcran) {
     if (!PI.ECRANS[PI.S.vue]) lireAdresse();

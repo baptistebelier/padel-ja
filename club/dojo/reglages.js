@@ -1,29 +1,30 @@
-/* Nouvelle /Dojo — dojo/reglages.js : les Réglages (maquettes Figma 19:1171 et 20:2659).
-   Seulement ce qui marche vraiment : le nom affiché (ma fiche de membre), mes clubs, l'adresse de ma page de
-   réservation, l'apparence (gardée sur l'appareil) et la déconnexion. */
+/* Nouvelle /Dojo — dojo/reglages.js : les Réglages (Figma, page 71:2255 : téléphone 72:123 et suivants, ordinateur
+   72:1119 et suivants). L'index et la forme des pages viennent du socle (socle/reglages.js), comme dans /Pista.
+   Ici : l'index, mes clubs, ma page de réservation, Calendly, les notifications, l'apparence et le compte.
+   Le profil est dans profil.js, les disponibilités dans horaires.js, les agendas dans agendas.js. */
 (function () {
   const DJ = window.DJ,
     D = DJ.D,
     M = DJ.M,
     P = DJ.P,
-    esc = DJ.esc;
+    esc = DJ.esc,
+    R = window.Reglages;
   const S = (DJ.S.reglages = { choisi: 'profil' });
 
-  /* ---------- apparence : jour, nuit ou celle de l'appareil ---------- */
-  const mode = () => {
-    try {
-      return localStorage.getItem('dojo-mode') || 'auto';
-    } catch (e) {
-      return 'auto';
-    }
-  };
   DJ.appliquerMode = () => {
-    const m = mode();
-    if (m === 'auto') delete document.documentElement.dataset.mode;
-    else document.documentElement.dataset.mode = m;
+    let m = '';
+    try {
+      m = localStorage.getItem('dojo-mode');
+    } catch (e) {
+      /* stockage interdit : le mode de l'appareil */
+    }
+    if (m === 'jour' || m === 'nuit') document.documentElement.dataset.mode = m;
+    else delete document.documentElement.dataset.mode;
   };
   DJ.appliquerMode();
-  const MODES = { auto: 'Auto', jour: 'Jour', nuit: 'Nuit' };
+  R.brancher({ redessiner: () => DJ.redessiner(), appliquerMode: DJ.appliquerMode });
+
+  /* ---------- ma page de réservation ---------- */
   /* l'adresse personnalisée si elle est choisie, sinon celle du club et de l'enseignant */
   const adresseResa = () => {
     const nom = (D.offres || {}).nom,
@@ -45,146 +46,250 @@
       .slice(0, 40);
   const debutAdresse = () => location.host + '/reservation/';
 
-  /* la dernière réservation arrivée de Calendly dans ce club : la preuve que le lien fonctionne.
-     (une réservation prise sur la page /RAM a une adresse « ram:… ») */
-  const dernierCalendly = () =>
-    M.mesGroupes()
-      .filter(g => g.cal && !String(g.cal).startsWith('ram:'))
-      .sort((a, b) => (b.at || 0) - (a.at || 0))[0];
-
   /* dans quel club arrivent les cours réservés : demandé seulement si j'enseigne dans plusieurs clubs */
   const choixClubResa = () => {
     const l = D.clubsEnseigne(),
       ici = DJ.clubResa().id;
     return l.length > 1
-      ? `<div><p class="t-petit-fort" id="dj-club-resa">Club où vont les réservations</p><div class="liste" role="radiogroup" aria-labelledby="dj-club-resa">${l
-          .map(
-            c =>
-              `<button class="ligne" type="button" role="radio" aria-checked="${c.id === ici}"${c.id === ici ? ' aria-selected="true"' : ''} data-a="clubResa" data-id="${esc(c.id)}"><span class="ligne__textes"><span class="ligne__titre">${esc(c.name)}</span></span>${c.id === ici ? P('cocher') : ''}</button>`
-          )
-          .join('')}</div></div>`
+      ? R.bloc(
+          'Où vont les réservations',
+          `<div role="radiogroup" aria-label="Club où vont les réservations">${R.rangs(
+            l.map(c =>
+              R.rang({
+                picto: 'lieu',
+                titre: c.name,
+                detail: c.id === ici ? 'Tes réservations arrivent dans ce club' : 'Aucun nouveau rendez-vous ici',
+                a: 'clubResa',
+                attr: ` role="radio" aria-checked="${c.id === ici}" data-id="${esc(c.id)}"`,
+                fleche: '',
+                plus: c.id === ici ? P('cocher') : ''
+              })
+            )
+          )}</div>`
+        )
       : '';
   };
-
-  const SECTIONS = [
-    ['profil', 'joueur', 'Profil', () => DJ.nomCourt(M.nom(D.moi))],
-    ['clubs', 'maison', 'Mes clubs', () => DJ.pluriel(D.clubs.length || 1, 'club')],
-    ['reservation', 'agenda', 'Réservation', () => (DJ.pageOuverte() ? 'Page ouverte' : 'Page fermée')],
-    ['horaires', 'horloge', 'Disponibilités', () => DJ.pluriel(((D.offres || {}).dispos || []).length, 'plage')],
-    ['agendas', 'agenda', 'Agendas', () => DJ.resumeAgendas()],
-    ['calendly', 'lien', 'Calendly', () => (dernierCalendly() ? 'Relié' : 'À relier')],
-    ['notifications', 'cloche', 'Notifications', () => ''],
-    ['apparence', 'oeil', 'Apparence', () => MODES[mode()]],
-    ['compte', 'cadenas', 'Compte', () => (D.mode === 'demo' ? 'Démonstration' : 'Connecté')]
-  ];
-  const contenu = {
-    profil: () => `<h2 class="dj-section">Profil</h2>
-      <form class="dj-feuille carte" data-form="profil">
-        ${DJ.champ('nom', 'Nom affiché', M.nom(D.moi), { requis: true, max: 60, aide: 'Tes élèves le voient dans /Buvette.' })}
-        <button class="bouton bouton--principal" type="submit">${P('cocher')}<span class="bouton__nom">Enregistrer</span></button>
-      </form>${DJ.sectionFiche()}`,
-    clubs: () => `<h2 class="dj-section">Mes clubs</h2>
-      ${
-        D.clubs.length
-          ? `<div class="liste">${DJ.lignesClubs()}</div>`
-          : `<div class="carte"><p class="t-corps">${esc((D.get('conf', 'main') || {}).name || 'Club de démonstration')}</p><p class="t-petit t-second">Connecte-toi pour retrouver tes clubs.</p></div>`
-      }`,
-    reservation: () => `<h2 class="dj-section">Réservation</h2>
-      <div class="carte pile">
-        <p class="t-corps">Tes élèves réservent un cours sur ta page, sans compte.</p>
-        <div class="reglages__groupe">${DJ.inter('pagePublique', 'Page ouverte', DJ.pageOuverte(), 'agenda')}</div>
-        ${choixClubResa()}
-        <p class="t-petit t-second dj-adresse">${esc(adresseResa())}</p>
-        <div class="dj-pied"><button class="bouton bouton--surface" type="button" data-a="copierResa">${P('lien')}<span class="bouton__nom">Copier l’adresse</span></button><a class="bouton bouton--surface" href="${esc(adresseResa())}" target="_blank" rel="noopener">${P('oeil')}<span class="bouton__nom">Voir la page</span></a></div>
+  const reservation = () => {
+    const ouverte = DJ.pageOuverte(),
+      o = D.offres || {},
+      nom = o.nom || enAdresse(M.nom(D.moi)),
+      visibles = ['formules', 'packs', 'abos'].reduce((n, k) => n + (o[k] || []).filter(x => !x.masque).length, 0),
+      conges = (o.conges || []).filter(c => c.au >= DJ.auj()).length;
+    return `<div class="carte pile">
+        <label class="dj-page-resa"><span class="ligne__textes"><span class="t-carte">${ouverte ? 'Ta page est ouverte' : 'Ta page est fermée'}</span><span class="t-petit t-second">${ouverte ? `Tes élèves réservent sans compte${DJ.clubResa().name ? ', à ' + esc(DJ.clubResa().name) : ''}.` : 'Personne ne peut réserver pour le moment.'}</span></span><span class="interrupteur"><input type="checkbox" role="switch" name="pagePublique" aria-label="Page ouverte"${ouverte ? ' checked' : ''}><span class="interrupteur__piste"><span class="interrupteur__bouton"></span></span></span></label>
+        <p class="dj-adresse">${P('lien')}<span>${esc(adresseResa().replace(/^https?:\/\//, ''))}</span></p>
+        <div class="dj-pied"><button class="bouton bouton--principal" type="button" data-a="copierResa">${P('lien')}<span class="bouton__nom">Copier l’adresse</span></button><a class="bouton bouton--surface" href="${esc(adresseResa())}" target="_blank" rel="noopener">${P('oeil')}<span class="bouton__nom">Voir la page</span></a></div>
       </div>
-      <form class="dj-feuille carte dj-reglage-suite" data-form="nomResa" autocomplete="off">
-        <h3 class="dj-sous-titre">Adresse personnalisée</h3>
-        ${DJ.champ('nom', 'Ton nom dans l’adresse', (D.offres || {}).nom || enAdresse(M.nom(D.moi)), { requis: true, max: 60 })}
-        <p class="t-petit t-second dj-adresse" data-apercu-adresse aria-live="polite">${esc(debutAdresse() + ((D.offres || {}).nom || enAdresse(M.nom(D.moi))))}</p>
-        <button class="bouton bouton--surface" type="submit">${P('cocher')}<span class="bouton__nom">Enregistrer l’adresse</span></button>
-        <p class="t-petit t-second">Si tu la changes, l’ancienne continue de mener à ta page.</p>
-      </form>`,
-    horaires: () => DJ.sectionHoraires(),
-    agendas: () => DJ.sectionAgendas(),
-    calendly: () => {
-      const g = dernierCalendly();
-      return `<h2 class="dj-section">Calendly</h2>
-      <div class="carte pile">
-        <p class="t-corps">${
-          g
-            ? `Tes réservations Calendly arrivent ici. Dernière reçue : ${esc(g.name)}, ${esc(DJ.jourLong(g.once).toLowerCase())} à ${esc(g.h)}.`
-            : 'Relie ton compte : chaque réservation Calendly crée la séance dans ton planning, avec la fiche de l’élève. Une annulation la retire.'
-        }</p>
-        <ol class="dj-etapes-calendly t-petit">
-          <li>Ouvre Calendly, puis <strong>Intégrations</strong> et <strong>API et webhooks</strong>.</li>
-          <li>Crée un <strong>jeton personnel</strong> et copie-le.</li>
-          <li>Colle-le ici.</li>
-        </ol>
-        <a class="bouton bouton--surface" href="https://calendly.com/integrations/api_webhooks" target="_blank" rel="noopener">${P('lien')}<span class="bouton__nom">Ouvrir Calendly</span></a>
-        <form class="dj-feuille" data-form="calendly" autocomplete="off">
-          ${DJ.champ('jeton', 'Jeton personnel Calendly', '', { requis: true, type: 'password', aide: 'Il sert une seule fois et n’est pas gardé.' })}
-          <button class="bouton bouton--principal" type="submit">${P('cocher')}<span class="bouton__nom">${g ? 'Relier de nouveau' : 'Relier Calendly'}</span></button>
-        </form>
-        <p class="t-petit t-second">Les séances vont dans ton club principal. Seules les nouvelles réservations arrivent, pas celles déjà prises.</p>
-      </div>`;
-    },
-    apparence: () => `<h2 class="dj-section">Apparence</h2>
-      <div class="carte pile">${DJ.segments(
-        'mode',
-        'Apparence',
-        Object.entries(MODES),
-        mode()
-      )}<p class="t-petit t-second">Automatique suit le réglage de l’appareil (nuit le soir).</p></div>${window.Ambiance.reglages()}`,
-    notifications: () =>
-      `<h2 class="dj-section">Notifications</h2><div class="carte pile">${window.Appareil.reglages()}</div>`,
-    compte: () => `<h2 class="dj-section">Compte</h2>
-      <div class="carte pile">${
-        D.mode === 'demo'
-          ? `<p class="t-corps">Tu regardes le club de démonstration : rien n’est enregistré.</p><a class="bouton bouton--principal" href="${esc(D.adresseConnexion())}">Se connecter</a>`
-          : `<p class="t-corps">Connecté à /RAM.</p><a class="bouton bouton--surface" href="ancienne">Ouvrir l’ancienne version pour 24 h</a>${historique()}<button class="bouton bouton--surface" type="button" data-a="deconnecter">${P('annuler')}<span class="bouton__nom">Se déconnecter</span></button>`
-      }</div>`
+      ${choixClubResa()}
+      ${R.bloc(
+        'Adresse personnalisée',
+        `<form class="dj-feuille carte" data-form="nomResa" autocomplete="off">
+          ${DJ.champ('nom', 'Après « /reservation/ »', nom, { requis: true, max: 60 })}
+          <p class="t-petit t-second dj-apercu" data-apercu-adresse aria-live="polite">${esc(debutAdresse() + nom)}</p>
+          <button class="bouton bouton--surface" type="submit">${P('cocher')}<span class="bouton__nom">Enregistrer l’adresse</span></button>
+          <p class="t-petit t-second">L’ancienne adresse continue de marcher.</p>
+        </form>`
+      )}
+      ${R.bloc(
+        'Ce que tes élèves peuvent réserver',
+        R.rangs([
+          R.rang({
+            picto: 'horloge',
+            titre: 'Créneaux',
+            detail: `${DJ.duree(DJ.minutesSemaine())} par semaine${conges ? ', ' + DJ.pluriel(conges, 'vacance prévue', 'vacances prévues') : ''}`,
+            href: '#/reglage/horaires'
+          }),
+          R.rang({
+            picto: 'argent',
+            titre: 'Formules et tarifs',
+            detail: visibles ? DJ.pluriel(visibles, 'offre visible', 'offres visibles') : 'Aucune offre visible',
+            a: 'voirFormules'
+          }),
+          R.rang({
+            picto: 'agenda',
+            titre: 'Rendez-vous personnels',
+            detail: DJ.nIcals()
+              ? DJ.pluriel(DJ.nIcals(), 'agenda bloque', 'agendas bloquent') + ' tes créneaux'
+              : 'Aucun agenda relié',
+            href: '#/reglage/occupe'
+          })
+        ])
+      )}`;
   };
-  function historique() {
-    const p = M.passees();
-    return `<h3 class="dj-sous-titre">Mon historique</h3><p class="t-corps">${p.n ? `${DJ.pluriel(p.n, 'séance passée', 'séances passées')} depuis le ${esc(DJ.jourLong(p.depuis).toLowerCase())} ${p.depuis.slice(0, 4)}.` : 'Aucune séance passée.'}</p><button class="bouton bouton--surface" type="button" data-a="synchroHisto">${P('recharger')}<span class="bouton__nom">Synchroniser l’historique</span></button>`;
-  }
-  const liste = choisi =>
-    `<div class="liste dj-reglages__liste">${SECTIONS.map(
-      ([id, picto, nom, val]) =>
-        `<a class="ligne" href="#/reglage/${id}"${id === choisi ? ' aria-selected="true"' : ''}>${P(picto)}<span class="ligne__textes"><span class="ligne__titre">${esc(nom)}</span></span><span class="t-petit t-second">${esc(val())}</span>${P('droite', 'ligne__chevron')}</a>`
-    ).join('')}</div>`;
 
-  const grand = () => matchMedia('(min-width: 1100px)').matches;
+  /* ---------- mes clubs ---------- */
+  const clubs = () => {
+    if (!D.clubs.length)
+      return `<div class="carte"><p class="t-corps">${esc((D.get('conf', 'main') || {}).name || 'Club de démonstration')}</p><p class="t-petit t-second">Connecte-toi pour retrouver tes clubs.</p></div>`;
+    const plusieurs = D.plusieurs();
+    return `${
+      plusieurs
+        ? `<p class="t-corps t-second">Choisis ce que /Dojo affiche. Tu peux tout réunir ou ne voir qu’un club.</p>${R.rangs(
+            [
+              R.rang({
+                picto: 'groupe',
+                titre: 'Tous les clubs',
+                detail: 'Planning, élèves, messages et argent réunis',
+                a: 'tousLesClubs',
+                attr: ` aria-pressed="${!!D.tous}"`,
+                fleche: '',
+                plus: D.tous ? P('cocher') : ''
+              })
+            ]
+          )}`
+        : ''
+    }${R.bloc(
+      plusieurs ? 'Un seul club' : 'Mon club',
+      R.rangs(
+        D.clubs.map(c => {
+          const ici = c.id === D.club && !D.tous;
+          return R.rang({
+            avant: R.visage(c.name),
+            titre: c.name,
+            detail: [c.main ? 'Club principal' : '', ici ? 'Affiché' : ''].filter(Boolean).join(' · '),
+            a: 'ouvrirClub',
+            attr: ` data-id="${esc(c.id)}" aria-pressed="${ici}"`,
+            fleche: '',
+            plus:
+              ((D.offres || {}).page === c.id ? R.etiquette('reussi', 'Page ouverte') : '') + (ici ? P('cocher') : '')
+          });
+        })
+      )
+    )}<p class="t-petit t-second">Un club manque ? Demande-lui de t’ajouter comme enseignant dans /Buvette.</p>`;
+  };
+
+  /* ---------- Calendly ---------- */
+  /* la dernière réservation arrivée de Calendly dans ce club : la preuve que le lien fonctionne.
+     (une réservation prise sur la page /RAM a une adresse « ram:… ») */
+  const dernierCalendly = (DJ.dernierCalendly = () =>
+    M.mesGroupes()
+      .filter(g => g.cal && !String(g.cal).startsWith('ram:'))
+      .sort((a, b) => (b.at || 0) - (a.at || 0))[0]);
+  const calendly = () => {
+    const g = dernierCalendly();
+    return `<div class="carte pile">${
+      g
+        ? `<p class="t-corps">Tes réservations Calendly arrivent ici. Dernière reçue : ${esc(g.name)}, ${esc(DJ.jourLong(g.once).toLowerCase())} à ${esc(g.h)}.</p>`
+        : ''
+    }
+      <ol class="dj-pas">
+        <li><strong>Ouvre Calendly</strong><span class="t-petit t-second">Intégrations, puis API et webhooks.</span><a class="bouton bouton--surface" href="https://calendly.com/integrations/api_webhooks" target="_blank" rel="noopener">${P('lien')}<span class="bouton__nom">Ouvrir Calendly</span></a></li>
+        <li><strong>Crée un jeton personnel et copie-le</strong></li>
+        <li><strong>Colle-le ici</strong>
+          <form class="dj-feuille" data-form="calendly" autocomplete="off">
+            ${DJ.champ('jeton', 'Jeton personnel Calendly', '', { requis: true, type: 'password', aide: 'Il sert une seule fois et n’est pas gardé.' })}
+            <button class="bouton bouton--principal" type="submit">${P('cocher')}<span class="bouton__nom">${g ? 'Relier de nouveau' : 'Relier Calendly'}</span></button>
+          </form></li>
+      </ol></div>
+      <div class="bandeau dj-bandeau-info">${P('info')}<span class="bandeau__textes"><span class="bandeau__detail">Les séances vont dans ton club principal. Les réservations déjà prises n’arrivent pas.</span></span></div>`;
+  };
+
+  /* ---------- compte ---------- */
+  const compte = () => {
+    const p = M.passees();
+    return R.compte({
+      nom: M.nom(D.moi),
+      photo: DJ.maPhoto(),
+      connecte: D.mode !== 'demo',
+      detail: D.mode === 'demo' ? 'Rien n’est enregistré' : 'Compte /RAM',
+      connexion: D.adresseConnexion(),
+      ancienne: 'ancienne',
+      sortir: 'deconnecter',
+      plus: R.bloc(
+        'Mon historique',
+        `<div class="carte pile"><p class="t-corps">${p.n ? `${DJ.pluriel(p.n, 'séance passée', 'séances passées')} depuis le ${esc(DJ.jourLong(p.depuis).toLowerCase())} ${p.depuis.slice(0, 4)}.` : 'Aucune séance passée.'}</p>${
+          D.mode === 'demo'
+            ? ''
+            : `<button class="bouton bouton--surface" type="button" data-a="synchroHisto">${P('recharger')}<span class="bouton__nom">Synchroniser l’historique</span></button>`
+        }</div>`
+      )
+    });
+  };
+
+  /* ---------- l'index et les pages ---------- */
+  const PAGES = {
+    profil: ['Profil et fiche', () => DJ.pageProfil()],
+    clubs: ['Mes clubs', clubs],
+    reservation: ['Réservation', reservation],
+    horaires: ['Disponibilités', () => DJ.pageHoraires()],
+    agendas: ['Agendas et Calendly', () => DJ.pageAgendas()],
+    google: ['Google Agenda', () => DJ.pageGoogle(), 'agendas'],
+    abonnement: ['Outlook, iCloud et autres', () => DJ.pageAbonnement(), 'agendas'],
+    occupe: ['Mes rendez-vous personnels', () => DJ.pageOccupe(), 'agendas'],
+    calendly: ['Calendly', calendly, 'agendas'],
+    notifications: ['Notifications', () => window.Appareil.reglages()],
+    apparence: ['Apparence', R.apparence],
+    compte: ['Compte', compte]
+  };
+  const index = choisi => {
+    const publiee = DJ.fichePubliee(),
+      min = DJ.minutesSemaine();
+    return {
+      nom: M.nom(D.moi),
+      photo: DJ.maPhoto(),
+      sous: [DJ.clubResa().name || (D.get('conf', 'main') || {}).name, publiee ? 'Fiche publiée' : '']
+        .filter(Boolean)
+        .join(' · '),
+      groupes: [
+        [
+          'Moi',
+          [
+            ['profil', 'joueur', 'Profil et fiche', publiee ? { reussi: 'Publiée' } : 'Non publiée'],
+            ['clubs', 'maison', 'Mes clubs', DJ.pluriel(D.clubs.length || 1, 'club')]
+          ]
+        ],
+        [
+          'Mes cours',
+          [
+            ['reservation', 'agenda', 'Réservation', DJ.pageOuverte() ? { reussi: 'Ouverte' } : 'Fermée'],
+            ['horaires', 'horloge', 'Disponibilités', min ? DJ.duree(min) : 'À remplir'],
+            ['agendas', 'lien', 'Agendas et Calendly', DJ.resumeAgendas()]
+          ]
+        ],
+        [
+          'Cette appli',
+          [
+            ['notifications', 'cloche', 'Notifications', window.Appareil.resume()],
+            ['apparence', 'oeil', 'Apparence', R.nomMode()],
+            ['compte', 'cadenas', 'Compte', '']
+          ]
+        ]
+      ],
+      choisi
+    };
+  };
+  const mere = id => (PAGES[id] || [])[2];
+
   DJ.ECRANS.reglages = {
     choisir: id => (S.choisi = id),
-    titre: () => ['Réglages', M.nom(D.moi)],
+    titre: () => ['Réglages', ''],
     corps: () => {
-      if (!grand()) return liste('');
-      const id = contenu[S.choisi] ? S.choisi : 'profil';
-      return `<div class="dj-deux dj-reglages">${liste(id)}<div>${contenu[id]()}</div></div>`;
+      if (!R.cote.matches) return `<div class="reglages">${R.index(index())}</div>`;
+      const id = PAGES[S.choisi] ? S.choisi : 'profil',
+        dessus = mere(id);
+      return R.deux(
+        index(),
+        dessus || id,
+        PAGES[id][0],
+        (dessus
+          ? `<a class="bouton bouton--discret reglages__retour" href="#/reglage/${dessus}">${P('gauche')}<span class="bouton__nom">${PAGES[dessus][0]}</span></a>`
+          : '') + PAGES[id][1]()
+      );
     }
   };
   DJ.ECRANS.reglage = {
     parent: 'reglages',
     menu: 'reglages',
-    titre: id => [(SECTIONS.find(s => s[0] === id) || [, , 'Réglages'])[2], ''],
-    corps: id => {
-      return contenu[id]
-        ? contenu[id]().replace(/<h2 class="dj-section">[^<]*<\/h2>/, '')
-        : DJ.etat('reglages', 'Réglage introuvable', '');
-    }
+    retour: id => (mere(id) ? ['reglage', mere(id)] : ['reglages']),
+    titre: id => [(PAGES[id] || ['Réglages'])[0], mere(id) ? PAGES[mere(id)][0] : 'Réglages'],
+    corps: id => (PAGES[id] ? R.seul(PAGES[id][1]()) : DJ.etat('reglages', 'Réglage introuvable', ''))
   };
 
   /* ---------- gestes ---------- */
-  document.addEventListener('submit', ev => {
-    const f = ev.target.closest('[data-form="profil"]');
-    if (!f) return;
-    ev.preventDefault();
-    const n = DJ.lire(f).nom;
-    if (!n) return;
-    D.modifier('member', D.moi, m => (m.n = n.slice(0, 60)));
-    window.Socle.message({ etat: 'reussi', titre: 'Profil enregistré' });
-  });
+  DJ.A.voirFormules = () => {
+    DJ.S.argent.onglet = 'formules';
+    DJ.aller('argent');
+  };
   /* adresse personnalisée : le serveur vérifie qu'elle est libre et garde l'ancienne */
   document.addEventListener('input', ev => {
     const f = ev.target.closest('[data-form="nomResa"]');
@@ -236,16 +341,6 @@
       window.Socle.message({ etat: 'erreur', titre: 'Calendly n’est pas relié', detail: e.message });
     }
     b.disabled = false;
-  });
-  document.addEventListener('choix', ev => {
-    if (!ev.target.closest('[data-seg-nom="mode"]')) return;
-    try {
-      localStorage.setItem('dojo-mode', ev.detail.valeur);
-    } catch (e) {
-      /* stockage interdit : le mode vaut pour cette visite */
-    }
-    DJ.appliquerMode();
-    DJ.redessiner();
   });
   DJ.A.copierResa = () => {
     const ok = () => window.Socle.message({ etat: 'reussi', titre: 'Adresse copiée' });

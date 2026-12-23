@@ -45,7 +45,8 @@
 @media print { .ambiance { display: none; } }
 
 /* ---------- les réglages ---------- */
-.ambiance-reglages { display: grid; gap: var(--space-4); }
+.ambiance-reglages { display: grid; gap: var(--space-2); }
+.ambiance-reglages > section + .reglages__nom { margin-top: var(--space-2); }
 .carte + .ambiance-reglages { margin-top: var(--space-4); }
 .ambiance-reglages > section.reglages__groupe { gap: 0; padding: 0; }
 .ambiance-reglages__suite { display: grid; gap: var(--space-4); padding: var(--space-2) var(--space-4) var(--space-4); }
@@ -86,8 +87,11 @@
 .ambiance-tuile[aria-checked="true"] .picto { visibility: visible; }
 
 /* Réglette : un curseur de 0 à 100 % */
-.reglette { display: grid; font: var(--t-petit); }
-.reglette__tete { display: flex; justify-content: space-between; }
+.reglette { display: grid; grid-template-columns: minmax(0, 1fr) 3rem; align-items: center; font: var(--t-petit); }
+.reglette__tete { display: contents; }
+.reglette__tete > span { grid-column: 1 / -1; }
+.reglette output { grid-area: 2 / 2; text-align: right; }
+.reglette input { grid-area: 2 / 1; }
 .reglette output { font: var(--t-petit-fort); font-variant-numeric: tabular-nums; }
 .reglette input { -webkit-appearance: none; appearance: none; width: 100%; height: var(--size-tap); margin: 0; background: none; cursor: pointer; }
 .reglette input::-webkit-slider-runnable-track { height: 0.5rem; border-radius: var(--radius-pill); background: linear-gradient(to right, var(--c-text) var(--v), var(--c-border) var(--v)); }

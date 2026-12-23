@@ -11,10 +11,13 @@ Dernière mise à jour : 23/12/2026.
   adresse personnalisée et choix du club (le serveur ne garde qu'UN club ouvert, `offres.page`).
 - **/Dojo : séances de plus de 90 jours (23/12)**. Le serveur n'envoie à l'ouverture que 90 jours (`HISTO_DAYS`) ; la nouvelle /Dojo ne
   demandait jamais le reste (`/histo`). Corrigé dans `club/dojo/donnees.js` (`completer`, `D.histo`, aussi pour les autres clubs et les
-  appareils déjà ouverts) ; bouton « Synchroniser l'historique » dans Réglages, Compte (`D.relire`). À garder dans la refonte des réglages.
-- **Réglages : maquettes Figma à valider AVANT de coder** (fichier AhFugFLRkHHh4KjuEyNTs2, page « Réglages · proposition du 23/12 ») :
-  /Dojo et /Pista, même structure (identité, Moi, Mes cours ou Mes tournois, Cette appli), téléphone et ordinateur. Disponibilités :
-  semaine en barres, un jour s'ouvre à côté (panneau au téléphone), ses heures se recopient sur d'autres jours.
+  appareils déjà ouverts) ; bouton « Synchroniser l'historique » dans Réglages, Compte (`D.relire`). Gardé dans la refonte des réglages.
+- **Réglages refaits dans /Dojo et /Pista (23/12)**, maquettes validées par Baptiste (Figma AhFugFLRkHHh4KjuEyNTs2, page 71:2255). Même
+  structure : identité, Moi, Mes cours ou Mes tournois, Cette appli ; une page par réglage, à côté de la liste dès 1100 px. Le commun est
+  dans `club/socle/reglages.js` (index, lignes, thème, compte, barre « n changements, Annuler, Enregistrer » avec saisie gardée :
+  `data-garde`, `Reglages.valeurs`, `Reglages.garder`), à reprendre pour /Buvette. /Dojo : `reglages.js`, `profil.js`, `agendas.js`
+  et `horaires.js` (semaine en barres, un jour se copie sur d'autres). /Pista : `reglages.js` (page) et `habillage.js` (logos et écran TV
+  du tournoi ouvert, modèles).
 - **Pages publiques réécrites (23/12)** : présentations (`club/accueil-dojo.html`, `club/accueil-pista.html`, `club/accueil/` : DA du site
   et de la boutique, plus street), connexion (`club/acces.html`) et réservation (`club/reserver.html`), aux adresses habituelles
   (/, /presentation, /connexion, /inscription, /mot-de-passe-oublie, /reinitialiser, /r/…, /reservation/…). Serveur : `sendPublique`
@@ -34,7 +37,7 @@ Dernière mise à jour : 23/12/2026.
   **Retour en arrière** : tout le monde, variable Render ANCIENNES_APPLIS=1 ; un appareil, /ancienne (24 h) et /nouvelle,
   lien dans Réglages. Mêmes données des deux côtés. Anciennes pages à retirer vers le 05/01/2027.
   Ajouté pour la bascule : `club/socle/appareil.js` (installation, mises à jour, notifications, mémoire hors connexion),
-  `club/dojo/profil.js` (photo, fiche d'enseignant), `club/pista/profil.js` (profil, mot de passe, réglages repris dans
+  `club/dojo/profil.js` (photo, fiche d'enseignant), `club/pista/profil.js` (devenu reglages.js et habillage.js ; profil, mot de passe, réglages repris dans
   chaque tournoi, logos et écran TV, modèles). Sans réseau, les deux applis rouvrent les dernières données vues.
   Les anciens tests d'écran tournent avec ANCIENNES_APPLIS=1 ; les nouveaux dans ecrans/nouvelles.ecran.mjs et test/bascule.test.js.
 - **Serveur et guide des 50 règles (21/12)** : délais maximaux sur la base (20 s), le stockage, Calendly et les notifications ; /health vérifie la base (Render : healthCheckPath /health) ; HTTPS strict ; erreurs non rattrapées journalisées. Déjà en place : compression, limites 429, webhooks signés, file de tâches, sauvegardes. À trancher par Baptiste : chemin de santé dans le tableau Render, essai de restauration réel, alertes de dépense, service de suivi des erreurs, hébergement (VPS Docker de la règle 49 ou Render).

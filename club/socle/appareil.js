@@ -144,15 +144,47 @@
     const i = ev.target.closest('[data-calme]');
     if (!i || !C || !i.value) return;
     lire('calme', { [i.dataset.calme]: +i.value })
-      .then(c => (R.calme = c))
+      .then(c => {
+        R.calme = c;
+        C.redessiner();
+      })
       .catch(e => dire('erreur', 'Réglage non enregistré', e.message));
   });
 
-  /* ---------- la partie Notifications des Réglages ---------- */
-  const inter = (nom, label, on) =>
-    `<label class="ligne-reglage"><span class="ligne-reglage__nom">${esc(label)}</span><span class="interrupteur"><input type="checkbox" role="switch" data-notif="${esc(nom)}"${on ? ' checked' : ''}><span class="interrupteur__piste"><span class="interrupteur__bouton"></span></span></span></label>`;
+  /* ---------- la page Notifications des Réglages ---------- */
+  /* les catégories du serveur (lib/webpush.js), rangées et dites en court ; une nouvelle garde son nom du serveur */
+  const RANGEMENT = {
+    coach: [
+      [
+        'Mes élèves',
+        {
+          resa: 'Réservations et annulations',
+          abs: 'Absences et présences',
+          suivi: 'Messages et vidéos',
+          chan: 'Messages de mes groupes'
+        }
+      ],
+      [
+        'Mon activité',
+        { pay: 'Paiements et packs terminés', veille: 'Programme du lendemain', agenda: 'Alertes de mes agendas' }
+      ]
+    ],
+    ja: [
+      [
+        'Mes tournois',
+        {
+          ins: 'Inscriptions et désinscriptions',
+          int: 'Tournois internes : rappels et résultats',
+          adjoint: 'Ajout comme juge-arbitre adjoint'
+        }
+      ]
+    ]
+  };
+  const inter = (nom, label, on, detail) =>
+    `<label class="ligne-reglage"><span class="ligne-reglage__nom"><b class="t-corps-fort">${esc(label)}</b>${detail ? `<span class="t-petit t-second appareil__detail">${esc(detail)}</span>` : ''}</span><span class="interrupteur"><input type="checkbox" role="switch" data-notif="${esc(nom)}"${on ? ' checked' : ''}><span class="interrupteur__piste"><span class="interrupteur__bouton"></span></span></span></label>`;
   const heures = (nom, label, val) =>
     `<label class="appareil__heure"><span class="t-petit t-second">${label}</span><select data-calme="${nom}" aria-label="${label} des heures calmes">${Array.from({ length: 24 }, (_, h) => `<option value="${h}"${h === +val ? ' selected' : ''}>${h} h</option>`).join('')}</select></label>`;
+  const bloc = (titre, corps) => window.Reglages.bloc(titre, `<div class="reglages__groupe">${corps}</div>`);
   function charger() {
     if (R.etat) return;
     R.etat = 'lecture';
@@ -169,20 +201,45 @@
       }
     );
   }
-  function reglages() {
-    if (!C || !C.connecte()) return '<p class="t-petit t-second">Connecte-toi pour choisir tes notifications.</p>';
-    charger();
-    const ici = possible() && Notification.permission === 'granted';
-    return `<p class="t-petit t-second">${ici ? 'Autorisées sur cet appareil.' : 'Pour être prévenu même quand l’appli est fermée.'}</p>
-      <div class="appareil__boutons"><button class="bouton ${ici ? 'bouton--surface' : 'bouton--principal'}" type="button" data-appareil="activer">${ici ? 'Renouveler' : 'Activer sur cet appareil'}</button><button class="bouton bouton--surface" type="button" data-appareil="essai">Envoyer un essai</button></div>
-      ${
-        R.etat === 'erreur'
-          ? '<p class="t-petit t-second">Tes choix ne se chargent pas pour l’instant.</p>'
-          : R.etat !== 'lu'
-            ? '<p class="t-petit t-second" aria-busy="true">Lecture de tes choix…</p>'
-            : `<div>${R.categories.map(c => inter(c.k, c.l, c.on)).join('')}${inter('calme', 'Heures calmes : rien ne sonne, tout arrive au réveil', R.calme.on)}</div>${R.calme.on ? `<div class="appareil__boutons">${heures('de', 'Début', R.calme.de)}${heures('a', 'Fin', R.calme.a)}</div>` : ''}`
-      }`;
+  const permises = () => possible() && Notification.permission === 'granted';
+  function choix() {
+    if (R.etat === 'erreur')
+      return '<p class="t-petit t-second">Tes choix ne se chargent pas pour l’instant. Réessaie plus tard.</p>';
+    if (R.etat !== 'lu') return '<p class="t-petit t-second" aria-busy="true">Lecture de tes choix…</p>';
+    const vues = new Set(),
+      ranges = (RANGEMENT[C.app] || []).map(([titre, noms]) => {
+        const l = R.categories.filter(c => noms[c.k]);
+        l.forEach(c => vues.add(c.k));
+        return l.length ? bloc(titre, l.map(c => inter(c.k, noms[c.k], c.on)).join('')) : '';
+      }),
+      reste = R.categories.filter(c => !vues.has(c.k)),
+      k = R.calme;
+    return (
+      ranges.join('') +
+      (reste.length ? bloc('Autres', reste.map(c => inter(c.k, c.l, c.on)).join('')) : '') +
+      bloc(
+        'Heures calmes',
+        inter(
+          'calme',
+          k.on ? `De ${k.de} h à ${k.a} h` : 'Heures calmes',
+          k.on,
+          'Rien ne sonne, tout arrive au réveil.'
+        ) + (k.on ? `<div class="appareil__heures">${heures('de', 'Début', k.de)}${heures('a', 'Fin', k.a)}</div>` : '')
+      )
+    );
   }
+  function reglages() {
+    if (!C || !C.connecte())
+      return '<div class="carte"><p class="t-corps">Connecte-toi pour choisir tes notifications.</p></div>';
+    charger();
+    const ici = permises();
+    return `<div class="carte pile"><div class="appareil__etat">${window.Socle.picto('cloche')}<span class="ligne__textes"><span class="t-carte">${ici ? 'Activées sur cet appareil' : 'Pas encore activées ici'}</span><span class="t-petit t-second">${ici ? 'Tu es prévenu même quand l’appli est fermée.' : 'Active-les pour être prévenu même appli fermée.'}</span></span></div>${
+      ici
+        ? `<button class="bouton bouton--surface" type="button" data-appareil="essai">${window.Socle.picto('envoyer')}<span class="bouton__nom">Envoyer un essai</span></button>`
+        : `<button class="bouton bouton--principal" type="button" data-appareil="activer">${window.Socle.picto('cloche')}<span class="bouton__nom">Activer sur cet appareil</span></button>`
+    }</div>${choix()}`;
+  }
+  const resume = () => (!C || !C.connecte() ? '' : permises() ? 'Activées' : 'À activer');
 
   /* image choisie sur l'appareil, réduite : { max large, max haut, carre } → adresse « data: » */
   const image = (fichier, { large = 700, haut = 260, carre = 0, type = 'image/png' } = {}) =>
@@ -244,6 +301,7 @@
       installer();
     },
     reglages,
+    resume,
     image
   };
 })();

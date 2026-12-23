@@ -253,10 +253,7 @@ body { background: var(--c-background); }
 .dj-ajout-fiche { display: flex; align-items: center; gap: var(--space-1); }
 .dj-ajout-fiche .champ { flex: 1; min-width: 0; }
 
-/* ---------- Réglages, Recherche ---------- */
-.dj-reglages__liste .ligne > .picto:first-child { width: 1.5rem; height: 1.5rem; }
-.dj-adresse { overflow-wrap: anywhere; }
-.dj-reglage-suite { margin-top: var(--space-4); }
+/* ---------- Recherche ---------- */
 .dj-recherche { max-width: 44rem; }
 @media (max-width: 599px) {
   .dj-ligne-argent .ligne__textes { flex: 1 1 calc(100% - 3.5rem); }
@@ -354,9 +351,51 @@ div.dj-objectif__tete { cursor: default; flex-wrap: wrap; }
 .dj-rang { flex: 0 0 1.5rem; font: var(--t-corps-fort); text-align: center; }
 
 /* réglages : les étapes pour relier Calendly */
-.dj-etapes-calendly { margin: 0; padding-left: 1.25rem; list-style: decimal; }
-.dj-etapes-calendly li + li { margin-top: var(--space-2); }
 .dj-agendas { display: grid; gap: var(--space-4); }
 .dj-section--suite { margin-top: var(--space-6); }
-.dj-photo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
-.dj-photo__image { width: 4.5rem; height: 4.5rem; border-radius: 50%; object-fit: cover; }
+
+/* ---------- Réglages : ma page, mes disponibilités, Calendly ---------- */
+.dj-page-resa { display: flex; align-items: center; gap: var(--space-4); cursor: pointer; }
+.dj-adresse { overflow-wrap: anywhere; }
+p.dj-adresse:has(.picto) { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-4); border-radius: var(--r-dedans); background: var(--c-sunken); font: var(--t-petit-fort); }
+.dj-adresse .picto { flex: none; width: var(--size-icon-small); height: var(--size-icon-small); color: var(--c-text-secondary); }
+.dj-apercu { overflow-wrap: anywhere; }
+.reglages__retour { align-self: flex-start !important; }
+.dj-bandeau-info > .picto { color: var(--c-info); }
+.dj-pas { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; counter-reset: pas; }
+.dj-pas > li { position: relative; display: grid; gap: var(--space-2); padding-left: 2.75rem; min-height: 1.75rem; align-content: center; counter-increment: pas; }
+.dj-pas > li::before { content: counter(pas); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; corner-shape: round; background: var(--c-structure); color: var(--c-on-structure); font: var(--t-petit-fort); }
+
+/* la semaine en barres */
+.dj-dispos { display: grid; gap: var(--space-4); }
+@media (min-width: 1280px) { .dj-dispos { grid-template-columns: minmax(0, 1fr) 20rem; align-items: start; } }
+.dj-sem { display: grid; gap: 0.125rem; }
+.dj-sem__tete { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); }
+.dj-sem__total { font: var(--t-section); text-transform: uppercase; white-space: nowrap; }
+.dj-sem__jour { display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; margin-inline: calc(var(--space-2) * -1); padding: 0.25rem var(--space-2); border: 0; border-radius: var(--r-dedans); background: none; color: var(--c-text); text-align: left; cursor: pointer; }
+@media (hover: hover) { .dj-sem__jour:hover { background: var(--c-sunken); } }
+.dj-sem__nom { flex: 0 0 2rem; font: var(--t-petit-fort); }
+.dj-sem__piste { position: relative; flex: 1; min-width: 0; height: 2rem; border-radius: var(--radius-small); background: var(--c-sunken); overflow: hidden; }
+.dj-sem__plage { position: absolute; inset-block: 0; display: grid; place-items: center; border-radius: var(--radius-small); background: var(--c-structure); color: var(--c-on-structure); font: var(--t-petit-fort); font-size: 0.8125rem; white-space: nowrap; container-type: inline-size; overflow: hidden; }
+.dj-sem__long { display: none; }
+@container (min-width: 5.25rem) { .dj-sem__long { display: block; } .dj-sem__court { display: none; } }
+@container (min-width: 4.25rem) { .dj-sem__long[data-rond] { display: block; } .dj-sem__long[data-rond] + .dj-sem__court { display: none; } }
+@container (max-width: 2.2rem) { .dj-sem__court { display: none; } }
+.dj-sem__vide { display: flex; align-items: center; height: 100%; padding-inline: 0.75rem; font: var(--t-petit); color: var(--c-text-secondary); }
+.dj-sem__jour[aria-current="true"] { background: var(--c-structure-raised); color: var(--c-on-structure); }
+.dj-sem__jour[aria-current="true"] .dj-sem__plage { background: var(--c-structure-accent); color: var(--c-structure); }
+.dj-sem__reperes span { position: absolute; transform: translateX(-50%); }
+.dj-sem__reperes span:first-child { transform: none; }
+.dj-sem__reperes { position: relative; white-space: nowrap; height: 1.25rem; margin-left: 2.5rem; font: var(--t-petit); color: var(--c-text-secondary); }
+.dj-heures { display: grid; gap: var(--space-2); }
+.dj-heures > .ligne-reglage { padding: 0; }
+.dj-heures__plage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); }
+.dj-heures__plage > .champ:nth-child(2) { grid-column: 2 / -1; }
+.dj-heures__plage > .bouton-picto { grid-area: 2 / 3; }
+.dj-heures__lieu { grid-area: 2 / 1 / 3 / 3; }
+.dj-heures .bouton--surface { --fond: var(--c-sunken); }
+.dj-heures__plage + .dj-heures__plage { padding-top: var(--space-2); box-shadow: inset 0 1px 0 var(--c-border); }
+.dj-heures > p { margin: var(--space-2) 0 0; }
+.dj-heures__aussi { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-1); margin-bottom: var(--space-2); }
+.dj-heures__copie { min-height: 2.75rem; padding: 0; border: 0; border-radius: var(--radius-small); background: var(--c-sunken); color: var(--c-text); font: var(--t-petit-fort); cursor: pointer; }
+.dj-heures__copie[aria-pressed="true"] { background: var(--c-text); color: var(--c-surface); }
