@@ -1147,6 +1147,89 @@ test('nouvelle /Dojo : un achat se suit case par case, se termine et se rouvre ;
   assert.deepEqual(errs, []);
 });
 
+test('nouvelle /Dojo : les élèves d’un pack duo se voient, se retirent et s’associent', async () => {
+  const { page, errs } = await ouvrir('dojo', 'DJ', 390, 'eleve/paul');
+  // un pack duo : Paul seul inscrit pour l'instant, avec deux séances posées
+  await page.evaluate(() => {
+    const { D, plus, auj } = window.DJ, R = window.REGLES;
+    D.offres.packs.push({ id: 'pduo', formule: 'f3', nom: 'Cycle duo', seances: 4, prix: 100 });
+    D.modifier('eleve', 'paul', e => (e.achats = [{ id: 'duo', t: 'pack', ref: 'pduo', nom: 'Cycle duo', n: 4, prix: 100, d: auj(), pay: { ech: [{ s: 0, m: 50, ok: auj() }, { s: 2, m: 50, ok: '' }] } }]));
+    [3, 10].forEach(i => D.modifier('cours', 'duo' + i, g => Object.assign(g, R.seanceElevePlan({ date: plus(auj(), i), h: '10 h', dur: '1 h', coach: D.moi, mem: ['paul'], achat: { id: 'duo', t: 'pack' }, nom: 'Paul' }))));
+    window.DJ.redessiner();
+  });
+  await page.waitForSelector('.dj-pack');
+  assert.match(await page.textContent('.dj-pack'), /1 élève à associer/);
+  const etat = () => page.evaluate(() => { const { D, M } = window.DJ, a = k => (D.get('eleve', k).achats || []).find(x => x.nom === 'Cycle duo'), g = D.get('cours', 'duo3'); return { paul: a('paul').avec, ines: a('ines') && a('ines').avec, du: a('ines') && a('ines').pay.ech.map(e => [e.m, e.ok]), inscrits: M.eleves(g).sort(), cases: ['paul', 'ines'].map(k => (M.reglements(k).parAchat.get((a(k) || {}).id) || { posees: [] }).posees.length) }; });
+  await page.click('.dj-pack');
+  await page.click('[data-form="associerPack"] .deroulante__bouton');
+  await page.click('[data-form="associerPack"] .option[data-v="ines"]');
+  await page.click('[data-form="associerPack"] [type="submit"]');
+  await page.waitForFunction(() => /2 élèves/.test(document.querySelector('.dj-pack').textContent));
+  assert.deepEqual(await etat(), { paul: ['ines'], ines: ['paul'], du: [[50, ''], [50, '']], inscrits: ['ines', 'paul'], cases: [2, 2] });
+  // une séance posée ensuite réunit les deux élèves, chacune décomptée de son achat
+  await page.waitForFunction(() => !document.querySelector('#dj-panneau[open]'));
+  await page.click('.dj-achat__pied [data-a="poserSeances"]');
+  await page.locator('[data-form="poser"] [type="submit"]').click();
+  await page.waitForSelector('.dj-pack');
+  assert.deepEqual((await etat()).cases, [4, 4]);
+  // retirer : son achat reste sur sa fiche, plus aucune séance à venir en commun
+  await page.click('.dj-pack');
+  await page.click('[data-a="retirerDuPack"]');
+  await page.click('#dj-fenetre [data-choix="1"]');
+  await page.waitForFunction(() => /à associer/.test(document.querySelector('.dj-pack').textContent));
+  const apres = await etat();
+  assert.deepEqual([apres.paul, apres.ines, apres.inscrits, apres.cases], [[], [], ['paul'], [4, 0]]);
+  assert.deepEqual(errs, []);
+});
+
+test('nouvelle /Dojo : l’éditeur de paiement partage, encaisse, corrige et garde toujours le total', async () => {
+  const { page, errs } = await ouvrir('dojo', 'DJ', 390, 'eleve/paul');
+  await page.evaluate(() => { const { D, auj } = window.DJ; D.offres.packs.push({ id: 'p10', formule: 'f3', nom: 'Cycle', seances: 10, prix: 270 }); D.modifier('eleve', 'paul', e => (e.achats = [{ id: 'x', t: 'pack', ref: 'p10', nom: 'Cycle', n: 10, prix: 270, d: auj(), pay: { ech: [{ s: 0, m: 270, ok: '' }] } }])); window.DJ.redessiner(); });
+  await page.click('.dj-achat [data-a="paiementAchat"]');
+  await page.waitForSelector('.dj-regler');
+  const ech = () => page.evaluate(() => { const a = window.DJ.D.get('eleve', 'paul').achats[0]; return a.pay.ech.map(e => [e.j ? 'date' : e.s, e.m, !!e.ok]); });
+  const total = l => Math.round(l.reduce((s, e) => s + e[1] * 100, 0)) / 100;
+  const ferme = () => page.waitForFunction(() => !document.querySelector('#dj-panneau[open]'));
+  await page.click('[data-a="payFacon"][data-mode="seances"]');
+  assert.deepEqual(await ech(), [[1, 90, false], [4, 90, false], [7, 90, false]]);
+  await page.click('[data-a="paySeance"][data-s="10"]');
+  assert.deepEqual(await ech(), [[1, 68, false], [4, 68, false], [7, 67, false], [10, 67, false]]);
+  // un montant reçu plus petit que prévu : le reste demeure à encaisser
+  await page.locator('[data-a="payEncaisser"]').first().click();
+  await page.fill('[data-form="payEncaisser"] input[name="montant"]', '50');
+  await page.click('[data-form="payEncaisser"] [type="submit"]');
+  await ferme();
+  let l = await ech();
+  assert.deepEqual([l[0], l.length, total(l)], [[1, 50, true], 5, 270]);
+  // sur mesure : une date et un autre montant ; la différence passe sur les suivants
+  await page.locator('[data-a="payModifier"]').first().click();
+  await page.fill('[data-form="payModifier"] input[name="montant"]', '100');
+  await page.click('[data-form="payModifier"] [data-valeur="date"]');
+  await page.fill('[data-form="payModifier"] input[name="j"]', '2027-02-15');
+  await page.click('[data-form="payModifier"] [type="submit"]');
+  await ferme();
+  l = await ech();
+  assert.ok(l.some(e => e[0] === 'date' && e[1] === 100));
+  assert.equal(total(l), 270);
+  // un paiement reçu par erreur se remet à encaisser ; le reste en une fois
+  await page.click('[data-a="payRecu"]');
+  await page.click('[data-a="payAnnuler"]');
+  await ferme();
+  await page.click('[data-a="payFacon"][data-mode="une"]');
+  assert.deepEqual(await ech(), [[0, 270, false]]);
+  await page.click('[data-a="payFacon"][data-mode="mois"]');
+  l = await ech();
+  assert.deepEqual([l.map(e => e[0]), total(l)], [['date', 'date', 'date'], 270]);
+  // le prix change, le total suit
+  await page.click('[data-a="payPrix"]');
+  await page.fill('[data-form="payPrix"] input[name="prix"]', '250,50');
+  await page.click('[data-form="payPrix"] [type="submit"]');
+  await ferme();
+  assert.equal(total(await ech()), 250.5);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.deepEqual(errs, []);
+});
+
 test('nouvelle /Dojo : le règlement d’une séance se voit et se change, élève par élève', async () => {
   const { page, errs } = await ouvrir('dojo', 'DJ', 1180, 'planning');
   await page.waitForFunction(() => window.DJ.M);

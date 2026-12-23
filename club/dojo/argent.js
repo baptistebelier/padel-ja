@@ -63,7 +63,14 @@
         const ech = a.pay && Array.isArray(a.pay.ech) ? a.pay.ech : [{ m: R.prixAchat(a, D.offres), ok: a.d }];
         ech.forEach(x => {
           if (x.ok && x.ok >= du && x.ok <= au && +x.m > 0)
-            l.push({ k: e.k, n: e.n, nom: a.nom || 'Achat', d: x.ok, m: +x.m, moyen: (a.pay || {}).moyen || '' });
+            l.push({
+              k: e.k,
+              n: e.n,
+              nom: a.nom || 'Achat',
+              d: x.ok,
+              m: +x.m,
+              moyen: x.moyen || (a.pay || {}).moyen || ''
+            });
         });
       })
     );
@@ -183,7 +190,7 @@
       const a = (e.achats || []).find(x => x.id === d.achat);
       if (!a || !a.pay || !Array.isArray(a.pay.ech)) return;
       a.pay.ech.forEach((x, i) => {
-        if (x.ok || reste + 0.001 < (+x.m || 0)) return;
+        if (x.ok || !R.echue(x, r.used, DJ.auj()) || reste + 0.001 < (+x.m || 0)) return;
         reste -= +x.m || 0;
         x.ok = DJ.auj();
         faits.push(i);

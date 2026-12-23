@@ -182,3 +182,10 @@ test('séance « ne compte dans aucun achat » (ac « - ») : aucun pack ne la p
   const r2 = R.couverture([Object.assign({}, pack, { cycle: 'g1:c1' })], [v('2026-09-29', 'g1'), v('2026-11-23', 'th')], O);
   assert.equal(r2.achats[0].used, 1);
 });
+
+test('paiement prévu à une date : attendu seulement une fois la date venue', () => {
+  const a = { id: 'a', t: 'pack', n: 10, d: '2026-12-01', nom: 'Cycle', pay: { ech: [{ s: 0, m: 90, ok: '2026-12-01' }, { s: 0, j: '2027-01-15', m: 90, ok: '' }, { s: 1, m: 90, ok: '' }] } };
+  const r = j => R.resumeAchats('k', [a], [], [], {}, j).achats[0];
+  assert.deepEqual([r('2026-12-20').aPayer, r('2026-12-20').reste], [0, 180]);
+  assert.equal(r('2027-01-15').aPayer, 90);
+});

@@ -304,6 +304,8 @@
      - « termine » : consommé et réglé, ou date de fin dépassée.
      Un élève parti du groupe (a.sortie) a consommé son attribution : ce qu'il a fait ; un paiement prévu à une séance
      qu'il ne fera pas n'est plus attendu ; de même pour un achat terminé à la main (a.clos). Un paiement retiré de la liste par l'enseignant (pay.off) ne bloque pas. */
+  /* un paiement prévu est attendu : sa date est venue (x.j), ou la séance qui le demande est faite (x.s ; 0 : à l'achat) */
+  const echue = (x, faites, today) => (x.j ? x.j <= today : faites >= (+x.s || 0));
   function etatAchat(a, today) {
     const used = +a.used || 0;
     if (a.t === 'abo' && a.fin && a.fin < today) return 'termine';
@@ -416,7 +418,7 @@
         n: isFinite(max) ? max : 0,
         freq: +a.freq || 0,
         etat,
-        aPayer: somme(ech.filter(x => !x.ok && f >= (+x.s || 0))),
+        aPayer: somme(ech.filter(x => !x.ok && echue(x, f, today))),
         reste: somme(ech.filter(x => !x.ok && (!a.clos || f >= (+x.s || 0)))),
         ...(a.t === 'abo' ? { mois: moisAbo(a, today, offres) } : {})
       });
@@ -881,6 +883,7 @@
     quotaAffiche,
     parMoisDef,
     etatAchat,
+    echue,
     ETATS,
     aboEnCours,
     venuesDe,

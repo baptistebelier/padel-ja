@@ -237,7 +237,16 @@
         )}
         ${DJ.choix('produit', 'Produit', produits, produits[0][0])}
         ${DJ.champ('date', 'Date de l’achat', DJ.auj(), { type: 'date', requis: true })}
-        <div class="reglages__groupe">${DJ.inter('paye', 'Déjà payé', false, 'argent')}</div>
+        ${DJ.segments(
+          'regle',
+          'Paiement',
+          [
+            ['non', 'À encaisser'],
+            ['oui', 'Déjà payé'],
+            ['plusieurs', 'Plusieurs fois']
+          ],
+          'non'
+        )}
         ${DJ.segments(
           'moyen',
           'Moyen de paiement',
@@ -318,15 +327,20 @@
           [y, m, j] = v.date.split('-').map(Number);
         h.fin = DJ.iso(new Date(y, m - 1 + mois, j - 1));
       }
-      h.pay = v.paye
-        ? { ech: [{ s: 0, m: prix, ok: v.date }], moyen: v.moyen || 'Carte' }
-        : { ech: [{ s: 0, m: prix, ok: '' }] };
+      h.pay =
+        v.regle === 'oui'
+          ? { ech: [{ s: 0, m: prix, ok: v.date }], moyen: v.moyen || 'Carte' }
+          : { ech: [{ s: 0, m: prix, ok: '' }] };
+      const plusieurs = v.regle === 'plusieurs' && t !== 'seance';
+      if (plusieurs) M.planDefaut(h, o);
       D.modifier('eleve', v.eleve, e => {
         if (!e.n) e.n = M.nom(v.eleve);
         e.achats = (e.achats || []).concat(h);
       });
       DJ.fermerPanneau();
       window.Socle.message({ etat: 'reussi', titre: 'Achat ajouté', detail: `${M.nom(v.eleve)} · ${h.nom}` });
+      // en plusieurs fois : la page de paiement s'ouvre pour ajuster
+      if (plusieurs) DJ.aller('paiement', v.eleve + ':' + h.id);
     }
   });
 })();

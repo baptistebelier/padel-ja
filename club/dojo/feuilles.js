@@ -364,20 +364,14 @@
       D.modifier('eleve', id, e => {
         const a = (e.achats || []).find(x => x.id === v.achat);
         if (!a) return;
-        // les échéances se règlent dans l'ordre, tant que le montant les couvre entièrement
-        a.pay.ech.forEach(x => {
-          if (x.ok || reste + 0.001 < (+x.m || 0)) return;
-          reste -= +x.m || 0;
-          x.ok = v.jour || DJ.auj();
-        });
-        a.pay.moyen = v.moyen || 'Carte';
+        reste = M.encaisser(a, montant, v.jour || DJ.auj(), v.moyen || 'Carte');
       });
       DJ.fermerPanneau();
       const note = montant - reste;
       window.Socle.message(
         note > 0
           ? { etat: 'reussi', titre: `${DJ.euros(note)} noté`, detail: M.nom(id) }
-          : { etat: 'erreur', titre: 'Montant trop faible', detail: 'Il ne couvre aucune échéance entière.' }
+          : { etat: 'erreur', titre: 'Rien à encaisser' }
       );
     }
   });

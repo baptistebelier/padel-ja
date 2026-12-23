@@ -51,7 +51,7 @@
   const lesDe = (k, a) => M.reglements(k).parAchat.get(a.id) || { faites: [], posees: [] };
   const paye = (a, rang) => {
     const ech = a.pay && Array.isArray(a.pay.ech) && !a.pay.off ? a.pay.ech : [];
-    return ech.filter(e => (+e.s || 0) <= rang).every(e => e.ok);
+    return ech.filter(e => R.echue(e, rang, DJ.auj())).every(e => e.ok);
   };
   const nomAchat = a => a.nom || (a.t === 'pack' ? 'Pack' : a.t === 'abo' ? 'Abonnement' : 'Séance à l’unité');
   const prixSeance = x => {
@@ -241,7 +241,9 @@
         : '';
     return `<section class="carte dj-achat" aria-label="${esc(nomAchat(a))}">
       <div class="dj-achat__tete"><div class="dj-achat__nom"><h3 class="t-carte">${esc(nomAchat(a))}</h3><span class="t-petit t-second">${esc(sous)}</span></div>${etatPaiement(a)}<button class="bouton-picto" type="button" data-a="achatMenu"${lienAchat(k, a)} aria-label="Actions sur cet achat">${P('plusdoptions')}</button></div>
+      ${DJ.elevesPack(k, a.id)}
       ${cases}
+      ${DJ.lignePaiement(k, brut)}
       <div class="dj-achat__pied"><span class="t-petit t-second">${esc(bilan)}</span>${poser ? `<button class="bouton bouton--surface bouton--petit" type="button" data-a="poserSeances"${lienAchat(k, a)}>${P('agenda')}<span class="bouton__nom">${esc(poser)}</span></button>` : ''}</div>
     </section>`;
   };
@@ -301,8 +303,9 @@
       `<div class="panneau__actions">
         ${suivi && !a.clos ? action('poserSeances', 'agenda', 'Poser les prochaines séances', c.n ? `${c.reste} à poser` : 'Choisis les jours et l’heure', a.t === 'pack' && !c.reste) : ''}
         ${suivi && !a.clos ? action('rattacher', 'lien', 'Rattacher des séances', libres ? DJ.pluriel(libres, 'séance possible', 'séances possibles') : 'Toutes ses séances ont un règlement', !libres) : ''}
+        ${M.elevesPack(k, a.id) ? action('elevesPack', 'groupe', 'Élèves du pack', [k].concat(M.elevesPack(k, a.id).autres).map(M.nom).join(', ')) : ''}
         ${suivi && vues ? action('seancesAchat', 'horloge', vues > 1 ? `Voir les ${vues} séances` : 'Voir la séance', 'Faites et déjà posées') : ''}
-        ${a.reste > 0 ? action('notePaiement', 'argent', 'Noter un paiement', `${DJ.euros(a.reste)} à encaisser`) : ''}
+        ${action('paiementAchat', 'argent', 'Paiement', a.reste > 0 ? `${DJ.euros(a.reste)} à encaisser` : 'Tout est payé')}
         ${action('modifierAchat', 'crayon', 'Modifier l’achat', a.t === 'pack' ? 'Nom, prix, nombre de séances' : 'Nom et prix')}
         ${a.clos ? action('rouvrirAchat', 'recharger', 'Rouvrir', 'Il reprend ses séances') : suivi ? action('terminerAchat', 'cocher', a.t === 'pack' ? 'Terminer le pack' : 'Terminer l’abonnement', 'Même s’il reste des séances') : ''}
       </div>`
@@ -685,9 +688,11 @@
   };
   function creer(k, a) {
     const f = D.get('eleve', k) || {},
-      membre = M.estMembre(k);
-    SP.liste.forEach(x =>
-      D.modifier('cours', DJ.nouvelId('c'), g =>
+      membre = M.estMembre(k),
+      autres = (M.elevesPack(k, a.id) || { autres: [] }).autres.map(e => [e, (M.achatJumeau(k, a.id, e) || {}).id]);
+    SP.liste.forEach(x => {
+      const id = DJ.nouvelId('c');
+      D.modifier('cours', id, g =>
         Object.assign(
           g,
           R.seanceElevePlan({
@@ -700,11 +705,16 @@
             ext: membre ? [] : [k],
             achat: a,
             sport: f.sport,
-            nom: DJ.nomCourt(M.nom(k))
+            nom: [k]
+              .concat(autres.map(e => e[0]))
+              .map(e => DJ.nomCourt(M.nom(e)))
+              .join(', ')
+              .slice(0, 60)
           })
         )
-      )
-    );
+      );
+      autres.forEach(([e, h]) => M.rejoindreCours(M.groupe(id), k, a.id, e, h));
+    });
   }
 
   /* ---------- envoi ---------- */

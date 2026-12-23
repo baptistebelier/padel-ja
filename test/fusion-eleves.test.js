@@ -37,6 +37,16 @@ test('fusion : tout passe sur la fiche gardée, sans rien perdre', () => {
   assert.ok(!JSON.stringify(ops.filter(o => o.data)).includes(neuf), 'l’ancienne clé n’est plus nulle part');
   assert.deepEqual(bilan, { achats: 1, groupes: 2, seances: 2, messages: 1 });
 });
+test('fusion : les autres élèves d’un pack à plusieurs suivent la fiche gardée', () => {
+  const l = [
+    { coll: 'eleve', id: 'a', data: { n: 'Léa', achats: [{ id: '1', avec: ['b', 'c'] }] } },
+    { coll: 'eleve', id: 'b', data: { n: 'Léa', achats: [{ id: '2', avec: ['c'] }] } },
+    { coll: 'eleve', id: 'c', data: { n: 'Tom', achats: [{ id: '3', avec: ['b'] }] } }
+  ];
+  const { ops } = F.preparer(l, 'a', 'b'), de = id => ops.find(o => o.id === id).data;
+  assert.deepEqual(de('a').achats.map(x => x.avec), [['c'], ['c']]);
+  assert.deepEqual(de('c').achats[0].avec, ['a']);
+});
 test('fusion : une fiche qui a un compte ne disparaît pas ; une fiche absente est refusée', () => {
   assert.throws(() => F.preparer([...items(), { coll: 'member', id: neuf, data: { n: 'Léa' } }], vieux, neuf), /compte/);
   assert.throws(() => F.preparer(items(), vieux, 'rien'), /existe plus/);

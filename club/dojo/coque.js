@@ -28,7 +28,7 @@
   const BARRE = ['aujourdhui', 'planning', 'eleves', 'messages'];
   DJ.large = () => matchMedia('(min-width: 768px)').matches;
 
-  const DU_CLUB = ['seance', 'eleve', 'groupe', 'conversation', 'collectif', 'poser']; // ces fiches sont dans un club
+  const DU_CLUB = ['seance', 'eleve', 'groupe', 'conversation', 'collectif', 'poser', 'paiement']; // ces fiches sont dans un club
   /* ---------- adresse ↔ écran ---------- */
   /* les liens des notifications et des e-mails (« #/seance/id.date?club=x ») → l'adresse d'un écran d'ici */
   const VERS = {

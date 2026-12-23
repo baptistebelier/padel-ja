@@ -161,6 +161,20 @@
           data: fiches(fg || {}, fd, { garder, doublon }, (membre && membre.n) || '')
         }
       ];
+    // les autres élèves d'un pack à plusieurs (achat.avec) suivent la fiche gardée
+    const reliee = ops[0].data;
+    (reliee.achats || []).forEach(a => {
+      if (a.avec) a.avec = a.avec.filter(k => k !== garder && k !== doublon);
+    });
+    items.forEach(x => {
+      if (x.coll !== 'eleve' || x.id === garder || x.id === doublon || !x.data) return;
+      if (!(x.data.achats || []).some(a => (a.avec || []).includes(doublon))) return;
+      const data = copie(x.data);
+      data.achats.forEach(a => {
+        if (a.avec) a.avec = remplacer(a.avec, doublon, garder);
+      });
+      ops.push({ coll: 'eleve', id: x.id, data });
+    });
     items.forEach(x => {
       if (['eleve', 'journal', 'member'].includes(x.coll) || !x.data || !JSON.stringify(x.data).includes(doublon))
         return;
