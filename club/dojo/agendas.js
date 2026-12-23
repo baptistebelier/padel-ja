@@ -44,7 +44,7 @@
       return `<p class="t-corps">Tes séances arrivent dans Google Agenda dès qu’elles sont posées ou réservées.</p><p class="t-petit t-second">Connecte-toi pour relier ton agenda.</p>`;
     if (E.rate)
       return `<p class="t-corps">Impossible de lire ce réglage.</p><button class="bouton bouton--surface" type="button" data-a="relireAgendas"><span class="bouton__nom">Réessayer</span></button>`;
-    if (!g) return `<p class="t-petit t-second" role="status">Lecture de tes agendas…</p>`;
+    if (!g) return window.Socle.roue('Lecture de tes agendas…');
     if (!g.dispo) return `<p class="t-corps">L’envoi vers Google Agenda n’est pas ouvert sur ce serveur.</p>`;
     if (g.cal)
       return `<p class="t-corps">Agenda relié. ${esc(DJ.pluriel(g.seances || 0, 'séance'))} à venir envoyée${g.seances > 1 ? 's' : ''}.</p>

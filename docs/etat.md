@@ -18,7 +18,12 @@ Dernière mise à jour : 23/12/2026.
   redessine le motif et les effets exactement au même endroit que le fond de la page, avec un bord bas fondu. À garder dans /Buvette.
 - **Téléphone (23/12)** : l'en-tête disparaissait sur l'accueil, car le graphique en barres et la mise en page à deux colonnes portaient la même
   classe `.colonnes` ; le graphique s'appelle maintenant `.histo`. Une étiquette trop longue passe à la ligne dans sa carte. Voile léger derrière
-  la barre du bas (`composants.css`), à reprendre dans /Buvette.
+  la barre du bas (`composants.css`), à reprendre dans /Buvette. En-tête : la photo de profil seule, à la taille de la cloche.
+- **Attentes (23/12)**, règle donnée par Baptiste, dans /Dojo et /Pista : rien sous 1 s ; ensuite un squelette de la taille des vraies cartes
+  (`Socle.squelette(forme)`), une roue quand une seule carte attend (`Socle.roue`) ou sur le bouton (`Socle.occupe`) ; au-delà de 10 s, une barre et
+  son pourcentage si le travail sait le dire (`travail(avance)`, branché sur « Synchroniser l’historique »), sinon une phrase. À reprendre dans /Buvette.
+- **Coins imbriqués (23/12)** : rayon de dedans = dehors − bordure − marge, jamais moins de la moitié du rayon de dehors ; loin du bord, la pièce
+  reprend son rayon (`--r-dedans`). Deux tests d’écran contrôlent les attentes et les coins.
 - **Logo en haut du menu (23/12), codé dans /Dojo et /Pista**. Dès 768 px, le logo réduit est en haut de la barre ; le bouton réduire ou agrandir
   est dans l'en-tête, avec une flèche dans le sens du mouvement de la barre, qui se retourne (`coque.js`, `composants.css`). À reprendre dans /Buvette.
 - **Packs et séances payées (23/12), codé dans /Dojo** (`club/dojo/reglements.js`, maquettes Figma page 85:2). Carte de l'achat case par case,

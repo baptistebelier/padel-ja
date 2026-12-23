@@ -368,7 +368,7 @@
       return;
     }
     // un squelette à peine posé n'a pas été vu : l'écran arrive comme s'il n'y en avait pas eu
-    const attendu = a.sq && squeletteDepuis && performance.now() - squeletteDepuis > 150;
+    const attendu = a.sq && squeletteDepuis && performance.now() - squeletteDepuis > 1150;
     squeletteDepuis = 0;
     const premiere = !panneau && !visites.has(vue);
     if (!panneau) visites.add(vue);

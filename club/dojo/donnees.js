@@ -476,15 +476,22 @@
   }
 
   /* « Synchroniser l'historique » (Réglages, Compte) : tout relire, dans tous mes clubs, sans rien effacer de l'écran */
-  D.relire = async () => {
+  D.relire = async avance => {
     if (!(await D.toutEnvoye())) throw new Error('Des modifications attendent encore le réseau.');
     D.rev = 0;
     D.histo = false;
     histoApres = 0;
     D.autres.forEach(a => Object.assign(a, { rev: 0, histo: false }));
-    await Promise.all([synchroniser(true), lireAutres()]);
-    const fini = () => D.histo && [...D.autres.values()].every(a => a.histo);
-    for (let i = 0; i < 100 && !fini(); i++) await new Promise(ok => setTimeout(ok, 150));
+    const lus = () => [D, ...D.autres.values()].flatMap(a => [!!a.rev, !!a.histo]),
+      fini = () => lus().every(Boolean),
+      dire = () => avance && avance(lus().filter(Boolean).length, lus().length),
+      suivi = setInterval(dire, 250);
+    try {
+      await Promise.all([synchroniser(true), lireAutres()]);
+      for (let i = 0; i < 100 && !fini(); i++) await new Promise(ok => setTimeout(ok, 150));
+    } finally {
+      clearInterval(suivi);
+    }
     if (!fini()) throw new Error('Le serveur n’a pas tout envoyé.');
   };
 

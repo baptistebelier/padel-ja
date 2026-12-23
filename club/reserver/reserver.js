@@ -151,7 +151,7 @@
     p.focus({ preventScroll: true });
     scrollTo(0, 0);
   };
-  const charge = () => page(vide('chargement', 'Chargement', 'Un instant…'));
+  const charge = () => page(S.squelette('choix'));
   const erreurChamp = (f, nom, texte) => {
     const c = f.querySelector(`.champ[data-nom="${nom}"]`);
     if (c) {

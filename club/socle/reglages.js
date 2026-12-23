@@ -46,7 +46,7 @@
      { nom, photo, absent } ; absent : personne n'est connecté sur cet appareil */
   const quiEstLa = o => {
     const nom = o.absent ? 'Non connecté' : o.nom,
-      // au téléphone, la place manque : le prénom seul (tout le nom est dans la page Compte)
+      // sur tablette, le prénom seul ; au téléphone, la photo seule (tout le nom est dans la page Compte)
       i = nom.indexOf(' '),
       [court, suite] = i > 0 && !o.absent ? [esc(nom.slice(0, i)), esc(nom.slice(i))] : [esc(nom), ''];
     return `<a class="entete__compte" href="#/reglage/compte" title="${esc(nom)}" aria-label="${o.absent ? 'Non connecté, ouvrir la page Compte' : 'Compte connecté : ' + esc(nom)}">${

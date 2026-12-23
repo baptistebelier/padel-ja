@@ -129,7 +129,11 @@
         ? `<button class="bouton-picto" type="button" data-a="retour" aria-label="Retour">${P('gauche')}</button>`
         : '') +
       `<div class="entete__titres"><h1 class="entete__titre">${esc(titre)}</h1>${
-        e.tournoi && !PI.large() ? PI.choixTournoi(sous) : sous ? `<span class="entete__sous">${esc(sous)}</span>` : ''
+        e.tournoi && !PI.large()
+          ? PI.choixTournoi(sous)
+          : sous
+            ? `<span class="entete__sous"${D.mode === 'chargement' ? ' data-attente' : ''}>${esc(sous)}</span>`
+            : ''
       }</div>` +
       `<div class="pi-entete__outils">${outils}</div>` +
       PI.compteEntete()
@@ -211,9 +215,23 @@
     racine.classList.toggle('pi--sous-page', !!e.parent);
     racine.classList.toggle('pi--sans-barre', D.mode === 'chargement' || D.mode === 'erreur');
     if (D.mode === 'chargement') {
-      page.innerHTML = window.Socle.squelette(PI.S.vue === 'statistiques' ? 'chiffres' : 'page');
+      page.innerHTML = window.Socle.squelette(
+        {
+          accueil: 'bureau',
+          tournois: 'tournois',
+          tournoi: 'tournoi',
+          terrains: 'terrains',
+          joueurs: 'deux',
+          joueur: 'deux',
+          calendrier: 'mois',
+          statistiques: 'chiffres',
+          reglages: 'reglages',
+          reglage: 'reglages'
+        }[PI.S.vue]
+      );
     } else if (e.tournoi && !D.T && D.tid && D.mode === 'live') {
-      page.innerHTML = bandeau() + window.Socle.squelette('page');
+      page.innerHTML =
+        bandeau() + window.Socle.squelette({ tournoi: 'tournoi', terrains: 'terrains' }[PI.S.vue] || 'liste');
     } else if (D.mode === 'erreur') {
       page.innerHTML = PI.etat(
         'attention',

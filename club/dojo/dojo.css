@@ -56,7 +56,7 @@ body { background: var(--c-background); }
 .dj-appel {
   display: flex; flex-direction: column; gap: var(--space-1);
   padding: var(--space-1);
-  border-radius: var(--radius-control); --r-dedans: 10px;
+  border-radius: var(--radius-control); --r-dedans: max(var(--radius-control) - var(--space-1), var(--radius-control) / 2);
   background: var(--c-surface);
   color: var(--c-text);
 }

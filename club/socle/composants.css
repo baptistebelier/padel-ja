@@ -733,7 +733,7 @@ html { scroll-padding-top: var(--entete, 0px); }
 .entete__titre { font: var(--t-ecran); text-transform: uppercase; overflow-wrap: anywhere; }
 .entete--sous-page .entete__titre { font: var(--t-section); }
 .entete__sous { display: inline-flex; align-items: center; gap: var(--space-1); border: 0; background: none; padding: 0; font: var(--t-petit-fort); color: var(--c-text-secondary); }
-/* le compte connecté : photo et nom ; au téléphone, le prénom passe sous la photo */
+/* le compte connecté : photo et nom ; au téléphone, la photo seule, de la taille du bouton de notifications */
 .entete__compte { flex: 0 1 auto; min-width: 3.5rem; display: flex; align-items: center; gap: var(--space-2); min-height: var(--size-tap); max-width: 14rem; padding: 0.375rem var(--space-4) 0.375rem 0.375rem; border-radius: var(--radius-pill); corner-shape: round; background: var(--c-surface); color: var(--c-text); font: var(--t-petit-fort); text-decoration: none; }
 .entete__compte-nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .entete__absent { background: var(--c-sunken); color: var(--c-text-secondary); }
@@ -741,9 +741,9 @@ html { scroll-padding-top: var(--entete, 0px); }
 @media (max-width: 767px) {
   .entete--sous-page .entete__compte { display: none; }
   .entete { gap: var(--space-2); }
-  .entete__compte { gap: 0.375rem; padding: 0; background: none; border-radius: var(--radius-control); font-size: 0.8125rem; }
-  .entete__compte-nom { max-width: 4.25rem; }
-  .entete__compte:has(.entete__absent) .entete__compte-nom { white-space: normal; line-height: 1rem; }
+  .entete__compte { flex: none; min-width: 0; padding: 0; background: none; border-radius: 50%; }
+  .entete__compte .avatar { --taille: var(--size-tap); font: var(--t-petit-fort); }
+  .entete__compte-nom { display: none; }
 }
 .entete--ordi { padding: var(--space-6) 0 var(--space-4); }
 .entete--ordi .entete__titre { font: var(--t-ecran); }
@@ -1096,29 +1096,65 @@ dialog[data-sortie]::backdrop { animation: socle-fondu 200ms var(--ease-sortie) 
 .ko img { position: relative; display: block; width: 100%; height: 100%; }
 [data-mode="nuit"] .ko img { filter: drop-shadow(1px 0 0 #fdf3e0) drop-shadow(-1px 0 0 #fdf3e0) drop-shadow(0 1px 0 #fdf3e0) drop-shadow(0 -1px 0 #fdf3e0); }
 @media (prefers-color-scheme: dark) { :root:not([data-mode]) .ko img { filter: drop-shadow(1px 0 0 #fdf3e0) drop-shadow(-1px 0 0 #fdf3e0) drop-shadow(0 1px 0 #fdf3e0) drop-shadow(0 -1px 0 #fdf3e0); } }
-/* Squelette : la forme du contenu qui arrive, affiché seulement au-delà de 0,3 s */
-.squelette { display: flex; flex-direction: column; gap: var(--space-4); animation: socle-fondu 200ms 300ms var(--ease-vif) both; }
+/* Squelette : la forme et la taille du contenu qui arrive, montré seulement au-delà d'une seconde (délai posé par Socle.squelette) */
+.squelette { display: flex; flex-direction: column; gap: var(--space-4); animation: socle-fondu 200ms 1s var(--ease-vif) both; }
+.squelette > *, .os-pile > * { flex: none; }
+.squelette__long { position: sticky; bottom: 6.5rem; align-self: center; padding: var(--space-2) var(--space-4); border-radius: var(--radius-control); background: var(--c-surface); box-shadow: var(--elevation-1); text-align: center; font: var(--t-petit); color: var(--c-text-secondary); animation: socle-fondu 200ms 10s var(--ease-vif) both; }
 .os {
   display: block;
+  flex: none;
+  max-width: 100%;
   height: var(--h, 0.75rem);
   width: var(--l, 100%);
   border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, var(--c-sunken) 0 40%, color-mix(in srgb, var(--c-sunken) 60%, var(--c-surface)) 50%, var(--c-sunken) 60% 100%) 0 0 / 200% 100%;
+  --os: color-mix(in srgb, var(--c-text) 11%, var(--c-surface));
+  background: linear-gradient(90deg, var(--os) 0 40%, color-mix(in srgb, var(--os) 50%, var(--c-surface)) 50%, var(--os) 60% 100%) 0 0 / 200% 100%;
   animation: socle-reflet 1.4s linear infinite;
 }
 .os--rond { width: var(--h, 2.25rem); height: var(--h, 2.25rem); border-radius: 50%; flex: none; }
-
-
-.squelette--page { animation: none; }
-.os-ligne, .os-carte { display: flex; gap: 0.75rem; padding: var(--space-4); border-radius: var(--radius-control); background: var(--c-surface); }
-.os-ligne { align-items: center; min-height: 4.25rem; }
-.os-ligne > div { flex: 1; }
-.os-ligne > div, .os-carte { display: flex; flex-direction: column; gap: var(--space-2); }
-.os-carte { border-radius: var(--radius-card); }
-.os-chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-4); }
-.os-deux, .os-fiche { display: grid; gap: var(--space-4); align-content: start; }
-.os-fiche { display: none; }
-@media (min-width: 1100px) { .os-deux { grid-template-columns: minmax(16rem, 0.75fr) minmax(0, 1.4fr); gap: var(--space-6); } .os-fiche { display: grid; } }
+.os-bloc, .os-ligne, .os-carte, .os-filtres span, .os-jours span { background: var(--c-surface); border-radius: var(--radius-control); }
+.os-bloc { display: flex; flex-direction: column; justify-content: center; gap: 0.75rem; height: var(--haut); padding: 0 var(--space-4); }
+.os-bloc--carte { justify-content: flex-start; padding: var(--space-4); border-radius: var(--radius-card); }
+.os-ligne, .os-tete { display: flex; align-items: center; gap: 0.75rem; min-height: 4.25rem; padding: 0.75rem var(--space-4); }
+.os-tete { padding: 0; }
+.os-ligne > div, .os-tete > div, .os-carte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.os-carte { flex: 1 1 9.5rem; min-height: 7rem; padding: var(--space-4); }
+.os-titre { display: flex; align-items: center; min-height: 2rem; }
+.os-chiffres { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.os-filtres { display: flex; gap: var(--space-2); overflow: hidden; }
+.os-filtres span { flex: none; width: 6rem; height: var(--size-tap); border-radius: var(--radius-pill); }
+.os-jours { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-1); }
+.os-jours span { height: 3.5rem; border-radius: var(--radius-inner); }
+.os-bloc--fonce { background: var(--c-structure); }
+.os-bloc--fonce > .os { background: var(--c-structure-raised); animation: none; }
+.os-bloc--fonce > .os-bloc { border-radius: 12px; }
+.os-rangs { border-radius: var(--radius-card); background: var(--c-surface); }
+.os-rangs > div { display: flex; align-items: center; min-height: 3.75rem; padding: 0 var(--space-4); }
+.os-rangs > div + div { box-shadow: inset 0 1px 0 var(--c-border); }
+.os-mois { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-1); padding: 2.75rem var(--space-2) var(--space-2); border-radius: var(--radius-card); background: var(--c-surface); }
+.os-mois span { height: 3.5rem; border-radius: 12px; background: var(--c-sunken); }
+@media (min-width: 768px) { .os-tel { display: none; } .os-mois span { height: 6rem; } }
+.os-pile { min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.os-pile--serree { gap: var(--space-2); }
+.os-deux, .os-terrains { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+@media (max-width: 1099px) { .os-deux--fiche > :last-child { display: none; } }
+@media (max-width: 479px) { .os-chiffres { gap: var(--space-2); } .os-carte { flex-basis: calc(50% - var(--space-2)); } }
+@media (min-width: 768px) { .os-terrains { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) {
+  .os-deux { gap: var(--space-6); }
+  .os-deux--fiche { grid-template-columns: minmax(16rem, 0.75fr) minmax(0, 1.4fr); }
+  .os-deux--jour { grid-template-columns: minmax(0, 1.65fr) minmax(18rem, 1fr); }
+}
+/* pendant le chargement, le sous-titre garde sa place sans rien affirmer (« 0 élève » serait faux) */
+.entete__sous[data-attente] { visibility: hidden; }
+/* Une seule carte attend : la roue y reste, sans rien montrer sous 1 s */
+.attente { display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; font: var(--t-petit); color: var(--c-text-secondary); animation: socle-fondu 200ms 1s var(--ease-vif) both; }
+.attente .picto { flex: none; width: var(--size-icon); height: var(--size-icon); animation: socle-tourne 0.8s linear infinite; }
+/* Au-delà de 10 s : la barre et le pourcentage, dans le message */
+.message__avance { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1); font: var(--t-petit); font-variant-numeric: tabular-nums; }
+.message__avance .progression__piste { flex: 1; background: var(--c-structure-raised); }
+.message__avance .progression__piste span { background: var(--c-on-structure); }
+.message__avance b { min-width: 3.5ch; text-align: right; font: inherit; }
 
 /* La sélection qui glisse (Socle.avantDessin) : une pastille entre le fond des éléments et leur texte */
 .glisse { position: absolute; z-index: 1; top: 0; left: 0; margin: 0; pointer-events: none; }
@@ -1266,11 +1302,12 @@ dialog[data-sortie]::backdrop { animation: socle-fondu 200ms var(--ease-sortie) 
 
 /* ============================== Arrondis imbriqués ============================== */
 /* Une boîte posée près du coin d'une autre a le même centre d'arrondi, pas le même rayon :
-   rayon de dedans = rayon de dehors - marge entre les deux. Chaque boîte annonce --r-dedans, ce qu'elle
-   contient le suit (bouton, champ, segments, ligne). Au-delà de sa marge, une pièce garde au moins 4 à 8 px. */
-.bandeau, .message { --r-dedans: calc(var(--radius-card) - 0.75rem); }
-.carte, .reglages__groupe { --r-dedans: calc(var(--radius-card) - var(--space-4)); }
-.ligne > * { --r-dedans: var(--radius-small); }
+   rayon de dedans = rayon de dehors - bordure - marge, jamais moins que la moitié du rayon de dehors (sinon le coin
+   paraît pointu). Loin du bord, la pièce reprend son propre rayon. Chaque boîte annonce --r-dedans, ce qu'elle
+   contient le suit (bouton, champ, segments, ligne). */
+.bandeau, .message, .carte, .reglages__groupe { --r-dedans: max(var(--radius-card) - var(--space-4), var(--radius-card) / 2); }
+.ligne > *, .dossier__panneau, .zone-risquee { --r-dedans: max(var(--radius-control) - var(--space-4), var(--radius-control) / 2); }
+.dossier__panneau .bouton-picto, .ligne > .bouton-picto { border-radius: var(--r-dedans); }
 
 /* ---------- appareil.js : notifications dans les Réglages ---------- */
 .appareil__heure { display: flex; align-items: center; gap: var(--space-2); }
@@ -1326,7 +1363,7 @@ dialog[data-sortie]::backdrop { animation: socle-fondu 200ms var(--ease-sortie) 
 .themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
 .theme { display: grid; gap: var(--space-2); padding: 0.375rem 0.375rem var(--space-2); border: 0; border-radius: var(--r-dedans); background: none; color: var(--c-text); box-shadow: inset 0 0 0 1px var(--c-border); font: var(--t-petit); cursor: pointer; }
 .theme[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--c-text); font: var(--t-petit-fort); }
-.theme__vues { display: flex; height: 5rem; border-radius: calc(var(--r-dedans) - 0.375rem); overflow: hidden; }
+.theme__vues { display: flex; height: 5rem; border-radius: max(var(--r-dedans) - 0.375rem, var(--r-dedans) / 2); overflow: hidden; }
 .theme__vue { flex: 1; min-width: 0; display: flex; gap: 0.25rem; padding: 0.25rem; background: #f0eef4; --v-carte: #fff; --v-trait: #1b1626; }
 .theme__vue[data-vue="nuit"] { background: #14121a; --v-carte: #2c2838; --v-trait: #e6e8eb; }
 .theme__vue i { flex: 0 0 16%; border-radius: 0.25rem; background: var(--c-structure); }

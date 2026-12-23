@@ -76,7 +76,7 @@
           '<button class="bouton" type="button" data-a="relirePrefs">Réessayer</button>',
           'erreur'
         )
-      : '<p class="t-petit t-second" aria-busy="true">Lecture de tes réglages…</p>';
+      : window.Socle.roue('Lecture de tes réglages…');
   };
   PI.A.relirePrefs = () => {
     lecture = '';

@@ -205,7 +205,7 @@
   function choix() {
     if (R.etat === 'erreur')
       return '<p class="t-petit t-second">Tes choix ne se chargent pas pour l’instant. Réessaie plus tard.</p>';
-    if (R.etat !== 'lu') return '<p class="t-petit t-second" aria-busy="true">Lecture de tes choix…</p>';
+    if (R.etat !== 'lu') return window.Socle.roue('Lecture de tes choix…');
     const vues = new Set(),
       ranges = (RANGEMENT[C.app] || []).map(([titre, noms]) => {
         const l = R.categories.filter(c => noms[c.k]);

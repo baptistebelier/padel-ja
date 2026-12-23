@@ -212,7 +212,7 @@
       (sousPage
         ? `<button class="bouton-picto" type="button" data-a="retour" aria-label="Retour">${P('gauche')}</button>`
         : '') +
-      `<div class="entete__titres"><h1 class="entete__titre">${esc(titre)}</h1>${sous ? `<span class="entete__sous">${esc(sous)}</span>` : ''}</div>` +
+      `<div class="entete__titres"><h1 class="entete__titre">${esc(titre)}</h1>${sous ? `<span class="entete__sous"${D.mode === 'chargement' ? ' data-attente' : ''}>${esc(sous)}</span>` : ''}</div>` +
       `<div class="dj-entete__outils">${outils}</div>` +
       (sousPage && !DJ.large()
         ? ''
@@ -270,13 +270,17 @@
     if (D.mode === 'chargement') {
       page.innerHTML = window.Socle.squelette(
         {
+          aujourdhui: 'jour',
+          planning: 'planning',
+          reglages: 'reglages',
+          reglage: 'reglages',
           eleves: 'deux',
           eleve: 'deux',
           groupes: 'deux',
           groupe: 'deux',
           messages: 'deux',
           conversation: 'deux',
-          argent: 'chiffres',
+          argent: 'argent',
           statistiques: 'chiffres'
         }[DJ.S.vue]
       );

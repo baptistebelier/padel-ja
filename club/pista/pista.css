@@ -287,7 +287,7 @@ button.pi-terrain:focus-visible {
   place-items: center;
   width: 3.25rem;
   min-height: 3.25rem;
-  border-radius: var(--radius-inner);
+  border-radius: var(--r-dedans, var(--radius-inner));
   background: var(--c-structure);
   color: var(--c-on-structure);
   font: var(--t-score);
@@ -1228,11 +1228,8 @@ button.pi-boite:focus-visible,
 
 /* dans la carte « En cours », un terrain suit l'arrondi de la carte (32 - 16), et son sigle celui du terrain */
 .pi-encours .pi-terrain {
-  --r-dedans: 4px;
+  --r-dedans: 8px;
   border-radius: calc(var(--radius-window) - var(--space-4));
-}
-.pi-encours .pi-terrain__sigle {
-  border-radius: 4px;
 }
 
 /* ---------- logos et partenaires (habillage.js, reglages.js) ---------- */

@@ -637,7 +637,7 @@ test('fiches à onglets : même largeur sur un onglet long et un onglet court', 
   } finally { await nav.close(); }
 });
 
-test('toucher : l’élément s’active sans attendre un contenu long, qui passe par un squelette', async () => {
+test('toucher : l’élément s’active sans attendre un contenu long, et rien ne clignote sous une seconde', async () => {
   const { page, errs } = await ouvrir('dojo', 'DJ', 1280, 'eleves');
   const r = await page.evaluate(async () => {
     const w = ms => new Promise(ok => setTimeout(ok, ms)), $ = (s, i = 0) => document.querySelectorAll(s)[i], out = {};
@@ -660,7 +660,7 @@ test('toucher : l’élément s’active sans attendre un contenu long, qui pass
     await w(400); out.ecran = DJ.S.vue; e.corps = vrai;
     return out;
   });
-  assert.deepEqual(r, { onglet: ['true', true, 0], squelette: [true, 0], contenu: [false, 1, 'true'], ligne: ['true', 0], fiche: [true, 0], fini: [false, 1], menu: ['#/groupes'], ecran: 'groupes' });
+  assert.deepEqual(r, { onglet: ['true', true, 0], squelette: [false, 0], contenu: [false, 1, 'true'], ligne: ['true', 0], fiche: [false, 0], fini: [false, 1], menu: ['#/groupes'], ecran: 'groupes' });
   assert.deepEqual(errs, []);
 });
 
@@ -1105,7 +1105,7 @@ test('nouvelles applis : les interrupteurs ont des bouts en demi-cercle, jamais 
   }
 });
 
-test('nouvelles applis : l’en-tête reste en haut avec son voile, et montre le compte connecté', async () => {
+test('nouvelles applis : l’en-tête reste en haut avec son voile, et montre le compte connecté (au téléphone, la photo seule)', async () => {
   for (const [a, o, v] of [['dojo', 'DJ', 'statistiques'], ['pista', 'PI', 'statistiques']])
     for (const l of [360, 820, 1280]) {
       const { page, errs } = await ouvrir(a, o, l, v);
@@ -1119,8 +1119,8 @@ test('nouvelles applis : l’en-tête reste en haut avec son voile, et montre le
       assert.match(await page.textContent('.entete__compte'), /Non connecté/);
       await page.evaluate(o => { const D = window[o].D; D.mode = 'live'; D.horsLigne = false; if (o === 'PI') D.moi = { first: 'Jo', last: '<b>Essai</b>', avatar: '' }; else D.modifier('member', D.moi, m => (m.n = m.name = 'Jo <b>Essai</b>')); window[o].redessiner(); }, o);
       await page.waitForTimeout(400);
-      const c = await page.evaluate(() => { const c = document.querySelector('.entete__compte'), p = c.querySelector('.avatar').getBoundingClientRect(), n = c.querySelector('.entete__compte-nom').getBoundingClientRect(); return { nom: c.title, balise: !!c.querySelector('b'), cote: n.left >= p.right && n.top < p.bottom && n.bottom > p.top, vers: c.getAttribute('href'), large: document.documentElement.scrollWidth <= innerWidth }; });
-      assert.deepEqual([c.balise, c.cote, c.vers, c.large], [false, true, '#/reglage/compte', true], a + ' ' + l);
+      const c = await page.evaluate(() => { const c = document.querySelector('.entete__compte'), p = c.querySelector('.avatar').getBoundingClientRect(), n = c.querySelector('.entete__compte-nom').getBoundingClientRect(); return { nom: c.title, balise: !!c.querySelector('b'), cote: n.left >= p.right && n.top < p.bottom && n.bottom > p.top, seule: !n.width && [...document.querySelectorAll('.entete .bouton-picto')].filter(x => x.offsetWidth).every(x => x.offsetWidth === p.width && x.offsetHeight === p.height), vers: c.getAttribute('href'), large: document.documentElement.scrollWidth <= innerWidth }; });
+      assert.deepEqual([c.balise, l < 768 ? c.seule : c.cote, c.vers, c.large], [false, true, '#/reglage/compte', true], a + ' ' + l);
       assert.match(c.nom, /\S/);
       if (o === 'PI') assert.equal(c.nom, 'Jo <b>Essai</b>');
       assert.deepEqual(errs, []);
@@ -1381,3 +1381,50 @@ test('/Pista : Joueurs en démonstration — chaque onglet, filtres, comparaison
     await page.close();
   }
 });
+
+for (const [app, ns] of [['dojo', 'DJ'], ['pista', 'PI']]) {
+  test('/' + (app === 'dojo' ? 'Dojo' : 'Pista') + ' attentes : rien sous une seconde, puis le squelette, sans rien affirmer de faux', async () => {
+    const { page, errs } = await ouvrir(app, ns, 390, 'reglages');
+    let lent = true;
+    await page.route('**/api/**', async r => { if (lent) await new Promise(ok => setTimeout(ok, 2500)); r.continue().catch(() => {}); });
+    await page.reload(); await page.waitForSelector('.squelette', { state: 'attached' });
+    const vu = () => page.evaluate(() => { const s = document.querySelector('.squelette'), e = document.querySelector('.entete__sous'); return [+getComputedStyle(s).opacity, e ? getComputedStyle(e).visibility : 'hidden']; });
+    assert.deepEqual(await vu(), [0, 'hidden']);
+    await page.waitForTimeout(1500); assert.deepEqual(await vu(), [1, 'hidden']);
+    lent = false; await page.waitForFunction(() => !document.querySelector('.squelette'), null, { timeout: 20000 });
+    // un bouton : un seul travail, rien ne clignote s'il est court, la roue s'il dure
+    const b = await page.evaluate(async () => {
+      const w = ms => new Promise(ok => setTimeout(ok, ms)), x = document.createElement('button'); let n = 0;
+      x.className = 'bouton'; x.innerHTML = '<span class="bouton__nom">Envoyer</span>'; document.body.append(x);
+      const fin = window.Socle.occupe(x, () => (n++, w(1600))); window.Socle.occupe(x, () => n++);
+      await w(300); const court = [x.textContent, x.getAttribute('aria-busy')]; await w(1000);
+      const long = [x.textContent, x.getAttribute('aria-busy')]; await fin; x.remove(); return { court, long, n };
+    });
+    assert.deepEqual(b, { court: ['Envoyer', null], long: ['En cours…', 'true'], n: 1 });
+    assert.deepEqual(errs.filter(e => !/401|Failed to load/.test(e)), []);
+  });
+  test('/' + (app === 'dojo' ? 'Dojo' : 'Pista') + ' coins imbriqués : dehors moins la marge, jamais moins de la moitié', async () => {
+    const faux = new Set();
+    for (const l of [390, 1280]) {
+      const { page } = await ouvrir(app, ns, l);
+      (await page.evaluate(async ns => {
+        const A = window[ns], out = [], plein = c => c !== 'transparent' && !/, 0\)$/.test(c);
+        for (const e of Object.keys(A.ECRANS)) {
+          A.aller(e, A.ECRANS[e].tournoi || e === 'tournoi' ? A.D.tid : e === 'reglage' ? 'apparence' : ''); await new Promise(ok => setTimeout(ok, 130));
+          for (const x of document.querySelectorAll('main *')) {
+            if (x.closest('svg, .theme')) continue;
+            const s = getComputedStyle(x), r = x.getBoundingClientRect(), demi = Math.min(r.width, r.height) / 2, a = parseFloat(s.borderBottomLeftRadius);
+            if (!plein(s.backgroundColor) || r.width < 9 || r.height < 9 || s.borderBottomLeftRadius.includes('%') || a >= demi - 1) continue;
+            let p = x.parentElement; while (p && !(plein(getComputedStyle(p).backgroundColor) && parseFloat(getComputedStyle(p).borderBottomLeftRadius) > 4)) p = p.parentElement;
+            if (!p) continue;
+            const q = p.getBoundingClientRect(), R = parseFloat(getComputedStyle(p).borderBottomLeftRadius), dx = r.left - q.left, dy = q.bottom - r.bottom, d = Math.min(dx, dy);
+            if (d < 1 || R >= Math.min(q.width, q.height) / 2 - 1 || Math.max(dx, dy) > R * 1.25 || Math.abs(dx - dy) > 4.5) continue;
+            if (Math.abs(a - Math.min(demi, Math.max(R - d, R / 2))) > 1.2) out.push(p.className + ' > ' + x.className + ' : ' + a + ' au lieu de ' + Math.max(R - d, R / 2));
+          }
+        }
+        return out;
+      }, ns)).forEach(x => faux.add(x));
+    }
+    assert.deepEqual([...faux], []);
+  });
+}

@@ -87,18 +87,72 @@
     if (!anime) requestAnimationFrame(() => (cur.style.transition = ''));
   }
 
+  /* le message des longues attentes : posé après 10 s, la barre suit ce qui est vraiment fait */
+  function suivre(titre) {
+    let part = null,
+      m = null;
+    const peindre = () => {
+      if (!m) return;
+      const el = m.el,
+        v = part == null ? null : Math.round(part * 100);
+      let b = el.querySelector('.message__avance');
+      if (v == null) return;
+      if (!b) {
+        el.querySelector('.message__detail')?.remove();
+        el.querySelector('.message__textes').insertAdjacentHTML(
+          'beforeend',
+          '<span class="message__avance"><span class="progression__piste" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span></span></span><b></b></span>'
+        );
+        b = el.querySelector('.message__avance');
+      }
+      b.firstChild.setAttribute('aria-valuenow', v);
+      b.firstChild.setAttribute('aria-label', titre);
+      b.firstChild.firstChild.style.setProperty('--v', v + '%');
+      b.lastChild.textContent = v + ' %';
+    };
+    const t = setTimeout(() => {
+      m = message({ etat: 'en-cours', titre, detail: 'C’est plus long que d’habitude, ça continue.' });
+      peindre();
+    }, LONGTEMPS);
+    return {
+      avance: (fait, total) => {
+        part = Math.max(part || 0, Math.min(1, total ? fait / total : 0));
+        peindre();
+      },
+      fin: () => {
+        clearTimeout(t);
+        m?.fermer();
+      }
+    };
+  }
+
   /* ---------- Boutons occupés : un seul appui, « en cours » puis « c'est fait » (règle 14) ---------- */
+  /* Attendre sans paraître en panne : rien sous 1 s, la roue ensuite, et au-delà de 10 s l'avancement en pourcentage
+     quand le travail sait le dire (travail(avance), avance(fait, total)), sinon un mot qui rassure. */
+  const SEUIL = 1000,
+    LONGTEMPS = 10000;
+  const auTravail = new WeakSet();
   async function occupe(btn, travail, textes = {}) {
-    if (btn.getAttribute('aria-busy') === 'true') return;
+    if (auTravail.has(btn)) return;
+    auTravail.add(btn);
     const nom = btn.querySelector('.bouton__nom') || btn;
     const avant = nom.textContent;
     const largeur = btn.offsetWidth;
     btn.style.minWidth = largeur + 'px'; // le bouton ne change pas de taille sous le doigt
-    btn.setAttribute('aria-busy', 'true');
-    nom.textContent = textes.enCours || 'En cours…';
-    try {
-      const r = await travail();
+    const montre = setTimeout(() => {
+      btn.setAttribute('aria-busy', 'true');
+      nom.textContent = textes.enCours || 'En cours…';
+    }, SEUIL);
+    const suivi = suivre(textes.enCours || 'En cours…');
+    const fini = () => {
+      clearTimeout(montre);
+      suivi.fin();
+      auTravail.delete(btn);
       btn.removeAttribute('aria-busy');
+    };
+    try {
+      const r = await travail(suivi.avance);
+      fini();
       btn.dataset.etat = 'reussi';
       nom.textContent = textes.reussi || 'C’est fait';
       vibre(12);
@@ -109,7 +163,7 @@
       }, textes.duree || 1600);
       return r;
     } catch (e) {
-      btn.removeAttribute('aria-busy');
+      fini();
       nom.textContent = avant;
       btn.style.minWidth = '';
       throw e;
@@ -376,13 +430,15 @@
   }
   /* Un seul message pour une opération : en cours, puis réussi ou erreur */
   async function promesse(travail, t) {
-    const m = message({ etat: 'en-cours', titre: t.enCours });
+    let m = null;
+    const attente = setTimeout(() => (m = message({ etat: 'en-cours', titre: t.enCours })), SEUIL),
+      dire = o => (clearTimeout(attente), m ? m.maj(o) : message(o));
     try {
       const r = await travail();
-      m.maj({ etat: 'reussi', titre: t.reussi, detail: t.detailReussi, duree: undefined });
+      dire({ etat: 'reussi', titre: t.reussi, detail: t.detailReussi, duree: undefined });
       return r;
     } catch (e) {
-      m.maj({
+      dire({
         etat: 'erreur',
         titre: t.erreur,
         detail: t.detailErreur || 'Rien n’a été perdu.',
@@ -777,7 +833,8 @@
   }
   /* ---------- Répondre au toucher sans attendre le contenu ----------
      L'élément touché s'active sur place, le navigateur le montre, et l'appli ne dessine qu'ensuite. Un écran connu
-     pour être long à dessiner laisse d'abord la pastille finir sa course, avec un squelette à la place du contenu.
+     pour être long à dessiner laisse d'abord la pastille finir sa course ; le contenu d'avant reste en place, car un
+     squelette montré moins d'une seconde ne serait qu'un clignotement.
      Usage : Socle.dessinerApres(fn, { cle, page, detail }) ; detail : la zone que remplit une ligne de liste. */
   let geste = null;
   const couts = {}, // écran → durée de son dernier dessin (ms)
@@ -829,12 +886,9 @@
     const zone =
       g && (g.zone || (g.sorte === 'page' ? page : g.sorte === 'detail' ? doc.querySelector(detail || 'none') : null));
     if (!zone || !zone.isConnected || !(couts[cle] > LONG)) return apresImage(mesure);
-    zone.style.minHeight = Math.min(zone.offsetHeight, innerHeight) + 'px';
-    zone.innerHTML = squelette(g.zone ? 'liste' : 'page');
     zone.setAttribute('aria-busy', 'true');
     setTimeout(
       () => {
-        zone.style.minHeight = '';
         zone.removeAttribute('aria-busy');
         mesure();
       },
@@ -961,20 +1015,69 @@
     return `<button class="jour-nuit" type="button" role="switch" aria-checked="${!!nuit}" aria-label="Mode nuit" title="Jour ou nuit" data-a="changerMode"><span class="jour-nuit__curseur"></span>${cote('jour', 'soleil', 'Jour')}${cote('nuit', 'lune', 'Nuit')}</button>`;
   }
 
-  /* ---------- Squelettes : la forme de l'écran qui arrive, montrée tout de suite ---------- */
+  /* ---------- Squelettes : la forme de l'écran qui arrive ----------
+     Mêmes boîtes, mêmes hauteurs, mêmes colonnes que le vrai contenu : rien ne saute quand il se pose. Un squelette ne se
+     voit qu'après 1 s d'attente ; redessiné entre-temps, il garde son heure de départ. Au-delà de 10 s, un mot rassure. */
+  let attenteDepuis = 0;
   function squelette(forme = 'page') {
-    const os = (l, h) => `<span class="os" style="--l:${l}${h ? ';--h:' + h : ''}"></span>`,
-      ligne = `<div class="os-ligne"><span class="os os--rond"></span><div>${os('55%', '0.875rem')}${os('35%')}</div></div>`,
-      lignes = n => `<div class="liste">${ligne.repeat(n)}</div>`,
-      carte = `<div class="os-carte">${os('40%', '1.25rem')}${os('90%')}${os('70%')}</div>`,
-      chiffres = `<div class="os-chiffres">${`<div class="os-carte">${os('60%')}${os('40%', '1.75rem')}</div>`.repeat(4)}</div>`,
+    if (!doc.querySelector('.squelette')) attenteDepuis = performance.now();
+    const ecoule = performance.now() - attenteDepuis,
+      apres = ms => `animation-delay:${Math.round(ms - ecoule)}ms`,
+      os = (l, h) => `<span class="os" style="--l:${l}${h ? ';--h:' + h : ''}"></span>`,
+      bloc = (h, dedans = '', c = '') => `<div class="os-bloc${c ? ' ' + c : ''}" style="--haut:${h}">${dedans}</div>`,
+      textes = os('55%', '0.875rem') + os('35%'),
+      titre = `<div class="os-titre">${os('9rem', '1rem')}</div>`,
+      ligne = rond =>
+        `<div class="os-ligne">${rond ? '<span class="os os--rond"></span>' : ''}<div>${textes}</div></div>`,
+      lignes = (n, rond) => `<div class="liste">${ligne(rond).repeat(n)}</div>`,
+      chercher = bloc('3rem', os('40%')),
+      filtres = `<div class="os-filtres">${'<span></span>'.repeat(3)}</div>`,
+      chiffres = n =>
+        `<div class="os-chiffres">${`<div class="os-carte">${os('60%')}${os('45%', '1.75rem')}${os('70%')}</div>`.repeat(n)}</div>`,
+      carte = h => bloc(h, os('40%', '1.25rem') + os('90%') + os('70%'), 'os-bloc--carte'),
+      cote = (a, b, c = '') =>
+        `<div class="os-deux${c ? ' ' + c : ''}"><div class="os-pile">${a}</div><div class="os-pile">${b}</div></div>`,
+      fonce = (h, dedans = '') => bloc(h, os('45%', '1.5rem') + os('60%') + dedans, 'os-bloc--carte os-bloc--fonce'),
+      groupe = n =>
+        `<div class="os-pile os-pile--serree">${os('5rem')}<div class="os-rangs">${`<div>${os('45%')}</div>`.repeat(n)}</div></div>`,
+      fiche = `<div class="os-tete"><span class="os os--rond" style="--h:3rem"></span><div>${textes}</div></div>${carte('20rem')}${carte('24rem')}`,
       corps = {
-        deux: `<div class="os-deux">${lignes(7)}<div class="os-fiche">${ligne}${carte}${carte}</div></div>`,
-        liste: lignes(6),
-        chiffres: chiffres + carte + carte,
-        page: carte + lignes(4)
+        deux: () => cote(chercher + filtres + lignes(8, true), fiche, 'os-deux--fiche'),
+        liste: () => lignes(6),
+        tournois: () => titre + lignes(1) + filtres + lignes(4),
+        jour: () =>
+          bloc('3.25rem', '', 'os-tel') +
+          cote(
+            fonce('20rem', bloc('8rem')) + titre + lignes(5),
+            titre + lignes(1) + titre + chiffres(2),
+            'os-deux--jour'
+          ),
+        planning: () => bloc('3.25rem') + `<div class="os-jours">${'<span></span>'.repeat(7)}</div>` + carte('30rem'),
+        bureau: () =>
+          cote(
+            titre + fonce('40rem', bloc('7rem') + bloc('7rem') + bloc('9rem') + bloc('9rem')),
+            titre + lignes(3) + titre + chiffres(2),
+            'os-deux--jour'
+          ),
+        terrains: () => `<div class="os-terrains">${carte('8rem').repeat(4)}</div>`,
+        tournoi: () => bloc('3rem') + corps.terrains(),
+        mois: () => `<div class="os-mois">${'<span></span>'.repeat(35)}</div>` + titre + lignes(1),
+        reglages: () =>
+          cote(
+            ligne(true) + groupe(2) + groupe(3) + groupe(3),
+            os('12rem', '1.5rem') + carte('30rem'),
+            'os-deux--fiche'
+          ),
+        chiffres: () => filtres + chiffres(5) + `<div class="os-terrains">${carte('15.5rem').repeat(2)}</div>`,
+        argent: () => chiffres(3) + bloc('2.75rem') + lignes(4, true),
+        choix: () => titre + lignes(4),
+        page: () => carte('8rem') + lignes(4)
       };
-    return `<div class="squelette squelette--page" role="status" aria-label="Chargement">${corps[forme] || corps.page}</div>`;
+    return `<div class="squelette" role="status" aria-label="Chargement" style="${apres(SEUIL)}">${(corps[forme] || corps.page)()}<p class="squelette__long" style="${apres(LONGTEMPS)}">C’est plus long que d’habitude, ça continue.</p></div>`;
+  }
+  /* une seule carte attend : la roue reste dedans, à la place du texte qui arrive */
+  function roue(texteAttente) {
+    return `<p class="attente" role="status">${picto('chargement')}<span>${texte(texteAttente)}</span></p>`;
   }
 
   /* une rangée qui défile s'ouvre sur ce qui est choisi, jamais coupé au bord */
@@ -1022,6 +1125,7 @@
     avantDessin,
     dessinerApres,
     squelette,
+    roue,
     ko,
     jourNuit,
     boutonMenu,
