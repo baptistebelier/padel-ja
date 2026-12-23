@@ -242,7 +242,8 @@
       page = document.getElementById('dj-page'),
       haut = nouvelEcran ? 0 : scrollY;
     const racine = document.getElementById('dj');
-    const finir = window.Socle.avantDessin(racine, racine.dataset.vue || '');
+    const venu = racine.dataset.vue || '',
+      finir = window.Socle.avantDessin(racine, venu);
     racine.dataset.vue = DJ.S.vue;
     racine.classList.toggle('sans-entree', !nouvelEcran);
     racine.classList.toggle('dj--sous-page', !!e.parent);
@@ -296,8 +297,14 @@
       const o = b.querySelector('[aria-selected="true"]');
       if (o && b.scrollWidth > b.clientWidth) b.scrollLeft = o.offsetLeft - (b.clientWidth - o.offsetWidth) / 2;
     });
-    finir(DJ.S.vue);
+    // plus loin (une fiche), on avance ; vers l'écran d'où l'on vient, on recule ; à côté, simple fondu
+    const rang = v => {
+      let n = 0;
+      for (let x = DJ.ECRANS[v]; x && x.parent && n < 5; x = DJ.ECRANS[x.parent]) n++;
+      return n;
+    };
     scrollTo(0, haut);
+    finir(DJ.S.vue, { nouvel: nouvelEcran, sens: Math.sign(rang(DJ.S.vue) - rang(venu)) });
     if (nouvelEcran) page.focus({ preventScroll: true });
   }
   DJ.dessiner = dessiner;
@@ -311,9 +318,11 @@
   /* ---------- panneau du bas (au téléphone) ou fenêtre posée (ordinateur) ---------- */
   DJ.panneau = (titre, corps, pied) => {
     const d = document.getElementById('dj-panneau');
+    const suite = window.Socle.suivre(d);
     d.innerHTML = `<div class="panneau__poignee" aria-hidden="true"></div><div class="panneau__corps"><div class="panneau__tete"><h2 class="panneau__titre" id="dj-panneau-titre">${esc(titre)}</h2><button class="bouton-picto" type="button" data-fermer aria-label="Fermer">${P('fermer')}</button></div>${corps}${pied || ''}</div>`;
     window.Socle.init(d);
     window.Socle.ouvrir(d);
+    suite();
     return d;
   };
   DJ.fermerPanneau = () => window.Socle.fermer(document.getElementById('dj-panneau'));

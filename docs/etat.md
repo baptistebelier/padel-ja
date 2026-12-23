@@ -13,9 +13,11 @@ Dernière mise à jour : 23/12/2026.
   (coach., ja.) : le serveur les traduit. **Encore anciennes** : /i/… (inscription à un collectif, montre les inscrits), /club, tournoi
   public /t/…. Tests : test/pages-publiques.test.js et ecrans/nouvelles.ecran.mjs. Réservation : quatre semaines de plus à la fois.
 - **/Pista : télécommande TV complète (23/12)** : dix vues, défilement, stream.
-- **Audit des animations (23/12)** : `docs/refonte/animations.html` (dix animations, avant et après). Priorité : ouvrir avec les données
-  gardées sur l'appareil (`Appareil.memoire`, lues aujourd'hui seulement sans réseau), puis mettre à jour. `Socle.roule` et
-  `Socle.retirer` existent mais ne servent pas encore. Attend le choix de Baptiste ; ensuite, nouvelle /Buvette.
+- **Animations codées dans /Dojo et /Pista (23/12)** : les dix de l'audit (`docs/refonte/animations.html`), acceptées par Baptiste.
+  Tout est dans `club/socle/mouvement.js`, qui compare l'écran avant et après chaque dessin : les écrans n'ont rien à déclarer (une
+  liste `.liste > .ligne` avec `data-id` ou lien suffit). Ouverture instantanée : `rouvrir` (dojo/donnees.js) et `D.demarrer`
+  (pista/donnees.js) montrent la mémoire de l'appareil, puis le serveur confirme le compte et n'envoie que les changements ; autre
+  compte ou déconnexion : tout est effacé. À reprendre dans la nouvelle /Buvette, prochaine étape.
 - **À trancher par Baptiste** : prix de /Pista différents entre l'appli (15 €/mois, 150 €/an, Pass 15 €) et le site (19 €, 190 €, 25 €).
 - **Bascule du 22/12 : les adresses habituelles ouvrent les nouvelles /Dojo et /Pista** (« Tu bascule tout dès que c'est possible »).
   Serveur : `lib/bascule.js` (/, /demo et /coach/ → dojo.html ; /dashboard, /app, /calendrier, /joueurs, /championnats,

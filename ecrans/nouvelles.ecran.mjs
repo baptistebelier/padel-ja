@@ -136,7 +136,8 @@ test('sans réseau : /Dojo rouvre le dernier planning ; plus de compte, plus rie
   etat = 'coupé';
   await page.reload();
   await pret();
-  await page.waitForTimeout(400);
+  assert.equal((await lire()).eleve, 'Zoé Essai', 'le planning gardé s’affiche sans attendre');
+  await page.waitForFunction(() => document.body.textContent.includes('Voici tes dernières données'), null, { timeout: 5000 }); // dit après un second essai
   assert.deepEqual(await lire(), { mode: 'live', eleve: 'Zoé Essai', hors: true });
   etat = 'ok';
   await page.waitForFunction(() => !DJ.D.horsLigne, null, { timeout: 12000 });
@@ -614,4 +615,173 @@ test('réservation : lien de confirmation d’adresse et lien d’annulation re�
   await a.page.click('[data-a=annulerCours]');
   await a.page.waitForFunction(() => /Cours annulé/i.test(document.body.innerText));
   assert.deepEqual(annule, { c: 'c1', id: 'r1', t: 'z' });
+});
+
+/* ---------- animations et ouverture instantanée (audit du 23/12/2026) ---------- */
+const attendre = ms => new Promise(ok => setTimeout(ok, ms));
+/* un contexte où le serveur est joué ici : r.clubs, r.sync… changent d'une ouverture à l'autre */
+async function serveurJoue(objet) {
+  const demo = await (await browser.newContext()).newPage();
+  await demo.goto(`${B}/club/${objet === 'DJ' ? 'dojo' : 'pista'}.html`);
+  await demo.waitForFunction(o => window[o] && window[o].D.mode === 'demo', objet);
+  const donnees = await demo.evaluate(o => (o === 'DJ' ? DJ.DEMO() : { liste: PI.DEMO.tournois(), etat: PI.DEMO.etat(), id: PI.DEMO.ID }), objet);
+  await demo.context().close();
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 } }), page = await ctx.newPage(), errs = [], r = { retard: 0, donnees };
+  page.on('pageerror', e => errs.push(e.message));
+  const rendre = async (route, status, d) => { await attendre(r.retard); await route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(d) }).catch(() => {}); };
+  await page.route('**/api/**', route => rendre(route, 200, {}));
+  return { page, errs, r, rendre };
+}
+
+test('/Dojo : la dernière visite s’affiche sans attendre le serveur, puis se met à jour', async () => {
+  const { page, errs, r, rendre } = await serveurJoue('DJ'), d = r.donnees;
+  const eleve = d.items.find(i => i.coll === 'eleve' && i.data.n);
+  Object.assign(r, { clubs: [200, { clubs: [{ id: 'c1', name: 'Club Un', role: 'coach', key: d.moi }] }], items: d.items });
+  await page.route('**/api/ram/clubs', x => rendre(x, ...r.clubs));
+  await page.route('**/api/ram/c/c1/sync**', x => { r.vu = x.request().url(); return rendre(x, 200, { rev: 7, me: { key: d.moi, role: 'coach' }, roles: d.roles, items: r.items }); });
+  await page.goto(`${B}/club/dojo.html#/eleves`);
+  await page.waitForFunction(() => DJ.D.mode === 'live' && DJ.D.rev === 7);
+  await page.waitForTimeout(2600); // gardé sur l'appareil
+  const nom = eleve.data.n;
+  assert.ok((await page.textContent('#dj-page')).includes(nom.split(' ')[0]));
+  // seconde ouverture : le serveur met 2 s à répondre, et un élève a changé de nom
+  r.retard = 2000; r.items = [{ coll: 'eleve', id: eleve.id, data: { ...eleve.data, n: 'Zoé Nouvelle' } }];
+  await page.reload();
+  await page.waitForFunction(() => window.DJ && DJ.D.mode === 'live' && document.querySelector('.ligne'), null, { timeout: 1500 });
+  assert.ok((await page.textContent('#dj-page')).includes(nom.split(' ')[0]), 'les données gardées sont là avant la réponse');
+  assert.equal(await page.locator('#dj-page .squelette').count(), 0);
+  await page.waitForFunction(() => document.querySelector('#dj-page').textContent.includes('Zoé Nouvelle'), null, { timeout: 8000 });
+  assert.match(r.vu, /since=7$/, 'seulement ce qui a changé');
+  // un autre compte s'est connecté : rien de l'ancien ne reste
+  await page.waitForTimeout(2300);
+  r.retard = 100; r.items = [];
+  r.clubs = [200, { clubs: [{ id: 'c1', name: 'Club Un', role: 'coach', key: 'autre' }] }];
+  await page.reload();
+  await page.waitForFunction(() => DJ.D.mode === 'live' && /since=0/.test(performance.getEntriesByType('resource').map(e => e.name).join()));
+  await page.waitForFunction(() => !document.querySelector('#dj-page').textContent.includes('Zoé Nouvelle'));
+  // déconnecté : la démonstration, et la mémoire de l'appareil est vide
+  r.clubs = [401, { error: 'Connecte-toi' }];
+  await page.reload();
+  await page.waitForFunction(() => DJ.D.mode === 'demo');
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => Appareil.memoire.lire('dojo').then(x => !x)), true);
+  assert.deepEqual(errs, []);
+  await page.context().close();
+});
+
+test('/Pista : le tournoi du jour s’affiche sans attendre le serveur ni le direct', async () => {
+  const { page, errs, r, rendre } = await serveurJoue('PI'), d = r.donnees;
+  r.liste = [200, { tournaments: d.liste, presets: [], mine: [] }];
+  await page.route('**/api/tournaments', x => rendre(x, ...r.liste));
+  await page.route('**/api/t/*/events**', async x => { await attendre(r.retard); await x.fulfill({ status: 200, contentType: 'text/event-stream', body: 'data: ' + JSON.stringify({ rev: 3, state: d.etat }) + '\n\n' }).catch(() => {}); });
+  await page.goto(`${B}/club/pista.html#/terrains`);
+  await page.waitForFunction(() => PI.D.mode === 'live' && PI.D.T && document.querySelector('.pi-terrain'));
+  await page.waitForTimeout(2000);
+  r.retard = 2500;
+  await page.reload();
+  await page.waitForFunction(() => window.PI && PI.D.T && document.querySelector('.pi-terrain'), null, { timeout: 2000 });
+  assert.equal(await page.evaluate(() => PI.D.connecte), false, 'le direct n’est pas encore là');
+  assert.ok(!(await page.textContent('#pi-page')).includes('Hors ligne'), 'en route n’est pas hors ligne');
+  await page.waitForTimeout(3500);
+  r.retard = 0; r.liste = [401, {}];
+  await page.reload();
+  await page.waitForFunction(() => PI.D.mode === 'demo' && document.querySelector('h1'));
+  assert.equal(await page.evaluate(() => Appareil.memoire.lire('pista').then(x => !x)), true);
+  assert.deepEqual(errs, []);
+  await page.context().close();
+});
+
+/* note chaque animation lancée : nom de l'élément, première étape, durée */
+const espionner = page => page.addInitScript(() => {
+  window.vues = [];
+  const a = Element.prototype.animate;
+  Element.prototype.animate = function (e, o) { window.vues.push({ c: this.className || this.tagName, p: o.pseudoElement || '', de: JSON.stringify(Array.isArray(e) ? e[0] : e), d: o.duration, id: this.id }); return a.call(this, e, o); };
+});
+async function anime(appli, objet, width, ecran, options = {}) {
+  const page = await (await browser.newContext({ viewport: { width, height: 800 }, ...options })).newPage(), errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  await espionner(page);
+  await page.goto(`${B}/club/${appli}.html#/${ecran}`);
+  await page.waitForFunction(o => window[o] && window[o].D && window[o].D.mode === 'demo' && document.querySelector('h1'), objet);
+  await page.waitForTimeout(700);
+  const lire = async f => { await page.evaluate(() => (window.vues = [])); await f(); await page.waitForTimeout(600); return page.evaluate(() => window.vues); };
+  return { page, errs, lire };
+}
+
+test('animations : cascade une fois, sens des écrans, fiche qui se déplie', async () => {
+  const { page, errs, lire } = await anime('dojo', 'DJ', 390, 'aujourdhui');
+  const un = await lire(() => page.evaluate(() => DJ.aller('eleves')));
+  assert.ok(un.filter(v => /translateY\(12px\)/.test(v.de)).length >= 3, 'cascade à la première visite');
+  const fiche = await lire(() => page.click('#dj-page .liste a.ligne >> nth=1'));
+  assert.ok(fiche.some(v => v.c === 'depliee'), 'la fiche s’ouvre depuis sa ligne');
+  assert.equal(await page.locator('.depliee').count(), 0, 'rien ne reste par-dessus la page');
+  const retour = await lire(() => page.click('[data-a="retour"]'));
+  assert.ok(retour.some(v => /translateX\(-24px\)/.test(v.de)), 'le retour vient de la gauche');
+  await page.evaluate(() => DJ.aller('aujourdhui')); await page.waitForTimeout(500);
+  const deux = await lire(() => page.evaluate(() => DJ.aller('eleves')));
+  assert.ok(!deux.some(v => /translateY\(12px\)/.test(v.de)), 'pas de cascade à la seconde visite');
+  assert.ok(deux.some(v => v.id === 'dj-page' && v.d === 160), 'simple fondu entre deux entrées du menu');
+  assert.deepEqual(errs, []);
+  await page.context().close();
+});
+
+test('animations : l’appel répond, le compte roule, l’éclat au dernier', async () => {
+  const { page, errs, lire } = await anime('dojo', 'DJ', 1280, 'eleves');
+  // l'appel d'une séance : le choix répond, le compte roule, l'appel complet a son éclat
+  await page.evaluate(() => DJ.aller('aujourdhui')); await page.waitForTimeout(600);
+  const s = await page.evaluate(() => (document.querySelector('.presence:not([data-etat])') || {}).dataset?.id || '');
+  if (s) {
+    const n = await page.locator(`.presence[data-id="${s}"]:not([data-etat])`).count();
+    let vus = [];
+    for (let i = 0; i < n; i++) vus = vus.concat(await lire(() => page.locator(`.presence[data-id="${s}"]:not([data-etat]) >> nth=0`).locator('.segment').first().click()));
+    assert.ok(vus.some(v => /scale\(0\.4\)/.test(v.de) && v.d === 280), 'le choix répond');
+    assert.ok(vus.some(v => v.p === '::after'), 'le compte roule');
+    assert.ok(vus.filter(v => v.d === 360).length >= 12, 'éclat quand tout le monde est pointé');
+    assert.equal(await page.locator('.eclat, .chiffre-roule').count(), 0, 'rien ne reste');
+  } else assert.fail('la démonstration n’a pas d’appel à faire');
+  assert.deepEqual(errs, []);
+  await page.context().close();
+});
+
+test('animations : le score roule, le classement se déplace, la ligne part et revient', async () => {
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage(), errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  await espionner(page);
+  await page.goto(`${B}/club/pista.html#/terrains`);
+  await page.waitForFunction(() => window.PI && PI.D.mode === 'demo' && document.querySelector('.pi-terrain--direct'));
+  await page.waitForTimeout(600);
+  await page.click('.pi-terrain--direct'); await page.waitForTimeout(500);
+  await page.evaluate(() => (window.vues = []));
+  await page.click('.pi-plus >> nth=0'); await page.waitForTimeout(700);
+  assert.ok((await page.evaluate(() => window.vues)).some(v => v.p === '::after' && v.d === 420), 'le score roule');
+  // le mécanisme des lignes, sur une liste nue : ordre, départ, retour
+  const r = await page.evaluate(async () => {
+    const z = document.createElement('div'); document.body.append(z); z.style.cssText = 'position:fixed;inset:0;z-index:9';
+    const poser = l => { const f = Socle.avantDessin(z, 'x'); z.innerHTML = `<div class="liste">${l.map(n => `<button class="ligne" data-id="${n}"><span class="ligne__titre">${n}</span></button>`).join('')}</div>`; window.vues = []; f('x', {}); return window.vues; };
+    poser(['a', 'b', 'c']); await new Promise(ok => setTimeout(ok, 500)); poser(['a', 'b', 'c']);
+    const tri = poser(['c', 'a', 'b']), part = poser(['c', 'b']), fantome = document.querySelectorAll('.fantome').length, revient = poser(['c', 'a', 'b']);
+    await new Promise(ok => setTimeout(ok, 400));
+    z.remove();
+    return { tri, part, fantome, revient, reste: document.querySelectorAll('.fantome').length };
+  });
+  assert.equal(r.tri.filter(v => /translateY/.test(v.de)).length, 3, 'tri : ' + JSON.stringify(r.tri));
+  assert.equal(r.fantome, 1); assert.equal(r.reste, 0);
+  assert.ok(r.part.some(v => /translateY/.test(v.de)), 'les autres remontent');
+  assert.ok(r.revient.some(v => /translateX\(-24px\)/.test(v.de)), 'Annuler la ramène');
+  assert.deepEqual(errs, []);
+  await page.context().close();
+});
+
+test('animations : « réduire les animations » les coupe toutes, et le bouton confirme', async () => {
+  const a = await anime('dojo', 'DJ', 390, 'aujourdhui', { reducedMotion: 'reduce' });
+  const v = await a.lire(async () => { await a.page.evaluate(() => DJ.aller('eleves')); await a.page.waitForTimeout(300); await a.page.click('#dj-page .liste a.ligne >> nth=1'); });
+  assert.deepEqual(v, []); assert.deepEqual(a.errs, []);
+  await a.page.context().close();
+  const b = await anime('dojo', 'DJ', 390, 'aujourdhui');
+  await b.page.evaluate(() => { const l = DJ.panneau('Essai', '<form data-essai><button class="bouton" type="submit"><span class="bouton__nom">Enregistrer</span></button></form>'); l.querySelector('form').addEventListener('submit', e => { e.preventDefault(); DJ.fermerPanneau(); }); });
+  await b.page.click('[data-essai] button');
+  assert.equal(await b.page.textContent('[data-essai] button'), 'Enregistré');
+  await b.page.waitForFunction(() => !document.getElementById('dj-panneau').open);
+  assert.deepEqual(b.errs, []);
+  await b.page.context().close();
 });

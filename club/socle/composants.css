@@ -1133,6 +1133,18 @@ dialog[data-sortie]::backdrop { animation: socle-fondu 200ms var(--ease-sortie) 
 .roule__pos { display: inline-block; height: 1lh; overflow: hidden; }
 .roule__col { display: flex; flex-direction: column; transform: translateY(calc(-1lh * var(--d, 0))); transition: transform 600ms var(--ease-vif); }
 .roule__col span { height: 1lh; }
+/* Chiffres qui changent (mouvement.js) : le vrai chiffre garde la place, la colonne défile par-dessus */
+.chiffre-roule { position: relative; display: inline-block; overflow: clip; color: transparent; }
+.chiffre-roule::after {
+  content: attr(data-suite); position: absolute; left: 0; top: 0;
+  white-space: pre; color: var(--encre); pointer-events: none;
+}
+/* Appel complet, ligne qui part, fiche qui s'ouvre : posés par-dessus la page, jamais touchables */
+.eclat, .fantome, .depliee { position: fixed; pointer-events: none; }
+.eclat { z-index: 60; width: 0; height: 0; }
+.eclat i { position: absolute; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: var(--c-primary); border: 1px solid var(--c-text); }
+.fantome { z-index: 4; margin: 0; overflow: hidden; }
+.depliee { z-index: 40; left: 0; right: 0; bottom: 0; background: var(--c-surface); }
 .progression { display: flex; flex-direction: column; gap: var(--space-1); }
 .progression__tete { display: flex; justify-content: space-between; gap: var(--space-2); font: var(--t-petit-fort); }
 .progression__tete span:last-child { font: var(--t-petit); color: var(--c-text-secondary); font-variant-numeric: tabular-nums; }

@@ -145,13 +145,13 @@
       else localStorage.removeItem(cleGarde());
     } catch (e) {}
   }
-  function reprendre() {
+  function reprendre(partir = true) {
     let ops = [];
     try {
       ops = JSON.parse(localStorage.getItem(cleGarde()) || '[]');
     } catch (e) {}
     ops.forEach(o => enAttente.set(cle(o.coll, o.id), o));
-    if (ops.length) envoyer();
+    if (ops.length && partir) envoyer();
   }
   /* un autre club a des modifications restées en attente : elles repartent vers ce club, sans l'ouvrir */
   const renvois = new Set();
@@ -275,12 +275,20 @@
     }
     if (club !== D.club) return; // un autre club a été ouvert entre-temps : cette réponse n'est pas pour lui
     if (r.me) {
+      // mon rôle a changé depuis la dernière fois : je ne vois plus les mêmes choses, on relit tout
+      if (D.rev && D.role && r.me.role !== D.role) {
+        D.role = r.me.role;
+        D.rev = 0;
+        donnees = new Map();
+        return synchroniser(true);
+      }
       D.moi = r.me.key;
       D.role = r.me.role;
     }
     if (r.roles) D.roles = r.roles;
     const change = appliquer(r.items);
     D.rev = r.rev || D.rev;
+    if (change) window.Socle.mouvement.distant();
     if (change || forcer) {
       retenir();
       DJ.redessiner();
@@ -296,14 +304,32 @@
       window.Appareil.memoire.ecrire('dojo', { clubs, club, moi, role, roles, rev, offres, autres, items: donnees });
     }, 2000);
   }
-  async function rouvrirSansReseau() {
-    const g = await window.Appareil.memoire.lire('dojo');
-    if (!g || !g.items) return false;
+  /* au démarrage : ce que cet appareil a vu la dernière fois s'affiche tout de suite, sans attendre le serveur.
+     Rien ne part avant qu'il ait confirmé le compte (demarrer). */
+  async function rouvrir() {
+    const g = await window.Appareil.memoire.lire('dojo'),
+      choisi = lireChoix('dojo-club');
+    if (D.mode !== 'chargement' || !g || !g.items || !g.club || (choisi && choisi !== g.club)) return false;
     const { items, ...reste } = g;
     donnees = items;
-    Object.assign(D, reste, { mode: 'live', horsLigne: true });
-    reprendre();
+    Object.assign(D, reste, { mode: 'live' });
+    D.tous = D.plusieurs() && lireChoix('dojo-tous') !== '0';
+    reprendre(false);
+    DJ.redessiner();
     return true;
+  }
+  /* ces données ne sont plus à montrer (déconnecté, ou un autre compte) : on repart de rien */
+  function oublier() {
+    window.Appareil.memoire.vider();
+    clearTimeout(attendu);
+    numero++;
+    envoi = null;
+    encore = false;
+    enVol = new Map();
+    enAttente.clear();
+    donnees = new Map();
+    D.autres = new Map();
+    Object.assign(D, { mode: 'chargement', club: null, clubs: [], moi: '', role: '', rev: 0, tous: false });
   }
   D.synchroniser = synchroniser;
   /* attendre que mes dernières modifications soient enregistrées (avant une opération faite par le serveur) */
@@ -445,6 +471,8 @@
     const servi = /^https?:$/.test(location.protocol) && !/github\.io$/.test(location.hostname);
     if (!servi || /\/demo$/.test(location.pathname)) return demo();
     let clubs;
+    // une mémoire de l'appareil qui ne répond pas ne retient jamais l'ouverture
+    const memoire = Promise.race([rouvrir(), new Promise(ok => setTimeout(ok, 1000, false))]).catch(() => false);
     const lireClubs = async () => (await api('/api/ram/clubs')).clubs || [];
     try {
       clubs = await lireClubs().catch(async e => {
@@ -453,22 +481,42 @@
         return lireClubs();
       });
     } catch (e) {
+      const montre = await memoire;
       if (e.status === 401 || e.status === 404) {
-        window.Appareil.memoire.vider(); // plus de compte ici : rien de lui ne reste sur l'appareil
+        oublier(); // plus de compte ici : rien de lui ne reste sur l'appareil
         return demo(); // la démonstration
       }
-      if (await rouvrirSansReseau()) return suivre();
+      if (montre) {
+        D.horsLigne = true;
+        envoyer();
+        return suivre();
+      }
       // une panne n'est pas une démonstration : on le dit, sinon on croit ses données perdues
       D.mode = 'erreur';
       D.erreur = 'Pas de réseau, ou le serveur ne répond pas. Tes données sont bien gardées.';
       return;
     }
+    const montre = await memoire,
+      meme = montre && clubs.find(c => c.id === D.club);
+    // le compte connecté n'est pas celui dont on montrait les données
+    if (montre && (!meme || meme.key !== D.moi)) oublier();
     if (!clubs.length) return demo();
     D.clubs = clubs;
     D.mode = 'live';
     const garde = lireChoix('dojo-club');
     D.tous = D.plusieurs() && lireChoix('dojo-tous') !== '0'; // plusieurs clubs : tous réunis, tant qu'on n'en choisit pas un
     const c = clubs.find(x => x.id === garde) || clubs.find(x => x.main) || clubs[0];
+    if (D.club === c.id) {
+      // déjà à l'écran : seulement ce qui a changé depuis
+      try {
+        await synchroniser(true);
+      } catch (e) {
+        D.horsLigne = true;
+      }
+      envoyer();
+      lireAutres();
+      return suivre();
+    }
     try {
       await D.ouvrirClub(c.id);
     } catch (e) {

@@ -104,6 +104,12 @@
         if (!f.password.value) throw { champ: 'password', texte: 'Écris ton mot de passe.' };
         try {
           await appel('/api/auth/login', { email, password: f.password.value });
+          // un autre compte a pu servir sur cet appareil : ce qu'il y avait gardé ne se montre pas
+          try {
+            indexedDB.deleteDatabase('ram-memoire');
+          } catch (e) {
+            /* stockage interdit */
+          }
         } catch (e) {
           if (e.statut === 401)
             throw { champ: 'password', texte: 'E-mail ou mot de passe incorrect. Vérifie les majuscules.' };
