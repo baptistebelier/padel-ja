@@ -73,6 +73,8 @@ taches.on('veille', p => notifier.veille(p.d));
 setInterval(() => {
   const [d, h] = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).format(new Date()).split(' ');
   if (+h === 18) taches.enqueue('veille', { d }, { key: 'veille:' + d });
+  // le 1er du mois à 9 h : les classements padel et tennis ont changé (juges-arbitres de /Pista)
+  if (d.endsWith('-01') && +h === 9) taches.enqueue('classements', { m: d.slice(0, 7) }, { key: 'classements:' + d.slice(0, 7) });
   // chaque heure : rappel par e-mail aux élèves des séances qui commencent dans 24 h (une fois par créneau horaire)
   const de = Math.floor(Date.now() / 3600000) * 3600000;
   taches.enqueue('rappels24', { de }, { key: 'rappels24:' + de });
@@ -584,6 +586,24 @@ async function upsertPlayerFrom(pl, owner) {
   if (withClub) await adhesions.addTournamentPlayer(p).catch(e => console.error('Adhésion du joueur :', e.message));
   return p;
 }
+
+/* section Joueurs de /Pista : palmarès, classements du mois, notes (lib/joueurs.js) */
+const joueurs = require('./lib/joueurs.js').createJoueurs({
+  store, Engine, Ani, Int, enMemoire: id => rooms.get(id), clubNom: id => clubs.name(id), uneFiche: upsertPlayerFrom, log: m => console.warn(m),
+  // un nouveau classement suit dans le tournoi à venir, comme si le juge-arbitre le corrigeait lui-même
+  majTournoi: async (id, nouveau) => {
+    const room = await getRoom(id), T = room && room.row.state;
+    if (!T || T.kind || T.tournament.closed || T.draw || T.convoc) return false;
+    let change = false;
+    for (const pr of T.pairs.filter(x => !x.withdrawn)) {
+      const fields = {};
+      ['p1', 'p2'].forEach(c => { const r = pr[c] && nouveau(pr[c]); if (r) fields[c] = Object.assign({}, pr[c], { rank: r }); });
+      if (Object.keys(fields).length) { applyServerAction(room, { type: 'pair/update', payload: { id: pr.id, fields } }); change = true; }
+    }
+    return change;
+  }
+});
+taches.on('classements', async p => { const l = await joueurs.aPrevenir(); if (l.length) await push.sendMany(l, { title: '/Pista', body: 'Nouveau mois : les classements padel et tennis de tes joueurs sont à mettre à jour.', url: '/club/pista.html#/classements', tag: 'classements-' + p.m, app: 'ja' }); });
 
 /* ---------- fiche joueur de chaque compte /RAM ----------
    Chaque compte (créé depuis /Pista ou /Buvette : c'est la même inscription) a sa propre fiche joueur,
@@ -1682,6 +1702,15 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/stats') {
       const u = await currentUser(req); if (!u) return json(res, 401, { error: 'Connexion requise' });
       return json(res, 200, Object.assign(await accountStats(u.id), { guest: !!u.guest }));
+    }
+
+    /* ---------- section Joueurs de /Pista (lib/joueurs.js) ---------- */
+    if (p === '/api/joueurs') {
+      const u = await currentUser(req); if (!u || u.guest) return json(res, 401, { error: 'Connecte-toi pour retrouver tes joueurs.' });
+      if (req.method !== 'POST') return json(res, 200, await joueurs.lire(u.id));
+      const b = await readBody(req), faire = { classer: joueurs.classer, modifier: joueurs.modifier }[b.action];
+      if (!faire) return json(res, 400, { error: 'Action inconnue' });
+      try { return json(res, 200, await faire(u.id, b)); } catch (e) { return json(res, 400, { error: e.message }); }
     }
 
     /* ---------- liens /Pista ↔ /Buvette ---------- */

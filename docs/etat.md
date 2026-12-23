@@ -22,10 +22,13 @@ Dernière mise à jour : 23/12/2026.
   terminer et rouvrir, rattacher, poser les prochaines séances (écran `poser`), règlement de chaque élève sur chaque séance.
   Calcul dans `club/regles.js`, partagé avec le serveur : `clos` (date de fin à la main), `ses` (achat d'une seule séance), `seance.ac[élève]`
   (`'-'` = aucun achat : offerte ou à l'unité). Aucune table ni colonne ajoutée.
-- **Section Joueurs de /Pista : maquettes (23/12)**, rien n'est codé. Figma AhFugFLRkHHh4KjuEyNTs2, page 86:6000. L'ensemble plaît à Baptiste ;
-  ses ajouts sont dessinés et à valider : palmarès match par match (classement au match et actuel, perf ou contre-perf), évolution du classement,
-  mise à jour mensuelle padel et tennis, rappel au changement de mois. Au moment du match : `p1/p2.rank` du tournoi ; actuel : `players.rank`.
-  À créer : une table d'historique mensuel (SQL lancé par Baptiste), car `upsertPlayerFrom` écrase le classement.
+- **Paiements de /Dojo (23/12)** : élèves d'un pack duo, trio ou quatuor visibles et modifiables ; éditeur de paiement (une ou plusieurs fois,
+  montants libres ou par séances, chaque paiement prévu se valide).
+- **Section Joueurs de /Pista (23/12), codée d'après Figma 86:6000**. Calcul partagé serveur et navigateur : `club/pista/palmares.js` ; écrans
+  `joueurs.js` et `classements.js` ; serveur `lib/joueurs.js` et route `/api/joueurs` (réservée à ses propres tournois). Une personne = une licence,
+  sinon un nom ; deux fiches se réunissent à la main. Perf = la paire bat une paire mieux classée ce jour-là (classements additionnés ; rien si un
+  classement manque). Historique mensuel, notes et fiches réunies : réglage `joueurs` du compte, donc aucune table ajoutée. Enregistrer les
+  classements met à jour la fiche et les tournois à venir ni tirés ni convoqués, jamais les tournois joués. Rappel le 1er du mois à 9 h, réglable.
 - **/Dojo : séances de plus de 90 jours (23/12)**. Le serveur n'envoie à l'ouverture que 90 jours (`HISTO_DAYS`) ; la nouvelle /Dojo ne
   demandait jamais le reste (`/histo`). Corrigé dans `club/dojo/donnees.js` (`completer`, `D.histo`, aussi pour les autres clubs et les
   appareils déjà ouverts) ; bouton « Synchroniser l'historique » dans Réglages, Compte (`D.relire`). Gardé dans la refonte des réglages.

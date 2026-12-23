@@ -443,8 +443,8 @@
       r = M.aSuivre().filter(m => M.repos(m));
     PI.panneau(
       'Alertes',
-      l.length || r.length
-        ? `<div class="liste">${r
+      l.length || r.length || PI.classementsAFaire()
+        ? `<div class="liste">${PI.ligneClassements()}${r
             .map(m => {
               const x = M.repos(m);
               return `<button class="ligne" type="button" data-a="ouvrirMatch" data-id="${esc(m.id)}">${P('attention', 'pi-alerte')}<span class="ligne__textes"><span class="ligne__titre">Repos court avant le match ${m.num}</span><span class="ligne__detail">${esc(M.nomPaire(x.paire))} : ${x.aura} min sur ${x.faut}</span></span></button>`;
@@ -455,42 +455,6 @@
         : PI.etat('cocher', 'Rien à signaler', 'Les repos et l’ordre des matchs sont bons.', '', 'reussi')
     );
   };
-
-  /* ---------- Joueurs : les joueurs des tournois (ceux du tournoi ouvert, sans compte connecté) ---------- */
-  const SJ = (PI.S.joueurs = { q: '' });
-  PI.ECRANS.joueurs = {
-    menu: 'joueurs',
-    titre: () => ['Joueurs', D.T ? D.T.tournament.name : ''],
-    corps: () => {
-      if (!D.T) return PI.etat('joueur', 'Aucun tournoi ouvert', 'Les joueurs apparaissent avec leur tournoi.');
-      const q = PI.plat(SJ.q),
-        l = D.T.pairs
-          .flatMap(p => [p.p1, p.p2].map(j => ({ j, p })))
-          .filter(x => !q || PI.plat(PI.nomComplet(x.j)).includes(q));
-      l.sort((a, b) => PI.nomJoueur(a.j).localeCompare(PI.nomJoueur(b.j)));
-      return `<label class="recherche pi-recherche"><span class="lecteur">Rechercher un joueur</span>${P('recherche')}<input type="search" placeholder="Rechercher un joueur" value="${esc(SJ.q)}" data-recherche-joueurs autocomplete="off"></label>${
-        l.length
-          ? `<div class="liste">${l
-              .map(
-                x =>
-                  `<button class="ligne" type="button" data-a="fichePaire" data-id="${esc(x.p.id)}">${PI.avatar(PI.nomComplet(x.j))}<span class="ligne__textes"><span class="ligne__titre">${esc(PI.nomComplet(x.j))}</span><span class="ligne__detail">avec ${esc(PI.nomComplet(x.j === x.p.p1 ? x.p.p2 : x.p.p1))}${x.j.rank ? ' · classement ' + esc(x.j.rank) : ''}</span></span>${P('droite', 'ligne__chevron')}</button>`
-              )
-              .join('')}</div>`
-          : PI.etat('recherche', 'Personne à ce nom', '')
-      }`;
-    }
-  };
-  document.addEventListener('input', ev => {
-    if (!ev.target.matches('[data-recherche-joueurs]')) return;
-    SJ.q = ev.target.value;
-    const pos = ev.target.selectionStart;
-    PI.dessiner();
-    const c = document.querySelector('[data-recherche-joueurs]');
-    if (c) {
-      c.focus();
-      c.setSelectionRange(pos, pos);
-    }
-  });
 
   /* ---------- Recherche : tournois, paires, matchs ---------- */
   const SR = (PI.S.recherche = { q: '' });

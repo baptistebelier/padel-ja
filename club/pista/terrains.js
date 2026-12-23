@@ -58,8 +58,10 @@
       return PI.terrains();
     }
   };
-  PI.outilsTournoi = () =>
-    `<button class="bouton-picto" type="button" data-a="notifications" aria-label="Alertes">${P('cloche')}${M.alertes().length ? `<span class="nombre">${Math.min(M.alertes().length, 99)}</span>` : ''}</button>`;
+  PI.outilsTournoi = () => {
+    const n = M.alertes().length + (PI.classementsAFaire() ? 1 : 0); // les classements du mois comptent pour une alerte
+    return `<button class="bouton-picto" type="button" data-a="notifications" aria-label="Alertes">${P('cloche')}${n ? `<span class="nombre">${Math.min(n, 99)}</span>` : ''}</button>`;
+  };
 
   /* ---------- lancer un match ---------- */
   PI.A.lancer = d => {

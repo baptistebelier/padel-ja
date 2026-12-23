@@ -138,6 +138,14 @@
         `<button class="bouton bouton--discret bouton--plein" type="button" data-a="collerPaires">Coller une liste</button>`,
       pied('enregistrerPaire', 'Inscrire la paire')
     );
+  /* la même, déjà remplie pour un joueur (Joueurs, « Inscrire ») */
+  PI.formulairePaire = j =>
+    PI.panneau(
+      'Nouvelle paire',
+      form(joueur(1, j) + joueur(2)),
+      pied('enregistrerPaire', 'Inscrire la paire'),
+      D.T.tournament.name
+    );
   PI.A.modifierPaire = d => {
     const p = M.paire(d.id);
     PI.panneau(

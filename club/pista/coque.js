@@ -47,7 +47,7 @@
     PI.S.id = decodeURIComponent(reste.join('/'));
     // sur grand écran, un réglage s'ouvre à côté de la liste : on reste sur l'écran de la liste
     const p = PI.ECRANS[(PI.ECRANS[PI.S.vue] || {}).parent];
-    if (p && p.choisir && cote.matches) {
+    if (p && p.choisir && !PI.ECRANS[PI.S.vue].seul && cote.matches) {
       p.choisir(PI.S.id);
       PI.S.vue = PI.ECRANS[PI.S.vue].parent;
       PI.S.id = '';
@@ -189,7 +189,7 @@
     window.Socle.dessinerApres(faire, {
       cle: PI.S.vue,
       page: document.getElementById('pi-page'),
-      detail: '.reglages-deux > :last-child'
+      detail: '.reglages-deux > :last-child, .pi-j-deux > :last-child'
     });
   }
   function dessiner(nouvelEcran) {

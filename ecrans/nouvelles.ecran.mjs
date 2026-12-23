@@ -20,7 +20,7 @@ let B, server, dataDir, browser;
 before(async () => {
   dataDir = mkdtempSync(join(tmpdir(), 'ram-neuf-'));
   const port = await freePort(); B = `http://127.0.0.1:${port}`;
-  const env = { ...process.env, PORT: String(port), DATA_DIR: dataDir };
+  const env = { ...process.env, PORT: String(port), DATA_DIR: dataDir, ADMIN_EMAILS: 'joueurs@exemple.test' }; // sans limite de tournois pour l'essai de Joueurs
   ['SUPABASE_URL', 'SUPABASE_SERVICE_KEY', 'BREVO_API_KEY', 'RESEND_API_KEY'].forEach(k => delete env[k]);
   server = spawn(process.execPath, [join(ROOT, 'server.js')], { env, stdio: 'ignore' });
   for (const t0 = Date.now(); ; await new Promise(r => setTimeout(r, 100))) {
@@ -1265,4 +1265,109 @@ test('nouvelle /Dojo : le règlement d’une séance se voit et se change, élè
   assert.equal(await page.evaluate(() => window.DJ.D.get('eleve', 'ines').achats.length), 1, 'le paiement à l’unité non réglé disparaît');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.deepEqual(errs, []);
+});
+
+/* un compte créé sur le serveur d'essai, connecté dans la nouvelle /Pista */
+async function compteEssai(email, width = 1280) {
+  const page = await (await browser.newContext({ viewport: { width, height: 900 } })).newPage(), errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  const r = await page.context().request.post(B + '/api/auth/signup', { data: { email, password: 'essai-' + Date.now(), first: 'Marc', last: 'Essai' } });
+  assert.equal(r.status(), 200);
+  await page.goto(B + '/club/pista.html');
+  await page.waitForFunction(() => window.PI && window.PI.D.mode === 'live');
+  return { page, errs };
+}
+
+test('/Pista : Joueurs avec un vrai compte — palmarès, classements du mois repris au tournoi à venir, note', async () => {
+  const { page, errs } = await compteEssai('joueurs@exemple.test');
+  const api = (u, corps) => page.evaluate(async ([a, c]) => {
+    const r = await fetch(a, c ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c) } : {});
+    return Object.assign(await r.json().catch(() => ({})), { status: r.status });
+  }, [u, corps]);
+  const jour = n => new Date(Date.now() + n * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+  const j = (first, last, rank, licence) => ({ first, last, rank, licence });
+  const paires = [[j('Camille', 'Roux', '1000', '111A'), j('Hugo', 'Blanc', '1200', '222B')], [j('Inès', 'Faure', '2000', '333C'), j('Léa', 'Martin', '2200', '444D')]];
+  const creer = async (name, dateStart) => {
+    const { id, error } = await api('/api/tournaments', { name });
+    assert.ok(id, error);
+    await api(`/api/t/${id}/action`, { type: 'tournament/update', payload: { dateStart, category: 'P100', club: 'Club Essai' } });
+    for (const [p1, p2] of paires) await api(`/api/t/${id}/action`, { type: 'pair/add', payload: { p1, p2 } });
+    return id;
+  };
+  const passe = await creer('P100 passé', jour(-60)), suite = await creer('P100 à venir', jour(20));
+  await page.evaluate(id => window.PI.D.ouvrir(id), passe);
+  // les moins bien classés gagnent la finale : une perf
+  await page.evaluate(async () => {
+    const { D } = window.PI;
+    await D.agir('draw/create', {});
+    const R = window.Engine.resolve(D.T), m = D.T.matches.find(x => R[x.id].state === 'ready'), fort = D.T.pairs.find(p => p.p1.last.toLowerCase() === 'roux').id;
+    await D.agir('match/manual', { id: m.id, sets: R[m.id].A === fort ? [[3, 6], [4, 6]] : [[6, 3], [6, 4]] });
+    window.PI.aller('joueurs');
+    await window.PI.lireJoueurs(true);
+  });
+  await page.waitForSelector('.pi-j-lignes .ligne');
+  assert.equal(await page.locator('.pi-j-lignes .ligne').count(), 4);
+  await page.click('.pi-j-lignes .ligne:has-text("Faure")');
+  await page.click('[data-a="ongletJoueur"][data-v="palmares"]');
+  await page.click('[data-seg-joueurs="palmares"] [data-valeur="matchs"]');
+  await page.waitForSelector('.pi-j-match--long');
+  assert.match(await page.locator('.pi-j-match--long').innerText(), /Perf[\s\S]*6-3 6-4[\s\S]*1.000/);
+  await page.click('[data-a="ongletJoueur"][data-v="fiche"]');
+  await page.click('[data-a="noterJoueur"]');
+  await page.fill('#pi-panneau [name="note"]', 'Préfère le matin');
+  await page.click('[data-a="garderNote"]');
+  await page.waitForFunction(() => /Préfère le matin/.test(document.querySelector('.pi-j-note')?.textContent || ''));
+  // le classement du mois
+  await page.click('[data-a="classementsDuMois"]');
+  await page.waitForSelector('[data-classement]');
+  const champ = n => page.locator('.pi-j-mois:has-text("Faure") [data-classement="' + n + '"]');
+  await champ(0).fill('1 850');
+  await champ(1).fill('99/9');
+  await page.click('[data-a="enregistrerClassements"]');
+  await page.waitForSelector('[data-classement][aria-invalid]');
+  await champ(1).fill('15/2');
+  await page.click('[data-a="enregistrerClassements"]');
+  await page.waitForFunction(() => window.Palmares.aJour(window.PI.S.joueurs.d.joueurs.find(x => x.lic === '333C'), window.PI.auj().slice(0, 7)));
+  const lu = await api('/api/joueurs'), ines = lu.joueurs.find(x => x.lic === '333C');
+  assert.deepEqual([ines.pad, ines.ten, ines.note], ['1850', '15/2', 'Préfère le matin']);
+  const rangs = id => page.evaluate(async i => (await window.PI.D.ouvrir(i), window.PI.D.T.pairs.flatMap(p => [p.p1, p.p2]).find(x => x.licence === '333C').rank), id);
+  assert.equal(await rangs(suite), '1850', 'le tournoi à venir suit');
+  assert.equal(await rangs(passe), '2000', 'le tournoi joué garde son classement');
+  assert.equal((await api('/api/joueurs', { action: 'classer', mois: '2026-01', l: [{ k: 'l:INCONNU', pad: '1' }] })).status, 400);
+  await page.context().clearCookies();
+  assert.equal((await api('/api/joueurs')).status, 401);
+  assert.deepEqual(errs, []);
+});
+
+test('/Pista : Joueurs en démonstration — chaque onglet, filtres, comparaison et tableau, à 360 px et sur ordinateur', async () => {
+  for (const width of [360, 1280]) {
+    const { page, errs } = await ouvrir('pista', 'PI', width, width < 700 ? 'joueur/' + encodeURIComponent('l:1000001') : 'joueurs');
+    const net = async quoi => {
+      const r = await page.evaluate(() => [document.documentElement.scrollWidth <= innerWidth, (document.body.innerText.match(/.{0,20}(undefined|NaN|\[object).{0,20}/) || [''])[0]]);
+      assert.deepEqual(r, [true, ''], quoi);
+    };
+    for (const v of ['tournois', 'matchs', 'palmares', 'classement', 'equipiers', 'fiche', 'resume']) {
+      await page.click(`[data-a="ongletJoueur"][data-v="${v}"]`);
+      await page.waitForSelector(`[data-a="ongletJoueur"][data-v="${v}"][aria-selected="true"]`);
+      await net(v);
+    }
+    await page.click('[data-a="comparerJoueur"]');
+    await page.click('[data-a="comparerAvec"]');
+    await page.waitForSelector('.pi-j-duel');
+    await net('comparer');
+    if (width < 700) await page.evaluate(() => window.PI.aller('joueurs'));
+    await page.click('.pi-j-chercher [data-a="filtrerJoueurs"]');
+    await page.click('[data-a="choisirFiltre"][data-k="type"][data-v="P250"]');
+    const n = parseInt((await page.locator('[data-a="appliquerFiltres"]').innerText()).replace(/\D/g, ''), 10);
+    await page.click('[data-a="appliquerFiltres"]');
+    await page.waitForFunction(x => document.querySelectorAll('.pi-j-lignes .ligne').length === x, n);
+    await net('filtres');
+    if (width > 700) {
+      await page.click('[data-seg-joueurs="vue"] [data-valeur="tableau"]');
+      await page.waitForSelector('.pi-j-table tbody tr');
+      await net('tableau');
+    }
+    assert.deepEqual(errs, []);
+    await page.close();
+  }
 });
