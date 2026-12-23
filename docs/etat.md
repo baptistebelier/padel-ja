@@ -14,6 +14,11 @@ Dernière mise à jour : 23/12/2026.
   1100 px, absent des fiches au téléphone). Dès 1100 px, chaque colonne de `.colonnes` défile seule. Discussions (`.discussion`) :
   ouvertes sur les derniers messages lus, saisie toujours en bas, brouillon gardé. Tout est dans `club/socle/colonnes.js`, à reprendre
   pour /Buvette. Interrupteurs, filtres, étiquettes et jauges : bouts en demi-cercle, jamais en squircle (`base.css`).
+- **Logo en haut du menu (ordinateur, iPad) : maquettes à valider (23/12)**, rien n'est codé. Figma page 90:1431 : le logo prend la place du bouton
+  d'agrandissement, qui passe dans l'en-tête, juste à gauche du titre.
+- **Section Joueurs de /Pista : maquettes à valider (23/12)**, rien n'est codé. Figma AhFugFLRkHHh4KjuEyNTs2, page 86:6000 : liste triable et
+  filtrable à gauche, fiche à six onglets à droite, vue tableau, comparaison, état vide, téléphone. Source : tables `players` et `participations`.
+  Déjà calculés par /api/stats : tournois, matchs, victoires, points, titres. À ajouter au serveur : détail des matchs, équipiers et adversaires, notes.
 - **Packs et séances payées : maquettes à valider (23/12)**, rien n'est codé. Figma AhFugFLRkHHh4KjuEyNTs2, page 85:2 : terminer un pack à la
   main, rattacher une séance à un achat, poser les prochaines séances depuis la carte, voir sur chaque séance ce qui l'a réglée.
 - **/Dojo : séances de plus de 90 jours (23/12)**. Le serveur n'envoie à l'ouverture que 90 jours (`HISTO_DAYS`) ; la nouvelle /Dojo ne
