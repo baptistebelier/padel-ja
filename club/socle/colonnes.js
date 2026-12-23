@@ -119,6 +119,7 @@
   const vue = window.visualViewport;
   function mesurer() {
     const garde = colle;
+    hauteurEntete(doc.querySelector('.entete'));
     // le clavier de l'iPhone et de l'iPad couvre la page sans la réduire : on donne la hauteur qui reste vraiment
     const clavier = vue && Math.abs(vue.scale - 1) < 0.05 && innerHeight - vue.height > 120;
     if (clavier) rac.style.setProperty('--ecran', vue.height + 'px');
@@ -128,7 +129,7 @@
   }
   if (vue) vue.addEventListener('resize', mesurer);
   addEventListener('resize', mesurer);
-  if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(() => colle && bas());
+  if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(mesurer);
 
   window.Colonnes = { avant, bas };
 })();

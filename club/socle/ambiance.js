@@ -98,15 +98,30 @@
   }
 
   /* ---------- les couches, derrière la page ---------- */
+  const fond = () => {
+    const el = doc.createElement('div');
+    el.className = 'ambiance';
+    el.setAttribute('aria-hidden', 'true');
+    return el;
+  };
   function appliquer() {
     if (!doc.body) return;
-    let racine = doc.querySelector('.ambiance');
-    if (!racine) {
-      racine = doc.createElement('div');
-      racine.className = 'ambiance';
-      racine.setAttribute('aria-hidden', 'true');
-      doc.body.prepend(racine);
+    let page = doc.querySelector('body > .ambiance');
+    if (!page) doc.body.prepend((page = fond()));
+    peindre(page);
+    // l'effaceur de l'en-tête : le même arrière-plan, au même endroit. Ce qui passe dessous disparaît, sans fond ajouté
+    const appli = doc.querySelector('.dj, .pi');
+    if (!appli) return;
+    let copie = appli.querySelector(':scope > .effaceur > .ambiance');
+    if (!copie) {
+      const e = doc.createElement('div');
+      e.className = 'effaceur';
+      e.append((copie = fond()));
+      appli.append(e);
     }
+    peindre(copie);
+  }
+  function peindre(racine) {
     const couche = (nom, c) => {
       let el = racine.querySelector('.ambiance__' + nom);
       if (!c.on) {

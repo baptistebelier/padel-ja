@@ -330,17 +330,19 @@ for (const [appli, objet, nom, id] of [['dojo', 'DJ', 'reglage', 'apparence'], [
     const r = await page.evaluate(async ([o, nom, id, appli]) => {
       const w = ms => new Promise(ok => setTimeout(ok, ms)), $ = s => document.querySelector(s);
       window[o].aller(nom, id); await w(400);
-      const avant = document.querySelectorAll('.ambiance__couche').length;
+      const avant = document.querySelectorAll('body > .ambiance > .ambiance__couche').length;
       $('[data-ambiance-inter="fond"]').click(); $('[data-ambiance-motif="vagues"]').click();
       const c = $('[data-ambiance-force="fond"]'), op = v => { c.value = v; c.dispatchEvent(new Event('input', { bubbles: true })); return +getComputedStyle($('.ambiance__motif')).opacity; };
       const zero = op(0), plein = op(100);
       document.querySelectorAll('[data-ambiance-inter]:not([data-ambiance-inter="fond"])').forEach(x => x.click());
       const garde = JSON.parse(localStorage.getItem(appli + '-ambiance'));
-      return { avant, zero, discret: plein > 0 && plein <= 0.2, couches: document.querySelectorAll('.ambiance__couche').length, garde: garde.fond, large: document.documentElement.scrollWidth };
+      return { avant, zero, discret: plein > 0 && plein <= 0.2, couches: document.querySelectorAll('body > .ambiance > .ambiance__couche').length, garde: garde.fond, large: document.documentElement.scrollWidth };
     }, [objet, nom, id, appli]);
     assert.deepEqual(r, { avant: 0, zero: 0, discret: true, couches: 7, garde: { on: true, id: 'vagues', force: 100 }, large: 360 });
     await page.reload(); await page.waitForSelector('h1');
-    assert.equal(await page.locator('.ambiance__couche').count(), 7, 'le choix est gardé');
+    assert.equal(await page.locator('body > .ambiance > .ambiance__couche').count(), 7, 'le choix est gardé');
+    // sous l'en-tête : le même fond au même endroit, jamais un aplat de couleur
+    assert.deepEqual(await page.evaluate(() => { const v = s => { const e = document.querySelector(s), r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height, [...e.children].map(c => c.className + c.getAttribute('style'))]; }, avant = getComputedStyle(document.querySelector('.entete'), '::before').content; return [avant, JSON.stringify(v('.effaceur > .ambiance')) === JSON.stringify(v('body > .ambiance'))]; }), ['none', true]);
     // tout allumé à 100 % : le texte secondaire se lit sur chaque point du fond, de jour et de nuit
     const mesures = {};
     for (const [w, h] of [[360, 740], [1440, 900]]) for (const mode of ['jour', 'nuit']) for (const motif of [true, false]) {
@@ -1098,7 +1100,7 @@ test('nouvelles applis : l’en-tête reste en haut avec son voile, et montre le
     for (const l of [360, 820, 1280]) {
       const { page, errs } = await ouvrir(a, o, l, v);
       await page.setViewportSize({ width: l, height: 700 });
-      const e = () => page.evaluate(() => { const h = document.querySelector('.entete'); return { haut: Math.round(h.getBoundingClientRect().top), voile: getComputedStyle(h, '::before').opacity, dessus: !!document.elementFromPoint(innerWidth - 60, h.getBoundingClientRect().top + h.offsetHeight / 2)?.closest('.entete') }; });
+      const e = () => page.evaluate(() => { const h = document.querySelector('.entete'); return { haut: Math.round(h.getBoundingClientRect().top), voile: getComputedStyle(document.querySelector('.effaceur')).opacity, dessus: !!document.elementFromPoint(innerWidth - 60, h.getBoundingClientRect().top + h.offsetHeight / 2)?.closest('.entete') }; });
       const avant = await e();
       assert.equal(avant.voile, '0', 'rien ne passe dessous');
       await page.evaluate(() => scrollTo(0, 160)); await page.waitForTimeout(500);

@@ -702,10 +702,13 @@ button.lien-menu { width: 100%; border: 0; background: none; cursor: pointer; te
 }
 @media (min-height: 480px) { :is(.dj-zone, .pi-zone) > .entete { position: sticky; top: 0; z-index: 10; } }
 @media (min-height: 480px) and (min-width: 768px) { :is(.dj-zone, .pi-zone) > .entete { top: var(--space-4); } }
-/* le voile : seulement quand du contenu passe dessous (colonnes.js pose data-defile) */
-:is(.dj-zone, .pi-zone) > .entete::before { content: ''; position: absolute; z-index: -1; inset: calc(-1 * var(--space-4)) calc(-1 * var(--space-2)) -1.25rem; background: linear-gradient(to bottom, var(--c-background) calc(100% - 1.75rem), transparent); opacity: 0; pointer-events: none; transition: opacity var(--duree-courte) var(--ease-vif); }
-@media (max-width: 767px) { :is(.dj-zone, .pi-zone) > .entete::before { inset-inline: 0; } }
-@media (min-height: 480px) { [data-defile] > :is(.dj-zone, .pi-zone) > .entete::before { opacity: 1; } }
+/* l'effaceur (posé par ambiance.js) : ce qui passe sous l'en-tête devient invisible, sans fond ajouté. Il redessine l'arrière-plan
+   de la page exactement au même endroit, et fond son bord bas ; il n'apparaît que si du contenu a défilé (data-defile) */
+.effaceur { --bas: calc(var(--entete, 5rem) - var(--space-4)); position: fixed; z-index: 9; inset: 0 0 auto; height: calc(var(--bas) + 1.25rem); overflow: hidden; background: var(--c-background); opacity: 0; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent); }
+@media (min-width: 768px) { .effaceur { --bas: var(--entete, 5rem); } :is(.dj, .pi) > .laterale { z-index: 11; } }
+@media (min-height: 480px) { [data-defile] > .effaceur { opacity: 1; } }
+.effaceur > .ambiance { position: absolute; z-index: 0; inset: 0 0 auto; }
+@media print { .effaceur { display: none; } }
 html { scroll-padding-top: var(--entete, 0px); }
 /* une colonne ou une discussion qui défile seule s'efface de la même façon à son bord haut */
 :is(.colonnes > *, .discussion__fil)[data-defile] { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 1.5rem); mask-image: linear-gradient(to bottom, transparent, #000 1.5rem); }
