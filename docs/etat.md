@@ -2,10 +2,21 @@
 
 À lire au début de chaque session (Claude ou Codex), puis à tenir à jour à la fin : ce qui est fait, ce qui reste,
 les décisions prises. Court et factuel ; le détail est dans le code et l'historique git.
-Dernière mise à jour : 22/12/2026.
+Dernière mise à jour : 23/12/2026.
 
 ## Où on en est (19/12) — à lire en premier
 
+- **Pages publiques réécrites (23/12)** : présentations (`club/accueil-dojo.html`, `club/accueil-pista.html`, `club/accueil/` : DA du site
+  et de la boutique, plus street), connexion (`club/acces.html`) et réservation (`club/reserver.html`), aux adresses habituelles
+  (/, /presentation, /connexion, /inscription, /mot-de-passe-oublie, /reinitialiser, /r/…, /reservation/…). Serveur : `sendPublique`
+  dans server.js ; mêmes retours que la bascule (ANCIENNES_APPLIS=1, /ancienne). Dans ces pages, écrire les anciens noms de domaine
+  (coach., ja.) : le serveur les traduit. **Encore anciennes** : /i/… (inscription à un collectif, montre les inscrits), /club, tournoi
+  public /t/…. Tests : test/pages-publiques.test.js et ecrans/nouvelles.ecran.mjs. Réservation : quatre semaines de plus à la fois.
+- **/Pista : télécommande TV complète (23/12)** : dix vues, défilement, stream.
+- **Audit des animations (23/12)** : `docs/refonte/animations.html` (dix animations, avant et après). Priorité : ouvrir avec les données
+  gardées sur l'appareil (`Appareil.memoire`, lues aujourd'hui seulement sans réseau), puis mettre à jour. `Socle.roule` et
+  `Socle.retirer` existent mais ne servent pas encore. Attend le choix de Baptiste ; ensuite, nouvelle /Buvette.
+- **À trancher par Baptiste** : prix de /Pista différents entre l'appli (15 €/mois, 150 €/an, Pass 15 €) et le site (19 €, 190 €, 25 €).
 - **Bascule du 22/12 : les adresses habituelles ouvrent les nouvelles /Dojo et /Pista** (« Tu bascule tout dès que c'est possible »).
   Serveur : `lib/bascule.js` (/, /demo et /coach/ → dojo.html ; /dashboard, /app, /calendrier, /joueurs, /championnats,
   /statistiques, /profil et /t/<id> → club/pista.html). Écrans TV, pages publiques, connexion, /admin et /Buvette inchangés.

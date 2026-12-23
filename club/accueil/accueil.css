@@ -1,0 +1,715 @@
+/* Présentations publiques de /Dojo et /Pista (23/12/2026), écrites de zéro : l'esprit du site riseandmove.fr
+   (noir, papier déchiré, titres Anton penchés, autocollants, bandeau défilant), aux couleurs de chaque appli.
+   Aucune autre feuille de style : seulement les polices et ce fichier. */
+
+:root {
+  --noir: #0b0b0b;
+  --noir-2: #171717;
+  --noir-3: #2b2b2b;
+  --papier: #f1ece1;
+  --encre: #121212;
+  --blanc: #ffffff;
+  --gris: #b9b5ad;
+  --citron: #dcff1f;
+  --rose: #e0123f;
+  --fort: var(--citron);
+  --sur-fort: var(--encre);
+  --ombre: var(--rose);
+  --contre: var(--rose);
+  --sur-contre: var(--blanc);
+  --titre: 'Anton', 'Arial Narrow', sans-serif;
+  --etiquette: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --texte: 'Work Sans', system-ui, sans-serif;
+  --vif: cubic-bezier(0.22, 1, 0.36, 1);
+}
+:root[data-app='pista'] {
+  --fort: var(--rose);
+  --sur-fort: var(--blanc);
+  --ombre: var(--citron);
+  --contre: var(--citron);
+  --sur-contre: var(--encre);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+main {
+  overflow-x: clip;
+}
+body {
+  background: var(--noir);
+  color: var(--blanc);
+  font: 400 1.0625rem/1.55 var(--texte);
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--contre);
+  outline-offset: 3px;
+}
+[id] {
+  scroll-margin-top: 5rem;
+}
+.large {
+  width: min(100% - 2.5rem, 74rem);
+  margin-inline: auto;
+}
+.passer {
+  position: absolute;
+  left: -999px;
+}
+.passer:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 20;
+  padding: 0.75rem 1rem;
+  background: var(--blanc);
+  color: var(--encre);
+}
+
+/* ---------- bandeau défilant ---------- */
+.defile {
+  overflow: hidden;
+  background: var(--contre);
+  color: var(--sur-contre);
+  font: 700 1rem/1 var(--etiquette);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.defile__ruban {
+  display: flex;
+  width: max-content;
+  animation: defile 38s linear infinite;
+}
+.defile__suite {
+  display: flex;
+  flex: none;
+  gap: 1.75rem;
+  margin: 0;
+  padding: 0.7rem 0.875rem;
+  list-style: none;
+}
+.defile__suite li {
+  display: flex;
+  gap: 1.75rem;
+  white-space: nowrap;
+}
+.defile__suite li::after {
+  content: '/';
+  font-family: var(--titre);
+  opacity: 0.7;
+}
+.defile--grand {
+  position: relative;
+  z-index: 2;
+  width: 104%;
+  margin: -1.6rem -2% -1.6rem;
+  background: var(--fort);
+  color: var(--sur-fort);
+  font: 400 clamp(1.5rem, 4vw, 2.5rem)/1 var(--titre);
+  letter-spacing: 0.01em;
+  transform: rotate(-1.4deg);
+}
+@keyframes defile {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- barre ---------- */
+.barre {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--noir);
+  border-bottom: 2px solid var(--noir-3);
+}
+.barre .large {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 4.25rem;
+}
+.barre__logo img {
+  width: auto;
+  height: 2.5rem;
+}
+.barre__liens {
+  display: none;
+  gap: 1.5rem;
+  margin-left: auto;
+}
+.barre__liens a {
+  padding: 0.75rem 0;
+  font: 700 1.125rem/1 var(--etiquette);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.barre__liens a:hover {
+  color: var(--fort);
+}
+[data-app='pista'] .barre__liens a:hover {
+  color: var(--citron);
+}
+.barre__actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+/* ---------- boutons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.5rem;
+  padding: 0.75rem 1.6rem;
+  border: 2px solid var(--fort);
+  background: var(--fort);
+  color: var(--sur-fort);
+  box-shadow: 5px 5px 0 var(--ombre);
+  font: 700 1.25rem/1.1 var(--etiquette);
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    transform 160ms var(--vif),
+    box-shadow 160ms var(--vif);
+}
+.btn:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 3px 3px 0 var(--ombre);
+}
+.btn:active {
+  transform: translate(5px, 5px);
+  box-shadow: 0 0 0 var(--ombre);
+  transition-duration: 60ms;
+}
+.btn--ligne {
+  border-color: currentColor;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+.btn--ligne:hover {
+  background: var(--blanc);
+  border-color: var(--blanc);
+  color: var(--encre);
+  transform: none;
+  box-shadow: none;
+}
+.papier .btn--ligne:hover {
+  background: var(--encre);
+  border-color: var(--encre);
+  color: var(--blanc);
+}
+.papier .btn:not(.btn--ligne) {
+  border-color: var(--encre);
+  box-shadow: 5px 5px 0 var(--encre);
+}
+.btn--petit {
+  min-height: 2.75rem;
+  padding: 0.4rem 1rem;
+  box-shadow: none;
+  font-size: 1.0625rem;
+}
+.btn--petit:hover,
+.btn--petit:active {
+  transform: none;
+  box-shadow: none;
+}
+.btn svg {
+  flex: none;
+}
+.boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.25rem;
+}
+
+/* ---------- titres ---------- */
+h1,
+h2 {
+  font-family: var(--titre);
+  font-weight: 400;
+  text-transform: uppercase;
+  text-wrap: balance;
+  transform: rotate(-1.6deg);
+  transform-origin: 0 50%;
+}
+h1 {
+  font-size: clamp(3.1rem, 8.4vw, 6.75rem);
+  line-height: 1.06;
+}
+h2 {
+  font-size: clamp(2.4rem, 5.6vw, 4.5rem);
+  line-height: 1.1;
+}
+h3 {
+  font: 400 1.5rem/1.2 var(--titre);
+  text-transform: uppercase;
+}
+mark {
+  display: inline-block;
+  padding: 0 0.16em 0.04em;
+  background: var(--fort);
+  color: var(--sur-fort);
+}
+mark.autre {
+  background: var(--contre);
+  color: var(--sur-contre);
+}
+.etiq {
+  display: inline-block;
+  margin-bottom: 1.1rem;
+  padding: 0.35rem 0.75rem;
+  background: var(--rose);
+  color: var(--blanc);
+  font: 700 1.125rem/1.1 var(--etiquette);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.chapo {
+  max-width: 36rem;
+  font-size: 1.1875rem;
+}
+.petit {
+  color: var(--gris);
+  font-size: 0.9375rem;
+}
+
+/* ---------- ouverture ---------- */
+.ouvre {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(3rem, 7vw, 6rem) 0 clamp(5.5rem, 10vw, 8rem);
+}
+.ouvre::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: radial-gradient(circle at 1px 1px, #ffffff40 1.2px, transparent 1.6px) 0 0/11px 11px;
+  -webkit-mask: linear-gradient(115deg, transparent 38%, #000 105%);
+  mask: linear-gradient(115deg, transparent 38%, #000 105%);
+}
+.ouvre__trait {
+  position: absolute;
+  z-index: -1;
+  right: -4rem;
+  top: -14%;
+  width: min(46rem, 70vw);
+  aspect-ratio: 947/2000;
+  background: var(--fort);
+  -webkit-mask: url(pinceau.webp) center/contain no-repeat;
+  mask: url(pinceau.webp) center/contain no-repeat;
+}
+.ouvre .large {
+  display: grid;
+  gap: 3.5rem;
+}
+.ouvre__textes {
+  display: grid;
+  gap: 1.75rem;
+  justify-items: start;
+  min-width: 0;
+}
+.ouvre__image {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 19rem);
+}
+
+/* ---------- appareils (vraies images des applis) ---------- */
+.tel,
+.ecran {
+  overflow: hidden;
+  border: 8px solid var(--encre);
+  background: var(--encre);
+  outline: 2px solid #ffffff38;
+}
+.tel {
+  border-radius: 2.4rem;
+}
+.tel img {
+  border-radius: 1.9rem;
+}
+.ecran {
+  border-radius: 1.1rem;
+}
+.ecran img {
+  border-radius: 0.65rem;
+}
+.papier .tel,
+.papier .ecran {
+  outline: 0;
+}
+.penche {
+  transform: rotate(3deg);
+}
+.penche-2 {
+  transform: rotate(-2deg);
+}
+.colle {
+  position: absolute;
+  z-index: 1;
+  padding: 0.5rem 0.9rem;
+  border: 2px solid var(--encre);
+  background: var(--contre);
+  color: var(--sur-contre);
+  box-shadow: 4px 4px 0 var(--encre);
+  font: 700 1.25rem/1.1 var(--etiquette);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+}
+.colle--rond {
+  display: grid;
+  place-content: center;
+  width: 8rem;
+  aspect-ratio: 1;
+  padding: 0.75rem;
+  border-radius: 50%;
+  background: var(--fort);
+  color: var(--sur-fort);
+  text-align: center;
+  transform: rotate(9deg);
+}
+.colle--rond b {
+  display: block;
+  font: 400 2rem/1.05 var(--titre);
+}
+
+/* ---------- sections ---------- */
+.bloc {
+  position: relative;
+  padding: clamp(4.5rem, 9vw, 7.5rem) 0;
+}
+.papier {
+  background: url(grain.svg), var(--papier);
+  color: var(--encre);
+}
+.plein {
+  background: var(--fort);
+  color: var(--sur-fort);
+}
+.papier::before,
+.papier::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  height: 40px;
+  background: var(--papier);
+  -webkit-mask: url(dechire.svg) 0 0/1200px 40px repeat-x;
+  mask: url(dechire.svg) 0 0/1200px 40px repeat-x;
+}
+.papier::before {
+  bottom: calc(100% - 2px);
+}
+.papier::after {
+  top: calc(100% - 2px);
+  transform: scaleY(-1);
+}
+.bloc__tete {
+  max-width: 54rem;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+.bloc__tete .chapo {
+  margin-top: 1.5rem;
+}
+
+/* une étape de la journée : texte + image */
+.temps {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+.temps + .temps {
+  margin-top: clamp(3.5rem, 7vw, 6rem);
+}
+.temps__heure {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  padding: 0.15rem 0.6rem;
+  background: var(--encre);
+  color: var(--blanc);
+  font: 400 1.5rem/1.35 var(--titre);
+}
+.temps h3 {
+  margin-bottom: 0.75rem;
+  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+}
+.temps p {
+  max-width: 32rem;
+}
+.temps__image {
+  position: relative;
+  min-width: 0;
+}
+.temps__image .tel {
+  width: min(100%, 17rem);
+  margin-inline: auto;
+}
+
+/* cartes noires numérotées */
+.cartes {
+  display: grid;
+  gap: 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+.carte {
+  position: relative;
+  padding: 1.5rem;
+  border: 2px solid var(--noir-3);
+  background: var(--noir-2);
+}
+.carte__tete {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  margin-bottom: 1.25rem;
+}
+.carte__num {
+  color: var(--fort);
+  font: 400 3rem/1 var(--titre);
+}
+[data-app='pista'] .carte__num {
+  color: #ff4d74;
+}
+.carte p {
+  margin-top: 0.6rem;
+  color: #d9d5cc;
+}
+
+/* argument sur fond plein */
+.plein .etiq {
+  background: var(--encre);
+}
+.plein .deux {
+  display: grid;
+  gap: 2.5rem;
+}
+.pas {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: pas;
+}
+.pas li {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  padding: 1.1rem 0;
+  border-top: 2px solid currentColor;
+  counter-increment: pas;
+}
+.pas li:last-child {
+  border-bottom: 2px solid currentColor;
+}
+.pas li::before {
+  content: counter(pas);
+  grid-row: span 2;
+  font: 400 2.5rem/1 var(--titre);
+}
+.pas b {
+  font: 700 1.4375rem/1.2 var(--etiquette);
+}
+
+/* offres */
+.offres {
+  display: grid;
+  gap: 1.75rem;
+}
+.offre {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 1.75rem;
+  border: 3px solid var(--encre);
+  background: #fffdf8;
+}
+.offre--forte {
+  background: var(--encre);
+  color: var(--blanc);
+}
+.papier .offre--forte .btn {
+  border-color: var(--fort);
+  box-shadow: 5px 5px 0 var(--ombre);
+}
+.offre__nom {
+  font: 700 1.375rem/1.1 var(--etiquette);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.offre__prix {
+  font: 400 4rem/1.05 var(--titre);
+}
+.offre__prix small {
+  font: 600 1.25rem/1 var(--etiquette);
+}
+.offre .btn {
+  margin-top: auto;
+}
+.note {
+  margin-top: 2rem;
+}
+
+/* fin */
+.fin {
+  padding-block: clamp(6rem, 11vw, 9rem) clamp(5rem, 9vw, 7rem);
+}
+.fin .large {
+  display: grid;
+  gap: 2rem;
+  justify-items: start;
+}
+.pied {
+  padding: 2.5rem 0 calc(2.5rem + env(safe-area-inset-bottom, 0px));
+  border-top: 2px solid var(--noir-3);
+}
+.pied .large {
+  display: grid;
+  gap: 1.25rem;
+}
+.pied nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+.pied nav a {
+  padding: 0.6rem 0;
+}
+
+/* ---------- apparition au défilement (seulement si le script tourne) ---------- */
+.anime [data-vient] {
+  opacity: 0;
+  translate: 0 18px;
+}
+.anime [data-vient].vu {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 280ms var(--vif),
+    translate 420ms var(--vif);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .defile__ruban {
+    animation: none;
+  }
+  .btn,
+  .anime [data-vient].vu {
+    transition: none;
+  }
+}
+
+@media (max-width: 27rem) {
+  .barre .large {
+    gap: 0.75rem;
+  }
+  .barre__logo img {
+    height: 2.1rem;
+  }
+  .btn:not(.btn--petit) {
+    width: 100%;
+  }
+}
+@media (min-width: 40rem) {
+  .cartes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 62rem) {
+  .barre__liens {
+    display: flex;
+  }
+  .barre__actions {
+    margin-left: 0;
+  }
+  .ouvre .large {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  .cartes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .temps {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: 4rem;
+  }
+  .temps:nth-of-type(even) {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+  .temps:nth-of-type(even) .temps__image {
+    order: -1;
+  }
+  .plein .deux {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4rem;
+    align-items: start;
+  }
+  .offres {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .offres--deux {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pied .large {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2.5rem;
+  }
+}
+
+.pic {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.carte .pic {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+mark.noir {
+  background: var(--encre);
+  color: var(--blanc);
+}
+.plein .chapo {
+  margin-top: 1.5rem;
+}
+/* sur téléphone, le trait de pinceau reste derrière l'image, jamais sous le texte */
+@media (max-width: 61.99rem) {
+  .ouvre__trait {
+    top: auto;
+    right: -1.5rem;
+    bottom: -3rem;
+    width: min(21rem, 70vw);
+  }
+}

@@ -4,7 +4,38 @@
    ne fait qu'afficher et envoyer. Sans adresse : démonstration (rien n'est envoyé). */
 (function () {
   const S = window.Socle;
+  /* L'adresse dit quoi ouvrir. Adresses publiques (celles des e-mails et des liens déjà partagés) :
+     /r/<club>/<enseignant>, /reservation/<nom>[/<club>], /r/annuler?…, /i/<club>/<séance>/<jeton>, /i/annuler?…
+     Elles deviennent les mêmes paramètres que reserver.html?c=&k=… */
   const q = new URLSearchParams(location.search);
+  const morceaux = location.pathname.split('/').filter(Boolean).map(decoder);
+  const PROPRE = /^(r|i|reservation)$/.test(morceaux[0] || '');
+  const [genre, un, deux, trois] = PROPRE ? morceaux : [];
+  if (genre === 'r' && un === 'annuler') q.set('annuler', '');
+  else if (genre === 'i' && un === 'annuler') q.set('desinscrire', '');
+  else if (genre === 'r') {
+    q.set('c', un || '');
+    q.set('k', deux || '');
+  } else if (genre === 'reservation') {
+    q.set('n', un || '');
+    if (deux) q.set('club', deux);
+  } else if (genre === 'i') {
+    q.set('c', un || '');
+    q.set('p', deux || '');
+    q.set('t', trois || '');
+  }
+  function decoder(x) {
+    try {
+      return decodeURIComponent(x);
+    } catch (e) {
+      return x;
+    }
+  }
+  /* l'adresse d'une page personnalisée, sous la même forme que celle qui est ouverte */
+  const adressePerso = (nom, club) =>
+    PROPRE
+      ? `/reservation/${encodeURIComponent(nom)}${club ? '/' + encodeURIComponent(club) : ''}`
+      : `${location.pathname}?n=${encodeURIComponent(nom)}${club ? '&club=' + encodeURIComponent(club) : ''}`;
   const $ = s => document.querySelector(s);
   const esc = s =>
     String(s == null ? '' : s).replace(
@@ -81,6 +112,7 @@
     c: q.get('c') || '',
     k: q.get('k') || '',
     demo: false,
+    fin: '', // premier jour pas encore demandé au serveur
     o: null, // { coach, club, photo, formules, packs, abos, jours }
     choix: null, // { type: f|p|a, id, nom, duree, max, ... }
     droit: null, // droit d'une formule déjà prise (Poser mes dates)
@@ -162,6 +194,20 @@
   }
 
   /* ---------- réservation : chargement ---------- */
+  const PAS = 28; // quatre semaines à la fois, quatre fois au plus
+  const encore = () => !E.demo && E.fin && E.fin < plus(iso(new Date()), PAS * 4);
+  async function suite() {
+    const r = await appel(`creneaux?c=${encodeURIComponent(E.c)}&k=${encodeURIComponent(E.k)}&de=${E.fin}&n=${PAS}`);
+    const connus = new Set(E.o.jours.map(j => j.d));
+    const neufs = (r.jours || []).filter(j => !connus.has(j.d));
+    E.o.jours = E.o.jours.concat(neufs);
+    E.fin = plus(E.fin, PAS);
+    return neufs;
+  }
+  const boutonSuite = () =>
+    encore()
+      ? bouton('Voir les 4 semaines suivantes', 'droite', { classe: 'bouton--discret rs-large', a: 'suite' })
+      : '';
   async function demarrerResa() {
     charge();
     try {
@@ -172,7 +218,10 @@
             (q.get('club') ? '&club=' + encodeURIComponent(q.get('club')) : '')
         );
         if (r.redirect)
-          return location.replace('?n=' + encodeURIComponent(r.redirect.split('/')[2] || '') + location.hash);
+          return location.replace(
+            adressePerso(decoder(r.redirect.split('/')[2] || ''), decoder(r.redirect.split('/')[3] || '')) +
+              location.hash
+          );
         if (r.ferme) return ferme();
         if (r.clubs) return choixClub(r.clubs);
         E.c = r.c;
@@ -183,8 +232,9 @@
         E.o = demo();
       } else {
         E.o = await appel(
-          `creneaux?c=${encodeURIComponent(E.c)}&k=${encodeURIComponent(E.k)}&de=${iso(new Date())}&n=28`
+          `creneaux?c=${encodeURIComponent(E.c)}&k=${encodeURIComponent(E.k)}&de=${iso(new Date())}&n=${PAS}`
         );
+        E.fin = plus(iso(new Date()), PAS);
         E.moi = await appel(`moi?c=${encodeURIComponent(E.c)}&k=${encodeURIComponent(E.k)}`).catch(() => null);
       }
     } catch (e) {
@@ -209,7 +259,7 @@
       `<div class="liste">${l
         .map(
           c =>
-            `<a class="ligne" href="?n=${encodeURIComponent(q.get('n'))}&club=${encodeURIComponent(c.slug)}"><span class="avatar">${esc(initiales(c.nom))}</span><span class="ligne__textes"><span class="ligne__titre">${esc(
+            `<a class="ligne" href="${esc(adressePerso(q.get('n'), c.slug))}"><span class="avatar">${esc(initiales(c.nom))}</span><span class="ligne__textes"><span class="ligne__titre">${esc(
               c.nom
             )}</span></span>${P('droite', 'ligne__chevron')}</a>`
         )
@@ -300,7 +350,8 @@
           vide(
             'agenda',
             'Aucun créneau libre',
-            'Reviens dans quelques jours : de nouveaux créneaux s’ouvrent chaque semaine.'
+            'Reviens dans quelques jours : de nouveaux créneaux s’ouvrent chaque semaine.',
+            boutonSuite()
           )
         );
       const j = o.jours.find(y => y.d === E.jour);
@@ -330,7 +381,7 @@
               E.pris.some(p => p.d === y.d) ? ' rs-jour__point--pris' : ''
             }"${libre ? '' : ' hidden'}></span></button>`;
           })
-          .join('')}</div>
+          .join('')}</div>${boutonSuite()}
         <h2 class="rs-section">${esc(jourLong(E.jour))}</h2><div class="rs-heures">${hs
           .map(
             t =>
@@ -631,7 +682,7 @@
         return erreurChamp(f, 'email', 'Cette adresse ne semble pas complète.');
       try {
         await S.occupe(f.querySelector('[type=submit]'), () =>
-          appel('acces', { c: E.c, k: E.k, email, chemin: location.pathname + location.search })
+          appel('acces', { c: E.c, k: E.k, email, chemin: location.pathname })
         );
       } catch (e) {
         return S.message({ etat: 'erreur', titre: e.message });
@@ -677,6 +728,64 @@
     E.droit = null;
     E.moi = await appel(`moi?c=${encodeURIComponent(E.c)}&k=${encodeURIComponent(E.k)}`).catch(() => E.moi);
     mesFormules();
+  }
+
+  /* ---------- confirmer son adresse par le lien de l'e-mail (?v=) ----------
+     Session ouverte sur ce compte : confirmé aussitôt. Sinon, une preuve : le mot de passe, ou un nouveau. */
+  async function confirmer(preuve) {
+    const r = await appel('confirmer', { t: q.get('v'), ...preuve });
+    if (r.besoin) return r;
+    q.delete('v');
+    history.replaceState(null, '', location.pathname);
+    S.message({ etat: 'reussi', titre: 'Adresse confirmée', detail: 'Tes formules et tes séances sont là.' });
+    if (mode === 'collectif') await collectif();
+    else {
+      await demarrerResa();
+      if (E.moi && E.moi.verifie) mesFormules();
+    }
+    return null;
+  }
+  async function lienConfirmation() {
+    entete('Confirme ton adresse', '');
+    charge();
+    let r;
+    try {
+      r = await confirmer({});
+    } catch (e) {
+      return page(
+        vide(
+          'attention',
+          'Lien expiré ou déjà utilisé',
+          'Ouvre « J’ai déjà une formule » et demande un nouveau lien.'
+        ) +
+          action(
+            `<a class="bouton bouton--principal" href="${esc(location.pathname)}"><span class="bouton__nom">Aller à la page</span></a>`
+          )
+      );
+    }
+    if (r) preuve();
+  }
+  function preuve() {
+    page(
+      `<form class="rs-champs" id="f" novalidate><p class="rs-texte">Pour protéger ton compte, prouve que c’est bien toi avec ton mot de passe.</p>${champ('password', 'Mot de passe', { type: 'password', auto: 'current-password' })}${bouton('Confirmer', 'cocher', { classe: 'bouton--principal rs-large', type: 'submit' })}</form>
+      <form class="rs-champs" id="g" novalidate><h2 class="rs-section">Pas de mot de passe ?</h2><p class="rs-texte">Choisis-en un nouveau. Les autres appareils connectés à ce compte seront déconnectés.</p>${champ('nouveau', 'Nouveau mot de passe', { type: 'password', auto: 'new-password', aide: '8 caractères au moins.' })}${bouton('Choisir et confirmer', 'cadenas', { classe: 'bouton--discret rs-large', type: 'submit' })}</form>`
+    );
+    const branche = (id, nom, verifie) =>
+      $(id).addEventListener('submit', async ev => {
+        ev.preventDefault();
+        const f = ev.target,
+          v = f[nom].value,
+          souci = verifie(v);
+        if (souci) return erreurChamp(f, nom, souci);
+        try {
+          const r = await S.occupe(f.querySelector('[type=submit]'), () => confirmer({ [nom]: v }));
+          if (r) erreurChamp(f, nom, 'Mot de passe incorrect.');
+        } catch (e) {
+          S.message({ etat: 'erreur', titre: e.message });
+        }
+      });
+    branche('#f', 'password', v => (v ? '' : 'Écris ton mot de passe.'));
+    branche('#g', 'nouveau', v => (v.length < 8 ? '8 caractères au moins.' : ''));
   }
 
   /* ---------- annuler par le lien de l'e-mail ---------- */
@@ -893,6 +1002,19 @@
     if (quoi === 'agenda') return agenda();
     if (quoi === 'agendaNv') return agendaNv();
     if (quoi === 'autre') return aller('dates');
+    if (quoi === 'suite')
+      try {
+        const x = E.droit || E.choix;
+        const libre = (await S.occupe(a, suite)).find(y => creneaux(y, x.duree).length);
+        if (libre) E.jour = libre.d;
+        else S.message({ etat: 'info', titre: 'Aucun créneau libre sur ces quatre semaines' });
+        dessiner();
+        const el = $(`[data-jour="${E.jour}"]`);
+        if (el) el.scrollIntoView({ block: 'nearest', inline: 'center' });
+        return;
+      } catch (e) {
+        return S.message({ etat: 'erreur', titre: e.message });
+      }
     if (quoi === 'poser') return poser();
     if (quoi === 'poser1') {
       const [fid, k] = a.dataset.v.split('|');
@@ -905,11 +1027,9 @@
     }
     if (quoi === 'confirmation')
       try {
-        await S.occupe(
-          a,
-          () => appel('confirmation', { c: E.c, k: E.k, chemin: location.pathname + location.search }),
-          { reussi: 'Lien envoyé' }
-        );
+        await S.occupe(a, () => appel('confirmation', { c: E.c, k: E.k, chemin: location.pathname }), {
+          reussi: 'Lien envoyé'
+        });
         S.message({ etat: 'reussi', titre: 'Regarde tes e-mails', detail: 'Le lien est valable une heure.' });
       } catch (e) {
         S.message({ etat: 'erreur', titre: e.message });
@@ -942,7 +1062,8 @@
       }
   });
 
-  if (mode === 'annuler') annulation();
+  if (q.get('v') && (mode === 'resa' || mode === 'collectif')) lienConfirmation();
+  else if (mode === 'annuler') annulation();
   else if (mode === 'desinscrire') desinscription();
   else if (mode === 'collectif') collectif();
   else

@@ -452,3 +452,166 @@ test('ouverture : une panne se dit, la démonstration est réservée aux apparei
   await page.waitForFunction(() => window.DJ && DJ.D.mode === 'demo');
   await page.close();
 });
+
+test('/Dojo sur téléphone : une carte de séance aux noms longs ne dépasse jamais de l’écran', async () => {
+  for (const w of [320, 360, 390]) {
+    const { page, errs } = await ouvrir('dojo', 'DJ', w, 'aujourdhui');
+    const r = await page.evaluate(() => {
+      const M = DJ.M, nom = M.nom;
+      M.nom = k => 'Maximilienne de La Rochefoucauld-Montmorency ' + nom(k);
+      const carte = DJ.carteSeance;
+      DJ.carteSeance = (x, l) => carte(Object.assign({}, x, { g: Object.assign({}, x.g, { name: 'Perfectionnementintensifcompétition du mercredi' }), lieu: 'Complexe sportif intercommunal, terrain couvert numéro 12' }), l);
+      DJ.redessiner();
+      return new Promise(ok => setTimeout(() => ok({ n: document.querySelectorAll('.dj-seance').length, trop: document.documentElement.scrollWidth - innerWidth, cartes: [...document.querySelectorAll('.dj-seance, .dj-seance *')].filter(e => e.getBoundingClientRect().right > innerWidth + 0.5).length }), 400));
+    });
+    assert.ok(r.n > 0, 'une séance affichée');
+    assert.deepEqual([w, r.trop, r.cartes], [w, 0, 0]);
+    assert.deepEqual(errs, []);
+    await page.context().close();
+  }
+});
+
+test('menu d’ordinateur : Réduire a le même survol que les autres boutons', async () => {
+  for (const [app, ns] of [['dojo', 'DJ'], ['pista', 'PI']]) {
+    const { page } = await ouvrir(app, ns, 1280, '');
+    const fond = async sel => {
+      await page.hover(sel);
+      await page.waitForTimeout(400);
+      return page.evaluate(s => getComputedStyle(document.querySelector(s)).backgroundColor, sel);
+    };
+    assert.equal(await fond('.laterale__tete .bouton-picto'), await fond('.laterale .lien-menu:not([aria-current="page"])'), app);
+    await page.context().close();
+  }
+});
+
+test('/Pista : la télécommande TV propose toutes les vues, le défilement et le stream', async () => {
+  const { page, errs } = await ouvrir('pista', 'PI', 360, 'tv');
+  assert.equal(await page.locator('.pi-tv-vue').count(), 10);
+  for (const v of ['classif', 'draw', 'info', 'stats', 'month']) {
+    await page.click(`[data-vue="${v}"]`);
+    await page.waitForFunction(x => PI.D.T.display.tv === x, v);
+    await page.waitForTimeout(850);
+  }
+  await page.click('.pi-tv-defile summary');
+  await page.check('[data-defile="info"]');
+  await page.waitForFunction(() => PI.D.T.display.rotateV2 && PI.D.T.display.rotateViews.includes('info') && PI.D.T.display.rotateViews.includes('classif'));
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.pi-tv-defile[open]').count(), 1);
+  await page.fill('[data-tv-reglage="rotateSec"]', '30');
+  await page.selectOption('[data-tv-reglage="overlay"]', 'transparent');
+  await page.waitForFunction(() => PI.D.T.display.rotateSec === 30 && PI.D.T.display.overlay === 'transparent');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+  assert.deepEqual(errs, []);
+});
+
+/* ---------- pages publiques aux adresses habituelles ---------- */
+const publique = async (chemin, width = 360, prepare) => {
+  const page = await (await browser.newContext({ viewport: { width, height: 760 } })).newPage(), errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  page.on('console', m => m.type() === 'error' && errs.push(m.text()));
+  if (prepare) await prepare(page);
+  await page.goto(B + chemin);
+  return { page, errs, deborde: () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth) };
+};
+const jourDans = n => { const d = new Date(Date.now() + n * 864e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+test('présentations de /Dojo et /Pista : tout s’affiche, sans déborder, du téléphone à l’ordinateur', async () => {
+  await Promise.all(['/', '/club/accueil-dojo.html'].flatMap(c => [320, 360, 768, 1440].map(async w => {
+    const { page, errs, deborde } = await publique(c, w);
+    assert.equal(await deborde(), 0, `${c} à ${w} px`);
+    // chaque bloc finit par apparaître au défilement, chaque image se charge
+    const r = await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += 400) { scrollTo({ top: y, behavior: 'instant' }); await new Promise(ok => setTimeout(ok, 40)); }
+      await new Promise(ok => setTimeout(ok, 900));
+      return { caches: [...document.querySelectorAll('[data-vient]')].filter(e => getComputedStyle(e).opacity !== '1').length, images: [...document.images].filter(i => !i.naturalWidth).map(i => i.src), pictos: [...document.querySelectorAll('svg[data-picto]')].filter(s => !s.childElementCount).length };
+    });
+    assert.deepEqual(r, { caches: 0, images: [], pictos: 0 }, `${c} à ${w} px`);
+    assert.deepEqual(errs, []);
+  })));
+});
+
+test('connexion : chaque adresse ouvre son écran, le retour reste chez nous', async () => {
+  await Promise.all([['/connexion', 'Content de te revoir'], ['/inscription', 'Créer un compte'], ['/mot-de-passe-oublie', 'Mot de passe oublié'], ['/reinitialiser?t=essai', 'Nouveau mot de passe']].map(async ([c, titre]) => {
+    const { page, errs, deborde } = await publique(c);
+    await page.waitForFunction(t => document.querySelector('h1')?.textContent === t, titre);
+    assert.equal(await deborde(), 0, c);
+    assert.deepEqual(errs, []);
+  }));
+  // une adresse de retour étrangère est ignorée, même déguisée ; une page du site est suivie
+  for (const [retour, attendu] of [['//exemple.invalid/x', '/dashboard'], ['/\\exemple.invalid/x', '/dashboard'], ['https://exemple.invalid/', '/dashboard'], ['javascript:alert(1)', '/dashboard'], ['/ecran/lier?c=ABCD', '/ecran/lier']]) {
+    let vers = '';
+    const { page } = await publique('/connexion?retour=' + encodeURIComponent(retour), 360, async p => {
+      await p.route('**/api/auth/login', r => r.fulfill({ json: { ok: true } }));
+      await p.route(u => ['/dashboard', '/ecran/lier'].includes(u.pathname) || u.hostname === 'exemple.invalid', r => { vers = new URL(r.request().url()); r.fulfill({ contentType: 'text/html', body: 'ok' }); });
+    });
+    await page.fill('[name=email]', 'essai@exemple.invalid');
+    await page.fill('[name=password]', 'essai-essai');
+    await page.click('[type=submit]');
+    await page.waitForFunction(() => location.pathname !== '/connexion');
+    assert.equal(vers.hostname + vers.pathname, '127.0.0.1' + attendu, retour);
+  }
+});
+
+test('réservation : /r/<club>/<enseignant> et /reservation/<nom>, du choix à la confirmation, au-delà de quatre semaines', async () => {
+  const envois = [], demandes = [];
+  const prepare = async p => {
+    await p.route('**/api/public/resa/**', r => {
+      const u = new URL(r.request().url()), quoi = u.pathname.split('/').pop();
+      if (quoi === 'nom') return r.fulfill({ json: u.searchParams.get('n') === 'ancien-nom' ? { redirect: '/reservation/sarah' } : { c: 'c1', k: 'k1' } });
+      if (quoi === 'moi') return r.fulfill({ json: { connecte: false } });
+      if (quoi === 'reserver') { envois.push(r.request().postDataJSON()); return r.fulfill({ json: { id: 'r1', d: envois.at(-1).d, h: '9 h', dur: '1 h', nom: 'Cours', mail: 'essai@exemple.invalid', coach: 'Sarah Benali', annuler: '/r/annuler?c=c1&id=r1&t=z' } }); }
+      if (quoi === 'creneaux') {
+        const de = u.searchParams.get('de'); demandes.push(de);
+        const loin = de > jourDans(20);   // rien de libre avant la cinquième semaine
+        return r.fulfill({ json: { coach: 'Sarah Benali', club: 'Club essai', formules: [{ id: 'f1', nom: 'Cours individuel', joueurs: 1, duree: 60, prix: 35, par: 'seance' }], jours: loin ? [{ d: jourDans(31), libres: [{ du: 540, au: 660 }] }] : [{ d: jourDans(1), libres: [] }] } });
+      }
+      return r.fulfill({ status: 404, json: { error: 'inconnu' } });
+    });
+  };
+  const { page, errs, deborde } = await publique('/r/c1/k1', 360, prepare);
+  await page.click('[data-a=versDates]');
+  await page.click('[data-a=suite]');
+  await page.click('.rs-heure');
+  assert.deepEqual(demandes, [jourDans(0), jourDans(28)]);
+  await page.click('[data-a=versInfos]');
+  for (const [n, v] of [['prenom', 'Léa'], ['nom', 'Essai'], ['email', 'essai@exemple.invalid'], ['tel', '0600000000'], ['objectif', 'Reprise du revers']]) await page.fill(`[name=${n}]`, v);
+  await page.check('[name=accord]');
+  assert.equal(await deborde(), 0);
+  await page.click('[type=submit]');
+  await page.waitForFunction(() => /réservé/.test(document.querySelector('h1').textContent));
+  assert.equal(envois.length, 1);
+  assert.deepEqual([envois[0].c, envois[0].k, envois[0].d, envois[0].t], ['c1', 'k1', jourDans(31), 540]);
+  assert.equal(new URL(page.url()).pathname, '/r/c1/k1');
+  assert.deepEqual(errs, []);
+  const b = await publique('/reservation/ancien-nom', 360, prepare);
+  await b.page.waitForFunction(() => location.pathname === '/reservation/sarah' && document.querySelector('.rs-coach'));
+});
+
+test('réservation : lien de confirmation d’adresse et lien d’annulation reçus par e-mail', async () => {
+  let essais = 0, annule = null;
+  const prepare = async p => {
+    await p.route('**/api/public/resa/**', r => {
+      const quoi = new URL(r.request().url()).pathname.split('/').pop(), b = r.request().method() === 'POST' ? r.request().postDataJSON() : null;
+      if (quoi === 'confirmer') { essais++; return r.fulfill({ json: b.password === 'bon-mot-de-passe' ? { ok: true } : { besoin: true, faux: !!b.password } }); }
+      if (quoi === 'annuler') { annule = b; return r.fulfill({ json: { ok: true } }); }
+      if (quoi === 'moi') return r.fulfill({ json: { connecte: true, verifie: true, email: 'essai@exemple.invalid', fiches: [{ id: 'e1', nom: 'Léa Essai', droits: [{ k: 'p|1', t: 'pack', nom: 'Pack 10 séances', reste: 3, faites: 6, total: 10, formule: 'f1', aVenir: [] }] }] } });
+      return r.fulfill({ json: { coach: 'Sarah Benali', club: 'Club essai', formules: [], jours: [] } });
+    });
+  };
+  const { page, errs, deborde } = await publique('/r/c1/k1?v=jeton-essai', 360, prepare);
+  await page.fill('[name=password]', 'mauvais');
+  await page.click('#f [type=submit]');
+  await page.waitForFunction(() => /incorrect/.test(document.querySelector('#f').textContent));
+  await page.waitForTimeout(850);
+  await page.fill('[name=password]', 'bon-mot-de-passe');
+  await page.click('#f [type=submit]');
+  await page.waitForFunction(() => /Pack 10 séances/.test(document.body.innerText));
+  assert.equal(essais, 3);
+  assert.equal(new URL(page.url()).search, '', 'le jeton ne reste pas dans l’adresse');
+  assert.equal(await deborde(), 0);
+  assert.deepEqual(errs, []);
+  const a = await publique('/r/annuler?c=c1&id=r1&t=z', 360, prepare);
+  await a.page.click('[data-a=annulerCours]');
+  await a.page.waitForFunction(() => /Cours annulé/i.test(document.body.innerText));
+  assert.deepEqual(annule, { c: 'c1', id: 'r1', t: 'z' });
+});

@@ -33,7 +33,7 @@ body { background: var(--c-background); }
 .dj-section:first-child { margin-top: 0; }
 
 /* ---------- Aujourd'hui : deux colonnes sur ordinateur ---------- */
-.dj-jour { display: grid; gap: var(--space-4); }
+.dj-jour { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 @media (min-width: 1100px) {
   .dj-jour { grid-template-columns: minmax(0, 1.65fr) minmax(18rem, 1fr); gap: var(--space-6); align-items: start; }
 }
@@ -46,7 +46,7 @@ body { background: var(--c-background); }
   padding: var(--space-4) var(--space-2) var(--space-2);
   box-shadow: var(--elevation-2);
 }
-.dj-seance__tete { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-2); padding: 0 var(--space-2) var(--space-4); }
+.dj-seance__tete { display: grid; overflow-wrap: anywhere; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-2); padding: 0 var(--space-2) var(--space-4); }
 .dj-seance__heure { font: var(--t-petit-fort); color: var(--c-structure-accent); }
 .dj-seance__pointes { font: var(--t-petit); color: var(--c-on-structure-secondary); text-align: right; }
 .dj-seance__titre { grid-column: 1 / -1; font: var(--t-ecran); text-transform: uppercase; color: var(--c-on-structure); }
@@ -63,7 +63,7 @@ body { background: var(--c-background); }
 .dj-appel__nom { flex: 1; min-width: 0; font: var(--t-corps-fort); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dj-appel .presence { flex: 0 0 auto; width: min(12rem, 58%); }
 .dj-appel__vide { padding: var(--space-4); font: var(--t-petit); color: var(--c-text-secondary); }
-.dj-seance__actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); margin-top: var(--space-2); }
+.dj-seance__actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-2); }
 .dj-action {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem;
   min-height: 3.5rem; padding: var(--space-2) var(--space-1);
@@ -131,7 +131,7 @@ body { background: var(--c-background); }
 }
 
 /* ---------- Séance (sous-page) ---------- */
-.dj-fiche-seance { display: grid; gap: var(--space-4); }
+.dj-fiche-seance { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 @media (min-width: 1100px) { .dj-fiche-seance { grid-template-columns: minmax(0, 1.65fr) minmax(18rem, 1fr); align-items: start; } }
 .dj-infos { display: grid; gap: var(--space-2); }
 .dj-info { display: flex; align-items: center; gap: var(--space-2); font: var(--t-corps); }
@@ -316,7 +316,7 @@ div.dj-objectif__tete { cursor: default; flex-wrap: wrap; }
 .dj-ou { margin: 0; flex-wrap: wrap; overflow: visible; }
 
 /* ---------- Aujourd'hui : les séances du jour, l'une sous l'autre ---------- */
-.dj-pile-seances { display: grid; gap: var(--space-4); }
+.dj-pile-seances { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .dj-jour .liste + .dj-pile-seances, .dj-jour .liste + .carte { margin-top: var(--space-4); }
 /* ---------- tournois /Pista : à la couleur de /Pista, jamais celle d'un cours ---------- */
 .dj-tournoi { --pista: #8c1d40; box-shadow: inset 4px 0 0 var(--pista), var(--elevation-1); }

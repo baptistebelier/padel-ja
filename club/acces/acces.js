@@ -13,7 +13,9 @@
     pista: ['Le tournoi, du tirage au podium', 'Un seul compte ouvre /Pista, /Dojo et /Buvette.'],
     buvette: ['Ton club, dans ta poche', 'Un seul compte ouvre /Buvette, /Dojo et /Pista.']
   };
-  const ACCUEIL = { dojo: '/club/dojo.html', pista: '/club/pista.html', buvette: '/club/' };
+  /* l'accueil de chaque appli : son domaine l'ouvre à la racine, ailleurs elle est sous /club/ */
+  const SUR = /^(dojo|coach|buvette|club)\./i.test(location.hostname);
+  const ACCUEIL = { dojo: SUR ? '/' : '/club/dojo.html', pista: '/dashboard', buvette: SUR ? '/' : '/club/' };
   const NOM = NOMS[APP];
   const jeton = q.get('t') || '';
   const E = { prenom: '', club: '', rejoint: false, mail: '' };
@@ -25,10 +27,21 @@
     );
   const P = nom => S.picto(nom);
   const $ = sel => document.querySelector(sel);
-  /* retour après connexion : un chemin du site seulement (jamais une autre adresse) */
+  /* retour après connexion : une page du site, ou d'une des applis /RAM ; jamais une autre adresse */
   const retour = () => {
     const r = q.get('retour') || '';
-    return /^\/(?!\/)/.test(r) ? r : ACCUEIL[APP];
+    if (!r) return ACCUEIL[APP];
+    try {
+      const u = new URL(r, location.origin);
+      if (
+        u.origin === location.origin ||
+        /^https:\/\/(buvette|club|dojo|coach|pista|ja)\.riseandmove\.fr$/.test(u.origin)
+      )
+        return u.href;
+    } catch (e) {
+      /* adresse illisible */
+    }
+    return ACCUEIL[APP];
   };
   const adresse = h => {
     const u = new URLSearchParams(q);
@@ -253,6 +266,15 @@
     envoye: 'envoye'
   };
 
+  /* sans #, l'écran vient de l'adresse : /inscription, /mot-de-passe-oublie, ou le lien de l'e-mail (?t=) */
+  const depart = jeton
+    ? 'nouveau'
+    : /\/inscription$/.test(location.pathname)
+      ? 'creer'
+      : /\/(mot-de-passe-oublie|reinitialiser)$/.test(location.pathname)
+        ? 'oubli'
+        : 'connexion';
+
   function aller(h) {
     if (location.hash === h) dessiner();
     else location.hash = h;
@@ -260,7 +282,7 @@
 
   function dessiner() {
     const cle = (location.hash.replace(/^#\/?/, '') || '').split('/')[0];
-    const nom = jeton && !cle ? 'nouveau' : ROUTES[cle] || 'connexion';
+    const nom = !location.hash ? depart : ROUTES[cle] || 'connexion';
     const e = ECRANS[nom]();
     document.title = `${e.titre} · ${NOM}`;
     const page = $('#ac-page');

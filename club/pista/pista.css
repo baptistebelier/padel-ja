@@ -647,6 +647,27 @@ button.pi-terrain:focus-visible {
   background: var(--c-structure);
   color: var(--c-on-structure);
 }
+/* choix des vues qui défilent, bandeau de stream */
+.pi-tv-defile {
+  margin: var(--space-2) 0 var(--space-4);
+}
+.pi-tv-defile summary {
+  min-height: var(--size-tap);
+  display: flex;
+  align-items: center;
+  font: var(--t-corps-fort);
+  cursor: pointer;
+}
+.pi-tv-defile .case {
+  display: flex;
+}
+.pi-tv-stream {
+  display: grid;
+  gap: var(--space-4);
+}
+.pi-tv-vue span {
+  text-align: center;
+}
 .pi-ticker {
   display: grid;
   gap: var(--space-2);

@@ -253,6 +253,20 @@ function sendClub(res, rel, logged) {
     sendStatic(res, file, data, Object.assign({ 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': longCache ? 'public, max-age=604800' : 'no-cache' }, appli ? { 'X-Club-Page': { dojo: 'dojo', pista: 'pista' }[appli[1]] || 'appli',_csp: bundler.empreintes(data) } : {}));
   });
 }
+/* Pages publiques réécrites (présentations, connexion, réservation) : fichiers de club/, ouverts à des adresses sans rapport avec leur
+   dossier (/connexion, /r/<club>/<enseignant>…). Leurs fichiers relatifs reçoivent donc le chemin du domaine : la racine sur dojo. et
+   buvette., /club/ ailleurs. app : couleurs de la page. */
+const ACCES = /^\/(connexion|inscription|mot-de-passe-oublie|reinitialiser)$/;   // les quatre adresses de la connexion
+function sendPublique(res, rel, app) {
+  const file = path.join(CLUB_ROOT, rel), hote = Noms.appOf(hoteDe(res._req)), base = hote === 'coach' || hote === 'club' ? '/' : '/club/';
+  fs.readFile(file, 'utf8', (err, html) => {
+    if (err) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Page introuvable'); }
+    html = html.replace(/ (href|src)="(?![a-z]+:|[/#?])/g, ` $1="${base}`);
+    if (app) html = html.replace(/<html([^>]*) data-app="[a-z]+"/, `<html$1 data-app="${app}"`);
+    if (familleSortie(res._req) === 'nouveaux') html = Noms.reecrire(html, 'nouveaux', nomsOfficiels() === 'anciens');
+    sendStatic(res, file, Buffer.from(html), { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' });
+  });
+}
 /* Compression définitive de tous les fichiers de l'appli : mise en file au démarrage (après le démarrage et la réponse du
    contrôle de santé), préparée en arrière-plan un fichier à la fois par lib/compress.js. Un visiteur arrivé avant reçoit
    une compression rapide. Les mêmes clés (chemin + empreinte) que sendStatic : un fichier préparé est servi tel quel. */
@@ -974,8 +988,8 @@ const server = http.createServer(async (req, res) => {
     // feuilles de style et polices communes (pages de connexion et de présentation) : servies aussi sur club.
     const clubLogged = async () => { const cu = await currentUser(req).catch(() => null); return !!(cu && !cu.guest); };
     /* ---------- /RAM Réservation : page publique et lien d'agenda, sur tous les domaines ---------- */
-    if (/^\/r\/[^/]+(\/[^/]+)?$/.test(p)) return sendFile(res, '/reserver.html');
-    if (/^\/reservation\/[^/]+(\/[^/]+)?\/?$/.test(p)) return sendFile(res, '/reserver.html');   // adresse personnalisée : le nom est résolu par l'API (jamais redirigé ici, pour que le chemin reste)
+    if (/^\/r\/[^/]+(\/[^/]+)?$/.test(p)) return Bascule.anciennes(req) ? sendFile(res, '/reserver.html') : sendPublique(res, '/reserver.html');
+    if (/^\/reservation\/[^/]+(\/[^/]+)?\/?$/.test(p)) return Bascule.anciennes(req) ? sendFile(res, '/reserver.html') : sendPublique(res, '/reserver.html');   // adresse personnalisée : le nom est résolu par l'API (jamais redirigé ici, pour que le chemin reste)
     if (/^\/i\/[^/]+(\/[^/]+){0,2}$/.test(p)) return sendFile(res, '/inscrire.html');   // inscription publique à une séance collective ou une partie dirigée
     if (p.startsWith('/agenda/') && req.method === 'GET') {
       const uid = Agenda.lireLien(p.slice(8));
@@ -997,6 +1011,11 @@ const server = http.createServer(async (req, res) => {
     if (ch && ch.dojo && coachLive && appHote !== 'coach') return redirect(res, Noms.urlApp('coach', nomsOfficiels()) + p.slice(p.lastIndexOf('/')));
     if (ch) return redirect(res, appHote === 'coach' ? '/' : ch.dojo ? '/coach/' : '/dashboard', { 'Set-Cookie': Bascule.cookie(req, ch.on) });
     if (appHote === 'coach' && !p.startsWith('/api/') && !PARTAGES_PUBLICS.test(p)) {
+      if (!ancien && ACCES.test(p)) {   // déjà connecté : l'appli directement (sauf pour choisir un mot de passe, ou un retour demandé)
+        if ((p === '/connexion' || p === '/inscription') && !url.searchParams.get('retour') && await clubLogged()) return redirect(res, '/');
+        return sendPublique(res, '/acces.html', 'dojo');
+      }
+      if (!ancien && (p === '/presentation' || (p === '/' && !(await clubLogged())))) return sendPublique(res, '/accueil-dojo.html');
       if (p === '/')return sendClub(res, await clubLogged() ? pageDojo : '/coach-presentation.html', true);
       return sendClub(res, p === '/demo' ? pageDojo : p === '/presentation' ? '/coach-presentation.html' : p, true);
     }
@@ -1024,7 +1043,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     /* ---------- pages ---------- */
-    if (p === '/') return sendFile(res, '/landing.html');
+    if (p === '/') return ancien ? sendFile(res, '/landing.html') : sendPublique(res, '/accueil-pista.html');
     if (p === '/connecteur') return sendFile(res, '/connecteur.html');
     // écran TV appairé par QR code : la TV ouvre /ecran, le téléphone du juge-arbitre /ecran/lier
     if (p === '/ecran' || p === '/tv-code') return sendFile(res, '/ecran.html');
@@ -1051,13 +1070,15 @@ const server = http.createServer(async (req, res) => {
       if (!ecrans.lier(b.code, '/t/' + room.row.id + '/tv?k=' + room.row.key, nom)) return json(res, 404, { error: 'Code inconnu ou expiré : regardez le code affiché sur la TV.' });
       return json(res, 200, { ok: true, nom });
     }   // mode d'emploi du connecteur MCP /RAM pour Claude
-    if (p === '/mot-de-passe-oublie' || p === '/reinitialiser') return sendFile(res, '/auth.html');
+    // connexion : un élève venu de sa page de réservation retrouve les couleurs de /Dojo
+    const pageAcces = () => (ancien ? sendFile(res, '/auth.html') : sendPublique(res, '/acces.html', /^\/(r|i|reservation)\//.test(url.searchParams.get('retour') || '') ? 'dojo' : 'pista'));
+    if (p === '/mot-de-passe-oublie' || p === '/reinitialiser') return pageAcces();
     if (p === '/connexion' || p === '/inscription') {
       const u = await currentUser(req);
       // déjà connecté : tableau de bord, ou retour direct vers /Buvette si l'on en vient
       const back = String(url.searchParams.get('retour') || '');
       if (u && !u.guest) return redirect(res, (back.startsWith('/club/') || back.startsWith('/oauth/authorize?') || Noms.hotes('club').some(h => back.startsWith('https://' + h + '/'))) ? back : '/dashboard', { 'Set-Cookie': Auth.sessionCookie(req, Auth.makeToken(u.id, 0, u.pass_hash)) });
-      return sendFile(res, '/auth.html');
+      return pageAcces();
     }
     if (p === '/admin') { if (!isAdmin(await currentUser(req))) return redirect(res, '/app'); return sendFile(res, '/admin.html'); }
     if (p === '/app') { const u0 = await currentUser(req); if (!u0) return redirect(res, '/connexion'); await firstJaVisit(u0); return ancien ? sendFile(res, '/app.html') : redirect(res, Bascule.versPista(p)); }

@@ -154,15 +154,14 @@
     }`;
   }
   PI.A.tirageCartes = () =>
-    D.agir('draw/prepare', { method: 'auto', spectacle: true }).then(
-      () =>
-        window.Socle.message({
-          etat: 'info',
-          titre: 'Les cartes sont mélangées',
-          detail: 'Touche une carte, ou laisse faire le hasard.'
-        }),
-      rien
-    );
+    D.agir('draw/prepare', { method: 'auto', spectacle: true }).then(() => {
+      D.agir('display/set', { tv: 'draw', rotate: false }).catch(() => {}); // la salle suit le tirage
+      window.Socle.message({
+        etat: 'info',
+        titre: 'Les cartes sont mélangées',
+        detail: 'Touche une carte, ou laisse faire le hasard. L’écran TV suit le tirage.'
+      });
+    }, rien);
   const fini = async () => {
     if (!tire()) return;
     await D.agir('schedule/auto', {}).catch(rien);

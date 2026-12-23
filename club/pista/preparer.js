@@ -362,7 +362,8 @@
       k = encodeURIComponent(t.key),
       l = [
         ['groupe', 'Page des joueurs et du public', `${location.origin}/club/suivre.html?t=${id}&k=${k}`],
-        ['tv', 'Écran TV du club', `${location.origin}/t/${id}/tv?k=${k}`]
+        ['tv', 'Écran TV du club', `${location.origin}/t/${id}/tv?k=${k}`],
+        ['photo', 'Score pour un stream', `${location.origin}/t/${id}/overlay?k=${k}`]
       ];
     return `<h2 class="pi-section">Adresses</h2><div class="liste">${l
       .map(

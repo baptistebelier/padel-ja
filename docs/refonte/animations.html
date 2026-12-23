@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animations /Dojo et /Pista</title>
+<meta name="claude:search" content="Audit des animations de deux applis de tennis et padel, /Dojo et /Pista. Dix animations conseillées, à essayer une par une, en comparant l'état actuel et la proposition. Page violette et citron, avec un téléphone de démonstration. Autres noms : guide de mouvement, motion design, micro-interactions.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f0eef4,#14121a);--carte:light-dark(#fff,#1d1a26);--creux:light-dark(#e4e0eb,#292536);--ink:light-dark(#1b1626,#e6e8eb);--gris:light-dark(#5b5568,#b3afbe);--lime:#c6ff34;--nuit:#2a2140;--rouge:light-dark(#c0271c,#ff8a7a);--vert:light-dark(#1b7a4b,#6fdc9f);--vif:cubic-bezier(.22,1,.36,1);--doux:cubic-bezier(.32,1.25,.5,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Work Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,'Arial Narrow',sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.2rem,6vw,3.25rem)}h2{font-size:1.9rem}h3{font-size:1.3rem}
+p{margin:0;max-width:66ch}
+.large{max-width:1240px;margin:auto;padding:0 clamp(16px,4vw,40px)}
+header{background:var(--nuit);color:#f6f4fa;padding:clamp(32px,6vw,64px) 0}
+header .large{display:grid;gap:32px;align-items:center}
+header p{margin-top:16px;color:#d8d0e6;font-size:1.05rem}
+@media(min-width:800px){header .large{grid-template-columns:1.1fr 1fr}}
+.course{display:grid;gap:14px}
+.course div{display:grid;gap:6px}
+.course b{font-weight:600}
+.piste{height:44px;border-radius:12px;background:#3b3057;overflow:hidden}
+.piste i{display:flex;align-items:center;height:100%;width:var(--l);padding:0 12px;background:#6d5f92;color:#fff;font-style:normal;font-weight:600;white-space:nowrap;animation:pousse var(--t) linear both}
+.piste .v{background:var(--lime);color:#1b1626}
+@keyframes pousse{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+main{padding:48px 0}
+section+section{margin-top:56px}
+.grille{display:grid;gap:20px;margin-top:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr))}
+.fiche{display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:24px;background:var(--carte)}
+.fiche p{font-size:.95rem}.fiche .ou{color:var(--gris);font-size:.875rem;margin-top:auto}
+.scene{position:relative;height:250px;border-radius:16px;background:var(--creux);overflow:hidden;padding:14px}
+.choix{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:600 1rem/1.2 'Work Sans',system-ui,sans-serif;min-height:48px;border:0;border-radius:16px;padding:0 14px;background:var(--creux);color:var(--ink);cursor:pointer;transition:transform .16s var(--vif)}
+button:active{transform:scale(.95)}button:focus-visible{outline:3px solid #6a3fc4;outline-offset:2px}
+.choix .p{background:var(--lime);color:#1b1626}
+.l{display:flex;align-items:center;gap:10px;height:42px;margin-bottom:7px;padding:0 12px;border-radius:12px;background:var(--carte);font-weight:600;font-size:.93rem}
+.l::before{content:'';flex:none;width:22px;height:22px;border-radius:50%;background:var(--nuit)}
+.l.lime::before{background:var(--lime)}.l span{margin-left:auto;color:var(--gris);font-weight:400}
+.os{background:var(--creux);background:linear-gradient(90deg,var(--carte) 0 40%,var(--bg) 50%,var(--carte) 60%) 0 0/200% 100%;animation:reflet 1.2s linear infinite}.os::before{background:var(--creux)}
+@keyframes reflet{to{background-position:-200% 0}}
+.titre{font:400 1.25rem/1.2 Anton,sans-serif;margin-bottom:10px}
+.gros{font:400 4.5rem/1 Anton,sans-serif;display:flex;justify-content:center;gap:28px;align-items:center;height:100%;font-variant-numeric:tabular-nums}
+.col{display:block;height:1em;overflow:hidden}.col b{display:block;font-weight:400;height:1em}
+.non{padding:0;list-style:none;margin:20px 0 0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.non li{padding:16px 20px;border-radius:16px;background:var(--creux)}.non b{display:block}
+ol{margin:20px 0 0;padding-left:1.3em;display:grid;gap:10px;max-width:75ch}ol::marker{font-weight:600}
+@media(prefers-reduced-motion:reduce){*{animation-duration:1ms!important;transition-duration:1ms!important}}
+</style>
+</head>
+<body>
+<header><div class="large">
+<div><h1>Montrer d’abord ce que l’appareil connaît déjà</h1>
+<p>C’est le changement qui rendra /Dojo et /Pista le plus rapides à l’œil. Aujourd’hui, elles gardent une copie des données sur l’appareil, mais ne s’en servent que sans réseau. À chaque ouverture, on attend donc la base.</p></div>
+<div class="course" aria-label="Schéma de l’ouverture">
+<div><b>Aujourd’hui</b><div class="piste"><i style="--l:100%;--t:2.4s">Formes grises, puis le planning</i></div></div>
+<div><b>Proposé</b><div class="piste"><i class="v" style="--l:62%;--t:.25s">Planning tout de suite</i></div></div>
+<p style="margin:0;font-size:.9rem">Schéma, pas une mesure : la durée réelle dépend du réseau. Les nouveautés arrivent ensuite, sans effacer l’écran.</p>
+</div></div></header>
+<main><div class="large">
+<section><h2>Dix animations à essayer</h2><p style="margin-top:10px">Touche « Aujourd’hui », puis « Proposé ». Elles sont rangées de la plus utile à la moins urgente. Noms et scores d’exemple.</p><div class="grille" id="g"></div></section>
+<section><h2>Déjà en place, à garder</h2><p style="margin-top:10px">Boutons qui s’enfoncent, onglet et curseur qui glissent, activation immédiate au toucher, nuit qui s’ouvre depuis le bouton, panneaux du bas à ressort, messages qui changent de forme, maintien pour effacer, réglage « réduire les animations » respecté.</p></section>
+<section><h2>À laisser de côté</h2><ul class="non">
+<li><b>Bouton aimanté et halo de souris</b>Inutiles sur téléphone et iPad, distrayants dans un outil de travail.</li>
+<li><b>Flou de mouvement et sons</b>Lourds pour un vieux téléphone, gênants au bord du terrain.</li>
+<li><b>Écran d’accueil animé</b>Il ferait attendre alors que les données sont prêtes.</li>
+<li><b>Cascade à chaque visite</b>Belle la première fois, lente la dixième : une fois par écran et par ouverture suffit.</li></ul></section>
+<section><h2>Ordre conseillé</h2><ol>
+<li><b>Vitesse ressentie :</b> ouverture instantanée, passage des formes grises au contenu, changement d’écran (1 à 3).</li>
+<li><b>Gestes de tous les jours :</b> scores, appel, enregistrement, ligne retirée (4 à 7).</li>
+<li><b>Finitions :</b> liste vers fiche, tri, cascade (8 à 10).</li></ol>
+<p style="margin-top:16px">Trois règles pour toutes : autour de 300 ms, jamais d’attente avant de pouvoir toucher, et un nouveau geste coupe l’animation en cours.</p></section>
+</div></main>
+<script>{
+const R=matchMedia('(prefers-reduced-motion:reduce)').matches,V='cubic-bezier(.22,1,.36,1)',D='cubic-bezier(.32,1.25,.5,1)';
+const an=(e,k,d=220,o={})=>e.animate(k,{duration:R?1:d,easing:V,fill:'backwards',...o,delay:R?0:o.delay||0});
+const L=[['9 h','Cours de Léa'],['10 h 30','Groupe U12'],['14 h','Padel loisirs'],['18 h','Équipe 1']];
+const lignes=(c='')=>L.map(([h,n])=>`<div class="l ${c}">${n}<span>${h}</span></div>`).join('');
+const os='<div class="l os"></div>'.repeat(4);
+const jour='<div class="titre">Aujourd’hui</div>';
+const roule=(e,n)=>{const c=e.querySelector('.r');c.innerHTML=`<span class="col"><span style="display:block">${[...Array(10).keys()].map(i=>`<b>${i}</b>`).join('')}</span></span>`;const s=c.querySelector('.col>span');s.style.transform=`translateY(-${n}em)`;an(s,[{transform:`translateY(-${n-1}em)`},{transform:`translateY(-${n}em)`}],420,{easing:D})};
+const flip=(s,ordre,d)=>{const l=[...s.querySelectorAll('.l')],y=l.map(e=>e.offsetTop);ordre.forEach(i=>s.append(l[i]));if(d)l.forEach((e,i)=>an(e,[{transform:`translateY(${y[i]-e.offsetTop}px)`},{transform:'none'}],280))};
+const A=[
+{t:'Ouverture instantanée',d:'Les dernières données vues s’affichent aussitôt. Quand la base répond, seule la ligne modifiée s’éclaire un instant.',o:'Les deux applis, à chaque ouverture',z:s=>s.innerHTML=jour+lignes(),
+a:s=>{s.innerHTML=jour+os;s.w(()=>s.innerHTML=jour+lignes(),1500)},
+p:s=>{s.innerHTML=jour+lignes();s.w(()=>{const e=s.querySelectorAll('.l')[2];e.querySelector('span').textContent='14 h 30';an(e,[{background:'#c6ff34',color:'#1b1626'},{}],700)},1500)}},
+{t:'Des formes grises au contenu',d:'Le contenu se fond à la même place en 160 ms, au lieu de remplacer les formes d’un coup.',o:'Statistiques, gros tournois, premier chargement',z:s=>s.innerHTML=jour+os,
+a:s=>{s.innerHTML=jour+os;s.w(()=>s.innerHTML=jour+lignes(),700)},
+p:s=>{s.innerHTML=jour+os;s.w(()=>{s.innerHTML=jour+lignes();s.querySelectorAll('.l').forEach(e=>an(e,[{opacity:0},{opacity:1}],160))},700)}},
+{t:'Changer d’écran dans le bon sens',d:'Avancer fait venir l’écran de la droite, revenir le fait venir de la gauche. Court : 24 px en 200 ms. Entre les onglets du menu, simple fondu.',o:'Liste vers fiche, retour, étapes',z:s=>{s.n=0;s.innerHTML=jour+lignes()},
+a:s=>{s.n=!s.n;s.innerHTML=s.n?'<div class="titre">Cours de Léa</div>'+lignes('lime'):jour+lignes()},
+p:s=>{s.n=!s.n;s.innerHTML='<div>'+(s.n?'<div class="titre">Cours de Léa</div>'+lignes('lime'):jour+lignes())+'</div>';an(s.firstChild,[{opacity:0,transform:`translateX(${s.n?24:-24}px)`},{opacity:1,transform:'none'}],200)}},
+{t:'Le score qui roule',d:'Le chiffre défile jusqu’au suivant : on voit que le point est bien pris. La pièce existe déjà dans le code, elle n’est pas encore posée.',o:'Terrains, statistiques, compteurs',z:s=>{s.n=3;s.innerHTML='<div class="gros"><span class="r">3</span><span>2</span></div>'},
+a:s=>{s.n=s.n%9+1;s.querySelector('.r').textContent=s.n},p:s=>{s.n=s.n%9+1;roule(s,s.n)}},
+{t:'Présent, et tout est pointé',d:'La réponse prend sa couleur avec un petit ressort. Au dernier élève, un éclat discret de 360 ms dit que l’appel est fini.',o:'Appel dans /Dojo, pointage dans /Pista',z:s=>s.innerHTML='<div class="titre">Appel</div>'+['Léa','Tom','Zoé'].map(n=>`<div class="l">${n}<span>À pointer</span></div>`).join(''),
+a:s=>{A[4].z(s);s.querySelectorAll('span').forEach((e,i)=>s.w(()=>{e.textContent='Présent';e.style.color='var(--vert)'},300*i+200))},
+p:s=>{A[4].z(s);s.querySelectorAll('span').forEach((e,i)=>s.w(()=>{e.textContent='Présent';e.style.cssText='color:var(--vert);font-weight:600';an(e,[{transform:'scale(.7)'},{transform:'scale(1)'}],280,{easing:D});if(i===2)for(let k=0;k<12;k++){const p=document.createElement('i'),x=k/12*6.28;p.style.cssText=`position:absolute;right:48px;top:158px;width:7px;height:7px;border-radius:50%;background:${k%2?'#c6ff34':'#6a3fc4'}`;s.append(p);an(p,[{transform:'none',opacity:1},{transform:`translate(${Math.cos(x)*52}px,${Math.sin(x)*36}px)`,opacity:0}],360).onfinish=()=>p.remove()}},300*i+200))}},
+{t:'Le bouton qui confirme',d:'L’essentiel s’enregistre déjà sans attendre la base, mais rien ne le montre sur le bouton. Il devient « Enregistré » ; si l’envoi échoue, il revient et un message le dit.',o:'Formulaires, bilans, réglages',z:s=>s.innerHTML='<div class="gros"><button class="b" style="background:#c6ff34;color:#1b1626;min-width:190px">Enregistrer</button></div>',
+a:s=>{A[5].z(s);const b=s.querySelector('.b');b.style.transform='scale(.95)';s.w(()=>b.style.transform='',160)},
+p:s=>{A[5].z(s);const b=s.querySelector('.b');b.innerHTML='<span style="display:inline-block">✓ Enregistré</span>';b.style.cssText+='background:#1b7a4b;color:#fff';an(b,[{transform:'scale(.94)'},{transform:'scale(1)'}],280,{easing:D});an(b.firstChild,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],180);s.w(()=>A[5].z(s),1500)}},
+{t:'La ligne qui se replie',d:'La ligne retirée glisse, les autres remontent en 200 ms et « Annuler » la ramène. Pièce prête elle aussi, pas encore posée.',o:'Séances, élèves, équipes, joueurs',z:s=>s.innerHTML=jour+lignes(),
+a:s=>{A[6].z(s);s.w(()=>s.querySelectorAll('.l')[1].remove(),300)},
+p:s=>{A[6].z(s);s.w(()=>{const e=s.querySelectorAll('.l')[1];an(e,[{transform:'none',opacity:1},{transform:'translateX(-60%)',opacity:0,offset:.5},{transform:'translateX(-60%)',opacity:0,height:'0px',marginBottom:'0px'}],320).onfinish=()=>e.remove()},300)}},
+{t:'La carte qui devient fiche',d:'La carte touchée s’agrandit depuis sa place : on ne se demande plus d’où vient l’écran. Pour le téléphone.',o:'Séance, élève, tournoi',z:s=>{s.n=0;s.innerHTML=jour+lignes()},
+a:s=>{s.innerHTML='<div class="l" style="height:222px;align-items:start;padding-top:14px">Groupe U12<span>10 h 30</span></div>';s.w(()=>A[7].z(s),1300)},
+p:s=>{A[7].z(s);const c=document.createElement('div');c.className='l';c.style.cssText='position:absolute;inset:14px;height:222px;align-items:start;padding-top:14px';c.innerHTML='Groupe U12<span>10 h 30</span>';s.append(c);const y=s.querySelectorAll('.l')[1].offsetTop-14,k=[{clipPath:`inset(${y}px 0 ${222-y-42}px round 12px)`},{clipPath:'inset(0 round 12px)'}];an(c,k,280);s.w(()=>an(c,k.slice().reverse(),200).onfinish=()=>A[7].z(s),1300)}},
+{t:'Le classement qui bouge',d:'Quand l’ordre change, chaque ligne glisse à sa nouvelle place : on voit qui monte.',o:'Poules, tri des élèves et des groupes',z:s=>s.innerHTML=['Dubois','Martin','Bernard','Roussel'].map((n,i)=>`<div class="l ${i==2?'lime':''}">${n}<span>${8-i} pts</span></div>`).join(''),
+a:s=>{A[8].z(s);s.w(()=>A[8].v(s,0),300)},p:s=>{A[8].z(s);s.w(()=>A[8].v(s,1),300)},v:(s,d)=>{s.querySelector('.lime span').textContent='9 pts';flip(s,[2,0,1,3],d)}},
+{t:'La cascade d’arrivée',d:'Les cinq premières lignes arrivent l’une après l’autre, à 40 ms d’écart. Une seule fois par écran et par ouverture. Le guide propose 70 ms : plus court paraît plus rapide.',o:'Première visite d’un écran',z:s=>s.innerHTML=jour+lignes(),
+a:s=>{s.innerHTML='';s.w(()=>A[9].z(s),150)},
+p:s=>{s.innerHTML='';s.w(()=>{A[9].z(s);s.querySelectorAll('.l').forEach((e,i)=>an(e,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],240,{delay:i*40}))},150)}}
+];
+document.getElementById('g').innerHTML=A.map((x,i)=>`<article class="fiche"><h3>${i+1}. ${x.t}</h3><div class="scene" id="s${i}" aria-hidden="true"></div><div class="choix"><button id="a${i}" type="button" aria-label="${x.t}, aujourd’hui">Aujourd’hui</button><button id="p${i}" class="p" type="button" aria-label="${x.t}, proposé">Proposé</button></div><p>${x.d}</p><p class="ou">${x.o}</p></article>`).join('');
+A.forEach((x,i)=>{const s=document.getElementById('s'+i);let t=[];s.w=(f,d)=>t.push(setTimeout(f,d));const lance=f=>()=>{t.forEach(clearTimeout);t=[];f(s)};x.z(s);document.getElementById('a'+i).onclick=lance(x.a);document.getElementById('p'+i).onclick=lance(x.p)});
+}</script>
+</body>
+</html>

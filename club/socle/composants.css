@@ -562,6 +562,7 @@ textarea.champ__saisie { resize: vertical; min-height: 4.5rem; }
 .laterale[data-repliee] { --larg: var(--size-sidebar-folded); }
 .laterale__tete { display: flex; align-items: center; gap: var(--space-2); min-height: var(--size-tap); }
 .laterale__tete .bouton-picto { background: none; box-shadow: none; color: var(--c-on-structure); }
+@media (hover: hover) { .laterale__tete .bouton-picto:hover:not(:disabled) { background: color-mix(in srgb, var(--c-structure-raised) 70%, transparent); } } /* le survol des autres boutons du menu */
 .laterale__logo { display: flex; align-items: center; gap: var(--space-2); font: var(--t-section); text-transform: uppercase; white-space: nowrap; }
 .laterale__club {
   display: flex;
