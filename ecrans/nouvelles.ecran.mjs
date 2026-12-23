@@ -241,6 +241,62 @@ test('sélection qui glisse : ni clignotement à l’arrivée, ni onglet sans se
   assert.deepEqual(errs, []);
 });
 
+test('nouvelle /Dojo : les séances de plus de 90 jours arrivent après l’ouverture, dans tous les clubs et sur un appareil déjà ouvert', async () => {
+  const ctx = await browser.newContext(), page = await ctx.newPage(), errs = [], vus = [];
+  page.on('pageerror', e => errs.push(e.message));
+  const jour = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), vieux = jour(300), recent = jour(20);
+  const cours = (id, d, coach) => ({ coll: 'cours', id, data: { type: 'train', name: 'Cours ' + id, sport: 'Padel', once: d, h: '10 h 30', dur: '1 h', coach, ext: ['e1'], mem: [] } });
+  const seance = (id, d) => ({ coll: 'seance', id: id + '.' + d, data: { g: id, d, pres: { e1: 'P' } } });
+  let panne = true;
+  await page.route('**/api/**', r => {
+    const u = r.request().url(), k = (u.match(/\/c\/(k\d)\//) || [])[1], moi = 'moi' + k;
+    if (/\/ram\/clubs$/.test(u)) return r.fulfill({ json: { clubs: ['k1', 'k2'].map(id => ({ id, name: 'Club ' + id, role: 'coach', key: 'moi' + id, main: id === 'k1' })) } });
+    if (/\/histo/.test(u)) {
+      vus.push(k);
+      return panne ? r.fulfill({ status: 503, json: { error: 'Indisponible' } }) : r.fulfill({ json: { items: [cours('v' + k, vieux, moi), seance('v' + k, vieux)] } });
+    }
+    if (/\/sync/.test(u)) {
+      const debut = /since=0/.test(u);
+      return r.fulfill({ json: { me: { key: moi, role: 'coach' }, roles: [], rev: 5, histoAvant: debut ? jour(90) : undefined, items: debut ? [{ coll: 'eleve', id: 'e1', data: { n: 'Zoé Essai', coach: moi } }, cours('r' + k, recent, moi), seance('r' + k, recent)] : [] } });
+    }
+    return r.fulfill({ json: {} });
+  });
+  const liste = () => page.evaluate(([a, b]) => DJ.M.partout(a, b, 'moi', true).map(x => x.g.name).sort(), [jour(330), jour(1)]);
+  await page.goto(B + '/club/dojo.html');
+  await page.waitForFunction(() => window.DJ && DJ.D.rev && DJ.D.autres.size === 1);
+  await page.waitForTimeout(2500);
+  assert.deepEqual(await liste(), ['Cours rk1', 'Cours rk2'], 'l’historique ne répond pas : le récent est là');
+  // l'appareil a gardé une copie sans l'historique : à la réouverture, il le demande et le complète
+  panne = false;
+  await page.reload();
+  await page.waitForFunction(() => window.DJ && DJ.D.histo && [...DJ.D.autres.values()].every(a => a.histo));
+  assert.deepEqual(await liste(), ['Cours rk1', 'Cours rk2', 'Cours vk1', 'Cours vk2']);
+  assert.equal(await page.evaluate(() => DJ.M.historique('e1').length), 2, 'la fiche de l’élève aussi');
+  // et une fois complet, il ne le redemande plus
+  await page.waitForTimeout(2500);
+  const n = vus.length;
+  await page.reload();
+  await page.waitForFunction(() => window.DJ && DJ.D.rev && DJ.D.histo);
+  await page.waitForTimeout(1000);
+  assert.equal(vus.length, n);
+  assert.equal((await liste()).length, 4);
+  // le bouton des Réglages relit tout, et dit combien de séances sont là
+  for (const [l, h] of [[360, 780], [1280, 900]]) {
+    await page.setViewportSize({ width: l, height: h });
+    await page.evaluate(() => (location.hash = '#/reglage/compte'));
+    await page.getByRole('button', { name: 'Synchroniser l’historique' }).waitFor();
+    assert.match(await page.textContent('#dj-page'), /4 séances passées depuis le/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'rien ne dépasse à ' + l);
+  }
+  await page.getByRole('button', { name: 'Synchroniser l’historique' }).click();
+  await page.waitForFunction(() => document.body.textContent.includes('Historique à jour'), null, { timeout: 15000 });
+  assert.ok(vus.length >= n + 2, 'les deux clubs sont relus');
+  assert.equal((await liste()).length, 4);
+  if (process.env.VUE) await page.screenshot({ path: process.env.VUE });
+  assert.deepEqual(errs, []);
+  await ctx.close();
+});
+
 test('nouvelle /Dojo : la fiche montre toutes les séances passées, même anciennes ou hors de ses groupes', async () => {
   const { page, errs } = await ouvrir('dojo', 'DJ', 360, 'eleves');
   const r = await page.evaluate(async () => {

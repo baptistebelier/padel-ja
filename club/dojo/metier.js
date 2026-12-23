@@ -43,10 +43,17 @@
      qui : 'moi' (celles que j'enseigne) ou 'tous' (tous les cours du club) */
   M.seances = (du, au, qui = 'moi') =>
     D.uneFois(`seances ${du} ${au} ${qui}`, () => compter(du, au, qui)).map(x => Object.assign({}, x));
+  /* les jours à regarder pour un cours : le sien s'il est ponctuel, sinon toute la période */
+  const joursDe = (du, au) => {
+    const tous = [];
+    for (let d = du; d <= au; d = DJ.plus(d, 1)) tous.push(d);
+    return g => (g.once ? (g.once >= du && g.once <= au ? [g.once] : []) : tous);
+  };
   const compter = (du, au, qui) => {
-    const out = [];
+    const out = [],
+      jours = joursDe(du, au);
     M.groupes().forEach(g => {
-      for (let d = du; d <= au; d = DJ.plus(d, 1)) {
+      for (const d of jours(g)) {
         if (!R.trainOn(g, d)) continue;
         const s = M.seance(g, d),
           coach = R.coachDe(g, d, s);
@@ -72,6 +79,7 @@
   M.partout = (du, au, qui = 'moi', toujours = false) => {
     const out = M.seances(du, au, qui);
     if (!D.tous && !toujours) return out;
+    const jours = joursDe(du, au);
     D.autres.forEach(a => {
       const parId = new Map(),
         parJour = new Map(),
@@ -83,7 +91,7 @@
         } else if (k.startsWith('cours/') || (k.startsWith('group/') && v.type === 'train' && !v.old)) cours.push(v);
       });
       cours.forEach(g => {
-        for (let d = du; d <= au; d = DJ.plus(d, 1)) {
+        for (const d of jours(g)) {
           if (!R.trainOn(g, d)) continue;
           const id = M.idSeance(g, d),
             s = parId.get(id) || parJour.get(id) || null;
@@ -104,6 +112,20 @@
       });
     });
     return out.sort((a, b) => a.d.localeCompare(b.d) || DJ.minutes(a.h) - DJ.minutes(b.h));
+  };
+  /* mes séances passées, tous clubs réunis : combien, et depuis quand */
+  M.passees = () => {
+    let debut = '';
+    const voir = (v, moi) => {
+      const d = v.once || v.from;
+      if (d && v.coach === moi && (!debut || d < debut)) debut = d;
+    };
+    D.liste('group')
+      .concat(D.liste('cours'))
+      .forEach(g => voir(g, D.moi));
+    D.autres.forEach(a => a.items.forEach((v, k) => /^(cours|group)\//.test(k) && voir(v, a.moi)));
+    const l = debut ? M.partout(debut, DJ.plus(DJ.auj(), -1), 'moi', true).filter(x => !x.annulee) : [];
+    return { n: l.length, depuis: l.length ? l[0].d : '' };
   };
   M.trouver = id => {
     const i = id.lastIndexOf('.'),

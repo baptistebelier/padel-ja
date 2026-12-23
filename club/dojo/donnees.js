@@ -263,6 +263,7 @@
   async function synchroniser(forcer) {
     if (D.mode !== 'live') return;
     const club = D.club,
+      depuis = D.rev,
       r = await api('/api/ram/c/' + club + '/sync?since=' + D.rev + (D.rev ? '' : '&fenetre=1')).catch(e => {
         if (!e.status && !D.horsLigne) {
           D.horsLigne = true;
@@ -289,10 +290,36 @@
     if (r.roles) D.roles = r.roles;
     const change = appliquer(r.items);
     D.rev = r.rev || D.rev;
+    if (!depuis) D.histo = !r.histoAvant;
+    completer();
     if (change) window.Socle.mouvement.distant();
     if (change || forcer) {
       retenir();
       DJ.redessiner();
+    }
+  }
+  /* À l'ouverture, le serveur n'envoie que les cours et les séances des 90 derniers jours, pour s'afficher vite.
+     Les plus anciens arrivent juste après, une seule fois (D.histo : ils sont là) : sans eux, le planning, les
+     statistiques, les fiches et le décompte des packs seraient incomplets. On n'ajoute que ce qui manque : ce qui
+     est déjà ici est au moins aussi récent. La date garde dix jours de marge avec la limite du serveur. */
+  const lireHisto = async id => (await api('/api/ram/c/' + id + '/histo?avant=' + DJ.plus(DJ.auj(), -80))).items || [];
+  let histoDe = '',
+    histoApres = 0;
+  async function completer() {
+    if (D.mode !== 'live' || D.histo || !D.rev || histoDe === D.club || Date.now() < histoApres) return;
+    const n = numero;
+    histoDe = D.club;
+    try {
+      const items = await lireHisto(D.club);
+      if (n !== numero) return; // un autre club a été ouvert entre-temps
+      const change = appliquer(items.filter(it => !donnees.has(cle(it.coll, it.id))));
+      D.histo = true;
+      retenir();
+      if (change) DJ.redessiner();
+    } catch (e) {
+      histoApres = Date.now() + 30000; // nouvel essai à une prochaine lecture
+    } finally {
+      histoDe = '';
     }
   }
   /* mes clubs tels que je les vois, gardés sur l'appareil : le planning s'ouvre même sans réseau */
@@ -301,8 +328,19 @@
     clearTimeout(attendu);
     attendu = setTimeout(() => {
       if (D.mode !== 'live' || !D.rev) return;
-      const { clubs, club, moi, role, roles, rev, offres, autres } = D;
-      window.Appareil.memoire.ecrire('dojo', { clubs, club, moi, role, roles, rev, offres, autres, items: donnees });
+      const { clubs, club, moi, role, roles, rev, histo, offres, autres } = D;
+      window.Appareil.memoire.ecrire('dojo', {
+        clubs,
+        club,
+        moi,
+        role,
+        roles,
+        rev,
+        histo,
+        offres,
+        autres,
+        items: donnees
+      });
     }, 2000);
   }
   /* au démarrage : ce que cet appareil a vu la dernière fois s'affiche tout de suite, sans attendre le serveur.
@@ -330,7 +368,16 @@
     enAttente.clear();
     donnees = new Map();
     D.autres = new Map();
-    Object.assign(D, { mode: 'chargement', club: null, clubs: [], moi: '', role: '', rev: 0, tous: false });
+    Object.assign(D, {
+      mode: 'chargement',
+      club: null,
+      clubs: [],
+      moi: '',
+      role: '',
+      rev: 0,
+      histo: false,
+      tous: false
+    });
   }
   D.synchroniser = synchroniser;
   /* attendre que mes dernières modifications soient enregistrées (avant une opération faite par le serveur) */
@@ -390,6 +437,7 @@
     const faits = await Promise.all(
       l.map(async c => {
         const a = D.autres.get(c.id) || { id: c.id, name: c.name, rev: 0, items: new Map() },
+          depuis = a.rev,
           r = await api('/api/ram/c/' + c.id + '/sync?since=' + a.rev + (a.rev ? '' : '&fenetre=1')).catch(() => null);
         if (!r || c.id === D.club) return false;
         if (r.me) Object.assign(a, { moi: r.me.key, role: r.me.role });
@@ -399,6 +447,7 @@
           else a.items.set(cle(it.coll, it.id), Object.assign({}, it.data, { id: it.id }));
         });
         a.rev = r.rev || a.rev;
+        if (!depuis) a.histo = !r.histoAvant;
         const neuf = !D.autres.has(c.id);
         D.autres.set(c.id, a);
         return neuf || !!(r.items || []).length;
@@ -408,7 +457,36 @@
       retenir();
       DJ.redessiner();
     }
+    // leurs séances de plus de 90 jours, une seule fois
+    await Promise.all(
+      [...D.autres.values()]
+        .filter(a => a.rev && !a.histo)
+        .map(async a => {
+          const items = await lireHisto(a.id).catch(() => null);
+          if (!items || D.autres.get(a.id) !== a) return;
+          items.forEach(it => {
+            const k = cle(it.coll, it.id);
+            if (!a.items.has(k)) a.items.set(k, Object.assign({}, it.data, { id: it.id }));
+          });
+          a.histo = true;
+          retenir();
+          DJ.redessiner();
+        })
+    );
   }
+
+  /* « Synchroniser l'historique » (Réglages, Compte) : tout relire, dans tous mes clubs, sans rien effacer de l'écran */
+  D.relire = async () => {
+    if (!(await D.toutEnvoye())) throw new Error('Des modifications attendent encore le réseau.');
+    D.rev = 0;
+    D.histo = false;
+    histoApres = 0;
+    D.autres.forEach(a => Object.assign(a, { rev: 0, histo: false }));
+    await Promise.all([synchroniser(true), lireAutres()]);
+    const fini = () => D.histo && [...D.autres.values()].every(a => a.histo);
+    for (let i = 0; i < 100 && !fini(); i++) await new Promise(ok => setTimeout(ok, 150));
+    if (!fini()) throw new Error('Le serveur n’a pas tout envoyé.');
+  };
 
   /* ---------- ouvrir un club ---------- */
   D.ouvrirClub = async id => {
@@ -422,6 +500,7 @@
         role: D.role,
         roles: D.roles,
         rev: D.rev,
+        histo: D.histo,
         items: new Map(donnees)
       });
     garder(); // ce qui n'est pas encore accepté reste rangé au nom du club quitté
@@ -435,9 +514,11 @@
     enAttente.clear();
     D.club = id;
     D.rev = 0;
+    D.histo = false;
+    histoApres = 0;
     if (deja) {
       deja.items.forEach((v, k) => donnees.set(k, v));
-      Object.assign(D, { moi: deja.moi, role: deja.role, roles: deja.roles, rev: deja.rev });
+      Object.assign(D, { moi: deja.moi, role: deja.role, roles: deja.roles, rev: deja.rev, histo: deja.histo });
     }
     try {
       localStorage.setItem('dojo-club', id);

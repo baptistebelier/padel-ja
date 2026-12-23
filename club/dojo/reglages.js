@@ -141,9 +141,13 @@
       <div class="carte pile">${
         D.mode === 'demo'
           ? `<p class="t-corps">Tu regardes le club de démonstration : rien n’est enregistré.</p><a class="bouton bouton--principal" href="${esc(D.adresseConnexion())}">Se connecter</a>`
-          : `<p class="t-corps">Connecté à /RAM.</p><a class="bouton bouton--surface" href="ancienne">Ouvrir l’ancienne version pour 24 h</a><button class="bouton bouton--surface" type="button" data-a="deconnecter">${P('annuler')}<span class="bouton__nom">Se déconnecter</span></button>`
+          : `<p class="t-corps">Connecté à /RAM.</p><a class="bouton bouton--surface" href="ancienne">Ouvrir l’ancienne version pour 24 h</a>${historique()}<button class="bouton bouton--surface" type="button" data-a="deconnecter">${P('annuler')}<span class="bouton__nom">Se déconnecter</span></button>`
       }</div>`
   };
+  function historique() {
+    const p = M.passees();
+    return `<h3 class="dj-sous-titre">Mon historique</h3><p class="t-corps">${p.n ? `${DJ.pluriel(p.n, 'séance passée', 'séances passées')} depuis le ${esc(DJ.jourLong(p.depuis).toLowerCase())} ${p.depuis.slice(0, 4)}.` : 'Aucune séance passée.'}</p><button class="bouton bouton--surface" type="button" data-a="synchroHisto">${P('recharger')}<span class="bouton__nom">Synchroniser l’historique</span></button>`;
+  }
   const liste = choisi =>
     `<div class="liste dj-reglages__liste">${SECTIONS.map(
       ([id, picto, nom, val]) =>
@@ -250,6 +254,17 @@
         .writeText(adresseResa())
         .then(ok, () => window.Socle.message({ etat: 'erreur', titre: 'Copie impossible', detail: adresseResa() }));
   };
+  DJ.A.synchroHisto = (d, btn) =>
+    window.Socle.occupe(btn, D.relire, { enCours: 'Synchronisation…', reussi: 'Historique à jour' })
+      .then(() => {
+        const p = M.passees();
+        window.Socle.message({
+          etat: 'reussi',
+          titre: 'Historique à jour',
+          detail: p.n ? `${DJ.pluriel(p.n, 'séance passée', 'séances passées')}` : 'Aucune séance passée'
+        });
+      })
+      .catch(e => window.Socle.message({ etat: 'erreur', titre: 'Synchronisation incomplète', detail: e.message }));
   DJ.A.deconnecter = async () => {
     const ok = await DJ.confirmer({
       titre: 'Se déconnecter ?',

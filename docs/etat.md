@@ -9,6 +9,9 @@ Dernière mise à jour : 23/12/2026.
 - **Finition de /Dojo et /Pista avant /Buvette (23/12)** (« Avant /Buvette on peaufine les deux autres »). Codé : statistiques sans
   débordement (`rangee-chiffres`, `nbCourt`), noms coupés, pointage, calendrier, barre du bas, états « introuvable » ; réservation :
   adresse personnalisée et choix du club (le serveur ne garde qu'UN club ouvert, `offres.page`).
+- **/Dojo : séances de plus de 90 jours (23/12)**. Le serveur n'envoie à l'ouverture que 90 jours (`HISTO_DAYS`) ; la nouvelle /Dojo ne
+  demandait jamais le reste (`/histo`). Corrigé dans `club/dojo/donnees.js` (`completer`, `D.histo`, aussi pour les autres clubs et les
+  appareils déjà ouverts) ; bouton « Synchroniser l'historique » dans Réglages, Compte (`D.relire`). À garder dans la refonte des réglages.
 - **Réglages : maquettes Figma à valider AVANT de coder** (fichier AhFugFLRkHHh4KjuEyNTs2, page « Réglages · proposition du 23/12 ») :
   /Dojo et /Pista, même structure (identité, Moi, Mes cours ou Mes tournois, Cette appli), téléphone et ordinateur. Disponibilités :
   semaine en barres, un jour s'ouvre à côté (panneau au téléphone), ses heures se recopient sur d'autres jours.
