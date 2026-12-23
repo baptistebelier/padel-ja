@@ -191,8 +191,8 @@
               : `<h2 class="pi-section">Convocations</h2>${apercu()}`;
     // pendant le tirage carte par carte, et pour les poules pas encore tirées, le tirage prend la grande place
     if (enCours || !C1 || (poules() && !tire()))
-      return `<div class="pi-bureau"><div class="pi-bureau__principal pi-tirage">${T1}</div><aside class="pi-bureau__cote">${C1}</aside></div>`;
-    return `<div class="pi-bureau"><div class="pi-bureau__principal">${C1}</div><aside class="pi-bureau__cote">${T1}</aside></div>`;
+      return `<div class="colonnes pi-bureau"><div class="pi-bureau__principal pi-tirage">${T1}</div><aside class="pi-bureau__cote">${C1}</aside></div>`;
+    return `<div class="colonnes pi-bureau"><div class="pi-bureau__principal">${C1}</div><aside class="pi-bureau__cote">${T1}</aside></div>`;
   };
 
   /* ---------- le format d'un match ---------- */

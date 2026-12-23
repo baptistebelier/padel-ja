@@ -65,7 +65,7 @@
       fini = x.status === 'done',
       l = x.players.slice().sort((a, b) => Int.rang(b.cl) - Int.rang(a.cl) || a.n.localeCompare(b.n, 'fr')),
       suivant = (!x.mode || x.mode === 'tableaux') && !essaiChampion() ? prochain() : null;
-    return `<div class="pi-bureau"><div class="pi-bureau__principal"><h2 class="pi-section">${esc(PI.pluriel(l.length, 'participant'))}</h2>${
+    return `<div class="colonnes pi-bureau"><div class="pi-bureau__principal"><h2 class="pi-section">${esc(PI.pluriel(l.length, 'participant'))}</h2>${
       l.length
         ? `<div class="liste">${l
             .map(

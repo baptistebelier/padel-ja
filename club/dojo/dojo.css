@@ -147,7 +147,8 @@ body { background: var(--c-background); }
 .dj-deux { display: grid; gap: var(--space-6); }
 @media (min-width: 1100px) {
   .dj-deux { grid-template-columns: minmax(16rem, 0.75fr) minmax(0, 1.4fr); align-items: start; }
-  .dj-eleves__liste { position: sticky; top: var(--space-4); }
+  /* la fiche s'ouvre à côté : la flèche laisse sa place au nom */
+  .dj-eleves__liste .ligne__chevron { display: none; }
 }
 .dj-fiche__tete { display: flex; align-items: center; gap: var(--space-4); }
 .dj-fiche__tete .entete__titre { font: var(--t-ecran); }
@@ -167,8 +168,6 @@ body { background: var(--c-background); }
 .dj-bulle p { margin: 0.125rem 0; font: var(--t-corps); }
 .dj-bulle--moi { align-self: flex-end; background: var(--c-structure); color: var(--c-on-structure); }
 .dj-bulle--moi .t-second { color: var(--c-on-structure-secondary); }
-.dj-ecrire { display: grid; gap: var(--space-2); }
-.dj-ecrire .bouton { justify-self: end; }
 
 /* ---------- feuilles et formulaires ---------- */
 .dj-feuille { display: grid; gap: var(--space-4); }
@@ -202,11 +201,6 @@ body { background: var(--c-background); }
 .dj-conversation { display: grid; gap: var(--space-4); }
 .dj-composer { display: flex; align-items: center; gap: var(--space-2); }
 .dj-composer .champ { flex: 1; min-width: 0; }
-.dj--sous-page[data-vue="conversation"] .dj-composer {
-  position: sticky; bottom: 0;
-  padding: var(--space-2) 0 calc(var(--space-2) + var(--safe-bas));
-  background: var(--c-background);
-}
 
 /* ---------- Groupes ---------- */
 .dj-cycle {

@@ -36,7 +36,7 @@
         <label class="champ"><span class="champ__boite"><span class="champ__contenu"><input class="champ__saisie" type="text" placeholder=" " value="${esc(s.theme || '')}" data-champ-seance="theme" data-id="${esc(x.id)}"><span class="champ__nom">Thème</span></span></span></label>
         <label class="champ champ--long"><span class="champ__boite"><span class="champ__contenu"><textarea class="champ__saisie" placeholder=" " rows="5" data-champ-seance="recap" data-id="${esc(x.id)}">${esc(s.recap || '')}</textarea><span class="champ__nom">Bilan de la séance</span></span></span><span class="champ__aide">Les élèves le retrouvent dans /Buvette.</span></label>
       </div>`;
-      return `<div class="dj-fiche-seance">
+      return `<div class="colonnes dj-fiche-seance">
         <div>
           ${DJ.carteSeance(x, false)}
           ${!x.annulee && M.eleves(x.g).some(k => !M.presences(x)[k]) ? `<div class="dj-pied" style="margin-top:var(--space-4)"><button class="bouton" type="button" data-a="tousPresents" data-id="${esc(x.id)}">${P('cocher')}<span class="bouton__nom">Tout le monde est présent</span></button></div>` : ''}

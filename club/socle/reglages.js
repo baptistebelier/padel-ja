@@ -42,6 +42,20 @@
           )
     }</span>`;
 
+  /* ---------- le compte connecté, dans l'en-tête de chaque page : on voit d'un coup d'œil si c'est le bon ----------
+     { nom, photo, absent } ; absent : personne n'est connecté sur cet appareil */
+  const quiEstLa = o => {
+    const nom = o.absent ? 'Non connecté' : o.nom,
+      // au téléphone, la place manque : le prénom seul (tout le nom est dans la page Compte)
+      i = nom.indexOf(' '),
+      [court, suite] = i > 0 && !o.absent ? [esc(nom.slice(0, i)), esc(nom.slice(i))] : [esc(nom), ''];
+    return `<a class="entete__compte" href="#/reglage/compte" title="${esc(nom)}" aria-label="${o.absent ? 'Non connecté, ouvrir la page Compte' : 'Compte connecté : ' + esc(nom)}">${
+      o.absent
+        ? `<span class="avatar avatar--32 entete__absent">${P('joueur', 'picto--petit')}</span>`
+        : visage(nom, o.photo, 32)
+    }<span class="entete__compte-nom">${court}<span class="entete__compte-suite">${suite}</span></span></a>`;
+  };
+
   /* ---------- l'index : { nom, sous, photo, groupes: [[titre, [[id, picto, nom, valeur]]]] } ----------
      valeur : un texte, ou { reussi: 'Publiée' } pour une étiquette */
   const index = (o, choisi) =>
@@ -68,7 +82,7 @@
       .join('')}</nav>`;
   /* sur ordinateur : l'index et la page ouverte, côte à côte */
   const deux = (o, choisi, titre, page) =>
-    `<div class="reglages-deux">${index(o, choisi)}<div class="reglages reglages__page"><h2 class="reglages__titre">${esc(titre)}</h2>${page}</div></div>`;
+    `<div class="colonnes reglages-deux">${index(o, choisi)}<div class="reglages reglages__page"><h2 class="reglages__titre">${esc(titre)}</h2>${page}</div></div>`;
   const seul = page => `<div class="reglages reglages__page">${page}</div>`;
 
   /* ---------- la saisie en cours ---------- */
@@ -240,6 +254,7 @@
     rang,
     etiquette,
     visage,
+    quiEstLa,
     index,
     deux,
     seul,

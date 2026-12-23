@@ -134,7 +134,7 @@
         'Ce groupe n’a pas de discussion /Buvette.',
         `<button class="bouton" type="button" data-a="creerDiscussion" data-id="${esc(g.id)}">${P('plus')}<span class="bouton__nom">Créer la discussion</span></button>`
       );
-    return DJ.bulles('c:' + g.id) + DJ.composer('c:' + g.id);
+    return DJ.discussion('c:' + g.id);
   }
   const ONGLETS = [
     ['seances', 'Séances', ongletSeances],
@@ -180,7 +180,7 @@
       if (S.filtre === 'ouverts') return liste('');
       const l = M.listeGroupes().filter(g => (S.filtre === 'encours' ? !M.termine(g) : M.termine(g)));
       const g = (S.choisi && M.groupe(S.choisi)) || l[0];
-      return `<div class="dj-deux">${liste(g ? g.id : '')}${g ? page(g) : ''}</div>`;
+      return `<div class="colonnes dj-deux">${liste(g ? g.id : '')}${g ? page(g) : ''}</div>`;
     }
   };
   DJ.ECRANS.groupe = {

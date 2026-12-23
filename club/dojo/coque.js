@@ -193,6 +193,12 @@
       `<button class="onglet-bas" type="button" data-a="menuTel"${BARRE.includes(actif()) ? '' : ' aria-current="page"'}>${P('menu')}<span class="onglet-bas__nom">Plus</span></button>`
     );
   }
+  const compte = () =>
+    D.mode === 'demo'
+      ? window.Reglages.quiEstLa({ absent: true })
+      : D.mode === 'live' && D.moi
+        ? window.Reglages.quiEstLa({ nom: DJ.M.nom(D.moi), photo: DJ.maPhoto() })
+        : '';
   function entete(e) {
     const [titre, sous] = e.titre ? e.titre(DJ.S.id) : ['', ''];
     const sousPage = !!e.parent;
@@ -205,7 +211,8 @@
       `<div class="dj-entete__outils">${outils}</div>` +
       (sousPage && !DJ.large()
         ? ''
-        : `<button class="bouton-picto dj-cloche" type="button" data-a="notifications" aria-label="Notifications${DJ.nNotifs && DJ.nNotifs() ? ', ' + DJ.nNotifs() + ' nouvelles' : ''}">${P('cloche')}${DJ.nNotifs && DJ.nNotifs() ? `<span class="nombre">${Math.min(DJ.nNotifs(), 99)}</span>` : ''}</button>`)
+        : `<button class="bouton-picto dj-cloche" type="button" data-a="notifications" aria-label="Notifications${DJ.nNotifs && DJ.nNotifs() ? ', ' + DJ.nNotifs() + ' nouvelles' : ''}">${P('cloche')}${DJ.nNotifs && DJ.nNotifs() ? `<span class="nombre">${Math.min(DJ.nNotifs(), 99)}</span>` : ''}</button>`) +
+      compte()
     );
   }
   function bandeauDemo() {
@@ -250,7 +257,8 @@
       haut = nouvelEcran ? 0 : scrollY;
     const racine = document.getElementById('dj');
     const venu = racine.dataset.vue || '',
-      finir = window.Socle.avantDessin(racine, venu);
+      finir = window.Socle.avantDessin(racine, venu),
+      placer = window.Colonnes.avant(racine, page);
     racine.dataset.vue = DJ.S.vue;
     racine.classList.toggle('sans-entree', !nouvelEcran);
     racine.classList.toggle('dj--sous-page', !!e.parent);
@@ -311,6 +319,7 @@
       return n;
     };
     scrollTo(0, haut);
+    placer(nouvelEcran);
     finir(DJ.S.vue, { nouvel: nouvelEcran, sens: Math.sign(rang(DJ.S.vue) - rang(venu)) });
     if (nouvelEcran) page.focus({ preventScroll: true });
   }

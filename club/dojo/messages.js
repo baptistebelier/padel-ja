@@ -112,15 +112,19 @@
   }
 
   /* ---------- une conversation ---------- */
+  /* où la lecture s'était arrêtée : retenu tant que la discussion reste à l'écran, pour y poser « nouveaux messages » */
+  let reprise = { cid: '', at: 0 };
   DJ.bulles = cid => {
     const f = M.fil(cid),
       groupe = cid[0] === 'c';
+    if (reprise.cid !== cid || !document.querySelector('.discussion')) reprise = { cid, at: lus()[cid] || 0 };
+    const neufs = reprise.at ? f.filter(m => m.at > reprise.at && m.by !== D.moi) : [];
     if (f.length) marquerLu(cid, f[f.length - 1].at);
     return f.length
       ? `<div class="dj-echanges">${f
           .map(m => {
             const moi = m.by === D.moi;
-            return `<div class="dj-message${moi ? ' dj-message--moi' : ''}"><div class="dj-bulle${moi ? ' dj-bulle--moi' : ''}"><p>${esc(m.txt)}</p></div><span class="t-petit t-second">${esc([moi ? '' : groupe || cid[0] === 'e' ? DJ.prenom(M.nom(m.by)) : '', DJ.moment(m.at)].filter(Boolean).join(' · '))}</span></div>`;
+            return `${m === neufs[0] ? `<p class="discussion__neufs">${esc(DJ.pluriel(neufs.length, 'nouveau message', 'nouveaux messages'))}</p>` : ''}<div class="dj-message${moi ? ' dj-message--moi' : ''}"><div class="dj-bulle${moi ? ' dj-bulle--moi' : ''}"><p>${esc(m.txt)}</p></div><span class="t-petit t-second">${esc([moi ? '' : groupe || cid[0] === 'e' ? DJ.prenom(M.nom(m.by)) : '', DJ.moment(m.at)].filter(Boolean).join(' · '))}</span></div>`;
           })
           .join('')}</div>`
       : DJ.etat(
@@ -129,10 +133,15 @@
           groupe ? 'Le premier message lance la discussion du groupe.' : 'Écris-lui : il te répond dans /Buvette.'
         );
   };
+  DJ.discussion = (cid, fil) =>
+    `<div class="discussion" data-fil="${esc(cid)}"><div class="discussion__fil">${fil || DJ.bulles(cid)}</div>${DJ.composer(cid)}</div>`;
   DJ.composer = cid =>
     `<form class="dj-composer" data-form="message" data-id="${esc(cid)}"><label class="champ"><span class="champ__boite"><span class="champ__contenu"><input class="champ__saisie" name="txt" placeholder=" " autocomplete="off" maxlength="2000" required><span class="champ__nom">Message</span></span></span></label><button class="bouton-picto bouton-picto--creux" type="submit" aria-label="Envoyer">${P('envoyer')}</button></form>`;
   function conversation(cid, enPage) {
-    return `<div class="dj-conversation">${enPage ? '' : `<div class="dj-fiche__tete">${DJ.avatar(titreConv(cid))}<div class="entete__titres"><h2 class="entete__titre">${esc(titreConv(cid))}</h2><span class="entete__sous">${esc(sousTitreConv(cid))}</span></div>${cid[0] === 'e' ? `<a class="bouton bouton--surface bouton--petit" href="#/eleve/${encodeURIComponent(cid.slice(2))}">Fiche</a>` : M.groupe(cid.slice(2)) ? `<a class="bouton bouton--surface bouton--petit" href="#/groupe/${encodeURIComponent(cid.slice(2))}">Groupe</a>` : ''}</div>`}${DJ.bulles(cid)}${DJ.composer(cid)}</div>`;
+    const tete = enPage
+      ? ''
+      : `<div class="dj-fiche__tete">${DJ.avatar(titreConv(cid))}<div class="entete__titres"><h2 class="entete__titre">${esc(titreConv(cid))}</h2><span class="entete__sous">${esc(sousTitreConv(cid))}</span></div>${cid[0] === 'e' ? `<a class="bouton bouton--surface bouton--petit" href="#/eleve/${encodeURIComponent(cid.slice(2))}">Fiche</a>` : M.groupe(cid.slice(2)) ? `<a class="bouton bouton--surface bouton--petit" href="#/groupe/${encodeURIComponent(cid.slice(2))}">Groupe</a>` : ''}</div>`;
+    return enPage ? DJ.discussion(cid) : `<div class="dj-conversation">${tete}${DJ.discussion(cid)}</div>`;
   }
 
   const grand = () => matchMedia('(min-width: 1100px)').matches;
@@ -151,7 +160,7 @@
       if (!grand()) return liste('') + fab;
       const l = M.conversations(),
         cid = S.choisi && l.some(c => c.cid === S.choisi) ? S.choisi : (l[0] || {}).cid;
-      return `<div class="dj-deux">${liste(cid)}${cid ? conversation(cid) : ''}</div>`;
+      return `<div class="colonnes dj-deux">${liste(cid)}${cid ? conversation(cid) : ''}</div>`;
     }
   };
   DJ.ECRANS.conversation = {
@@ -164,13 +173,7 @@
         : M.groupe(cid.slice(2))
           ? `<a class="bouton-picto" href="#/groupe/${encodeURIComponent(cid.slice(2))}" aria-label="Le groupe">${P('groupe')}</a>`
           : '',
-    corps: cid => {
-      setTimeout(() => {
-        const b = document.querySelector('.dj-echanges');
-        if (b) scrollTo(0, document.body.scrollHeight);
-      });
-      return conversation(cid, true);
-    }
+    corps: cid => conversation(cid, true)
   };
 
   /* ---------- gestes ---------- */
@@ -193,7 +196,7 @@
     setTimeout(() => {
       const c = document.querySelector('[data-form="message"] input');
       if (c) c.focus();
-      if (DJ.S.vue === 'conversation') scrollTo(0, document.body.scrollHeight);
+      window.Colonnes.bas();
     }, 30);
   });
   document.addEventListener('input', ev => {

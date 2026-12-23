@@ -9,6 +9,13 @@ Dernière mise à jour : 23/12/2026.
 - **Finition de /Dojo et /Pista avant /Buvette (23/12)** (« Avant /Buvette on peaufine les deux autres »). Codé : statistiques sans
   débordement (`rangee-chiffres`, `nbCourt`), noms coupés, pointage, calendrier, barre du bas, états « introuvable » ; réservation :
   adresse personnalisée et choix du club (le serveur ne garde qu'UN club ouvert, `offres.page`).
+- **En-tête, colonnes, discussions (23/12)**, dans /Dojo et /Pista. En-tête fixe en haut, voile seulement quand du contenu passe dessous
+  (`data-defile`), avec la photo et le nom du compte connecté côte à côte (`Reglages.quiEstLa`, ouvre la page Compte ; prénom seul sous
+  1100 px, absent des fiches au téléphone). Dès 1100 px, chaque colonne de `.colonnes` défile seule. Discussions (`.discussion`) :
+  ouvertes sur les derniers messages lus, saisie toujours en bas, brouillon gardé. Tout est dans `club/socle/colonnes.js`, à reprendre
+  pour /Buvette. Interrupteurs, filtres, étiquettes et jauges : bouts en demi-cercle, jamais en squircle (`base.css`).
+- **Packs et séances payées : maquettes à valider (23/12)**, rien n'est codé. Figma AhFugFLRkHHh4KjuEyNTs2, page 85:2 : terminer un pack à la
+  main, rattacher une séance à un achat, poser les prochaines séances depuis la carte, voir sur chaque séance ce qui l'a réglée.
 - **/Dojo : séances de plus de 90 jours (23/12)**. Le serveur n'envoie à l'ouverture que 90 jours (`HISTO_DAYS`) ; la nouvelle /Dojo ne
   demandait jamais le reste (`/histo`). Corrigé dans `club/dojo/donnees.js` (`completer`, `D.histo`, aussi pour les autres clubs et les
   appareils déjà ouverts) ; bouton « Synchroniser l'historique » dans Réglages, Compte (`D.relire`). Gardé dans la refonte des réglages.

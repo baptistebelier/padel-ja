@@ -612,7 +612,8 @@ test('fiches à onglets : même largeur sur un onglet long et un onglet court', 
         for (let i = 0; i < document.querySelectorAll('.dossier__onglet').length; i++) {
           document.querySelectorAll('.dossier__onglet')[i].click(); await w(400);
           out[h].larg.push(document.querySelector('.dossier__panneau').offsetWidth);
-          out[h].haut.push(document.documentElement.scrollHeight > innerHeight);
+          const col = document.querySelector('.dossier__panneau').closest('.colonnes > *') || document.documentElement; // côte à côte, c'est la colonne qui défile
+          out[h].haut.push(col.scrollHeight > col.clientHeight);
         }
       }
       return out;
@@ -1004,4 +1005,104 @@ test('animations : « réduire les animations » les coupe toutes, et le bouton 
   await b.page.waitForFunction(() => !document.getElementById('dj-panneau').open);
   assert.deepEqual(b.errs, []);
   await b.page.context().close();
+});
+
+/* ---------- deux colonnes indépendantes, et discussions toujours ouvertes en bas ---------- */
+test('nouvelle /Dojo : la liste des élèves et la fiche défilent chacune de leur côté', async () => {
+  const { page, errs } = await ouvrir('dojo', 'DJ', 1180, 'eleves');
+  await page.evaluate(() => {
+    const D = DJ.D, ks = [];
+    for (let i = 0; i < 40; i++) { const k = 'el' + i; ks.push(k); D.modifier('eleve', k, e => { e.n = 'Élève ' + String(i).padStart(2, '0'); }); }
+    D.modifier('group', 'gros', g => Object.assign(g, { type: 'train', name: 'Grand cours', day: 'mardi', h: '10 h', dur: '1 h', coach: D.moi, mem: ks }));
+    for (let i = 0; i < 12; i++) { const d = DJ.plus(DJ.auj(), -7 * (i + 1)); ks.forEach(k => 0); D.modifier('seance', 'gros.' + d, s => Object.assign(s, { g: 'gros', d, pres: Object.fromEntries(ks.map(k => [k, 'P'])) })); }
+    DJ.aller('eleves');
+  });
+  await page.waitForTimeout(500);
+  const etat = () => page.evaluate(() => { const [l, f] = document.querySelector('.colonnes').children; return { liste: Math.round(l.scrollTop), fiche: Math.round(f.scrollTop), page: scrollY, fixe: document.documentElement.scrollHeight <= innerHeight, bas: l.getBoundingClientRect().bottom <= innerHeight }; });
+  assert.deepEqual(await etat(), { liste: 0, fiche: 0, page: 0, fixe: true, bas: true });
+  await page.mouse.move(400, 500); await page.mouse.wheel(0, 600); await page.waitForTimeout(400);
+  const a = await etat();
+  assert.ok(a.liste > 300 && a.fiche === 0 && a.page === 0, JSON.stringify(a));
+  // un autre élève : la liste ne bouge pas
+  await page.mouse.click(400, 500); await page.waitForTimeout(700);
+  assert.equal((await etat()).liste, a.liste);
+  await page.mouse.move(900, 500); await page.mouse.wheel(0, 300); await page.waitForTimeout(400);
+  const b = await etat();
+  assert.ok(b.fiche > 100 && b.liste === a.liste, JSON.stringify(b));
+  // la fiche garde sa place à une mise à jour, et repart du haut pour l'élève suivant
+  await page.evaluate(() => DJ.redessiner()); await page.waitForTimeout(300);
+  assert.deepEqual(await etat(), b);
+  await page.mouse.click(400, 620); await page.waitForTimeout(700);
+  assert.deepEqual([(await etat()).fiche, (await etat()).liste], [0, a.liste]);
+  assert.deepEqual(errs, []);
+});
+
+test('nouvelle /Dojo : une discussion s’ouvre en bas, sur les derniers messages lus, la saisie toujours à l’écran', async () => {
+  for (const [l, h] of [[360, 740], [820, 1100], [1180, 800]]) {
+    const { page, errs } = await ouvrir('dojo', 'DJ', l, 'aujourdhui');
+    await page.setViewportSize({ width: l, height: h });
+    const mesure = () => page.evaluate(() => {
+      const f = document.querySelector('.discussion__fil'), s = document.querySelector('.discussion form').getBoundingClientRect(), n = document.querySelector('.discussion__neufs'), vus = [...document.querySelectorAll('.dj-message')].filter(m => { const r = m.getBoundingClientRect(); return r.top >= f.getBoundingClientRect().top - 1 && r.bottom <= s.top + 1; }).map(m => m.querySelector('p').textContent);
+      return { saisie: s.bottom <= innerHeight && s.bottom > innerHeight - 60, neufs: n && n.textContent, premier: vus[0], dernier: vus.at(-1), page: scrollY, large: document.documentElement.scrollWidth <= innerWidth };
+    });
+    await page.evaluate(() => {
+      const t = Date.now() - 864e5;
+      for (let i = 0; i < 40; i++) DJ.D.modifier('suivi', 'm' + i, s => Object.assign(s, { to: 'ami', by: i % 2 ? DJ.D.moi : 'ami', k: 'msg', txt: 'Message ' + i, at: t + i * 1000 }));
+      DJ.D.modifier('eleve', 'ami', e => { e.n = 'Ami Essai'; });
+      DJ.ouvrirConversation('e:ami');
+    });
+    await page.waitForTimeout(700);
+    const a = await mesure();
+    assert.deepEqual([a.saisie, a.neufs, a.dernier, a.page, a.large], [true, null, 'Message 39', 0, true], `${l} : ${JSON.stringify(a)}`);
+    // le brouillon survit à une mise à jour, l'envoi reste en bas
+    await page.fill('.discussion [name="txt"]', 'Bonjour'); await page.evaluate(() => DJ.redessiner()); await page.waitForTimeout(300);
+    assert.equal(await page.inputValue('.discussion [name="txt"]'), 'Bonjour');
+    await page.keyboard.press('Enter'); await page.waitForTimeout(500);
+    const b = await mesure();
+    assert.deepEqual([b.dernier, b.saisie, await page.inputValue('.discussion [name="txt"]')], ['Bonjour', true, ''], `${l} : ${JSON.stringify(b)}`);
+    // des messages arrivés pendant l'absence : le dernier lu reste visible, juste au-dessus des nouveaux
+    await page.evaluate(() => DJ.aller('aujourdhui')); await page.waitForTimeout(400);
+    await page.evaluate(() => { for (let i = 0; i < 30; i++) DJ.D.modifier('suivi', 'n' + i, s => Object.assign(s, { to: 'ami', by: 'ami', k: 'msg', txt: 'Nouveau ' + i, at: Date.now() + 1000 + i })); DJ.ouvrirConversation('e:ami'); });
+    await page.waitForTimeout(700);
+    const c = await mesure();
+    assert.equal(c.neufs, '30 nouveaux messages');
+    assert.ok(c.saisie && /^(Message|Bonjour)/.test(c.premier) && /^Nouveau/.test(c.dernier) && c.dernier !== 'Nouveau 29', `${l} : ${JSON.stringify(c)}`);
+    // l'onglet Échanges de la fiche : lui aussi tout en bas, avec la saisie à l'écran
+    await page.evaluate(() => { DJ.aller('eleve', 'ami'); }); await page.waitForTimeout(500);
+    await page.click('[data-a="eleveOnglet"][data-id="echanges"]'); await page.waitForTimeout(500);
+    const d = await page.evaluate(() => { const s = document.querySelector('.discussion form').getBoundingClientRect(), m = [...document.querySelectorAll('.discussion .dj-bulle')].at(-1).getBoundingClientRect(); return [s.bottom <= innerHeight + 1, m.bottom <= s.top + 1 && m.top > 0]; });
+    assert.deepEqual(d, [true, true], 'échanges à ' + l);
+    assert.deepEqual(errs, []);
+  }
+});
+
+test('nouvelles applis : les interrupteurs ont des bouts en demi-cercle, jamais en squircle', async () => {
+  for (const [a, o] of [['dojo', 'DJ'], ['pista', 'PI']]) {
+    const { page } = await ouvrir(a, o, 1180, 'reglage/apparence');
+    const l = await page.evaluate(() => [...document.querySelectorAll('.interrupteur__piste')].map(e => { const s = getComputedStyle(e); return [s.cornerTopLeftShape || 'round', parseFloat(s.borderTopLeftRadius) >= e.offsetHeight / 2]; }));
+    assert.ok(l.length > 0, a);
+    assert.ok(l.every(([f, r]) => /^(round|superellipse\(1\))$/.test(f) && r), a + ' : ' + JSON.stringify(l[0]));
+  }
+});
+
+test('nouvelles applis : l’en-tête reste en haut avec son voile, et montre le compte connecté', async () => {
+  for (const [a, o, v] of [['dojo', 'DJ', 'statistiques'], ['pista', 'PI', 'statistiques']])
+    for (const l of [360, 820, 1280]) {
+      const { page, errs } = await ouvrir(a, o, l, v);
+      await page.setViewportSize({ width: l, height: 700 });
+      const e = () => page.evaluate(() => { const h = document.querySelector('.entete'); return { haut: Math.round(h.getBoundingClientRect().top), voile: getComputedStyle(h, '::before').opacity, dessus: !!document.elementFromPoint(innerWidth - 60, h.getBoundingClientRect().top + h.offsetHeight / 2)?.closest('.entete') }; });
+      const avant = await e();
+      assert.equal(avant.voile, '0', 'rien ne passe dessous');
+      await page.evaluate(() => scrollTo(0, 160)); await page.waitForTimeout(500);
+      assert.deepEqual(await e(), { haut: avant.haut, voile: '1', dessus: true }, a + ' ' + l);
+      // personne n'est connecté : on le dit ; puis un compte : sa photo ou ses initiales, et son nom à côté
+      assert.match(await page.textContent('.entete__compte'), /Non connecté/);
+      await page.evaluate(o => { const D = window[o].D; D.mode = 'live'; D.horsLigne = false; if (o === 'PI') D.moi = { first: 'Jo', last: '<b>Essai</b>', avatar: '' }; else D.modifier('member', D.moi, m => (m.n = m.name = 'Jo <b>Essai</b>')); window[o].redessiner(); }, o);
+      await page.waitForTimeout(400);
+      const c = await page.evaluate(() => { const c = document.querySelector('.entete__compte'), p = c.querySelector('.avatar').getBoundingClientRect(), n = c.querySelector('.entete__compte-nom').getBoundingClientRect(); return { nom: c.title, balise: !!c.querySelector('b'), cote: n.left >= p.right && n.top < p.bottom && n.bottom > p.top, vers: c.getAttribute('href'), large: document.documentElement.scrollWidth <= innerWidth }; });
+      assert.deepEqual([c.balise, c.cote, c.vers, c.large], [false, true, '#/reglage/compte', true], a + ' ' + l);
+      assert.match(c.nom, /\S/);
+      if (o === 'PI') assert.equal(c.nom, 'Jo <b>Essai</b>');
+      assert.deepEqual(errs, []);
+    }
 });

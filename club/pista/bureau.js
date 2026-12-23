@@ -28,7 +28,7 @@
     menu: 'accueil',
     titre: () => {
       const n = M.enCours() ? 1 : 0;
-      return [PI.jourLong(PI.auj()), n ? '1 tournoi en cours' : 'Aucun tournoi en cours'];
+      return [(PI.large() ? PI.jourLong : PI.jourCourt)(PI.auj()), n ? '1 tournoi en cours' : 'Aucun tournoi en cours'];
     },
     corps: () => {
       const t = M.enCours(),
@@ -53,7 +53,7 @@
             .join(' · ')
         )}</p></div><a class="bouton bouton--principal" href="#/${PI.vueDe(t)}/${encodeURIComponent(t.id)}">${P('jouer')}<span class="bouton__nom">Piloter</span></a></div>${progression(c.faits, c.total)}${ouvert && PI.vueDe(t) === 'tournoi' ? PI.terrains() : ''}</div>`;
       }
-      return `<div class="pi-bureau"><div class="pi-bureau__principal">${haut}</div><aside class="pi-bureau__cote">
+      return `<div class="colonnes pi-bureau"><div class="pi-bureau__principal">${haut}</div><aside class="pi-bureau__cote">
         <h2 class="pi-section">À venir</h2>${av.length ? `<div class="liste">${av.map(ligneTournoi).join('')}</div>` : `<p class="t-petit t-second">Rien de prévu pour l’instant.</p>`}
         <h2 class="pi-section">Cette saison</h2><div class="rangee-chiffres pi-chiffres">${chiffre('Tournois', saison.length)}${chiffre(
           'Paires',
@@ -230,7 +230,7 @@
         t = T.tournament,
         vivants = T.pairs.filter(p => !p.withdrawn),
         attente = new Set(E.selection(T).waiting.map(p => p.id));
-      return `<div class="pi-bureau"><div class="pi-bureau__principal">
+      return `<div class="colonnes pi-bureau"><div class="pi-bureau__principal">
         <h2 class="pi-section">Inscrits · ${vivants.length}${t.maxPairs ? ' sur ' + t.maxPairs : ''}</h2>
         ${
           T.pairs.length
@@ -297,7 +297,7 @@
       T.matches
         .filter(m => M.reel(m) && M.etat(m) === 'done')
         .forEach(m => (tours[E.matchLabel(m)] = tours[E.matchLabel(m)] || []).push(m));
-      return `<div class="pi-bureau"><div class="pi-bureau__principal">${progression(c.faits, c.total)}${vue.choix}${
+      return `<div class="colonnes pi-bureau"><div class="pi-bureau__principal">${progression(c.faits, c.total)}${vue.choix}${
         vue.corps ||
         Object.entries(tours)
           .map(

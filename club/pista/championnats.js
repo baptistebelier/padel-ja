@@ -130,7 +130,7 @@
           .filter(r => !r.arch && r.st !== 'done' && String(r.d || '') >= PI.auj() && un('group', r.tid))
           .sort((a, b) => a.d.localeCompare(b.d))
           .slice(0, 6);
-      return `${S.clubs.length > 1 ? `<button class="bouton bouton--surface pi-filtres" type="button" data-a="changerClub">${P('club')}<span class="bouton__nom">${esc(S.club.name)}</span></button>` : ''}<div class="pi-bureau"><div class="pi-bureau__principal">${
+      return `${S.clubs.length > 1 ? `<button class="bouton bouton--surface pi-filtres" type="button" data-a="changerClub">${P('club')}<span class="bouton__nom">${esc(S.club.name)}</span></button>` : ''}<div class="colonnes pi-bureau"><div class="pi-bureau__principal">${
         ch.length
           ? ch
               .map(
@@ -315,7 +315,7 @@
       if (!t) return PI.etat('groupe', 'Équipe introuvable', '');
       const l = rencontres(id),
         mem = t.mem || [];
-      return `<div class="pi-bureau"><div class="pi-bureau__principal"><h2 class="pi-section">Rencontres</h2>${l.length ? `<div class="liste">${l.map(r => ligneRencontre(r)).join('')}</div>` : PI.etat('agenda', 'Aucune rencontre', 'Programme la première : l’équipe la voit aussitôt dans son agenda.')}<button class="bouton bouton--principal bouton--plein" type="button" data-a="nouvelleRencontre" data-id="${esc(id)}">${P('plus')}<span class="bouton__nom">Programmer une rencontre</span></button></div>
+      return `<div class="colonnes pi-bureau"><div class="pi-bureau__principal"><h2 class="pi-section">Rencontres</h2>${l.length ? `<div class="liste">${l.map(r => ligneRencontre(r)).join('')}</div>` : PI.etat('agenda', 'Aucune rencontre', 'Programme la première : l’équipe la voit aussitôt dans son agenda.')}<button class="bouton bouton--principal bouton--plein" type="button" data-a="nouvelleRencontre" data-id="${esc(id)}">${P('plus')}<span class="bouton__nom">Programmer une rencontre</span></button></div>
         <aside class="pi-bureau__cote"><h2 class="pi-section">Effectif · ${mem.length}</h2>${
           mem.length
             ? `<div class="liste">${mem
@@ -536,7 +536,7 @@
         conv = r.conv || {},
         [a, b] = score(r),
         ms = r.ms || [];
-      return `<div class="pi-bureau"><div class="pi-bureau__principal"><h2 class="pi-section">Résultats · ${a} – ${b}</h2><div class="liste">${lignesMatchs(
+      return `<div class="colonnes pi-bureau"><div class="pi-bureau__principal"><h2 class="pi-section">Résultats · ${a} – ${b}</h2><div class="liste">${lignesMatchs(
         un('champ', t.champ)
       )
         .map(([l]) => {

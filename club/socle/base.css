@@ -25,7 +25,7 @@ a { color: inherit; }
 /* Coins continus (squircle) partout où le navigateur sait les dessiner ; Safari garde l'arrondi rond */
 @supports (corner-shape: squircle) {
   :where(*, *::before, *::after) { corner-shape: squircle; }
-  :where(.rond, .avatar, .nombre, .etape__num, .dj-pastille, .interrupteur__bouton, .pilule) { corner-shape: round; }
+  :where(.rond, .avatar, .nombre, .etape__num, .dj-pastille, .interrupteur__bouton, .pilule, .interrupteur__piste, .laterale[data-repliee] .jour-nuit, .laterale[data-repliee] .jour-nuit__curseur, .recherche, .filtre, .etiquette, .os, .pi-place, .discussion__neufs, .progression__piste, .dj-jauge, .dj-cycle__barre span, .etapes-tel__barres span) { corner-shape: round; }
 }
 
 /* Textes : une classe par style Figma */

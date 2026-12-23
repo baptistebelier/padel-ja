@@ -23,8 +23,8 @@
     const l7 = M.partout(l, fin, qui()).filter(x => !x.annulee),
       min = l7.reduce((t, x) => t + window.REGLES.durMin(x.dur), 0);
     return [
-      vue() === 'jour' ? DJ.jourLong(jour()) : semaine,
-      `${DJ.pluriel(l7.length, 'séance')} · ${DJ.duree(min)} cette semaine`
+      vue() === 'jour' ? (DJ.large() ? DJ.jourLong : DJ.jourCourt)(jour()) : semaine,
+      `${DJ.pluriel(l7.length, 'séance')} · ${DJ.duree(min)}${DJ.large() ? ' cette semaine' : ''}`
     ];
   }
 

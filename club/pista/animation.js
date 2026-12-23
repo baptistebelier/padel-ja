@@ -73,7 +73,7 @@
       lancee = a.rounds.length > 0,
       n = a.players.filter(p => !p.out).length,
       paires = a.format === 'equipes';
-    return `<div class="pi-bureau"><div class="pi-bureau__principal"><h2 class="pi-section">${esc(PI.pluriel(n, 'joueur'))}</h2>${
+    return `<div class="colonnes pi-bureau"><div class="pi-bureau__principal"><h2 class="pi-section">${esc(PI.pluriel(n, 'joueur'))}</h2>${
       a.players.length
         ? `<div class="liste">${a.players
             .map(

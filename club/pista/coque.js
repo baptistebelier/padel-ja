@@ -118,7 +118,7 @@
   PI.choixTournoi = sous => {
     const t = D.T ? D.T.tournament : null;
     const nom = t ? [t.category, t.name].filter(Boolean).join(' · ') : 'Choisir un tournoi';
-    return `<button class="pi-choix-tournoi" type="button" data-a="choisirTournoi">${esc(sous || nom)}${P('bas', 'picto--petit')}</button>`;
+    return `<button class="pi-choix-tournoi" type="button" data-a="choisirTournoi"><span>${esc(sous || nom)}</span>${P('bas', 'picto--petit')}</button>`;
   };
   function entete(e) {
     const [titre, sous] = e.titre ? e.titre(PI.S.id) : ['', ''];
@@ -131,7 +131,8 @@
       `<div class="entete__titres"><h1 class="entete__titre">${esc(titre)}</h1>${
         e.tournoi && !PI.large() ? PI.choixTournoi(sous) : sous ? `<span class="entete__sous">${esc(sous)}</span>` : ''
       }</div>` +
-      `<div class="pi-entete__outils">${outils}</div>`
+      `<div class="pi-entete__outils">${outils}</div>` +
+      PI.compteEntete()
     );
   }
   /* le menu réduit à ses pictos : au choix, retenu sur l'appareil ; sans choix, réduit sur iPad et grand sur ordinateur */
@@ -203,7 +204,8 @@
       haut = nouvelEcran ? 0 : scrollY,
       racine = document.getElementById('pi');
     const venu = racine.dataset.vue || '',
-      finir = window.Socle.avantDessin(racine, venu);
+      finir = window.Socle.avantDessin(racine, venu),
+      placer = window.Colonnes.avant(racine, page);
     racine.dataset.vue = PI.S.vue;
     racine.classList.toggle('sans-entree', !nouvelEcran);
     racine.classList.toggle('pi--sous-page', !!e.parent);
@@ -260,6 +262,7 @@
       return n;
     };
     scrollTo(0, haut);
+    placer(nouvelEcran);
     finir(PI.S.vue, { nouvel: nouvelEcran, sens: Math.sign(rang(PI.S.vue) - rang(venu)) });
     if (nouvelEcran) page.focus({ preventScroll: true });
   }

@@ -60,7 +60,14 @@ body {
   position: absolute;
   inset: -0.75rem -0.5rem;
 }
+.pi-choix-tournoi > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .pi-choix-tournoi {
+  max-width: 100%;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -751,7 +758,7 @@ button.pi-terrain:focus-visible {
   }
   .pi-pilote__cote {
     position: sticky;
-    top: var(--space-4);
+    top: var(--entete, var(--space-4));
   }
 }
 .pi-pilote__cote {
