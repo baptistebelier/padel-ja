@@ -502,6 +502,7 @@
   PI.ECRANS.joueurs = {
     menu: 'joueurs',
     titre: () => ['Joueurs', compteur()],
+    info: () => (S.d ? PI.pluriel(S.d.joueurs.length, 'joueur') : ''),
     outils: () =>
       (PI.large() && S.d && S.d.joueurs.length
         ? segments(

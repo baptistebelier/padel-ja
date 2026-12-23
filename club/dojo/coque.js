@@ -197,12 +197,15 @@
       `<button class="onglet-bas" type="button" data-a="menuTel"${BARRE.includes(actif()) ? '' : ' aria-current="page"'}>${P('menu')}<span class="onglet-bas__nom">Plus</span></button>`
     );
   }
-  const compte = () =>
-    D.mode === 'demo'
-      ? window.Reglages.quiEstLa({ absent: true })
+  const compte = dansMenu => {
+    const montrer = window.Reglages[dansMenu ? 'compteMenu' : 'quiEstLa'],
+      detail = D.tous ? 'Tous les clubs' : D.nomDe(D.club);
+    return D.mode === 'demo'
+      ? montrer({ absent: true, detail: 'Club de démonstration' })
       : D.mode === 'live' && D.moi
-        ? window.Reglages.quiEstLa({ nom: DJ.M.nom(D.moi), photo: DJ.maPhoto() })
+        ? montrer({ nom: DJ.M.nom(D.moi), photo: DJ.maPhoto(), detail })
         : '';
+  };
   function entete(e) {
     const [titre, sous] = e.titre ? e.titre(DJ.S.id) : ['', ''];
     const sousPage = !!e.parent;
@@ -397,17 +400,24 @@
   });
   DJ.A.retour = () => DJ.retour();
   DJ.A.recharger = () => location.reload();
-  DJ.A.menuTel = () =>
+  /* le chiffre d'une rubrique : l'écran le donne lui-même, s'il le connaît déjà */
+  const infoDe = v => {
+    const e = DJ.ECRANS[v];
+    return D.mode !== 'chargement' && e && e.info ? e.info() : '';
+  };
+  DJ.A.menuTel = () => {
+    const bloc = l =>
+      l.filter(m => !BARRE.includes(m[0])).map(([vue, picto, nom]) => ({ vue, picto, nom, info: infoDe(vue) }));
     DJ.panneau(
       'Menu',
-      `<nav class="liste dj-menu-tel">${MENU.concat(MENU_BAS)
-        .filter(m => !BARRE.includes(m[0]))
-        .map(
-          ([v, p, n]) =>
-            `<a class="ligne" href="#/${v}" data-fermer>${P(p)}<span class="ligne__textes"><span class="ligne__titre">${n}</span></span>${P('droite', 'ligne__chevron')}</a>`
-        )
-        .join('')}</nav>${boutonMode()}`
+      window.Socle.menuTel({
+        compte: compte(true),
+        blocs: [bloc(MENU), bloc(MENU_BAS)],
+        actif: actif(),
+        nuit: sombre()
+      })
     );
+  };
   DJ.lignesClubs = () =>
     (D.plusieurs()
       ? `<button class="ligne" type="button" data-a="tousLesClubs"${D.tous ? ' aria-selected="true"' : ''}><span class="ligne__textes"><span class="ligne__titre">Tous les clubs</span><span class="ligne__detail">Planning, élèves, messages et argent réunis</span></span>${D.tous ? P('cocher') : ''}</button>`

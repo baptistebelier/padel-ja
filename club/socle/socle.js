@@ -270,6 +270,12 @@
     delete d.dataset.sortie; // rouvert pendant sa sortie : il reste ouvert
     if (d.open) return;
     d.showModal();
+    // le navigateur vise la croix et l'entoure : on part du titre, lu en premier, sans rien entourer
+    const titre = d.querySelector('.panneau__titre');
+    if (titre && doc.activeElement && doc.activeElement.matches('.panneau__tete [data-fermer]')) {
+      titre.tabIndex = -1;
+      titre.focus({ preventScroll: true });
+    }
   }
   function fermer(d) {
     if (!d || !d.open || d.dataset.sortie !== undefined) return;
@@ -1015,6 +1021,19 @@
     return `<button class="jour-nuit" type="button" role="switch" aria-checked="${!!nuit}" aria-label="Mode nuit" title="Jour ou nuit" data-a="changerMode"><span class="jour-nuit__curseur"></span>${cote('jour', 'soleil', 'Jour')}${cote('nuit', 'lune', 'Nuit')}</button>`;
   }
 
+  /* ---------- Le menu « Plus » du téléphone ----------
+     Le compte en haut, puis les rubriques rangées en blocs, l'écran ouvert plein, le mode en bas.
+     blocs : [[{ vue, picto, nom, info, vers }]] ; info ne s'affiche que si elle est connue. */
+  const esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  function menuTel({ compte, blocs, actif, nuit }) {
+    const ligne = l =>
+      `<a class="menu-tel__ligne" href="${esc(l.vers || '#/' + l.vue)}" data-fermer${l.vue === actif ? ' aria-current="page"' : ''}>${picto(l.picto)}<span class="menu-tel__nom">${esc(l.nom)}</span>${l.info ? `<span class="menu-tel__info">${esc(l.info)}</span>` : ''}${picto('droite', 'picto menu-tel__chevron')}</a>`;
+    return `<div class="menu-tel">${compte || ''}<nav class="menu-tel__blocs" aria-label="Rubriques">${blocs
+      .filter(b => b.length)
+      .map(b => `<div class="menu-tel__bloc">${b.map(ligne).join('')}</div>`)
+      .join('')}</nav>${jourNuit(nuit)}</div>`;
+  }
+
   /* ---------- Squelettes : la forme de l'écran qui arrive ----------
      Mêmes boîtes, mêmes hauteurs, mêmes colonnes que le vrai contenu : rien ne saute quand il se pose. Un squelette ne se
      voit qu'après 1 s d'attente ; redessiné entre-temps, il garde son heure de départ. Au-delà de 10 s, un mot rassure. */
@@ -1128,6 +1147,7 @@
     roue,
     ko,
     jourNuit,
+    menuTel,
     boutonMenu,
     menuPlie,
     majSegments

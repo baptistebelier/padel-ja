@@ -50,10 +50,6 @@ body {
 .pi-bandeau {
   margin-bottom: var(--space-4);
 }
-.pi-menu-tel .ligne > .picto:first-child {
-  width: 1.5rem;
-  height: 1.5rem;
-}
 /* au téléphone, le sous-titre dit le tournoi ouvert et le change d'un toucher */
 .pi-choix-tournoi::before {
   content: '';

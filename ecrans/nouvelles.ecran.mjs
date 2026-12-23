@@ -1428,3 +1428,18 @@ for (const [app, ns] of [['dojo', 'DJ'], ['pista', 'PI']]) {
     assert.deepEqual([...faux], []);
   });
 }
+
+for (const [a, o, vue, n] of [['dojo', 'DJ', 'groupes', 5], ['pista', 'PI', 'joueurs', 9]])
+  test(`nouvelle ${a === 'dojo' ? '/Dojo' : '/Pista'} : le menu « Plus » tient en entier, dit où on est et mène partout`, async () => {
+    const { page, errs } = await ouvrir(a, o, 375, vue);
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.click('[data-a="menuTel"]');
+    await page.waitForSelector('dialog[open] .menu-tel'); await page.waitForTimeout(600);
+    const m = await page.evaluate(() => { const c = document.querySelector('dialog[open] .panneau__corps'), l = [...c.querySelectorAll('.menu-tel__ligne')], q = c.querySelector('.menu-tel__compte').getBoundingClientRect(), x = c.querySelector('[data-fermer].bouton-picto').getBoundingClientRect(); return { entier: c.scrollHeight <= c.clientHeight, dedans: c.scrollWidth <= c.clientWidth, actif: l.filter(e => e.getAttribute('aria-current')).map(e => e.getAttribute('href')), n: l.length, doigt: l.every(e => e.offsetHeight >= 44), aligne: q.right <= x.left && Math.abs(q.top - x.top) < 2, visee: document.activeElement.className, vide: [...c.querySelectorAll('.menu-tel__info')].some(e => /undefined|NaN|null/.test(e.textContent) || !e.textContent.trim()) }; });
+    assert.equal(m.entier, true); assert.equal(m.dedans, true); assert.equal(m.doigt, true); assert.equal(m.aligne, true); assert.equal(m.vide, false);
+    assert.deepEqual(m.actif, ['#/' + vue]); assert.ok(m.n >= n - 1, String(m.n));
+    assert.equal(m.visee, 'panneau__titre', 'la croix n’est pas entourée à l’ouverture');
+    await page.click('.menu-tel__ligne[href="#/statistiques"]');
+    await page.waitForFunction(() => location.hash === '#/statistiques' && !document.querySelector('dialog[open]'));
+    assert.deepEqual(errs, []);
+  });

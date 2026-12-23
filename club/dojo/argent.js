@@ -147,6 +147,10 @@
     `<div class="carte-chiffre"><span class="carte-chiffre__nom">${esc(nom)}</span><span class="carte-chiffre__valeur">${esc(valeur)}</span>${detail ? `<span class="carte-chiffre__detail">${esc(detail)}</span>` : ''}</div>`;
 
   DJ.ECRANS.argent = {
+    info: () => {
+      const du = A.encaisser().reduce((t, x) => t + x.a.aPayer, 0);
+      return du > 0 ? `${DJ.euros(du)} à encaisser` : 'Tout est encaissé';
+    },
     titre: () => {
       const d = DJ.date(DJ.auj());
       return ['Argent', `${DJ.maj(DJ.MOIS[d.getMonth()])} ${d.getFullYear()}`];

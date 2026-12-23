@@ -315,6 +315,7 @@
 
   DJ.ECRANS.statistiques = {
     titre: () => ['Statistiques', periodes().nom],
+    info: () => periodes().nom.replace('Saison ', ''),
     outils: () =>
       `<button class="bouton bouton--surface" type="button" data-a="exporterStats">${P('telecharger')}<span class="bouton__nom">Exporter</span></button>`,
     corps: () => {

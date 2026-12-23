@@ -19,6 +19,9 @@ Dernière mise à jour : 23/12/2026.
 - **Téléphone (23/12)** : l'en-tête disparaissait sur l'accueil, car le graphique en barres et la mise en page à deux colonnes portaient la même
   classe `.colonnes` ; le graphique s'appelle maintenant `.histo`. Une étiquette trop longue passe à la ligne dans sa carte. Voile léger derrière
   la barre du bas (`composants.css`), à reprendre dans /Buvette. En-tête : la photo de profil seule, à la taille de la cloche.
+- **Menu « Plus » du téléphone (23/12), version C choisie par Baptiste** (Figma 103:2). Brique commune `Socle.menuTel` + `Reglages.compteMenu` :
+  compte en haut, rubriques en blocs, écran ouvert plein, Jour/Nuit en bas, sans défiler dès 375 × 667. Chaque écran donne son chiffre
+  par `info()` (vide s'il n'est pas connu). À reprendre dans /Buvette. Un panneau s'ouvre sur son titre : plus de contour autour de la croix.
 - **Attentes (23/12)**, règle donnée par Baptiste, dans /Dojo et /Pista : rien sous 1 s ; ensuite un squelette de la taille des vraies cartes
   (`Socle.squelette(forme)`), une roue quand une seule carte attend (`Socle.roue`) ou sur le bouton (`Socle.occupe`) ; au-delà de 10 s, une barre et
   son pourcentage si le travail sait le dire (`travail(avance)`, branché sur « Synchroniser l’historique »), sinon une phrase. À reprendre dans /Buvette.

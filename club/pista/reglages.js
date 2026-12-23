@@ -33,12 +33,14 @@
   const connecte = () => D.mode === 'live' && !!D.moi && !D.moi.guest;
   const moi = () => (connecte() ? D.moi : {});
   /* sans réseau, on ne sait pas encore qui est là : on ne dit rien plutôt qu'un faux nom */
-  PI.compteEntete = () =>
-    D.mode === 'demo'
-      ? R.quiEstLa({ absent: true })
+  PI.compteEntete = dansMenu => {
+    const montrer = R[dansMenu ? 'compteMenu' : 'quiEstLa'];
+    return D.mode === 'demo'
+      ? montrer({ absent: true, detail: 'Tournoi de démonstration' })
       : connecte()
-        ? R.quiEstLa({ nom: nomDe(D.moi), photo: image(D.moi.avatar) })
+        ? montrer({ nom: nomDe(D.moi), photo: image(D.moi.avatar), detail: 'Juge-arbitre' })
         : '';
+  };
   const SANS_NOM = 'Nom à compléter';
   const nomDe = u => [u.first, u.last].filter(Boolean).join(' ') || u.name || SANS_NOM;
   let prefs = null,

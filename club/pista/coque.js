@@ -357,20 +357,37 @@
     PI.aller(e.parent || accueil(), e.parent === 'tournoi' ? D.tid : '');
   };
   PI.A.recharger = () => location.reload();
-  PI.A.menuTel = () =>
+  /* le chiffre d'une rubrique : l'écran le donne lui-même, s'il le connaît déjà */
+  const infoDe = v => {
+    const e = PI.ECRANS[v];
+    return D.mode !== 'chargement' && e && e.info ? e.info() : '';
+  };
+  PI.A.menuTel = () => {
+    const bloc = l => l.map(([vue, picto, nom]) => ({ vue, picto, nom, info: infoDe(vue) }));
     PI.panneau(
       'Menu',
-      `<nav class="liste pi-menu-tel">${
-        D.T
-          ? `<a class="ligne" href="#/${PI.vueDe(D.T)}/${encodeURIComponent(D.tid)}" data-fermer>${P('crayon')}<span class="ligne__textes"><span class="ligne__titre">Préparer et résultats</span><span class="ligne__detail">${esc(D.T.tournament.name)}</span></span>${P('droite', 'ligne__chevron')}</a>`
-          : ''
-      }${MENU.concat(menuBas())
-        .map(
-          ([v, p, n]) =>
-            `<a class="ligne" href="#/${v}" data-fermer>${P(p)}<span class="ligne__textes"><span class="ligne__titre">${n}</span></span>${P('droite', 'ligne__chevron')}</a>`
-        )
-        .join('')}</nav>${boutonMode()}`
+      window.Socle.menuTel({
+        compte: PI.compteEntete(true),
+        blocs: [
+          D.T
+            ? [
+                {
+                  vue: PI.vueDe(D.T),
+                  vers: `#/${PI.vueDe(D.T)}/${encodeURIComponent(D.tid)}`,
+                  picto: 'crayon',
+                  nom: 'Préparer',
+                  info: D.T.tournament.name
+                }
+              ]
+            : [],
+          bloc(MENU),
+          bloc(menuBas())
+        ],
+        actif: PI.S.vue === (D.T && PI.vueDe(D.T)) ? PI.S.vue : actif(),
+        nuit: sombre()
+      })
     );
+  };
   PI.A.choisirTournoi = () => {
     const l = D.tournois.filter(t => !t.closed);
     PI.panneau(

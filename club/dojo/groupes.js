@@ -168,6 +168,7 @@
       S.choisi = id;
       if (g) S.filtre = M.termine(g) ? 'termines' : 'encours';
     },
+    info: () => `${M.listeGroupes().filter(g => !M.termine(g)).length} en cours`,
     titre: () => {
       const l = M.listeGroupes();
       const fin = l.filter(M.termine).length;

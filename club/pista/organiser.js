@@ -44,6 +44,7 @@
     return PI.iso(d).slice(0, 7);
   };
   PI.ECRANS.calendrier = {
+    info: () => PI.maj(PI.MOIS[+PI.auj().slice(5, 7) - 1]),
     menu: 'calendrier',
     titre: () => {
       const m = SC.mois || PI.auj().slice(0, 7);

@@ -42,6 +42,12 @@
           )
     }</span>`;
 
+  /* le même compte, en haut du menu « Plus » : photo, nom entier et une précision (le club, le rôle) */
+  const compteMenu = o =>
+    `<a class="menu-tel__compte" href="#/reglage/compte" data-fermer>${
+      o.absent ? `<span class="avatar">${P('joueur', 'picto--petit')}</span>` : visage(o.nom, o.photo)
+    }<span class="menu-tel__qui"><span class="menu-tel__nom">${esc(o.absent ? 'Non connecté' : o.nom)}</span>${o.detail ? `<span class="menu-tel__info">${esc(o.detail)}</span>` : ''}</span></a>`;
+
   /* ---------- le compte connecté, dans l'en-tête de chaque page : on voit d'un coup d'œil si c'est le bon ----------
      { nom, photo, absent } ; absent : personne n'est connecté sur cet appareil */
   const quiEstLa = o => {
@@ -255,6 +261,7 @@
     etiquette,
     visage,
     quiEstLa,
+    compteMenu,
     index,
     deux,
     seul,

@@ -27,7 +27,6 @@ body { background: var(--c-background); }
 .dj-laterale[data-repliee] .laterale__tete, .dj-laterale[data-repliee] .lien-menu { justify-content: center; }
 .dj-laterale[data-repliee] .lien-menu, .dj-laterale[data-repliee] .laterale__nouveau { padding-inline: 0; }
 .dj-demo { margin-bottom: var(--space-4); }
-.dj-menu-tel .ligne > .picto:first-child { width: 1.5rem; height: 1.5rem; }
 
 /* ---------- titres de section ---------- */
 .dj-section { font: var(--t-section); text-transform: uppercase; margin: var(--space-6) 0 var(--space-2); }

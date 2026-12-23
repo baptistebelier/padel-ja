@@ -118,6 +118,7 @@
   PI.ECRANS.championnats = {
     menu: 'championnats',
     titre: () => ['Championnats', S.club ? S.club.name : ''],
+    info: () => (S.club ? S.club.name : ''),
     outils: () =>
       S.club
         ? `<button class="bouton bouton--principal" type="button" data-a="nouvelleEquipe">${P('plus')}<span class="bouton__nom">Ajouter une équipe</span></button>`

@@ -67,6 +67,7 @@
   PI.ECRANS.tournois = {
     menu: 'tournois',
     titre: () => ['Tournois', PI.pluriel(D.tournois.length, 'tournoi')],
+    info: () => (M.enCours() ? '1 en cours' : M.aVenir().length ? `${M.aVenir().length} à venir` : ''),
     outils: () =>
       PI.large()
         ? `<button class="bouton bouton--principal" type="button" data-a="nouveauTournoi">${P('plus')}<span class="bouton__nom">Nouveau tournoi</span></button>`
