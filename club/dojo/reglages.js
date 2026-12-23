@@ -24,8 +24,26 @@
   };
   DJ.appliquerMode();
   const MODES = { auto: 'Auto', jour: 'Jour', nuit: 'Nuit' };
-  const adresseResa = () =>
-    `${location.origin}/r/${encodeURIComponent(D.club || '')}/${encodeURIComponent(D.moi || '')}`;
+  /* l'adresse personnalisée si elle est choisie, sinon celle du club et de l'enseignant */
+  const adresseResa = () => {
+    const nom = (D.offres || {}).nom,
+      c = DJ.clubResa();
+    return nom
+      ? `${location.origin}/reservation/${encodeURIComponent(nom)}`
+      : `${location.origin}/r/${encodeURIComponent(c.id || '')}/${encodeURIComponent(c.key || D.moi || '')}`;
+  };
+  /* « Baptiste Bélier » → « baptiste-belier » : ce que le serveur gardera, montré pendant la saisie */
+  const enAdresse = s =>
+    String(s || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/œ/g, 'oe')
+      .replace(/æ/g, 'ae')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40);
+  const debutAdresse = () => location.host + '/reservation/';
 
   /* la dernière réservation arrivée de Calendly dans ce club : la preuve que le lien fonctionne.
      (une réservation prise sur la page /RAM a une adresse « ram:… ») */
@@ -33,6 +51,20 @@
     M.mesGroupes()
       .filter(g => g.cal && !String(g.cal).startsWith('ram:'))
       .sort((a, b) => (b.at || 0) - (a.at || 0))[0];
+
+  /* dans quel club arrivent les cours réservés : demandé seulement si j'enseigne dans plusieurs clubs */
+  const choixClubResa = () => {
+    const l = D.clubsEnseigne(),
+      ici = DJ.clubResa().id;
+    return l.length > 1
+      ? `<div><p class="t-petit-fort" id="dj-club-resa">Club où vont les réservations</p><div class="liste" role="radiogroup" aria-labelledby="dj-club-resa">${l
+          .map(
+            c =>
+              `<button class="ligne" type="button" role="radio" aria-checked="${c.id === ici}"${c.id === ici ? ' aria-selected="true"' : ''} data-a="clubResa" data-id="${esc(c.id)}"><span class="ligne__textes"><span class="ligne__titre">${esc(c.name)}</span></span>${c.id === ici ? P('cocher') : ''}</button>`
+          )
+          .join('')}</div></div>`
+      : '';
+  };
 
   const SECTIONS = [
     ['profil', 'joueur', 'Profil', () => DJ.nomCourt(M.nom(D.moi))],
@@ -60,10 +92,18 @@
     reservation: () => `<h2 class="dj-section">Réservation</h2>
       <div class="carte pile">
         <p class="t-corps">Tes élèves réservent un cours sur ta page, sans compte.</p>
-        <div class="reglages__groupe">${DJ.inter('pagePublique', 'Page ouverte pour ce club', DJ.pageOuverte(), 'agenda')}</div>
+        <div class="reglages__groupe">${DJ.inter('pagePublique', 'Page ouverte', DJ.pageOuverte(), 'agenda')}</div>
+        ${choixClubResa()}
         <p class="t-petit t-second dj-adresse">${esc(adresseResa())}</p>
         <div class="dj-pied"><button class="bouton bouton--surface" type="button" data-a="copierResa">${P('lien')}<span class="bouton__nom">Copier l’adresse</span></button><a class="bouton bouton--surface" href="${esc(adresseResa())}" target="_blank" rel="noopener">${P('oeil')}<span class="bouton__nom">Voir la page</span></a></div>
-      </div>`,
+      </div>
+      <form class="dj-feuille carte dj-reglage-suite" data-form="nomResa" autocomplete="off">
+        <h3 class="dj-sous-titre">Adresse personnalisée</h3>
+        ${DJ.champ('nom', 'Ton nom dans l’adresse', (D.offres || {}).nom || enAdresse(M.nom(D.moi)), { requis: true, max: 60 })}
+        <p class="t-petit t-second dj-adresse" data-apercu-adresse aria-live="polite">${esc(debutAdresse() + ((D.offres || {}).nom || enAdresse(M.nom(D.moi))))}</p>
+        <button class="bouton bouton--surface" type="submit">${P('cocher')}<span class="bouton__nom">Enregistrer l’adresse</span></button>
+        <p class="t-petit t-second">Si tu la changes, l’ancienne continue de mener à ta page.</p>
+      </form>`,
     horaires: () => DJ.sectionHoraires(),
     agendas: () => DJ.sectionAgendas(),
     calendly: () => {
@@ -140,6 +180,31 @@
     if (!n) return;
     D.modifier('member', D.moi, m => (m.n = n.slice(0, 60)));
     window.Socle.message({ etat: 'reussi', titre: 'Profil enregistré' });
+  });
+  /* adresse personnalisée : le serveur vérifie qu'elle est libre et garde l'ancienne */
+  document.addEventListener('input', ev => {
+    const f = ev.target.closest('[data-form="nomResa"]');
+    if (f) f.querySelector('[data-apercu-adresse]').textContent = debutAdresse() + enAdresse(f.nom.value);
+  });
+  document.addEventListener('submit', async ev => {
+    const f = ev.target.closest('[data-form="nomResa"]');
+    if (!f) return;
+    ev.preventDefault();
+    const b = f.querySelector('[type="submit"]'),
+      dire = window.Socle.message;
+    if (b.disabled) return;
+    if (D.mode !== 'live')
+      return dire({ etat: 'info', titre: 'Démonstration', detail: 'Connecte-toi pour choisir ton adresse.' });
+    b.disabled = true;
+    try {
+      const r = await D.api('/api/coach/nom-reservation', { nom: f.nom.value });
+      D.offres = Object.assign({}, D.offres, { nom: r.nom });
+      DJ.redessiner();
+      dire({ etat: 'reussi', titre: 'Adresse enregistrée', detail: adresseResa() });
+    } catch (e) {
+      dire({ etat: 'erreur', titre: e.message, detail: e.propose ? `Essaie « ${e.propose} ».` : '' });
+    }
+    b.disabled = false;
   });
   document.addEventListener('submit', async ev => {
     const f = ev.target.closest('[data-form="calendly"]');

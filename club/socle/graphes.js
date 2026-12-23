@@ -8,6 +8,8 @@
       c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
     );
   const nb = v => (Math.round(v * 10) / 10).toLocaleString('fr-FR');
+  /* au-dessus d'une colonne étroite : « 1,2 k » plutôt que « 1 234,5 » ; la valeur exacte reste dite au lecteur d'écran */
+  const nbCourt = v => (v >= 1000 ? `${nb(v / 1000)} k` : v >= 10 ? nb(Math.round(v)) : nb(v));
   const J = 86400000;
   const jour = s => {
     const [y, m, d] = s.split('-').map(Number);
@@ -87,7 +89,7 @@
       `<div class="colonnes" role="img" aria-label="${esc(`${titre}. ${dit || 'Rien pour l’instant'}.`)}">${l
         .map(
           ([nom, v]) =>
-            `<div class="colonnes__une"${v && v === max ? ' data-max' : ''}><b>${v ? nb(v) : ''}</b><i style="--h:${Math.round((100 * v) / max)}%"></i><span>${esc(nom)}</span></div>`
+            `<div class="colonnes__une"${v && v === max ? ' data-max' : ''}><b>${v ? nbCourt(v) : ''}</b><i style="--h:${Math.round((100 * v) / max)}%"></i><span>${esc(nom)}</span></div>`
         )
         .join('')}</div>${o.note ? `<p class="t-petit t-second">${esc(o.note)}</p>` : ''}`
     );

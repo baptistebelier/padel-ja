@@ -159,7 +159,7 @@ test('nouvelle /Dojo : trier les élèves, les sans niveau en dernier dans les d
   const { page, errs } = await ouvrir('dojo', 'DJ', 390, 'eleves');
   const r = await page.evaluate(async () => {
     const w = ms => new Promise(ok => setTimeout(ok, ms)), out = {};
-    const lire = () => [...document.querySelectorAll('.dj-eleves__liste a.ligne')].map(x => { const m = x.innerText.match(/Niveau (\d+)/); return m ? +m[1] : null; });
+    const lire = () => [...document.querySelectorAll('.dj-eleves__liste a.ligne')].map(x => { const m = x.innerText.match(/Niveau\s*(\d+)/); return m ? +m[1] : null; });
     DJ.A.trier({ quoi: 'eleves' }); await w(200);
     document.querySelector('#dj-panneau [data-c=niveau]').click(); await w(200); out.un = lire();
     [...document.querySelectorAll('#dj-panneau .segment')].find(s => s.getAttribute('aria-checked') !== 'true' && s.getAttribute('aria-selected') !== 'true').click(); await w(200); out.deux = lire();
@@ -342,6 +342,41 @@ test('nouvelle /Dojo : relier Google Agenda et un agenda iCal, sans jamais montr
   assert.deepEqual(errs, []);
 });
 
+test('nouvelle /Dojo : page de réservation, adresse personnalisée et club choisi', async () => {
+  const { page, errs } = await ouvrir('dojo', 'DJ', 360, 'aujourdhui');
+  const r = await page.evaluate(async () => {
+    const w = ms => new Promise(ok => setTimeout(ok, ms)), D = DJ.D, $ = s => document.querySelector(s);
+    let offres = Object.assign({}, D.offres, { page: 'k2' });
+    D.mode = 'live'; D.offres = offres;
+    D.clubs = [{ id: 'k1', name: 'Club Un', role: 'coach', key: 'u1', main: true }, { id: 'k2', name: 'Club Deux', role: 'bureau', key: 'u2' }, { id: 'k3', name: 'Simple adhérent', role: 'membre', key: 'u3' }];
+    D.club = 'k1';
+    D.api = async (u, corps) => {
+      if (u.endsWith('nom-reservation')) { if (corps.nom === 'Pris') throw Object.assign(new Error('Ce nom est déjà pris.'), { status: 409, propose: 'pris-2' }); offres = { ...offres, nom: 'sarah-benali' }; return { nom: 'sarah-benali', ancien: '' }; }
+      if (corps) offres = { ...corps.formules, nom: offres.nom };
+      return { formules: offres };
+    };
+    const inter = () => $('[name="pagePublique"]'), adresse = () => $('.dj-adresse').textContent.replace(location.origin, ''), choisi = () => $('[data-a="clubResa"][aria-checked="true"]').dataset.id;
+    DJ.aller('reglage', 'reservation'); await w(400);
+    const avant = [inter().checked, choisi(), adresse(), document.querySelectorAll('[data-a="clubResa"]').length];
+    $('[data-a="clubResa"][data-id="k1"]').click(); await w(300);
+    const apres = [offres.page, choisi(), adresse()];
+    const f = () => $('[data-form="nomResa"]');
+    f().nom.value = 'Pris'; f().requestSubmit(); await w(300);
+    const refus = /pris-2/.test(document.body.innerText); await w(800);
+    f().nom.value = 'Sarah Bénali'; f().nom.dispatchEvent(new Event('input', { bubbles: true }));
+    const apercu = $('[data-apercu-adresse]').textContent.endsWith('/reservation/sarah-benali');
+    f().requestSubmit(); await w(300);
+    const perso = adresse();
+    inter().click(); await w(300);
+    const fermee = [offres.page || '', choisi()];
+    $('[data-a="clubResa"][data-id="k2"]').click(); await w(300);
+    const encoreFermee = offres.page || '';
+    inter().click(); await w(300);
+    return { avant, apres, refus, apercu, perso, fermee, encoreFermee, rouverte: offres.page, large: document.documentElement.scrollWidth };
+  });
+  assert.deepEqual(r, { avant: [true, 'k2', '/r/k2/u2', 2], apres: ['k1', 'k1', '/r/k1/u1'], refus: true, apercu: true, perso: '/reservation/sarah-benali', fermee: ['', 'k1'], encoreFermee: '', rouverte: 'k2', large: 360 });
+  assert.deepEqual(errs, []);
+});
 test('clic sous la souris : le survol reste jusqu’à l’arrivée de la pastille, sans troisième couleur', async () => {
   for (const [appli, objet, ecran, item, actif] of [
     ['dojo', 'DJ', 'aujourdhui', '.laterale .lien-menu', 'aria-current'],

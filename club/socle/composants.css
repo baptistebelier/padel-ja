@@ -542,6 +542,10 @@ textarea.champ__saisie { resize: vertical; min-height: 4.5rem; }
 .onglet-bas__nom { display: none; color: var(--c-on-structure); white-space: nowrap; }
 .onglet-bas[aria-current="page"] { flex: 0 0 auto; padding: 0 var(--space-4) 0 var(--space-2); color: var(--c-structure-accent); }
 .onglet-bas[aria-current="page"] .onglet-bas__nom { display: inline; }
+@media (max-width: 374px) {
+  .onglet-bas { padding: 0; }
+  .onglet-bas[aria-current="page"] { padding: 0 var(--space-2); gap: var(--space-1); }
+}
 .barre-bas:not(:has(.barre-bas__curseur)) .onglet-bas[aria-current="page"] { background: var(--c-structure-raised); }
 
 /* Barre latérale (ordinateur et iPad) : le bouton de repli est à gauche et ne bouge jamais */
@@ -624,6 +628,8 @@ button.lien-menu { width: 100%; border: 0; background: none; cursor: pointer; te
   font: var(--t-petit-fort);
   cursor: pointer;
 }
+/* menu réduit : le bouton paraît petit, le doigt a 44 px */
+.jour-nuit::before { content: ''; position: absolute; inset: -0.375rem 0; }
 .jour-nuit__curseur {
   position: absolute;
   top: var(--space-1);
@@ -771,7 +777,8 @@ button.lien-menu { width: 100%; border: 0; background: none; cursor: pointer; te
     box-shadow var(--duree-entree) var(--ease-vif), opacity var(--duree-entree) var(--ease-vif);
 }
 .ligne__textes { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.ligne__titre { font: var(--t-corps-fort); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* un nom long passe à la ligne (deux au plus) au lieu d'être coupé */
+.ligne__titre { font: var(--t-corps-fort); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .ligne__detail { font: var(--t-petit); color: var(--c-text-secondary); }
 .ligne__chevron { width: var(--size-icon-small); height: var(--size-icon-small); color: var(--c-text-secondary); }
 @media (hover: hover) { a.ligne:hover, button.ligne:hover { background: var(--c-sunken); } }
@@ -911,6 +918,12 @@ a.ligne:active, button.ligne:active { background: var(--c-sunken); }
   padding: 0.75rem;
   border-radius: var(--radius-card);
   background: var(--c-sunken);
+}
+/* au téléphone, le bouton passe sous le texte */
+@media (max-width: 479px) {
+  .bandeau { flex-wrap: wrap; }
+  .bandeau > .bandeau__textes { flex-basis: calc(100% - 3rem); }
+  .bandeau > .bouton { flex: 1 1 100%; }
 }
 .bandeau > .picto { color: var(--c-warning); }
 .bandeau__textes { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -1147,6 +1160,8 @@ dialog[data-sortie]::backdrop { animation: socle-fondu 200ms var(--ease-sortie) 
 .depliee { z-index: 40; left: 0; right: 0; bottom: 0; background: var(--c-surface); }
 .progression { display: flex; flex-direction: column; gap: var(--space-1); }
 .progression__tete { display: flex; justify-content: space-between; gap: var(--space-2); font: var(--t-petit-fort); }
+.progression__tete > span { min-width: 0; overflow-wrap: anywhere; }
+.progression__tete > span:last-child { flex: 0 0 auto; max-width: 60%; text-align: right; }
 .progression__tete span:last-child { font: var(--t-petit); color: var(--c-text-secondary); font-variant-numeric: tabular-nums; }
 .progression__piste { height: 0.5rem; border-radius: var(--radius-pill); background: var(--c-border); overflow: hidden; }
 .progression__piste span { display: block; height: 100%; width: var(--v, 0%); border-radius: inherit; background: var(--c-text); transition: width var(--duree-longue) var(--ease-vif); }
@@ -1161,15 +1176,25 @@ dialog[data-sortie]::backdrop { animation: socle-fondu 200ms var(--ease-sortie) 
 }
 .zone-risquee__titre { display: flex; align-items: center; gap: var(--space-2); color: var(--c-error); font: var(--t-corps-fort); }
 .zone-risquee__texte { font: var(--t-petit); color: var(--c-text-secondary); }
-.carte-chiffre { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4); border-radius: var(--radius-control); background: var(--c-surface); box-shadow: var(--elevation-1); }
+.carte-chiffre { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; padding: var(--space-4); border-radius: var(--radius-control); background: var(--c-surface); box-shadow: var(--elevation-1); container-type: inline-size; overflow-wrap: anywhere; }
+/* des cartes de chiffres côte à côte : la dernière rangée remplit toujours la largeur */
+.rangee-chiffres { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.rangee-chiffres > * { flex: 1 1 var(--large, 9.5rem); }
+@media (max-width: 479px) {
+  .rangee-chiffres { gap: var(--space-2); }
+  .rangee-chiffres > * { flex-basis: calc(50% - var(--space-2)); }
+  .rangee-chiffres .carte-chiffre { padding: 0.75rem; }
+}
 .carte-chiffre__nom { font: var(--t-petit); color: var(--c-text-secondary); }
-.carte-chiffre__valeur { font: var(--t-ecran); font-variant-numeric: tabular-nums; }
+/* un grand nombre rétrécit avec sa carte, il n'en sort jamais */
+.carte-chiffre__valeur { font: var(--t-ecran); font-size: clamp(1.125rem, 19cqi, 1.75rem); font-variant-numeric: tabular-nums; }
 .carte-chiffre__detail { font: var(--t-petit); color: var(--c-text-secondary); }
 
 /* Graphiques (graphes.js) : la période choisie devant, celle d'avant en pointillés derrière */
-.graphe { display: grid; gap: var(--space-2); min-width: 0; align-content: start; }
+.graphe { display: grid; grid-template-columns: minmax(0, 1fr); container-type: inline-size; gap: var(--space-2); min-width: 0; align-content: start; }
 .graphe > .pile { margin-top: var(--space-2); }
-.graphe__tete { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.graphe__tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-2); }
+.graphe__tete > h3 { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; }
 .graphe__total { font: var(--t-ecran); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .courbe { position: relative; height: 11rem; margin-top: var(--space-6); }
 .courbe svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -1178,7 +1203,7 @@ dialog[data-sortie]::backdrop { animation: socle-fondu 200ms var(--ease-sortie) 
 .courbe .courbe__aire { fill: var(--c-info); opacity: 0.12; }
 .courbe__ici { stroke: var(--c-info); stroke-width: 3; }
 .courbe__avant { stroke: var(--c-text-secondary); stroke-width: 2; stroke-dasharray: 2 6; opacity: 0.7; }
-.courbe__point { position: absolute; width: 0.75rem; height: 0.75rem; margin: -0.375rem; border-radius: 50%; background: var(--c-info); box-shadow: 0 0 0 3px var(--c-surface); }
+.courbe__point { position: absolute; width: 0.75rem; height: 0.75rem; margin: -0.375rem; border-radius: 50%; corner-shape: round; background: var(--c-info); box-shadow: 0 0 0 3px var(--c-surface); }
 .courbe__max { position: absolute; left: 0; top: -1.25rem; font: var(--t-petit); color: var(--c-text-secondary); }
 .courbe__reperes, .courbe__legende { display: flex; justify-content: space-between; font: var(--t-petit); color: var(--c-text-secondary); }
 .courbe__legende { justify-content: flex-start; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
@@ -1191,6 +1216,10 @@ dialog[data-sortie]::backdrop { animation: socle-fondu 200ms var(--ease-sortie) 
 .colonnes__une i { width: 100%; max-width: 3rem; flex: 0 1 max(var(--h), 2px); border-radius: var(--radius-small); background: var(--c-text-secondary); }
 .colonnes__une[data-max] i { background: var(--c-primary); box-shadow: inset 0 0 0 1.5px var(--c-text); }
 .colonnes__une span { font: var(--t-petit); color: var(--c-text-secondary); white-space: nowrap; }
+@container (max-width: 24rem) {
+  .colonnes { gap: 2px; }
+  .colonnes__une b, .colonnes__une span { font-size: 0.75rem; letter-spacing: -0.02em; }
+}
 
 /* ============================== Arrondis imbriqués ============================== */
 /* Une boîte posée près du coin d'une autre a le même centre d'arrondi, pas le même rayon :

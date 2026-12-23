@@ -18,10 +18,7 @@
       rep = M.repos(m),
       genre = et === 'done' ? 'fait' : et === 'live' ? 'direct' : rep ? 'alerte' : '';
     const signe = et === 'done' ? P('cocher') : et === 'live' ? P('jouer') : rep ? P('attention') : '';
-    const qui = et === 'done' || et === 'live' ? M.cote(m, 'A') : `${M.cote(m, 'A')}`;
-    return `<button class="pi-match${genre ? ' pi-match--' + genre : ''}" type="button" data-a="ouvrirMatch" data-id="${esc(m.id)}" draggable="${et !== 'done' && et !== 'live'}" data-glisser="${esc(m.id)}"><span class="pi-match__tete"><b>M${m.num}${avecTerrain && m.court ? ' · ' + esc(M.sigleTerrain(m.court)) : ''}</b>${signe}</span><span class="pi-match__qui">${esc(qui)}</span>${
-      et === 'done' || et === 'live' ? '' : `<span class="pi-match__qui pi-match__qui--b">${esc(M.cote(m, 'B'))}</span>`
-    }</button>`;
+    return `<button class="pi-match${genre ? ' pi-match--' + genre : ''}" type="button" data-a="ouvrirMatch" data-id="${esc(m.id)}" draggable="${et !== 'done' && et !== 'live'}" data-glisser="${esc(m.id)}"><span class="pi-match__tete"><b>M${m.num}${avecTerrain && m.court ? ' · ' + esc(M.sigleTerrain(m.court)) : ''}</b>${signe}</span><span class="pi-match__qui">${esc(M.cote(m, 'A'))}</span><span class="pi-match__qui pi-match__qui--b">${esc(M.cote(m, 'B'))}</span></button>`;
   };
 
   /* ---------- téléphone ---------- */

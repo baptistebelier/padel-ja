@@ -78,7 +78,7 @@ body { background: var(--c-background); }
 .dj-seance--annulee .dj-seance__titre { text-decoration: line-through; }
 
 /* ---------- lignes de séances (Ensuite, Planning jour) ---------- */
-.dj-heure { flex: 0 0 auto; min-width: 3.25rem; font: var(--t-score); font-size: 1.5rem; line-height: 1; }
+.dj-heure { flex: 0 0 auto; min-width: 4.5rem; font: var(--t-score); font-size: 1.5rem; line-height: 1; white-space: nowrap; }
 .dj-ligne-annulee .ligne__titre { text-decoration: line-through; color: var(--c-text-secondary); }
 
 /* ---------- À faire ---------- */
@@ -89,7 +89,7 @@ body { background: var(--c-background); }
   background: var(--c-structure); color: var(--c-on-structure);
   font: var(--t-petit-fort);
 }
-.dj-chiffres { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+.dj-chiffres { --large: 9.5rem; }
 
 /* ---------- Planning ---------- */
 .dj-plan-barre { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); }
@@ -119,7 +119,10 @@ body { background: var(--c-background); }
   text-align: left; text-decoration: none; font: var(--t-petit); font-size: 0.75rem; line-height: 1.2;
   cursor: pointer;
 }
-.dj-bloc b { font: var(--t-petit-fort); font-size: 0.8125rem; line-height: 1.15; overflow-wrap: anywhere; }
+.dj-bloc b { font: var(--t-petit-fort); font-size: 0.8125rem; line-height: 1.15; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
+/* cours court : son nom seulement, l'heure se lit à gauche ; jamais une ligne à moitié coupée */
+.dj-bloc { container-type: size; }
+@container (max-height: 2.5rem) { .dj-bloc span { display: none; } }
 .dj-bloc--autre { background: var(--c-sunken); color: var(--c-text); }
 .dj-bloc--annule { background: none; color: var(--c-text-secondary); outline: 1.5px dashed var(--c-border); outline-offset: -1.5px; }
 .dj-bloc--maintenant { background: var(--c-primary); color: var(--c-on-primary); }
@@ -220,7 +223,6 @@ body { background: var(--c-background); }
 .dj-eleves-choix { flex-wrap: wrap; }
 
 /* ---------- chiffres (Argent, Statistiques) ---------- */
-.dj-chiffres--3, .dj-chiffres--5 { grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); }
 .dj-ligne-argent { flex-wrap: wrap; }
 .dj-montant, .dj-montant b { font-weight: 400; }
 .dj-montant { display: flex; flex-direction: column; align-items: flex-end; font: var(--t-score); font-size: 1.25rem; white-space: nowrap; }
@@ -254,6 +256,7 @@ body { background: var(--c-background); }
 /* ---------- Réglages, Recherche ---------- */
 .dj-reglages__liste .ligne > .picto:first-child { width: 1.5rem; height: 1.5rem; }
 .dj-adresse { overflow-wrap: anywhere; }
+.dj-reglage-suite { margin-top: var(--space-4); }
 .dj-recherche { max-width: 44rem; }
 @media (max-width: 599px) {
   .dj-ligne-argent .ligne__textes { flex: 1 1 calc(100% - 3.5rem); }
@@ -332,6 +335,8 @@ div.dj-objectif__tete { cursor: default; flex-wrap: wrap; }
 [data-mode="nuit"] .dj-tournoi { --pista: #f08cae; }
 @media (prefers-color-scheme: dark) { :root:not([data-mode]) .dj-tournoi { --pista: #f08cae; } }
 .dj-niveau { flex: 0 0 auto; white-space: nowrap; }
+/* au téléphone : l'étoile et le chiffre, le nom de l'élève garde la place */
+@media (max-width: 479px) { .dj-niveau__mot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 .dj-doublons { margin: 0; }
 
 /* ---------- recherche et tri ---------- */
@@ -342,10 +347,10 @@ div.dj-objectif__tete { cursor: default; flex-wrap: wrap; }
 .dj-tri__ligne > .picto { visibility: hidden; }
 .dj-tri__ligne[aria-checked="true"] { background: var(--c-sunken); }
 .dj-tri__ligne[aria-checked="true"] > .picto { visibility: visible; }
-.dj-stats-trois { display: grid; gap: var(--space-4); }
-@media (min-width: 900px) { .dj-stats-trois { grid-template-columns: repeat(3, 1fr); align-items: start; } }
-.dj-stats-deux { display: grid; gap: var(--space-4); margin-top: var(--space-4); }
-@media (min-width: 900px) { .dj-stats-deux { grid-template-columns: 1fr 1fr; align-items: start; } }
+.dj-stats-trois { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+@media (min-width: 900px) { .dj-stats-trois { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; } }
+.dj-stats-deux { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin-top: var(--space-4); }
+@media (min-width: 900px) { .dj-stats-deux { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
 .dj-rang { flex: 0 0 1.5rem; font: var(--t-corps-fort); text-align: center; }
 
 /* réglages : les étapes pour relier Calendly */

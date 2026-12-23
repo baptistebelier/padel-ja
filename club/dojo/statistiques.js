@@ -183,7 +183,7 @@
         .sort((x, y) => fois(y) - fois(x) || x.n.localeCompare(y.n, 'fr'))
         .slice(0, 5);
     return `<h2 class="dj-section">Tes élèves</h2>
-      <div class="dj-chiffres dj-chiffres--5">
+      <div class="rangee-chiffres dj-chiffres dj-chiffres--5">
         ${carte('Séances par élève', a.eleves ? G.nb(a.venues / a.eleves) : '—', 'En moyenne, élèves venus')}
         ${carte('Nouveaux', String(nouveaux), 'Première séance sur la période')}
         ${carte('Pas revus', String(perdus), 'Depuis plus de 30 jours')}
@@ -332,7 +332,7 @@
           )
         );
       return `<div class="filtres dj-stats-periodes" role="group" aria-label="Période">${filtres()}</div>
-        <div class="dj-chiffres dj-chiffres--5">
+        <div class="rangee-chiffres dj-chiffres dj-chiffres--5">
           ${carte('Séances', String(a.seances), ecart(a.seances, b.seances) && `${ecart(a.seances, b.seances)} que ${p.compare}`)}
           ${carte('Heures', String(a.heures), ecart(a.heures, b.heures))}
           ${carte('Élèves', String(a.eleves), 'Venus au moins une fois')}

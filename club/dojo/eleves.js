@@ -80,7 +80,7 @@
           ? `<div class="liste">${l
               .map(
                 e =>
-                  `<a class="ligne" href="#/eleve/${encodeURIComponent(D.ref(e, e.k))}"${e.k === choisi && e.dans === D.club ? ' aria-selected="true"' : ''}>${DJ.avatar(e.n)}<span class="ligne__textes"><span class="ligne__titre">${esc(e.n)}</span><span class="ligne__detail">${esc([DJ.detailTri('eleves', e) || e.sit.txt, D.tous && D.nomDe(e.dans)].filter(Boolean).join(' · '))}</span></span>${+e.fiche.lvl ? `<span class="etiquette etiquette--neutre dj-niveau">${P('etoile')}Niveau ${esc(String(e.fiche.lvl))}</span>` : ''}${P('droite', 'ligne__chevron')}</a>`
+                  `<a class="ligne" href="#/eleve/${encodeURIComponent(D.ref(e, e.k))}"${e.k === choisi && e.dans === D.club ? ' aria-selected="true"' : ''}>${DJ.avatar(e.n)}<span class="ligne__textes"><span class="ligne__titre">${esc(e.n)}</span><span class="ligne__detail">${esc([DJ.detailTri('eleves', e) || e.sit.txt, D.tous && D.nomDe(e.dans)].filter(Boolean).join(' · '))}</span></span>${+e.fiche.lvl ? `<span class="etiquette etiquette--neutre dj-niveau">${P('etoile')}<span class="dj-niveau__mot">Niveau </span>${esc(String(e.fiche.lvl))}</span>` : ''}${P('droite', 'ligne__chevron')}</a>`
               )
               .join('')}</div>`
           : DJ.etat(
@@ -280,18 +280,20 @@
       return `<div class="dj-deux">${liste(k)}${k ? fiche(k) : ''}</div>`;
     }
   };
+  const connu = k => !!(D.get('eleve', k) || D.get('member', k));
   DJ.ECRANS.eleve = {
     parent: 'eleves',
     menu: 'eleves',
     titre: k => [
-      M.nom(k),
+      connu(k) ? M.nom(k) : 'Élève',
       M.groupesDe(k)
         .map(g => g.name)
         .join(', ')
     ],
-    corps: k => {
-      return fiche(k, true);
-    }
+    corps: k =>
+      connu(k)
+        ? fiche(k, true)
+        : DJ.etat('joueur', 'Élève introuvable', 'Sa fiche a peut-être été supprimée ou réunie avec une autre.')
   };
 
   /* ---------- gestes ---------- */

@@ -32,7 +32,9 @@
     },
     corps: () => {
       const t = M.enCours(),
-        av = M.aVenir().slice(0, 5),
+        av = M.aVenir()
+          .filter(x => !t || x.id !== t.id) // déjà en grand au-dessus
+          .slice(0, 5),
         an = new Date().getMonth() >= 8 ? new Date().getFullYear() : new Date().getFullYear() - 1,
         saison = D.tournois.filter(x => (x.dateStart || '') >= an + '-09-01');
       let haut = PI.etat(
@@ -53,7 +55,7 @@
       }
       return `<div class="pi-bureau"><div class="pi-bureau__principal">${haut}</div><aside class="pi-bureau__cote">
         <h2 class="pi-section">À venir</h2>${av.length ? `<div class="liste">${av.map(ligneTournoi).join('')}</div>` : `<p class="t-petit t-second">Rien de prévu pour l’instant.</p>`}
-        <h2 class="pi-section">Cette saison</h2><div class="chiffres pi-chiffres">${chiffre('Tournois', saison.length)}${chiffre(
+        <h2 class="pi-section">Cette saison</h2><div class="rangee-chiffres pi-chiffres">${chiffre('Tournois', saison.length)}${chiffre(
           'Paires',
           saison.reduce((n, x) => n + (x.pairs || 0), 0)
         )}</div></aside></div>`;
@@ -171,7 +173,12 @@
       const t = D.T && D.tid === id ? D.T.tournament : D.tournois.find(x => x.id === id) || {};
       return [
         t.name || 'Tournoi',
-        [t.category, t.dateStart ? PI.jourLong(t.dateStart) : ''].filter(Boolean).join(' · ')
+        [
+          t.category,
+          t.dateStart ? (matchMedia('(min-width: 1100px)').matches ? PI.jourLong : PI.jourCourt)(t.dateStart) : ''
+        ]
+          .filter(Boolean)
+          .join(' · ')
       ];
     },
     outils: id =>
@@ -244,7 +251,7 @@
             : PI.etat('joueur', 'Aucun inscrit', 'Ajoute les paires une par une, ou colle une liste.')
         }<button class="bouton bouton--surface bouton--plein" type="button" data-a="ajouterPaire">${P('plus')}<span class="bouton__nom">Ajouter une paire</span></button></div><aside class="pi-bureau__cote">
         ${PI.blocPrevoir()}
-        <h2 class="pi-section">Le tournoi</h2><div class="chiffres pi-chiffres">${chiffre('Catégorie', t.category || '—', t.gender || '')}${chiffre('Début', PI.hm(t.startTime) || '—', t.dateStart ? PI.jourCourt(t.dateStart) : '')}</div>
+        <h2 class="pi-section">Le tournoi</h2><div class="rangee-chiffres pi-chiffres">${chiffre('Catégorie', t.category || '—', t.gender || '')}${chiffre('Début', PI.hm(t.startTime) || '—', t.dateStart ? PI.jourCourt(t.dateStart) : '')}</div>
         <button class="bouton bouton--surface bouton--plein" type="button" data-a="reglerTournoi">${P('crayon')}<span class="bouton__nom">Modifier le tournoi</span></button>${T.draw ? '' : `<button class="bouton bouton--surface bouton--plein" type="button" data-a="choisirModele">Partir d’un modèle</button>`}
         <h2 class="pi-section">Terrains · ${T.courts.length}</h2><div class="liste">${T.courts
           .map(
@@ -555,7 +562,7 @@
             (ms.length
               ? `<h2 class="pi-section">Matchs</h2><div class="pi-creneau">${ms.map(m => PI.carteMatch(m, true)).join('')}</div>`
               : '') || PI.etat('recherche', 'Rien trouvé', 'Cherche un tournoi, un joueur ou un numéro de match.');
-      }
+      } else res = PI.etat('recherche', 'Que cherches-tu ?', 'Un tournoi, un joueur ou un numéro de match, comme M12.');
       return `<label class="recherche pi-recherche"><span class="lecteur">Rechercher</span>${P('recherche')}<input type="search" placeholder="Tournoi, joueur, M12…" value="${esc(SR.q)}" data-recherche-generale autocomplete="off"></label>${res}`;
     }
   };

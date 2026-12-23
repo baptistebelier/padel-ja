@@ -155,7 +155,7 @@
         nEleves = new Set(dus.map(x => x.dans + x.k)).size,
         du = dus.reduce((s, x) => s + x.a.aPayer, 0);
       const o = ONGLETS.find(x => x[0] === S.onglet) || ONGLETS[0];
-      return `<div class="dj-chiffres dj-chiffres--3">
+      return `<div class="rangee-chiffres dj-chiffres dj-chiffres--3">
           ${carte('Encaissé', DJ.euros(ce.encaisse), ecart ? `${DJ.euros(Math.abs(ecart))} de ${ecart > 0 ? 'plus' : 'moins'} qu’en ${DJ.MOIS[DJ.date(finMoisAvant(auj)).getMonth()]}` : `Comme en ${DJ.MOIS[DJ.date(finMoisAvant(auj)).getMonth()]}`)}
           ${carte('À encaisser', DJ.euros(du), nEleves ? DJ.pluriel(nEleves, 'élève') : 'Personne')}
           ${carte('Payé d’avance', DJ.euros(Math.round(ce.prepaye)), 'Séances de packs à donner')}

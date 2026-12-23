@@ -295,13 +295,30 @@
       if (i >= 0) o[d.sorte].splice(i, 1);
     }, 'Retiré');
   };
-  DJ.pageOuverte = () => O().page === D.club;
+  /* la page publique réserve dans UN club, choisi ici : pas forcément celui qui est affiché */
+  let clubPrefere = ''; // choisi avant d'ouvrir la page
+  DJ.pageOuverte = () => D.clubsEnseigne().some(c => c.id === O().page);
+  DJ.clubResa = () => {
+    const l = D.clubsEnseigne(),
+      de = id => l.find(c => c.id === id);
+    return de(O().page) || de(clubPrefere) || l.find(c => c.main) || de(D.club) || l[0] || { id: D.club, name: '' };
+  };
+  DJ.A.clubResa = async d => {
+    const c = D.clubsEnseigne().find(x => x.id === d.id);
+    if (!c || c.id === DJ.clubResa().id) return;
+    clubPrefere = c.id;
+    if (!DJ.pageOuverte()) return DJ.redessiner();
+    if (await D.modifierOffres(o => (o.page = c.id)))
+      dire('reussi', 'Club changé', `Les prochaines réservations vont dans ${c.name}.`);
+  };
   document.addEventListener('change', ev => {
     if (ev.target.name !== 'pagePublique') return;
-    const oui = ev.target.checked;
+    const oui = ev.target.checked,
+      club = DJ.clubResa().id;
+    clubPrefere = club; // refermée puis rouverte : le même club
     D.modifierOffres(o => {
-      if (oui) o.page = D.club;
-      else if (o.page === D.club) delete o.page;
+      if (oui) o.page = club;
+      else delete o.page;
     }).then(ok =>
       ok
         ? dire(

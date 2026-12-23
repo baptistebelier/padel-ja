@@ -55,7 +55,13 @@ body {
   height: 1.5rem;
 }
 /* au téléphone, le sous-titre dit le tournoi ouvert et le change d'un toucher */
+.pi-choix-tournoi::before {
+  content: '';
+  position: absolute;
+  inset: -0.75rem -0.5rem;
+}
 .pi-choix-tournoi {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -148,6 +154,7 @@ body {
 }
 .pi-graphes {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 .pi-graphes--3 {
@@ -155,11 +162,11 @@ body {
 }
 @media (min-width: 900px) {
   .pi-graphes {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
   }
   .pi-graphes--3 {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -224,9 +231,6 @@ body {
   font-size: 1.5rem;
   color: var(--c-text);
   text-transform: uppercase;
-}
-.pi-chiffres--4 {
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
 }
 .pi-deux {
   display: grid;
@@ -479,9 +483,11 @@ button.pi-terrain:focus-visible {
 }
 .pi-match__qui {
   font: var(--t-petit);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .pi-match__qui--b {
   color: var(--c-text-secondary);
@@ -555,6 +561,7 @@ button.pi-terrain:focus-visible {
 /* ---------- pointage ---------- */
 .pi-paires {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
 }
 @media (min-width: 768px) {
@@ -564,6 +571,8 @@ button.pi-terrain:focus-visible {
 }
 .pi-paire {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: var(--space-2);
   padding: var(--space-3, 0.75rem);
   border-radius: var(--radius-card);
@@ -578,7 +587,7 @@ button.pi-terrain:focus-visible {
 }
 .pi-paire__joueurs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
 }
 .pi-joueur {
@@ -597,9 +606,8 @@ button.pi-terrain:focus-visible {
 }
 .pi-joueur span {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
 }
 .pi-joueur .picto {
   flex: 0 0 auto;
@@ -1065,6 +1073,17 @@ button.pi-boite:focus-visible,
 .pi-jour__tournoi span {
   display: none;
 }
+@media (max-width: 767px) {
+  .pi-jour__tournoi {
+    padding: 0;
+    text-overflow: clip;
+    text-align: center;
+  }
+  .pi-jour__tournoi b {
+    font-size: 0.6875rem;
+    letter-spacing: -0.03em;
+  }
+}
 @media (min-width: 768px) {
   .pi-jour {
     min-height: 6rem;
@@ -1141,6 +1160,9 @@ button.pi-boite:focus-visible,
   border-bottom: 1px solid #999999;
   text-align: left;
 }
+.pi-feuille > table td:first-child {
+  white-space: nowrap;
+}
 .pi-feuille__pied {
   display: flex;
   justify-content: space-between;
@@ -1200,15 +1222,9 @@ button.pi-boite:focus-visible,
   }
 }
 /* cartes de chiffres : côte à côte, deux par ligne au téléphone */
-.pi-chiffres {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-  gap: var(--space-4);
-}
-@media (max-width: 479px) {
+@media (min-width: 768px) {
   .pi-chiffres {
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-2);
+    --large: 22%;
   }
 }
 

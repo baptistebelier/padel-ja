@@ -128,7 +128,8 @@
         : { credentials: 'include' }
     );
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw Object.assign(new Error(d.error || 'Erreur ' + r.status), { status: r.status });
+    if (!r.ok)
+      throw Object.assign(new Error(d.error || 'Erreur ' + r.status), { status: r.status, propose: d.propose });
     return d;
   }
   D.api = api;
@@ -378,6 +379,7 @@
     } catch (e) {}
     DJ.redessiner();
   };
+  D.clubsEnseigne = () => (D.mode === 'live' ? D.clubs.filter(enseigne) : D.clubs);
   function enseigne(c) {
     return c.role === 'coach' || c.role === 'bureau';
   }

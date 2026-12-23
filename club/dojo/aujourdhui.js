@@ -198,7 +198,7 @@
               .join('')}</div>`
           : `<div class="carte">${DJ.etat('cocher', 'Rien en retard', 'Appels et bilans sont à jour.', '', 'reussi')}</div>`) +
         `<h2 class="dj-section">${DJ.maj(DJ.MOIS[d.getMonth()])}</h2>
-        <div class="dj-chiffres">
+        <div class="rangee-chiffres dj-chiffres">
           <div class="carte-chiffre"><span class="carte-chiffre__nom">Séances</span><span class="carte-chiffre__valeur">${ce.n}</span><span class="carte-chiffre__detail">${esc(ecart(ce.n, avant.n, ''))}</span></div>
           <div class="carte-chiffre"><span class="carte-chiffre__nom">Heures</span><span class="carte-chiffre__valeur">${Math.round(ce.min / 60)}</span><span class="carte-chiffre__detail">${esc(ecart(Math.round(ce.min / 60), Math.round(avant.min / 60), ' h'))}</span></div>
         </div>`;

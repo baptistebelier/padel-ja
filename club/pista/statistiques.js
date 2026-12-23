@@ -185,7 +185,7 @@
       },
       TYPES = { tournoi: 'Tournois', animation: 'Animations', interne: 'Tournois internes' };
     return `${tete}
-      <div class="chiffres pi-chiffres">
+      <div class="rangee-chiffres pi-chiffres">
         ${chiffre('Tournois réalisés', l.length, avenir ? PI.pluriel(avenir, 'autre') + ' à venir' : '')}
         ${chiffre('Équipes engagées', equipes, ffT.length ? `${G.nb(somme(ffT, t => t.pairs) / ffT.length)} par tournoi` : '')}
         ${chiffre('Joueurs engagés', somme(l, engages), 'Un joueur compte à chaque tournoi')}
@@ -296,7 +296,7 @@
       ),
       moy = ms.length ? Math.round(ms.reduce((n, m) => n + (m.endedAt - m.startedAt), 0) / ms.length / 60000) : 0,
       f = M.finEstimee();
-    return `<div class="chiffres pi-chiffres pi-chiffres--4">${chiffre('Matchs joués', c.faits, 'sur ' + c.total)}${chiffre('Durée moyenne', moy ? moy + ' min' : '—', ms.length ? 'sur ' + PI.pluriel(ms.length, 'match', 'matchs') : 'pas encore mesurée')}${chiffre('Paires', D.T.pairs.filter(p => !p.withdrawn).length)}${chiffre('Fin estimée', f ? PI.heure(f) : '—')}</div>`;
+    return `<div class="rangee-chiffres pi-chiffres pi-chiffres--4">${chiffre('Matchs joués', c.faits, 'sur ' + c.total)}${chiffre('Durée moyenne', moy ? moy + ' min' : '—', ms.length ? 'sur ' + PI.pluriel(ms.length, 'match', 'matchs') : 'pas encore mesurée')}${chiffre('Paires', D.T.pairs.filter(p => !p.withdrawn).length)}${chiffre('Fin estimée', f ? PI.heure(f) : '—')}</div>`;
   }
   const ouvert = () => !!D.T && PI.vueDe(D.T) === 'tournoi';
   PI.ECRANS.statistiques = {

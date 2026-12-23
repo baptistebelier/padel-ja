@@ -83,7 +83,7 @@
   function comptes(d) {
     const n = {};
     d.users.forEach(u => (n[offre(u)] = (n[offre(u)] || 0) + 1));
-    return `<div class="chiffres pi-chiffres pi-chiffres--4">${[
+    return `<div class="rangee-chiffres pi-chiffres pi-chiffres--4">${[
       ['Comptes', d.users.length],
       ['Tournois', d.tournaments],
       ['Pro', n.Pro || 0],

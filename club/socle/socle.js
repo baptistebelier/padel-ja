@@ -960,8 +960,19 @@
     return `<div class="squelette squelette--page" role="status" aria-label="Chargement">${corps[forme] || corps.page}</div>`;
   }
 
+  /* une rangée qui défile s'ouvre sur ce qui est choisi, jamais coupé au bord */
+  function montrerChoisi(rangee) {
+    if (rangee.scrollWidth <= rangee.clientWidth) return;
+    const x = rangee.querySelector('[aria-checked="true"], [aria-pressed="true"], [aria-current]');
+    if (!x) return;
+    const a = rangee.getBoundingClientRect(),
+      b = x.getBoundingClientRect();
+    if (b.left < a.left || b.right > a.right) rangee.scrollLeft += b.left - a.left - (a.width - b.width) / 2;
+  }
+
   function init(el = doc) {
     pictos(el);
+    $$('.filtres, .etapes', el).forEach(montrerChoisi);
     $$('.segments', el).forEach(majSegments);
     $$('.barre-bas', el).forEach(b => majBarre(b, false));
     $$('.dossier__onglets', el).forEach(coinsPoses);

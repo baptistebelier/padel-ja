@@ -214,7 +214,7 @@
       sans = M.nonProgrammes().length;
     PI.panneau(
       'Bilan',
-      `<div class="chiffres pi-chiffres">${fait('Premier match', l.length ? PI.heure(premier) : '—')}${fait('Fin prévue', l.length ? PI.heure(M.finEstimee()) : '—', jours > 1 ? PI.pluriel(jours, 'jour') : '')}${fait('Matchs', M.compte().total, sans ? `${sans} sans terrain` : `sur ${PI.pluriel(T.courts.length, 'terrain')}`)}${fait('Repos courts', repos.length)}</div>${
+      `<div class="rangee-chiffres pi-chiffres">${fait('Premier match', l.length ? PI.heure(premier) : '—')}${fait('Fin prévue', l.length ? PI.heure(M.finEstimee()) : '—', jours > 1 ? PI.pluriel(jours, 'jour') : '')}${fait('Matchs', M.compte().total, sans ? `${sans} sans terrain` : `sur ${PI.pluriel(T.courts.length, 'terrain')}`)}${fait('Repos courts', repos.length)}</div>${
         groupes.length
           ? `<h3 class="pi-section">Convocations</h3><div class="liste">${groupes.map(g => `<div class="ligne"><span class="pi-heure">${esc(PI.heure(g.convoc))}</span><span class="ligne__textes"><span class="ligne__titre">${esc(PI.pluriel(g.ids.length, 'paire'))}</span><span class="ligne__detail">Premier match à ${esc(PI.heure(g.match))}</span></span></div>`).join('')}</div>`
           : ''

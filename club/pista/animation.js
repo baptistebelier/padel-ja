@@ -32,6 +32,13 @@
   /* un écran d'un autre type que le tournoi ouvert : il s'ouvre d'abord, puis l'écran se redessine */
   PI.attendre = id => {
     if (D.T && D.tid === id) return '';
+    if (!id || (D.mode === 'demo' && !D.tournois.some(t => t.id === id)))
+      return PI.etat(
+        'trophee',
+        'Tournoi introuvable',
+        'Ouvre-le depuis la liste de tes tournois.',
+        `<a class="bouton bouton--principal" href="#/tournois"><span class="bouton__nom">Voir mes tournois</span></a>`
+      );
     D.ouvrir(id);
     return window.Socle.squelette('page');
   };
