@@ -41,7 +41,7 @@
           ${DJ.carteSeance(x, false)}
           ${!x.annulee && M.eleves(x.g).some(k => !M.presences(x)[k]) ? `<div class="dj-pied" style="margin-top:var(--space-4)"><button class="bouton" type="button" data-a="tousPresents" data-id="${esc(x.id)}">${P('cocher')}<span class="bouton__nom">Tout le monde est présent</span></button></div>` : ''}
         </div>
-        <div class="pile">${infos}${bilan}
+        <div class="pile">${infos}${DJ.blocReglements(x)}${bilan}
           <div class="dj-pied"><button class="bouton bouton--principal bouton--plein" type="button" data-a="enregistrerBilan" data-id="${esc(x.id)}">${P('crayon')}<span class="bouton__nom">Enregistrer le bilan</span></button></div>
         </div>
       </div>`;

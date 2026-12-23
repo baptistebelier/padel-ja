@@ -143,3 +143,32 @@ test('états d’une attribution : en cours, utilisé, terminé ; abonnement à 
   assert.equal(R.aboEnCours([ab], '2030-06-10'), null);
   assert.equal(R.aboEnCours([Object.assign({ sortie: '2030-05-05' }, ab)], '2030-05-10'), null);
 });
+
+test('achat terminé à la main : il garde ses séances faites, rend les suivantes, et se rouvre', () => {
+  const a = { id: 'p', t: 'pack', ref: 'p3', n: 3, d: '2030-01-01', prix: 99, pay: { ech: [{ s: 0, m: 99, ok: '2030-01-01' }] } };
+  const v = [{ d: '2030-01-05', min: 60, n: 1 }, { d: '2030-01-12', min: 60, n: 1 }, { d: '2030-01-19', min: 60, n: 1, ac: 'p' }];
+  const lire = x => { const c = R.couverture([x], v, OFFRES); return [c.achats[0].used, R.etatAchat(c.achats[0], '2030-01-20')]; };
+  assert.deepEqual(lire(a), [3, 'termine']);
+  assert.deepEqual(lire(Object.assign({}, a, { clos: '2030-01-12' })), [2, 'termine'], 'la séance posée après n’y compte plus');
+  // un nouvel achat peut reprendre la séance rendue
+  const b = { id: 'q', t: 'pack', ref: 'p3', n: 3, d: '2030-01-13' };
+  assert.equal(R.couverture([Object.assign({}, a, { clos: '2030-01-12' }), b], v, OFFRES).couvre.get(v[2]).id, 'q');
+  // l'argent encore dû reste demandé : l'achat est « utilisé », pas « terminé »
+  const du = Object.assign({}, a, { clos: '2030-01-12', pay: { ech: [{ s: 0, m: 50, ok: '2030-01-01' }, { s: 2, m: 30, ok: '' }, { s: 3, m: 19, ok: '' }] } });
+  assert.equal(lire(du)[1], 'utilise');
+  const g = { id: 'g', once: '2030-01-05', dur: '1 h', ext: ['k'] }, s = { g: 'g', d: '2030-01-05', pres: { k: 'P' } };
+  const g2 = Object.assign({}, g, { id: 'h', once: '2030-01-12' }), s2 = { g: 'h', d: '2030-01-12', pres: { k: 'P' } };
+  const r = R.resumeAchats('k', [du], [s, s2], [g, g2], OFFRES, '2030-01-20').achats[0];
+  assert.deepEqual([r.aPayer, r.reste], [30, 30], 'l’échéance d’une séance qui n’aura pas lieu n’est plus attendue');
+});
+
+test('règlement séance par séance : un cours de chaque semaine se rattache, s’offre ou se paie à l’unité', () => {
+  const g = { id: 'g', dur: '1 h', mem: ['a', 'b'], day: 1 }, ses = (d, ac) => ({ g: 'g', d, pres: { a: 'P', b: 'P' }, ...(ac ? { ac } : {}) });
+  const pack = { id: 'p', t: 'pack', ref: 'p3', n: 3, d: '2030-01-01' }, unite = { id: 'u', t: 'seance', d: '2030-01-14', ses: 'g.2030-01-14', prix: 30 };
+  const l = [ses('2030-01-07', { a: 'p' }), ses('2030-01-14', { a: '-' }), ses('2030-01-21')];
+  const v = R.venuesDe('a', l, [g], '2030-02-01'), c = R.couverture([pack, unite], v, OFFRES), qui = d => (c.couvre.get(v.find(x => x.d === d)) || {}).id;
+  assert.equal(qui('2030-01-07'), 'p', 'rattachée à la main, malgré son format');
+  assert.equal(qui('2030-01-14'), 'u', 'payée à part : seulement par l’achat qui porte sa clé');
+  assert.equal(qui('2030-01-21'), undefined, 'l’achat à l’unité d’une séance n’en paie pas une autre');
+  assert.equal(R.venuesDe('b', l, [g], '2030-02-01')[0].ac, undefined, 'le lien est propre à chaque élève');
+});

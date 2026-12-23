@@ -938,6 +938,23 @@
 
   /* ---------- Jour / nuit : le soleil et la lune toujours visibles, plein = actif ----------
      Barre réduite : un petit interrupteur, le picto du mode sur le curseur (composants.css). */
+  /* le bouton du menu d'ordinateur, dans l'en-tête : la flèche montre où ira le bord du menu */
+  const etatMenu = id => {
+    const plie = doc.getElementById(id).hasAttribute('data-repliee');
+    return { 'aria-expanded': String(!plie), 'aria-label': plie ? 'Agrandir le menu' : 'Réduire le menu' };
+  };
+  const boutonMenu = id => {
+    const e = etatMenu(id);
+    return `<button class="bouton-picto entete__menu" type="button" data-a="replierMenu" aria-controls="${id}" aria-expanded="${e['aria-expanded']}" aria-label="${e['aria-label']}" title="${e['aria-label']}">${picto('fleche')}</button>`;
+  };
+  /* sur place, sans redessiner l'en-tête : la flèche se retourne */
+  function menuPlie(id) {
+    const b = doc.querySelector('.entete__menu');
+    if (!b) return;
+    const e = etatMenu(id);
+    Object.entries(e).forEach(([k, v]) => b.setAttribute(k, v));
+    b.title = e['aria-label'];
+  }
   function jourNuit(nuit) {
     const cote = (v, p, nom) =>
       `<span class="jour-nuit__cote" data-cote="${v}">${picto(p)}<span class="jour-nuit__nom">${nom}</span></span>`;
@@ -1007,6 +1024,8 @@
     squelette,
     ko,
     jourNuit,
+    boutonMenu,
+    menuPlie,
     majSegments
   };
 })();

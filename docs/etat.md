@@ -14,13 +14,16 @@ Dernière mise à jour : 23/12/2026.
   1100 px, absent des fiches au téléphone). Dès 1100 px, chaque colonne de `.colonnes` défile seule. Discussions (`.discussion`) :
   ouvertes sur les derniers messages lus, saisie toujours en bas, brouillon gardé. Tout est dans `club/socle/colonnes.js`, à reprendre
   pour /Buvette. Interrupteurs, filtres, étiquettes et jauges : bouts en demi-cercle, jamais en squircle (`base.css`).
-- **Logo en haut du menu (ordinateur, iPad) : maquettes à valider (23/12)**, rien n'est codé. Figma page 90:1431 : le logo prend la place du bouton
-  d'agrandissement, qui passe dans l'en-tête, juste à gauche du titre.
-- **Section Joueurs de /Pista : maquettes à valider (23/12)**, rien n'est codé. Figma AhFugFLRkHHh4KjuEyNTs2, page 86:6000 : liste triable et
-  filtrable à gauche, fiche à six onglets à droite, vue tableau, comparaison, état vide, téléphone. Source : tables `players` et `participations`.
-  Déjà calculés par /api/stats : tournois, matchs, victoires, points, titres. À ajouter au serveur : détail des matchs, équipiers et adversaires, notes.
-- **Packs et séances payées : maquettes à valider (23/12)**, rien n'est codé. Figma AhFugFLRkHHh4KjuEyNTs2, page 85:2 : terminer un pack à la
-  main, rattacher une séance à un achat, poser les prochaines séances depuis la carte, voir sur chaque séance ce qui l'a réglée.
+- **Logo en haut du menu (23/12), codé dans /Dojo et /Pista**. Dès 768 px, le logo réduit est en haut de la barre ; le bouton réduire ou agrandir
+  est dans l'en-tête, avec une flèche dans le sens du mouvement de la barre, qui se retourne (`coque.js`, `composants.css`). À reprendre dans /Buvette.
+- **Packs et séances payées (23/12), codé dans /Dojo** (`club/dojo/reglements.js`, maquettes Figma page 85:2). Carte de l'achat case par case,
+  terminer et rouvrir, rattacher, poser les prochaines séances (écran `poser`), règlement de chaque élève sur chaque séance.
+  Calcul dans `club/regles.js`, partagé avec le serveur : `clos` (date de fin à la main), `ses` (achat d'une seule séance), `seance.ac[élève]`
+  (`'-'` = aucun achat : offerte ou à l'unité). Aucune table ni colonne ajoutée.
+- **Section Joueurs de /Pista : maquettes (23/12)**, rien n'est codé. Figma AhFugFLRkHHh4KjuEyNTs2, page 86:6000. L'ensemble plaît à Baptiste ;
+  ses ajouts sont dessinés et à valider : palmarès match par match (classement au match et actuel, perf ou contre-perf), évolution du classement,
+  mise à jour mensuelle padel et tennis, rappel au changement de mois. Au moment du match : `p1/p2.rank` du tournoi ; actuel : `players.rank`.
+  À créer : une table d'historique mensuel (SQL lancé par Baptiste), car `upsertPlayerFrom` écrase le classement.
 - **/Dojo : séances de plus de 90 jours (23/12)**. Le serveur n'envoie à l'ouverture que 90 jours (`HISTO_DAYS`) ; la nouvelle /Dojo ne
   demandait jamais le reste (`/histo`). Corrigé dans `club/dojo/donnees.js` (`completer`, `D.histo`, aussi pour les autres clubs et les
   appareils déjà ouverts) ; bouton « Synchroniser l'historique » dans Réglages, Compte (`D.relire`). Gardé dans la refonte des réglages.

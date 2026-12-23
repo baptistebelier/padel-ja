@@ -107,9 +107,9 @@ body {
     padding-inline: var(--space-4);
   }
 }
-/* menu réduit à ses pictos (bouton en haut du menu) */
-.pi-laterale[data-repliee] .laterale__logo {
-  display: none;
+/* menu réduit à ses pictos */
+.pi-laterale[data-repliee] .laterale__tete {
+  padding-inline: 0;
 }
 .pi-laterale[data-repliee] .laterale__tete,
 .pi-laterale[data-repliee] .lien-menu {

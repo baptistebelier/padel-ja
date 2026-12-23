@@ -693,15 +693,23 @@ test('/Dojo sur téléphone : une carte de séance aux noms longs ne dépasse ja
   }
 });
 
-test('menu d’ordinateur : Réduire a le même survol que les autres boutons', async () => {
-  for (const [app, ns] of [['dojo', 'DJ'], ['pista', 'PI']]) {
-    const { page } = await ouvrir(app, ns, 1280, '');
-    const fond = async sel => {
-      await page.hover(sel);
-      await page.waitForTimeout(400);
-      return page.evaluate(s => getComputedStyle(document.querySelector(s)).backgroundColor, sel);
-    };
-    assert.equal(await fond('.laterale__tete .bouton-picto'), await fond('.laterale .lien-menu:not([aria-current="page"])'), app);
+test('menu d’ordinateur : logo toujours visible, flèche dans l’en-tête qui se retourne', async () => {
+  for (const [app, ns] of [['dojo', 'DJ'], ['pista', 'PI']]) for (const w of [820, 1280]) {
+    const { page, errs } = await ouvrir(app, ns, w, '');
+    const lire = () => page.evaluate(() => {
+      const c = s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.x, d: r.right, m: r.x + r.width / 2, l: r.width }; };
+      const l = c('.laterale'), g = c('.laterale__logo svg'), b = c('.entete__menu'), el = document.querySelector('.entete__menu');
+      return { plie: document.querySelector('.laterale').hasAttribute('data-repliee'), logo: g.l > 20 && g.x >= l.x && g.d <= l.d, centre: Math.abs(g.m - l.m) < 1.5, aCote: b.x >= l.d && b.x < l.d + 48,
+        gauche: new DOMMatrix(getComputedStyle(el.querySelector('.picto')).transform).a < 0, nom: el.getAttribute('aria-label'), large: document.documentElement.scrollWidth <= innerWidth };
+    });
+    for (let k = 0; k < 2; k++) {
+      const r = await lire();
+      assert.deepEqual([r.logo, r.centre, r.aCote, r.gauche, r.nom, r.large], [true, r.plie, true, !r.plie, r.plie ? 'Agrandir le menu' : 'Réduire le menu', true], app + w);
+      await page.click('.entete__menu');
+      await page.waitForTimeout(500);
+      assert.notEqual((await lire()).plie, r.plie);
+    }
+    assert.deepEqual(errs, []);
     await page.context().close();
   }
 });
@@ -1105,4 +1113,71 @@ test('nouvelles applis : l’en-tête reste en haut avec son voile, et montre le
       if (o === 'PI') assert.equal(c.nom, 'Jo <b>Essai</b>');
       assert.deepEqual(errs, []);
     }
+});
+
+test('nouvelle /Dojo : un achat se suit case par case, se termine et se rouvre ; ses séances se posent', async () => {
+  const { page, errs } = await ouvrir('dojo', 'DJ', 390, 'eleve/paul');
+  const nb = s => page.locator('.dj-cases ' + s).count();
+  await page.waitForSelector('.dj-cases');
+  assert.deepEqual([await nb('[data-faite]'), await nb('[data-posee]'), await nb('[data-libre]')], [3, 1, 2]);
+  // poser les deux séances restantes : les dates proposées, une corrigée à la main
+  await page.click('.dj-achat__pied [data-a="poserSeances"]');
+  await page.waitForSelector('.dj-poser');
+  assert.equal(await page.locator('[data-a="poserDate"]:not([data-i=""])').count(), 2);
+  await page.locator('[data-a="poserDate"][data-i="1"]').click();
+  await page.fill('[data-form="poserDate"] input[name="d"]', await page.evaluate(() => window.DJ.plus(window.DJ.auj(), 40)));
+  await page.click('[data-form="poserDate"] [type="submit"]');
+  await page.locator('[data-form="poser"] [type="submit"]').click();
+  await page.waitForSelector('.dj-cases');
+  assert.deepEqual([await nb('[data-posee]'), await nb('[data-libre]')], [3, 0], 'les séances posées sont dans le pack');
+  // terminer, en annulant les séances posées
+  await page.click('[data-a="achatMenu"]');
+  await page.click('#dj-panneau [data-a="terminerAchat"]');
+  await page.click('[data-form="terminerAchat"] [data-v="annuler"]');
+  await page.click('[data-form="terminerAchat"] [type="submit"]');
+  await page.waitForFunction(() => !document.querySelector('.dj-cases'));
+  const annulees = () => page.evaluate(() => window.DJ.D.liste('cours').filter(g => (g.cancel || []).length).length);
+  assert.equal(await annulees(), 3);
+  await page.click('[data-a="eleveOnglet"][data-id="paiements"]');
+  await page.click('[data-a="rouvrirAchat"]');
+  await page.waitForSelector('.dj-cases');
+  assert.deepEqual([await nb('[data-faite]'), await nb('[data-libre]')], [3, 3]);
+  assert.deepEqual(errs, []);
+});
+
+test('nouvelle /Dojo : le règlement d’une séance se voit et se change, élève par élève', async () => {
+  const { page, errs } = await ouvrir('dojo', 'DJ', 1180, 'planning');
+  await page.waitForFunction(() => window.DJ.M);
+  const id = await page.evaluate(() => {
+    const { M, plus, auj } = window.DJ;
+    return M.seances(plus(auj(), -20), plus(auj(), -1), 'moi').filter(x => x.g.id === 'compet' && M.presences(x).ines === 'P').pop().id;
+  });
+  await page.evaluate(i => window.DJ.aller('seance', i), id);
+  await page.waitForSelector('.dj-reglements');
+  const regl = k => page.evaluate(([i, e]) => { const r = window.DJ.M.reglement(window.DJ.M.trouver(i), e); return r && [r.t, r.ok]; }, [id, k]);
+  assert.deepEqual(await regl('ines'), ['du', false]);
+  const choisir = async (v, plus) => {
+    await page.click('.dj-reglements [data-k="ines"]');
+    await page.click(`[data-form="reglement"] [data-v="${v}"]`);
+    if (plus) await plus();
+    await page.click('[data-form="reglement"] [type="submit"]');
+  };
+  await choisir('offerte');
+  assert.deepEqual(await regl('ines'), ['offerte', true]);
+  await page.waitForFunction(() => !document.querySelector('#dj-panneau[open]'));
+  await choisir('unite', () => page.fill('[data-form="reglement"] input[name="prix"]', '20,5'));
+  assert.deepEqual(await regl('ines'), ['seance', false]);
+  const achats = await page.evaluate(() => window.DJ.D.get('eleve', 'ines').achats);
+  assert.equal(achats.length, 1);
+  assert.equal(achats[0].prix, 20.5);
+  // rattachée au pack d'un élève : elle passe devant, et ne concerne que lui
+  await page.evaluate(i => {
+    const { D, M, auj } = window.DJ;
+    D.modifier('eleve', 'ines', e => e.achats.push({ id: 'px', t: 'pack', nom: 'Pack test', n: 2, d: auj(), ref: 'p1', pay: { ech: [] } }));
+    M.regler(M.trouver(i), 'ines', 'px');
+  }, id);
+  assert.deepEqual(await regl('ines'), ['pack', true]);
+  assert.equal(await page.evaluate(() => window.DJ.D.get('eleve', 'ines').achats.length), 1, 'le paiement à l’unité non réglé disparaît');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  assert.deepEqual(errs, []);
 });

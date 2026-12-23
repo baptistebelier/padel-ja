@@ -88,9 +88,7 @@
         `<button class="ligne" type="button" role="radio" aria-checked="${garde}"${garde ? ' aria-selected="true"' : ''} ${autre.compte ? 'disabled' : ''} data-a="voirDoublon" data-garder="${esc(e.k)}" data-doublon="${esc(autre.k)}">${DJ.avatar(e.n)}<span class="ligne__textes"><span class="ligne__titre">${esc(e.n)}</span><span class="ligne__detail">${esc(detail(e))}</span><span class="ligne__detail">${esc(
           [
             (e.fiche.achats || []).length ? DJ.pluriel(e.fiche.achats.length, 'achat') : 'Aucun achat',
-            M.groupesDe(e.k)
-              .map(y => y.name)
-              .join(', ') || 'Aucun cours'
+            M.sesCours(e.k, 'Aucun cours')
           ].join(' · ')
         )}</span>${e.k === conseil ? `<span><span class="etiquette etiquette--reussi">${P('cocher')}Conseillée</span></span>` : ''}</span>${garde ? P('cocher') : ''}</button>`;
     // toujours dans le même ordre : la conseillée d'abord, quel que soit mon choix

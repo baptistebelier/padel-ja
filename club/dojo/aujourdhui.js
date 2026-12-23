@@ -101,8 +101,9 @@
   };
 
   /* une ligne de séance : « 19 h  Adultes compétition  4 élèves · Salle 1 » */
-  DJ.ligneSeance = (x, avecJour) =>
-    `<a class="ligne${x.annulee ? ' dj-ligne-annulee' : ''}" href="#/seance/${encodeURIComponent(x.id)}"><span class="dj-heure">${esc(x.h.replace(/\s*h\s*00$/, ' h'))}</span><span class="ligne__textes"><span class="ligne__titre">${esc(x.g.name || 'Cours')}</span><span class="ligne__detail">${esc(
+  DJ.ligneSeance = (x, avecJour) => {
+    const etiq = DJ.etiqSeance(x);
+    return `<a class="ligne${x.annulee ? ' dj-ligne-annulee' : ''}" href="#/seance/${encodeURIComponent(x.id)}"><span class="dj-heure">${esc(x.h.replace(/\s*h\s*00$/, ' h'))}</span><span class="ligne__textes"><span class="ligne__titre">${esc(x.g.name || 'Cours')}</span><span class="ligne__detail">${esc(
       [
         avecJour ? DJ.quand(x.d) : '',
         x.annulee ? 'Annulée' : DJ.pluriel(M.eleves(x.g).length, 'élève'),
@@ -111,7 +112,8 @@
       ]
         .filter(Boolean)
         .join(' · ')
-    )}</span></span>${P('droite', 'ligne__chevron')}</a>`;
+    )}</span>${etiq ? `<span>${etiq}</span>` : ''}</span>${P('droite', 'ligne__chevron')}</a>`;
+  };
 
   /* ---------- ce qu'il reste à faire ---------- */
   M.aFaire = () => {

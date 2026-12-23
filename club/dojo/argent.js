@@ -22,7 +22,7 @@
       .filter(x => !x.annulee)
       .map(x => {
         const p = M.presences(x);
-        return { d: x.d, g: x.g, n: M.eleves(x.g).length, presents: Object.keys(p).filter(k => p[k] === 'P') };
+        return { d: x.d, g: x.g, s: x.s, n: M.eleves(x.g).length, presents: Object.keys(p).filter(k => p[k] === 'P') };
       });
   M.chiffreMois = (du, au) =>
     R.chiffre({

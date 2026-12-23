@@ -141,6 +141,18 @@
           pay: { ech: [{ s: 0, m: 99, ok: false }] }
         }
       ],
+      paul: [
+        {
+          id: 'a4',
+          t: 'pack',
+          ref: 'p1',
+          nom: 'Pack 6 séances',
+          n: 6,
+          prix: 180,
+          d: DJ.plus(auj, -24),
+          pay: { ech: [{ s: 0, m: 180, ok: DJ.plus(auj, -24) }], moyen: 'Carte' }
+        }
+      ],
       thomas: [
         {
           id: 'a3',
@@ -204,6 +216,29 @@
           add('seance', g.id + '.' + d, data);
         }
       });
+
+    // les cours particuliers de Paul : trois faits, un posé, deux à poser sur son pack
+    [-22, -15, -8, 6].forEach((n, i) => {
+      const d = DJ.plus(auj, n);
+      add('cours', 'paul' + i, {
+        type: 'train',
+        name: 'Paul Girard',
+        sport: 'Padel',
+        once: d,
+        day: DJ.date(d).getDay(),
+        h: '10 h',
+        dur: '1 h',
+        defLoc: 'Piste 1',
+        coach: 'sarah',
+        mem: ['paul'],
+        ext: [],
+        tarif: { mode: 'seance', prix: 0 },
+        achat: 'a4',
+        couvert: 'pack'
+      });
+      if (n < 0)
+        add('seance', 'paul' + i + '.' + d, { g: 'paul' + i, d, pres: { paul: 'P' }, theme: 'Sortie de vitre' });
+    });
 
     const il = j => Date.now() - j * 864e5;
     [

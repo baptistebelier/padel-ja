@@ -93,9 +93,8 @@
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => PI.redessiner());
   function laterale() {
     const vue = PI.vueDe(D.T),
-      nom = D.T ? esc(D.T.tournament.name) : '',
-      plie = document.getElementById('pi-laterale').hasAttribute('data-repliee');
-    return `<div class="laterale__tete"><button class="bouton-picto" type="button" data-a="replierMenu" aria-expanded="${!plie}" aria-label="${plie ? 'Agrandir le menu' : 'Réduire le menu'}" title="${plie ? 'Agrandir le menu' : 'Réduire le menu'}">${P('menu')}</button><span class="laterale__logo"><span data-logo="pista" data-taille="28"></span><span class="pi-nom-appli">/Pista</span></span></div>
+      nom = D.T ? esc(D.T.tournament.name) : '';
+    return `<div class="laterale__tete"><span class="laterale__logo"><span data-logo="pista" data-taille="28"></span><span class="pi-nom-appli">/Pista</span></span></div>
       <button class="bouton bouton--plein laterale__nouveau" type="button" data-a="nouveauTournoi" title="Nouveau tournoi" aria-label="Nouveau tournoi">${P('plus')}<span>Nouveau tournoi</span></button>
       <nav class="laterale__nav">${MENU.map(lien).join('')}${
         D.T
@@ -125,6 +124,7 @@
     const sousPage = !!e.parent;
     const outils = e.outils ? e.outils(PI.S.id) : '';
     return (
+      window.Socle.boutonMenu('pi-laterale') +
       (sousPage
         ? `<button class="bouton-picto" type="button" data-a="retour" aria-label="Retour">${P('gauche')}</button>`
         : '') +
@@ -140,6 +140,7 @@
   function plierMenu() {
     const c = localStorage.getItem('pista-menu');
     document.getElementById('pi-laterale').toggleAttribute('data-repliee', c ? c === 'reduit' : etroit.matches);
+    window.Socle.menuPlie('pi-laterale');
   }
   PI.A.replierMenu = () => {
     const l = document.getElementById('pi-laterale');
@@ -148,7 +149,6 @@
     l.innerHTML = laterale();
     window.Socle.init(l);
     if (window.SocleLogos && SocleLogos.poser) SocleLogos.poser(l);
-    l.querySelector('[data-a="replierMenu"]').focus();
   };
   etroit.addEventListener('change', () => {
     plierMenu();

@@ -114,6 +114,7 @@
      14 jours avant l'achat (« payé au mois ») ; un abonnement couvre les séances faites pendant sa durée, et au plus
      son quota mensuel (a.pm séances par mois civil, ou l'ancienne a.freq par semaine) se compte à part (moisAbo) et ne bloque rien.
      Une venue sans groupe connu (gid) se décompte comme avant, par sa formule.
+     Un achat terminé à la main (a.clos : le jour où l'enseignant l'a terminé) ne prend plus rien après ce jour.
      Renvoie { achats: [achat + { used }], couvre: Map(venue → achat) }. */
   const lienDe = a => {
     if (a.cycle) {
@@ -184,7 +185,8 @@
         jours = new Date(Date.UTC(y, mo, 0)).getUTCDate(),
         main = a.rat && a.rat.m === m;
       if (main) r = Math.max(0, +a.rat.n || 0);
-      const quota = !main && m === deb.slice(0, 7) && m < cur ? Math.round((q * (jours - +deb.slice(8, 10) + 1)) / jours) : q,
+      const quota =
+          !main && m === deb.slice(0, 7) && m < cur ? Math.round((q * (jours - +deb.slice(8, 10) + 1)) / jours) : q,
         fait = (a.parMois || {})[m] || 0,
         du = q ? quota + r : 0,
         reste = q ? Math.max(0, du - fait) : 0;
@@ -227,6 +229,7 @@
       return (O.formules || []).find(f => f.id === a.ref) || null;
     };
     const fits = (v, f) => !f || (+v.min === +f.duree && fmt(v.n) === fmt(f.joueurs));
+    const apres = (a, v) => !!a.clos && v.d > a.clos;
     // une venue pour un achat rattaché : celle du bon groupe (et du bon cycle), pendant que l'élève y est ;
     // null : venue sans groupe connu, la règle de la formule s'applique
     const dansLien = (a, L, v) => {
@@ -241,14 +244,17 @@
         f = formuleOf(a),
         L = lienDe(a),
         ok = v => {
+          if (apres(a, v)) return false;
+          // « Séance à l'unité » : l'achat qui porte la clé d'une séance (a.ses) ne paie que celle-là
+          if (a.ses && v.ses != null) return a.ses === v.ses;
           // une séance ponctuelle rattachée à un achat (v.ac) ne se décompte que de cet achat, quel que soit son format,
           // tant que cet achat existe ; sinon la règle de la formule s'applique
           if (v.ac != null) {
             // « ne compte dans aucun achat » : séance réglée à part ; seul son propre paiement (« Marquer payée » : un achat
             // à la séance qui porte sa clé, a.ses) la couvre
-            if (v.ac === '-') return !!a.ses && v.ses != null && a.ses === v.ses;
+            if (v.ac === '-') return false;
             if (v.ac === a.id) return true;
-            if (all.some(x => x.id === v.ac)) return false;
+            if (all.some(x => x.id === v.ac && !apres(x, v))) return false;
           }
           const x = L ? dansLien(a, L, v) : null;
           return x === null ? fits(v, f) : x;
@@ -275,14 +281,14 @@
         from = L ? '' : addDays(String(a.d), -14);
       // les séances rattachées à cet achat d'abord, sans limite : un achat complet rattaché à une séance de plus donne 11/10, rien ne bloque
       for (const v of vs) {
-        if (v.ac === a.id && !couvre.has(v)) {
+        if (v.ac === a.id && !couvre.has(v) && !apres(a, v)) {
           couvre.set(v, o);
           o.used++;
         }
       }
       for (const v of vs) {
         if (o.used >= max) break;
-        if (couvre.has(v) || (v.d < from && v.ac !== a.id) || !ok(v)) continue;
+        if (couvre.has(v) || (v.d < from && v.ac !== a.id && !(a.ses && a.ses === v.ses)) || !ok(v)) continue;
         couvre.set(v, o);
         o.used++;
       }
@@ -297,16 +303,16 @@
        toutes ses séances avant sa date de fin est aussi « utilisé ») ;
      - « termine » : consommé et réglé, ou date de fin dépassée.
      Un élève parti du groupe (a.sortie) a consommé son attribution : ce qu'il a fait ; un paiement prévu à une séance
-     qu'il ne fera pas n'est plus attendu. Un paiement retiré de la liste par l'enseignant (pay.off) ne bloque pas. */
+     qu'il ne fera pas n'est plus attendu ; de même pour un achat terminé à la main (a.clos). Un paiement retiré de la liste par l'enseignant (pay.off) ne bloque pas. */
   function etatAchat(a, today) {
     const used = +a.used || 0;
     if (a.t === 'abo' && a.fin && a.fin < today) return 'termine';
-    const total = a.sortie ? used : a.t === 'pack' ? +a.n || 0 : a.t === 'abo' ? Infinity : 1;
+    const total = a.sortie || a.clos ? used : a.t === 'pack' ? +a.n || 0 : a.t === 'abo' ? Infinity : 1;
     if (used < total) return 'encours';
     const ech = a.pay && Array.isArray(a.pay.ech) && !a.pay.off ? a.pay.ech : [],
       solde = ech.filter(x => (+x.s || 0) <= total).every(x => x.ok);
     // abonnement au bout de ses séances avant sa date de fin : utilisé
-    if (a.t === 'abo' && a.fin && !a.sortie) return 'utilise';
+    if (a.t === 'abo' && a.fin && !a.sortie && !a.clos) return 'utilise';
     return solde ? 'termine' : 'utilise';
   }
   const ETATS = { encours: 'En cours', utilise: 'Utilisé', termine: 'Terminé' };
@@ -314,14 +320,26 @@
   function aboEnCours(achats, today) {
     return (
       (achats || [])
-        .filter(a => a.t === 'abo' && a.d <= today && (!a.fin || a.fin >= today) && !a.sortie)
+        .filter(a => a.t === 'abo' && a.d <= today && (!a.fin || a.fin >= today) && !a.sortie && !a.clos)
         .sort((x, y) => String(y.d).localeCompare(String(x.d)))[0] || null
     );
   }
 
   /* l'achat auquel une séance (cours particulier) est rattachée pour l'élève k : g.achatPar[k] (cours de plusieurs élèves), sinon g.achat ;
-     un achat qui n'est pas à l'élève est simplement ignoré (couverture) */
-  const achatDe = (g, k) => ((g && g.achatPar) || {})[k] || (g && g.achat) || undefined;
+     un achat qui n'est pas à l'élève est simplement ignoré (couverture). Une séance d'un cours de chaque semaine a son propre
+     lien, élève par élève : s.ac[k] ; il passe avant. « - » : ne compte dans aucun achat */
+  const achatDe = (g, k, s) => ((s && s.ac) || {})[k] || ((g && g.achatPar) || {})[k] || (g && g.achat) || undefined;
+  /* une séance vue par la couverture, pour l'élève k */
+  const venueDe = (g, d, s, k) => ({
+    d,
+    min: durMin(g.dur),
+    n: (g.mem || []).length + (g.ext || []).length,
+    sport: g.sport,
+    gid: g.id,
+    cy: (cycleDe(g, d) || {}).id,
+    ac: achatDe(g, k, s),
+    ses: g.id + '.' + d
+  });
   /* les séances faites par un élève (présent à l'appel de /Dojo ou de /Buvette), pour la couverture ;
      seances : [{ g, d, pres }], groupes : groupes et cours du club (avec leur id). Même calcul que /Dojo (coVenues). */
   function venuesDe(k, seances, groupes, today) {
@@ -334,16 +352,7 @@
       if (vu.has(q) || d > today || (g.cancel || []).includes(d)) return;
       vu.add(q);
       if (presDe(s, g, d)[k] !== 'P') return;
-      out.push({
-        d,
-        min: durMin(g.dur),
-        n: (g.mem || []).length + (g.ext || []).length,
-        sport: g.sport,
-        gid: g.id,
-        cy: (cycleDe(g, d) || {}).id,
-        ac: achatDe(g, k),
-        ses: g.id + '.' + d
-      });
+      out.push(venueDe(g, d, s, k));
     };
     ses.forEach(s => {
       const g = s && s.pres && s.pres[k] && byId.get(s.g);
@@ -408,7 +417,7 @@
         freq: +a.freq || 0,
         etat,
         aPayer: somme(ech.filter(x => !x.ok && f >= (+x.s || 0))),
-        reste: somme(ech.filter(x => !x.ok)),
+        reste: somme(ech.filter(x => !x.ok && (!a.clos || f >= (+x.s || 0)))),
         ...(a.t === 'abo' ? { mois: moisAbo(a, today, offres) } : {})
       });
     });
@@ -554,7 +563,8 @@
           nom,
           gid: gid == null ? undefined : gid,
           cy,
-          ac: x.g && achatDe(x.g, k)
+          ac: achatDe(x.g, k, x.s),
+          ses: gid == null ? undefined : gid + '.' + x.d
         })
       );
     });
@@ -584,7 +594,7 @@
         offres
       );
       cov.achats.forEach(a => {
-        if (a.t === 'pack' && +a.n > a.used) prepaye += ((+a.n - a.used) * prixAchat(a, offres)) / +a.n;
+        if (a.t === 'pack' && !a.clos && +a.n > a.used) prepaye += ((+a.n - a.used) * prixAchat(a, offres)) / +a.n;
       });
       (venues[k] || []).forEach(v => {
         if (v.d < from || cov.couvre.has(v) || (((eleves || {})[k] || {}).payIgn || []).includes(v.d)) return;
@@ -905,6 +915,7 @@
     valeurGroupe,
     prixAchat,
     couverture,
+    venueDe,
     chiffre,
     planPaiement,
     replanAchat,

@@ -548,7 +548,7 @@ textarea.champ__saisie { resize: vertical; min-height: 4.5rem; }
 }
 .barre-bas:not(:has(.barre-bas__curseur)) .onglet-bas[aria-current="page"] { background: var(--c-structure-raised); }
 
-/* Barre latérale (ordinateur et iPad) : le bouton de repli est à gauche et ne bouge jamais */
+/* Barre latérale (ordinateur et iPad) : le logo en haut ; le bouton qui la réduit est à côté, dans l'en-tête */
 .laterale {
   --larg: var(--size-sidebar);
   display: flex;
@@ -564,9 +564,8 @@ textarea.champ__saisie { resize: vertical; min-height: 4.5rem; }
   transition: width var(--duree-entree) var(--ease-vif);
 }
 .laterale[data-repliee] { --larg: var(--size-sidebar-folded); }
-.laterale__tete { display: flex; align-items: center; gap: var(--space-2); min-height: var(--size-tap); }
-.laterale__tete .bouton-picto { background: none; box-shadow: none; color: var(--c-on-structure); }
-@media (hover: hover) { .laterale__tete .bouton-picto:hover:not(:disabled) { background: color-mix(in srgb, var(--c-structure-raised) 70%, transparent); } } /* le survol des autres boutons du menu */
+.laterale__tete { display: flex; align-items: center; gap: var(--space-2); min-height: var(--size-tap); padding-inline: 0.625rem; }
+.laterale__logo > [data-logo] { display: flex; flex: none; }
 .laterale__logo { display: flex; align-items: center; gap: var(--space-2); font: var(--t-section); text-transform: uppercase; white-space: nowrap; }
 .laterale__club {
   display: flex;
@@ -608,7 +607,7 @@ textarea.champ__saisie { resize: vertical; min-height: 4.5rem; }
 button.lien-menu { width: 100%; border: 0; background: none; cursor: pointer; text-align: left; }
 @media (hover: hover) { button.lien-menu:hover:not([aria-current="page"]) { background: color-mix(in srgb, var(--c-structure-raised) 70%, transparent); } }
 .lien-menu .nombre { position: static; margin-left: auto; }
-.laterale[data-repliee] .lien-menu__nom, .laterale[data-repliee] .laterale__logo span,
+.laterale[data-repliee] .lien-menu__nom, .laterale[data-repliee] .laterale__logo > :not([data-logo]),
 .laterale[data-repliee] .laterale__club span, .laterale[data-repliee] .laterale__club .picto, .laterale[data-repliee] .laterale__nouveau span { display: none; }
 .laterale[data-repliee] .lien-menu .nombre { position: absolute; top: 0; left: 1.5rem; right: auto; }
 .laterale[data-repliee] .laterale__club { justify-content: center; padding: 0; }
@@ -710,12 +709,16 @@ button.lien-menu { width: 100%; border: 0; background: none; cursor: pointer; te
 html { scroll-padding-top: var(--entete, 0px); }
 /* une colonne ou une discussion qui défile seule s'efface de la même façon à son bord haut */
 :is(.colonnes > *, .discussion__fil)[data-defile] { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 1.5rem); mask-image: linear-gradient(to bottom, transparent, #000 1.5rem); }
+.entete__menu { display: none; }
+@media (min-width: 768px) { .entete__menu { display: inline-grid; flex: none; margin-right: var(--space-1); } }
+.entete__menu .picto { transition: transform var(--duree-entree) var(--ease-vif); }
+.entete__menu[aria-expanded="true"] .picto { transform: rotate(-180deg); }
 .entete__titres { flex: 1; min-width: 0; }
 .entete__titre { font: var(--t-ecran); text-transform: uppercase; overflow-wrap: anywhere; }
 .entete--sous-page .entete__titre { font: var(--t-section); }
 .entete__sous { display: inline-flex; align-items: center; gap: var(--space-1); border: 0; background: none; padding: 0; font: var(--t-petit-fort); color: var(--c-text-secondary); }
 /* le compte connecté : photo et nom ; au téléphone, le prénom passe sous la photo */
-.entete__compte { flex: none; display: flex; align-items: center; gap: var(--space-2); min-height: var(--size-tap); max-width: 14rem; padding: 0.375rem var(--space-4) 0.375rem 0.375rem; border-radius: var(--radius-pill); corner-shape: round; background: var(--c-surface); color: var(--c-text); font: var(--t-petit-fort); text-decoration: none; }
+.entete__compte { flex: 0 1 auto; min-width: 3.5rem; display: flex; align-items: center; gap: var(--space-2); min-height: var(--size-tap); max-width: 14rem; padding: 0.375rem var(--space-4) 0.375rem 0.375rem; border-radius: var(--radius-pill); corner-shape: round; background: var(--c-surface); color: var(--c-text); font: var(--t-petit-fort); text-decoration: none; }
 .entete__compte-nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .entete__absent { background: var(--c-sunken); color: var(--c-text-secondary); }
 @media (max-width: 1099px) { .entete__compte-suite { display: none; } }

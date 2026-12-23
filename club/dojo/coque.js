@@ -28,7 +28,7 @@
   const BARRE = ['aujourdhui', 'planning', 'eleves', 'messages'];
   DJ.large = () => matchMedia('(min-width: 768px)').matches;
 
-  const DU_CLUB = ['seance', 'eleve', 'groupe', 'conversation', 'collectif']; // ces fiches sont dans un club
+  const DU_CLUB = ['seance', 'eleve', 'groupe', 'conversation', 'collectif', 'poser']; // ces fiches sont dans un club
   /* ---------- adresse ↔ écran ---------- */
   /* les liens des notifications et des e-mails (« #/seance/id.date?club=x ») → l'adresse d'un écran d'ici */
   const VERS = {
@@ -89,7 +89,13 @@
       history.replaceState(null, '', `#/${DJ.S.vue}/${encodeURIComponent(D.club + '~' + DJ.S.id)}`);
     // sur grand écran, une fiche s'ouvre à côté de sa liste : on reste sur l'écran de la liste, qui ne bouge pas
     const p = (DJ.ECRANS[DJ.S.vue] || {}).parent;
-    if (p && (DJ.ECRANS[p] || {}).choisir && cote.matches && D.mode !== 'chargement') {
+    if (
+      p &&
+      !DJ.ECRANS[DJ.S.vue].pleinePage &&
+      (DJ.ECRANS[p] || {}).choisir &&
+      cote.matches &&
+      D.mode !== 'chargement'
+    ) {
       DJ.ECRANS[p].choisir(DJ.S.id);
       DJ.S.vue = p;
       DJ.S.id = '';
@@ -160,6 +166,7 @@
   function plierMenu() {
     const c = localStorage.getItem('dojo-menu');
     document.getElementById('dj-laterale').toggleAttribute('data-repliee', c ? c === 'reduit' : etroit.matches);
+    window.Socle.menuPlie('dj-laterale');
   }
   DJ.A.replierMenu = () => {
     const l = document.getElementById('dj-laterale');
@@ -168,14 +175,11 @@
     l.innerHTML = laterale();
     window.Socle.init(l);
     if (window.SocleLogos && SocleLogos.poser) SocleLogos.poser(l);
-    l.querySelector('[data-a="replierMenu"]').focus();
   };
   etroit.addEventListener('change', plierMenu);
   plierMenu();
   function laterale() {
-    const plie = document.getElementById('dj-laterale').hasAttribute('data-repliee'),
-      nomMenu = plie ? 'Agrandir le menu' : 'Réduire le menu';
-    return `<div class="laterale__tete"><button class="bouton-picto" type="button" data-a="replierMenu" aria-expanded="${!plie}" aria-label="${nomMenu}" title="${nomMenu}">${P('menu')}</button><span class="laterale__logo"><span data-logo="dojo" data-taille="28"></span><span class="dj-nom-appli">/Dojo</span></span></div>
+    return `<div class="laterale__tete"><span class="laterale__logo"><span data-logo="dojo" data-taille="28"></span><span class="dj-nom-appli">/Dojo</span></span></div>
       <button class="laterale__club" type="button" data-a="choisirClub"><span>${esc(nomClub())}</span>${D.clubs.length > 1 ? P('bas', 'picto--petit') : ''}</button>
       <button class="bouton bouton--plein laterale__nouveau" type="button" data-a="nouveau" title="Nouveau" aria-label="Nouveau">${P('plus')}<span>Nouveau</span></button>
       <nav class="laterale__nav">${MENU.map(lien).join('')}</nav>
@@ -204,6 +208,7 @@
     const sousPage = !!e.parent;
     const outils = e.outils && (DJ.large() || sousPage) ? e.outils(DJ.S.id) : '';
     return (
+      window.Socle.boutonMenu('dj-laterale') +
       (sousPage
         ? `<button class="bouton-picto" type="button" data-a="retour" aria-label="Retour">${P('gauche')}</button>`
         : '') +
