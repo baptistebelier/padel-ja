@@ -50,12 +50,13 @@
         nom: BV.net(o.nom),
         ok: p.ok,
         total: p.total,
-        comps: (o.comps || []).map(c => ({ nom: BV.net(c.nom), ok: !!((o.ok || {})[c.id] || {})[k] }))
+        comps: (o.comps || []).map(c => {
+          const le = ((o.ok || {})[c.id] || {})[k];
+          return { nom: BV.net(c.nom), ok: !!le, le: /^\d{4}-\d\d-\d\d/.test(le) ? le.slice(0, 10) : '' };
+        })
       };
     });
   };
-  const carteObjectif = o =>
-    `<article class="carte pile"><div class="progression"><div class="progression__tete"><span class="t-corps-fort">${esc(o.nom)}</span><span class="t-petit">${o.ok} sur ${o.total}</span></div>${BV.B.barre(o.nom, o.ok, o.total)}</div><ul class="bv-comps">${o.comps.map(c => `<li${c.ok ? ' data-ok' : ''}>${P(c.ok ? 'cocher' : 'horloge')}<span>${esc(c.nom)}</span><span class="t-petit t-second">${c.ok ? 'Acquis' : 'En cours'}</span></li>`).join('')}</ul></article>`;
   const bilans = (k, n) =>
     M.suivi(k)
       .filter(s => s.k === 'bilan')
@@ -119,22 +120,25 @@
     parent: 'cours',
     menu: 'cours',
     titre: k => [k && k !== D.moi ? 'Le suivi de ' + BV.prenom(M.nom(k)) : 'Mon suivi', M.nomClub()],
+    outilsTel: true,
+    outils: () => BV.boutonAffichage('suivi'),
     corps: id => {
       const k = M.estMien(id) ? id : D.moi,
         a = BV.auj(),
         faites = M.seances(BV.plus(a, -90), a, k)
           .filter(x => x.s && (x.s.pres || {})[k])
           .reverse(),
-        venu = faites.filter(x => x.s.pres[k] === 'P').length,
-        obj = objectifs(k).map(carteObjectif),
-        bil = bilans(k, 50);
+        obj = objectifs(k),
+        bil = M.suivi(k)
+          .filter(s => s.k === 'bilan')
+          .reverse();
       if (!faites.length && !obj.length && !bil.length)
         return BV.etat(
           'cours',
           'Pas encore de suivi',
           'Les bilans et les objectifs de ton enseignant s’afficheront ici.'
         );
-      return `<div class="bv-deux"><div class="bv-colonne">${obj.length ? BV.section('Objectifs', obj.join('')) : ''}${bil.length ? BV.section('Bilans', BV.liste(bil)) : ''}</div><div class="bv-colonne">${faites.length ? `<div class="rangee-chiffres"><div class="carte-chiffre"><span class="carte-chiffre__nom">Présences</span><span class="carte-chiffre__valeur">${venu}</span><span class="carte-chiffre__detail">sur ${BV.pluriel(faites.length, 'séance')}, en 3 mois</span></div></div>${BV.section('Séances faites', BV.liste(faites.slice(0, 30).map(x => BV.ligne({ href: '#/seance/' + encodeURIComponent(x.id + '|' + k), avant: BV.pastilleJour(x.d), titre: BV.net(x.s.theme) || BV.net(x.g.name), detail: M.nom(x.coach), fin: x.s.pres[k] === 'P' ? BV.etiquette('reussi', 'Présent') : BV.etiquette('neutre', x.s.pres[k] === 'E' ? 'Excusé' : 'Absent') }))))}` : ''}</div></div>`;
+      return BV.vue('suivi', { k, faites, obj, bil, venu: faites.filter(x => x.s.pres[k] === 'P').length });
     }
   };
 
@@ -232,6 +236,8 @@
     parent: 'cours',
     menu: 'cours',
     titre: k => [M.nom(k), 'Enseignant'],
+    outilsTel: true,
+    outils: k => (D.get('member', k) ? BV.boutonAffichage('enseignant') : ''),
     corps: k => {
       if (!D.get('member', k))
         return BV.etat('joueur', 'Enseignant introuvable', 'Il ne fait peut-être plus partie du club.');
@@ -248,15 +254,15 @@
           );
         else tarifs[k] = { formules: BV.FORMULES_DEMO };
       }
-      const m = M.fiche(k),
-        o = tarifs[k].formules || tarifs[k],
-        l = Array.isArray(o) ? o : (o.formules || []).concat(o.packs || [], o.abos || []),
-        a = BV.auj(),
-        gr = M.groupes().filter(g => !g.once && g.coach === k && (M.membres(g).some(M.estMien) || M.equipe())),
-        ecrire = M.mes().find(x => M.suivi(x).some(s => s.by === k));
-      return `<div class="bv-lecture"><div class="carte bv-identite">${BV.visage(k, 72)}<div class="ligne__textes"><h2 class="t-section">${esc(M.nom(k))}</h2><span class="ligne__detail">${esc(M.niveau(k))}</span></div></div><div class="bv-boutons"><a class="bouton bouton--principal" href="#/reserver/${esc(k)}">${P('agenda')}<span class="bouton__nom">Réserver un cours</span></a>${ecrire ? `<a class="bouton bouton--surface" href="#/conversation/${encodeURIComponent('s:' + ecrire)}">${P('message')}<span class="bouton__nom">Lui écrire</span></a>` : ''}</div>${m.bio ? `<p class="t-corps">${BV.texte(m.bio)}</p>` : ''}
-        ${BV.section('Tarifs', l.length ? BV.liste(l.map(f => BV.ligne({ picto: 'cours', titre: BV.net(f.nom) || 'Cours', detail: [f.duree ? BV.duree(+f.duree) : '', f.seances ? BV.pluriel(+f.seances, 'séance') : '', +f.joueurs > 1 ? f.joueurs + ' joueurs' : ''].filter(Boolean).join(' · '), fin: `<span class="t-corps-fort">${esc(BV.euros(f.prix))}</span>` }))) : tarifs[k].attente ? window.Socle.roue('Chargement des tarifs') : '<p class="t-petit t-second">Demande-lui ses tarifs : ils ne sont pas publiés.</p>')}
-        ${BV.section('Ses groupes', BV.liste(gr.map(g => BV.ligne({ picto: 'groupe', titre: BV.net(g.name), detail: `${BV.maj(BV.JOURS[g.day] || '')} ${R.hAt(g, a)}` }))))}</div>`;
+      const o = tarifs[k].formules || tarifs[k];
+      return BV.vue('enseignant', {
+        k,
+        m: M.fiche(k),
+        tarifs: Array.isArray(o) ? o : (o.formules || []).concat(o.packs || [], o.abos || []),
+        attente: !!tarifs[k].attente,
+        groupes: M.groupes().filter(g => !g.once && g.coach === k && (M.membres(g).some(M.estMien) || M.equipe())),
+        ecrire: M.mes().find(x => M.suivi(x).some(s => s.by === k))
+      });
     }
   };
 })();

@@ -168,6 +168,19 @@
     BV.redessiner();
     if (d.suite) BV.A.resaSuite();
   };
+  /* les prochaines heures libres d'un enseignant (première formule), pour sa fiche */
+  BV.placesLibres = k => {
+    const o = k === D.moi ? {} : lire(k),
+      f = o.ouvert && toutes(o)[0];
+    return {
+      attente: o.attente === true,
+      l: f ? (o.jours || []).flatMap(j => creneaux(j, +f.duree).map(m => ({ d: j.d, m }))) : []
+    };
+  };
+  BV.A.resaAller = d => {
+    Object.assign(E, { vu: d.k, k: d.k, f: '', d: d.d, jour: d.d, t: +d.t, page: 0 });
+    BV.aller('reserver', d.k);
+  };
   BV.A.resaPage = d => {
     E.page = Math.max(0, E.page + +d.v);
     BV.redessiner();

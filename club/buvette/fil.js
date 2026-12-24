@@ -15,9 +15,20 @@
       ? `<div class="bv-fonce__reponse"><span class="t-corps-fort">${P(reponse === 'no' ? 'fermer' : 'cocher')}${esc(reponse === 'no' ? 'Tu seras absent' : texteOui)}</span><button class="bv-sur-fonce" type="button" data-a="${a}" ${donnees} data-v="">Changer</button></div>`
       : `<div class="bv-fonce__actions"><button class="bv-sur-fonce bv-sur-fonce--oui" type="button" data-a="${a}" ${donnees} data-v="ok">${oui}</button><button class="bv-sur-fonce" type="button" data-a="${a}" ${donnees} data-v="no">${non}</button></div>`;
   const pour = k => (k === D.moi ? '' : ' de ' + BV.prenom(M.nom(k)));
+  /* ma réponse à une séance, sur la carte foncée ; rien pour l'enseignant du cours */
+  BV.repondreSeance = x =>
+    x.g.coach === D.moi && x.k === D.moi
+      ? ''
+      : deux(
+          x.k === D.moi ? 'Je viens' : 'Présent',
+          'Absent',
+          'presence',
+          `data-id="${esc(x.id)}" data-k="${esc(x.k)}"`,
+          M.reponse(x.g, x.d, x.k),
+          x.k === D.moi ? 'Tu viens' : BV.prenom(M.nom(x.k)) + ' vient'
+        );
   BV.carteSeance = x => {
-    const r = M.reponse(x.g, x.d, x.k);
-    return `<article class="bv-fonce"><a class="bv-fonce__corps" href="#/seance/${id_(x.id + '|' + x.k)}"><span class="bv-fonce__sur">${esc((x.k === D.moi ? 'Ton prochain cours' : 'Le prochain cours' + pour(x.k)) + ', ' + BV.B.dans(x.d))}</span><span class="bv-fonce__quand">${esc(BV.maj(BV.JOURS[BV.date(x.d).getDay()]))}, ${esc(BV.B.heure(x.h))}</span><span class="bv-fonce__nom">${t(x.g.name || 'Cours')}</span><span class="bv-fonce__detail">${esc(['Avec ' + M.nom(x.coach), x.lieu].filter(Boolean).join(', '))}</span></a>${x.g.coach === D.moi && x.k === D.moi ? '' : deux(x.k === D.moi ? 'Je viens' : 'Présent', 'Absent', 'presence', `data-id="${esc(x.id)}" data-k="${esc(x.k)}"`, r, x.k === D.moi ? 'Tu viens' : BV.prenom(M.nom(x.k)) + ' vient')}</article>`;
+    return `<article class="bv-fonce"><a class="bv-fonce__corps" href="#/seance/${id_(x.id + '|' + x.k)}"><span class="bv-fonce__sur">${esc((x.k === D.moi ? 'Ton prochain cours' : 'Le prochain cours' + pour(x.k)) + ', ' + BV.B.dans(x.d))}</span><span class="bv-fonce__quand">${esc(BV.maj(BV.JOURS[BV.date(x.d).getDay()]))}, ${esc(BV.B.heure(x.h))}</span><span class="bv-fonce__nom">${t(x.g.name || 'Cours')}</span><span class="bv-fonce__detail">${esc(['Avec ' + M.nom(x.coach), x.lieu].filter(Boolean).join(', '))}</span></a>${BV.repondreSeance(x)}</article>`;
   };
   M.convocations = () => {
     const a = BV.auj();
@@ -159,7 +170,15 @@
   const texteDe = p =>
     p.kind === 'niveaux' ? p.nv.body : p.kind === 'journal' ? (D.get('art', p.art) || {}).lead : p.body;
 
-  BV.publication = (p, ouverte) => {
+  /* ce que les fiches (fiches-mur.js) reprennent d'une publication */
+  BV.pub = {
+    images,
+    video: p => video(p.video || p.vid),
+    texte: texteDe,
+    corps: p => (CORPS[p.kind] ? CORPS[p.kind](p) : ''),
+    votes: sondage
+  };
+  BV.publication = p => {
     const k = M.auteur(p),
       [picto, sorte] = M.sorte(p),
       titre = M.titre(p),
@@ -170,14 +189,14 @@
       membre = k !== 'club';
     return `<article class="bv-pub carte" data-pub="${esc(p.id)}">
       <header class="bv-pub__tete">${membre ? `<a class="bv-pub__auteur" href="#/adherent/${esc(k)}">` : '<span class="bv-pub__auteur">'}${BV.visage(k)}<span class="ligne__textes"><span class="ligne__titre">${esc(M.nom(k))}</span><span class="ligne__detail">${esc(BV.depuis(p.at))}${p.pin ? ' · Épinglé' : ''}</span></span>${membre ? '</a>' : '</span>'}<button class="bouton-picto bouton-picto--plat" type="button" data-a="optionsPub" data-id="${esc(p.id)}" aria-label="Options de la publication">${P('plusdoptions')}</button></header>
-      <div class="bv-pub__corps">${sorte === 'Message' || (p.kind === 'annonce' && !titre) ? '' : `<span class="bv-pub__sorte">${P(picto)}${esc(sorte)}</span>`}${titre ? `<h3 class="t-carte">${ouverte ? esc(titre) : `<a href="${lienPub(p)}">${esc(titre)}</a>`}</h3>` : ''}
-      ${txt ? `<p class="bv-pub__texte${ouverte ? '' : ' bv-pub__texte--court'}">${BV.texte(txt)}</p>` : ''}
+      <div class="bv-pub__corps">${sorte === 'Message' || (p.kind === 'annonce' && !titre) ? '' : `<span class="bv-pub__sorte">${P(picto)}${esc(sorte)}</span>`}${titre ? `<h3 class="t-carte"><a href="${lienPub(p)}">${esc(titre)}</a></h3>` : ''}
+      ${txt ? `<p class="bv-pub__texte bv-pub__texte--court">${BV.texte(txt)}</p>` : ''}
       ${images(p)
-        .slice(0, ouverte ? 10 : 1)
+        .slice(0, 1)
         .map(u => photo(u, '', titre))
         .join('')}${video(p.video || p.vid)}
       ${CORPS[p.kind] ? CORPS[p.kind](p) : ''}</div>
-      <footer class="bv-pub__pied"><button class="bv-geste" type="button" data-a="aimer" data-id="${esc(p.id)}" aria-pressed="${aime}" aria-label="${aime ? 'Ne plus aimer' : 'Aimer'}">${P('coeur')}${nl || ''}</button>${ouverte ? `<span class="t-petit t-second">${BV.pluriel(n, 'commentaire')}</span>` : `<a class="bv-geste" href="#/publication/${esc(p.id)}" aria-label="${n ? BV.pluriel(n, 'commentaire') : 'Commenter'}">${P('message')}${n || ''}</a>`}</footer>
+      <footer class="bv-pub__pied"><button class="bv-geste" type="button" data-a="aimer" data-id="${esc(p.id)}" aria-pressed="${aime}" aria-label="${aime ? 'Ne plus aimer' : 'Aimer'}">${P('coeur')}${nl || ''}</button><a class="bv-geste" href="#/publication/${esc(p.id)}" aria-label="${n ? BV.pluriel(n, 'commentaire') : 'Commenter'}">${P('message')}${n || ''}</a></footer>
     </article>`;
   };
   const lienPub = p =>
@@ -222,16 +241,9 @@
     BV.redessiner();
   };
 
-  /* ---------- une publication ouverte, ses commentaires ---------- */
-  BV.commentaires = p =>
-    `<div class="bv-commentaires">${D.plusAnciens['p:' + p.id] ? BV.bouton('Commentaires plus anciens', 'messagesAnciens', { attr: ` data-ref="p:${esc(p.id)}"`, genre: 'discret' }) : ''}${
-      M.commentaires(p.id)
-        .map(
-          m =>
-            `<div class="bv-commentaire">${BV.visage(m.by, 32)}<div class="bv-bulle"><span class="t-petit-fort">${esc(M.nom(m.by))}</span><p>${BV.texte(m.x)}</p>${photo(m.img)}</div><span class="t-petit t-second">${esc(BV.moment(m.at))}</span>${m.by === D.moi || M.equipe() ? `<button class="bouton-picto bouton-picto--plat" type="button" data-a="oterMessage" data-id="${esc(m.id)}" aria-label="Supprimer ce commentaire">${P('corbeille')}</button>` : ''}</div>`
-        )
-        .join('') || '<p class="t-petit t-second">Sois le premier à commenter.</p>'
-    }</div>${BV.composer('p:' + p.id, 'Ton commentaire')}`;
+  /* ---------- une publication ouverte ---------- */
+  BV.optionsPub = id =>
+    `<button class="bouton-picto" type="button" data-a="optionsPub" data-id="${esc(id)}" aria-label="Options">${P('plusdoptions')}</button>`;
   const introuvable = () =>
     BV.etat(
       'recherche',
@@ -243,11 +255,11 @@
     parent: 'accueil',
     menu: 'accueil',
     titre: id => [D.get('post', id) ? M.sorte(D.get('post', id))[1] : 'Publication', M.nomClub()],
+    outilsTel: true,
+    outils: id => (D.get('post', id) ? BV.boutonAffichage('publication') + BV.optionsPub(id) : ''),
     corps: id => {
       const p = D.get('post', id);
-      return p
-        ? `<div class="bv-lecture">${BV.publication(p, true)}${BV.section('Commentaires', BV.commentaires(p))}</div>`
-        : introuvable();
+      return p ? BV.vue('publication', p) : introuvable();
     }
   };
 

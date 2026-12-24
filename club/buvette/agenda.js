@@ -129,6 +129,8 @@
     parent: 'agenda',
     menu: 'agenda',
     titre: id => [(D.get('post', id) || {}).stage ? 'Stage' : 'Événement', M.nomClub()],
+    outilsTel: true,
+    outils: id => (D.get('post', id) ? BV.boutonAffichage('evenement') + BV.optionsPub(id) : ''),
     corps: id => {
       const p = D.get('post', id);
       if (!p)
@@ -138,45 +140,19 @@
           'Il a peut-être été retiré.',
           `<a class="bouton bouton--surface" href="#/agenda">Retour à l’agenda</a>`
         );
-      const ins = M.inscrits(p),
-        att = M.inscrits(p, 'wait'),
-        fini = M.finDe(p) < BV.auj(),
-        qui = M.mes().filter(k => !fini && p.reg !== 'ext'),
-        img = BV.image(p.img);
-      return `<div class="bv-deux bv-deux--fiche"><div class="bv-colonne">${img ? `<img class="bv-photo-grande" src="${esc(img)}" alt="">` : ''}<h2 class="bv-grand-titre">${esc(M.titre(p))}</h2><div class="rangee">${p.price ? BV.etiquette('info', BV.net(p.price)) : ''}${+p.cap ? BV.etiquette(M.complet(p) ? 'attention' : 'neutre', M.complet(p) ? 'Complet' : `${BV.pluriel(+p.cap - ins.length, 'place')}`) : ''}${fini ? BV.etiquette('neutre', 'Terminé') : ''}</div>${p.body ? `<p class="t-corps">${BV.texte(p.body)}</p>` : ''}
-        ${BV.fiche([
-          ['Quand', esc(BV.dateDe(p.d, p.d2, p.h1, p.h2))],
-          [
-            'Où',
-            p.place
-              ? `${t(p.place)} <a href="${esc(itineraire(p.place))}" target="_blank" rel="noopener">Itinéraire</a>`
-              : ''
-          ],
-          ['À prévoir', t(p.tenup)],
-          ['Paiement', t(p.pay)]
-        ])}
-        ${qui.map(k => reponse(p, k)).join('')}${p.reg === 'ext' && !fini ? '<p class="t-petit t-second">L’inscription se fait auprès du club.</p>' : ''}
-        ${p.vol || M.equipe() ? benevoles(p) : ''}${fini ? '' : BV.bouton('Ajouter à mon agenda', 'icsUn', { id, picto: 'agenda', plein: true })}</div>
-        <div class="bv-colonne">${BV.section(`${BV.pluriel(ins.length, 'inscrit')}${att.length ? ` · ${att.length} en attente` : ''}`, ins.length ? BV.liste(ins.map(k => BV.ligne({ href: '#/adherent/' + k, avant: BV.visage(k, 32), titre: M.nom(k), detail: M.niveau(k) }))) : '<p class="t-petit t-second">Personne pour l’instant.</p>')}${BV.section('Commentaires', BV.commentaires(p))}</div></div>`;
-    },
-    outils: id =>
-      `<button class="bouton-picto" type="button" data-a="optionsPub" data-id="${esc(id)}" aria-label="Options">${P('plusdoptions')}</button>`,
-    outilsTel: true
-  };
-  const reponse = (p, k) => {
-    const v = (p.myBy || {})[k],
-      nom = k === D.moi ? 'Toi' : BV.prenom(M.nom(k)),
-      plein = M.complet(p) && v !== 'yes';
-    return `<div class="carte bv-reponse">${BV.visage(k, 32)}<span class="ligne__textes"><span class="ligne__titre">${esc(nom)}</span><span class="ligne__detail">${v === 'yes' ? 'Inscrit' : v === 'wait' ? 'En liste d’attente' : v === 'maybe' ? 'Peut-être' : 'Pas encore répondu'}</span></span>${v === 'yes' || v === 'wait' ? BV.bouton('Me retirer', 'repondreEvent', { id: p.id, attr: ` data-k="${esc(k)}" data-v=""` }).replace('Me retirer', k === D.moi ? 'Me retirer' : 'Retirer') : BV.bouton(plein ? 'Liste d’attente' : k === D.moi ? 'Je viens' : 'Inscrire', 'repondreEvent', { id: p.id, genre: k === D.moi ? 'principal' : 'surface', attr: ` data-k="${esc(k)}" data-v="${plein ? 'wait' : 'yes'}"` })}</div>`;
+      const fini = M.finDe(p) < BV.auj();
+      return BV.vue('evenement', {
+        p,
+        fini,
+        ins: M.inscrits(p),
+        att: M.inscrits(p, 'wait'),
+        qui: M.mes().filter(() => !fini && p.reg !== 'ext')
+      });
+    }
   };
   BV.A.repondreEvent = d => {
     M.repondreEvent(d.id, d.k, d.v || null);
     BV.dire(d.v === 'wait' ? 'En liste d’attente' : d.v ? 'Inscription faite' : 'Inscription retirée');
-  };
-  const benevoles = p => {
-    const l = p.vol || [],
-      moi = l.includes(D.moi);
-    return `<div class="carte bv-reponse">${P('coeur')}<span class="ligne__textes"><span class="ligne__titre">Coup de main</span><span class="ligne__detail">${l.length ? esc(l.map(k => BV.prenom(M.nom(k))).join(', ')) : 'Aider à organiser'}</span></span>${M.equipe() ? BV.bouton(moi ? 'Me retirer' : 'J’aide', 'aider', { id: p.id }) : ''}</div>`;
   };
   BV.A.aider = d =>
     D.modifier('post', d.id, p => {
@@ -199,6 +175,8 @@
       const x = BV.lireSeance(id);
       return [x ? BV.net(x.g.name) || 'Cours' : 'Cours', x ? BV.quand(x.d) : ''];
     },
+    outilsTel: true,
+    outils: id => (BV.lireSeance(id) ? BV.boutonAffichage('seance') : ''),
     corps: id => {
       const x = BV.lireSeance(id);
       if (!x)
@@ -208,19 +186,18 @@
           'Elle a peut-être été déplacée.',
           `<a class="bouton bouton--surface" href="#/cours">Mes cours</a>`
         );
-      const bilan = M.suivi(x.k)
+      const chan = D.get('chan', x.g.id);
+      return BV.vue('seance', {
+        x,
+        bilan: M.suivi(x.k)
           .filter(s => s.k === 'bilan' && x.s && s.ses === x.s.id)
           .pop(),
-        amis = M.membres(x.g).filter(k => k !== x.k && D.get('member', k));
-      return `<div class="bv-lecture">${M.aVenir(x) && !x.annulee ? BV.carteSeance(x) : ''}${x.annulee ? BV.etiquette('erreur', 'Séance annulée') : ''}
-        ${BV.fiche([
-          ['Quand', esc(`${BV.jourLong(x.d)}, ${BV.plage(x.h, x.dur)}`)],
-          ['Où', esc(x.lieu)],
-          ['Avec', x.coach ? `<a href="#/enseignant/${esc(x.coach)}">${esc(M.nom(x.coach))}</a>` : ''],
-          ['Thème', t((x.s || {}).theme)]
-        ])}
-        ${bilan ? BV.section('Bilan', `<p class="carte t-corps">${BV.texte(bilan.txt)}</p>`) : ''}
-        ${BV.section('Le groupe', BV.liste(amis.map(k => BV.ligne({ href: '#/adherent/' + k, avant: BV.visage(k, 32), titre: M.nom(k), fin: M.reponse(x.g, x.d, k) === 'no' ? BV.etiquette('neutre', 'Absent') : M.reponse(x.g, x.d, k) ? BV.etiquette('reussi', 'Vient') : '' }))))}</div>`;
+        gens: [x.k, ...M.membres(x.g).filter(k => k !== x.k)].filter(
+          k => M.membres(x.g).includes(k) && D.get('member', k)
+        ),
+        ouverte: M.aVenir(x) && !x.annulee && !(x.g.coach === D.moi && x.k === D.moi),
+        conv: chan && M.canalOuvert(chan) ? 'c:' + x.g.id : ''
+      });
     }
   };
   BV.A.prevenirAbsence = d => {

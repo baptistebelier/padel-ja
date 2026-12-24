@@ -1916,6 +1916,81 @@ test('/Buvette : l’affichage choisi est retenu page par page, et ses gestes r�
   assert.deepEqual(errs, []);
 });
 
+/* les fiches de détail : [page, adresse] ; '' : la prochaine séance */
+const FICHES_BV = [['publication', 'publication/p-partie'], ['publication', 'publication/p-sondage'], ['publication', 'publication/p-note'], ['evenement', 'evenement/p-galette'], ['seance', ''], ['conversation', 'conversation/c%3Acompetition'], ['tournoi', 'tournoi/p-tournoi'], ['tournoi', 'tournoi/p-ancien'], ['rencontre', 'rencontre/r1'], ['rencontre', 'rencontre/r0'], ['equipe', 'equipe/dames'], ['adherent', 'adherent/hugo'], ['enseignant', 'enseignant/sarah'], ['suivi', 'suivi']];
+const versFiche = (page, a) => page.evaluate(a => {
+  const x = BV.M.prochaines()[0];
+  location.hash = '#/' + (a || 'seance/' + encodeURIComponent(x.id + '|' + x.k));
+}, a);
+for (const width of [360, 820, 1280])
+  test('/Buvette : dix fiches, trois affichages chacune, sans débordement, à ' + width + ' px', async () => {
+    const { page, errs } = await ouvrir('buvette', 'BV', width, 'accueil'), soucis = [];
+    for (const [p, adresse] of FICHES_BV) {
+      await versFiche(page, adresse);
+      await page.waitForSelector('[data-a="affichage"][data-page="' + p + '"]');
+      const vus = new Set();
+      for (const v of ['a', 'b', 'c']) {
+        if (v === 'a') assert.equal(await page.evaluate(p => BV.affichage(p), p), FICHES_BV.find(x => x[0] === p)[1] === adresse ? 'a' : 'c', p + ' s’ouvre sur le premier affichage, puis garde le dernier choisi');
+        await page.evaluate(d => BV.A.choisirAffichage(d), { page: p, v });
+        await page.waitForTimeout(200);
+        const r = await page.evaluate(() => {
+          const z = document.getElementById('bv-page'), h = document.querySelector('.entete__titre');
+          const defile = e => { for (let q = e.parentElement; q && q !== z; q = q.parentElement) if (/auto|scroll|hidden/.test(getComputedStyle(q).overflowX)) return true; return false; };
+          return {
+            html: z.innerHTML,
+            texte: z.innerText,
+            large: document.documentElement.scrollWidth > innerWidth,
+            titre: h.offsetHeight > 3 * parseFloat(getComputedStyle(h).fontSize),
+            sort: [...z.querySelectorAll('*')].filter(e => e.offsetWidth && e.getBoundingClientRect().right > innerWidth + 1 && !defile(e)).map(e => e.className)
+          };
+        });
+        vus.add(r.html);
+        if (r.large || r.titre || r.sort.length || /undefined|NaN|\[object|introuvable|ne s’affiche pas/.test(r.texte)) soucis.push([adresse, v, r.large, r.titre, r.sort.slice(0, 3)]);
+      }
+      // une annonce n'a rien à compter : son premier et son troisième affichage ne diffèrent que par les commentaires
+      assert.ok(vus.size >= (adresse.includes('p-note') || adresse.includes('p-sondage') ? 2 : 3), adresse + ' : trois affichages différents');
+    }
+    assert.deepEqual(soucis, []);
+    assert.deepEqual(errs, []);
+  });
+
+test('/Buvette : dans une fiche, répondre, inscrire sa famille, écrire et ouvrir les options d’un message', async () => {
+  const { page, errs } = await ouvrir('buvette', 'BV', 390, 'accueil');
+  const vue = async (p, a, v) => { await versFiche(page, a); await page.waitForSelector('[data-a="affichage"][data-page="' + p + '"]'); await page.evaluate(d => BV.A.choisirAffichage(d), { page: p, v }); await page.waitForTimeout(250); };
+  // une partie : je joue, puis je me retire
+  await vue('publication', 'publication/p-partie', 'a');
+  await page.click('#bv-page [data-a="jouer"][data-v="ok"]');
+  await page.waitForFunction(() => BV.D.get('post', 'p-partie').play.in.includes(BV.D.moi));
+  await page.click('#bv-page [data-a="jouer"][data-v=""]');
+  await page.waitForFunction(() => !BV.D.get('post', 'p-partie').play.in.includes(BV.D.moi));
+  // un commentaire, puis sa ligne
+  await page.fill('.bv-fixe .bv-saisie', 'Je viens avec des balles');
+  await page.click('.bv-fixe .bv-envoyer');
+  await page.waitForSelector('.bv-mot:has-text("Je viens avec des balles")');
+  // un événement : toute la famille d'un seul geste
+  await vue('evenement', 'evenement/p-galette', 'c');
+  await page.click('[data-a="venirTous"]');
+  await page.waitForFunction(() => BV.M.mes().every(k => BV.D.get('post', 'p-galette').myBy[k] === 'yes'));
+  // une séance : la réponse du bas de l'écran
+  await vue('seance', '', 'c');
+  await page.click('.bv-fixe [data-a="presence"][data-v="ok"]');
+  await page.waitForSelector('.bv-fixe [data-a="presence"][aria-pressed="true"]');
+  // une discussion : toucher un message ouvre ses options ; les membres sont dans leur onglet
+  await vue('conversation', 'conversation/c%3Acompetition', 'a');
+  await page.locator('[data-options] .bv-bulle').first().click();
+  await page.waitForSelector('#bv-panneau h2');
+  await page.keyboard.press('Escape');
+  await vue('conversation', 'conversation/c%3Acompetition', 'c');
+  await page.click('[data-a="filtrer"][data-de="conversation"][data-v="membres"]');
+  await page.waitForSelector('#bv-page a[href="#/adherent/hugo"]');
+  // un enseignant : une heure libre mène à la réservation, déjà choisie
+  await vue('enseignant', 'enseignant/sarah', 'a');
+  await page.locator('[data-a="resaAller"]').first().click();
+  await page.waitForFunction(() => location.hash === '#/reserver/sarah');
+  await page.waitForSelector('[data-a="resaCreneau"][aria-pressed="true"]');
+  assert.deepEqual(errs, []);
+});
+
 test('/Buvette : la présentation publique se lit partout', async () => {
   for (const width of [360, 820, 1280]) {
     const page = await (await browser.newContext({ viewport: { width, height: 800 } })).newPage(), errs = [];

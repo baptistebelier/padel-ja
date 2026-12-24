@@ -5,15 +5,8 @@
     M = BV.M,
     P = BV.P,
     esc = BV.esc,
-    t = BV.t,
-    STATUTS = {
-      open: ['info', 'Ouvert'],
-      drawn: ['neutre', 'Tirage fait'],
-      live: ['erreur', 'En direct'],
-      done: ['neutre', 'Terminé']
-    };
-  const heure = (BV.heureTournoi = h =>
-    /^\d{1,2}:\d{2}/.test(h || '') ? BV.deChamp(String(h).padStart(5, '0')) : h || '');
+    t = BV.t;
+  BV.heureTournoi = h => (/^\d{1,2}:\d{2}/.test(h || '') ? BV.deChamp(String(h).padStart(5, '0')) : h || '');
   const ouvert = (BV.tournoiOuvert = p => {
     const j = p.ja || {};
     return (
@@ -71,8 +64,7 @@
     parent: 'tournois',
     menu: 'club',
     titre: id => ['Tournoi', M.nomClub()],
-    outils: id =>
-      `<button class="bouton-picto" type="button" data-a="optionsPub" data-id="${esc(id)}" aria-label="Options">${P('plusdoptions')}</button>`,
+    outils: id => (D.get('post', id) ? BV.boutonAffichage('tournoi') + BV.optionsPub(id) : ''),
     outilsTel: true,
     corps: id => {
       const p = D.get('post', id);
@@ -83,56 +75,16 @@
           'Il a peut-être été retiré.',
           `<a class="bouton bouton--surface" href="#/tournois">Voir les tournois</a>`
         );
-      const j = p.ja || {},
-        e = M.etatTournoi(p),
-        s = STATUTS[e === 'fini' ? 'done' : j.status || (e === 'direct' ? 'live' : '')],
-        res = (j.results || []).slice().sort((a, b) => (+a.place || 99) - (+b.place || 99)),
-        img = BV.image(p.img);
-      return `<div class="bv-deux bv-deux--fiche"><div class="bv-colonne">${img ? `<img class="bv-photo-grande" src="${esc(img)}" alt="">` : ''}<h2 class="bv-grand-titre">${esc(M.titre(p))}</h2><div class="rangee">${s ? BV.etiquette(s[0], s[1]) : ''}${+j.max ? BV.etiquette('neutre', `${+j.count || 0} sur ${j.max}${j.ani ? ' joueurs' : ' paires'}`) : ''}</div>${p.body ? `<p class="t-corps">${BV.texte(p.body)}</p>` : ''}
-        ${BV.fiche([
-          ['Quand', esc(p.d ? BV.dateDe(p.d, p.d2, heure(j.time), heure(j.fin)) : '')],
-          [
-            'Où',
-            p.place
-              ? `${t(p.place)} <a href="${esc(BV.itineraire(p.place))}" target="_blank" rel="noopener">Itinéraire</a>`
-              : ''
-          ],
-          ['Épreuve', esc([j.cat, j.gender].filter(Boolean).map(BV.net).join(' · '))],
-          ['Formule', t(j.formule || j.fmt)]
-        ])}
-        ${
-          ouvert(p)
-            ? M.mes()
-                .map(k => inscription(p, k))
-                .join('')
-            : ''
-        }${j.reg === 'ext' && e === 'avenir' && BV.lienSur(j.where) ? `<a class="bouton bouton--principal bouton--plein" href="${esc(BV.lienSur(j.where))}" target="_blank" rel="noopener"><span class="bouton__nom">S’inscrire</span></a>` : j.reg === 'ext' && e === 'avenir' && j.where ? `<p class="t-corps">Inscription : ${t(j.where)}</p>` : ''}
-        ${p.d && e === 'avenir' ? BV.bouton('Ajouter à mon agenda', 'icsUn', { id, picto: 'agenda', plein: true }) : ''}${M.enseigne() ? `<a class="bouton bouton--surface bouton--plein" href="${esc(M.adressePista())}" target="_blank" rel="noopener">${P('trophee')}<span class="bouton__nom">Gérer dans /Pista</span></a>` : ''}</div>
-        <div class="bv-colonne">${p.kind === 'jaint' ? interne(p) : ''}${BV.section('Résultats', BV.liste(res.map(r => BV.ligne({ avant: `<span class="bv-rang">${esc(r.place)}</span>`, titre: BV.net(r.n) }))))}${BV.section(
-          'Inscrits',
-          BV.liste(
-            (j.list || []).slice(0, 80).map(x =>
-              BV.ligne({
-                picto: 'joueur',
-                titre:
-                  BV.net(
-                    x.n ||
-                      x.nom ||
-                      [x.k1, x.k2, x.k]
-                        .filter(k => k && D.get('member', k))
-                        .map(M.nom)
-                        .join(' / ')
-                  ) || 'Paire inscrite'
-              })
-            )
-          )
-        )}${BV.section('Commentaires', BV.commentaires(p))}</div></div>`;
+      const j = p.ja || {};
+      return BV.vue('tournoi', {
+        p,
+        j,
+        e: M.etatTournoi(p),
+        ouvert: ouvert(p),
+        unite: j.ani ? 'joueur' : 'paire',
+        res: (j.results || []).slice().sort((a, b) => (+a.place || 99) - (+b.place || 99))
+      });
     }
-  };
-  const inscription = (p, k) => {
-    const x = M.inscriptionJa(p, k),
-      moi = k === D.moi;
-    return `<div class="carte bv-reponse">${BV.visage(k, 32)}<span class="ligne__textes"><span class="ligne__titre">${esc(moi ? 'Toi' : BV.prenom(M.nom(k)))}</span><span class="ligne__detail">${x ? 'Inscrit' : 'Pas inscrit'}</span></span>${BV.bouton(x ? 'Se retirer' : 'S’inscrire', x ? 'retirerJa' : 'inscrireJa', { id: p.id, genre: x || !moi ? 'surface' : 'principal', attr: ` data-k="${esc(k)}"` })}</div>`;
   };
   const kid = k => (k === D.moi ? undefined : k);
   BV.A.inscrireJa = async d => {
@@ -231,7 +183,7 @@
     const gagne = x => m.w && m.w === x;
     return `<div class="ligne bv-match"><span class="ligne__textes">${titre ? `<span class="t-petit t-second">${esc(titre)}</span>` : ''}<span class="ligne__titre"${gagne(m.a) ? ' data-gagne' : ''}>${esc(nom(J, m.a))}</span><span class="ligne__titre"${gagne(m.b) ? ' data-gagne' : ''}>${esc(nom(J, m.b))}</span></span><span class="bv-ligne-fin"><b class="bv-score__petit">${t(m.sc)}</b>${etat(m) === 'confirmer' ? BV.etiquette('attention', 'À confirmer') : ''}</span></div>`;
   };
-  const interne = p => {
+  BV.tournoiInterne = p => {
     const J = p.ja || {},
       moi = (J.players || []).filter(x => (x.ks || []).some(M.estMien)),
       matchs = (J.poules || []).flatMap(o => o.matches || []).concat(tabs(J).flatMap(x => x.rounds.flat()));

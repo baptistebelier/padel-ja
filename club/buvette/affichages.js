@@ -78,6 +78,57 @@
         ['a', 'cocher', 'À traiter', 'Ce qui attend le bureau'],
         ['b', 'statistiques', 'En chiffres', 'Les compteurs et les réponses'],
         ['c', 'reglages', 'Par besoin', 'Ce que tu veux faire']
+      ],
+      /* les fiches de détail (Figma 144:2) */
+      publication: [
+        ['a', 'message', 'L’essentiel en haut', 'Quoi, quand, ta réponse, puis les commentaires'],
+        ['b', 'jouer', 'En grand', 'Le titre et les places d’abord'],
+        ['c', 'groupe', 'Comme une discussion', 'Les commentaires en bulles']
+      ],
+      evenement: [
+        ['a', 'cocher', 'Qui vient ?', 'La date, puis une réponse par personne'],
+        ['b', 'photo', 'L’affiche', 'L’événement en grand, le reste replié'],
+        ['c', 'groupe', 'Les inscrits', 'Les visages, et vos places à prendre']
+      ],
+      seance: [
+        ['a', 'cours', 'Le cours', 'Ta réponse, le thème, le groupe'],
+        ['b', 'horloge', 'Avant, pendant, après', 'Le fil de la séance'],
+        ['c', 'terrain', 'Sur la piste', 'Les joueurs à leur place']
+      ],
+      conversation: [
+        ['a', 'message', 'En bulles', 'Le prochain rendez-vous reste en haut'],
+        ['b', 'document', 'En lignes', 'Plus de messages à l’écran'],
+        ['c', 'photo', 'Par onglets', 'Messages, photos, membres']
+      ],
+      tournoi: [
+        ['a', 'trophee', 'L’essentiel', 'Les places, l’inscription, les infos'],
+        ['b', 'statistiques', 'Étape par étape', 'De l’inscription au résultat'],
+        ['c', 'groupe', 'Les inscrits d’abord', 'Qui joue, et combien de places']
+      ],
+      rencontre: [
+        ['a', 'groupe', 'L’affiche', 'Les deux équipes, ta réponse, les joueurs'],
+        ['b', 'document', 'La feuille de match', 'Match par match'],
+        ['c', 'cocher', 'Qui est dispo ?', 'Les joueurs rangés par réponse']
+      ],
+      equipe: [
+        ['a', 'agenda', 'La prochaine rencontre', 'Puis les résultats et l’équipe'],
+        ['b', 'statistiques', 'La saison', 'Toutes les rencontres dans l’ordre'],
+        ['c', 'groupe', 'Les joueurs', 'L’équipe d’abord']
+      ],
+      adherent: [
+        ['a', 'joueur', 'Sa carte', 'Ses niveaux, puis son palmarès'],
+        ['b', 'echange', 'Face à toi', 'Vos niveaux côte à côte'],
+        ['c', 'etoile', 'Sa forme', 'Ses derniers matchs en un coup d’œil']
+      ],
+      enseignant: [
+        ['a', 'horloge', 'Ses heures libres', 'Les prochaines places, puis les tarifs'],
+        ['b', 'joueur', 'Son portrait', 'Qui il est, ses tarifs, ses groupes'],
+        ['c', 'message', 'Entre vous', 'Votre prochain cours et ton suivi']
+      ],
+      suivi: [
+        ['a', 'etoile', 'L’objectif', 'Ce que tu travailles, le dernier bilan'],
+        ['b', 'agenda', 'Le carnet', 'Mois par mois, séance par séance'],
+        ['c', 'statistiques', 'En chiffres', 'Trois chiffres et trois onglets']
       ]
     };
 
@@ -94,9 +145,9 @@
   BV.affichage = page => (PAGES[page].some(x => x[0] === choisis[page]) ? choisis[page] : 'a');
   /* le corps d'un écran : la version choisie, avec ce que l'écran lui passe */
   BV.vue = (page, ...x) => BV.VUES[page][BV.affichage(page)](...x);
-  BV.boutonAffichage = page => {
+  BV.boutonAffichage = (page, petit) => {
     const attrs = `type="button" data-a="affichage" data-page="${page}" aria-label="Affichage : ${PAGES[page].find(x => x[0] === BV.affichage(page))[2]}" title="Changer d’affichage"`;
-    return BV.large()
+    return BV.large() && !petit
       ? `<button class="bouton bouton--surface" ${attrs}>${P('filtre')}<span class="bouton__nom">Affichage</span></button>`
       : `<button class="bouton-picto" ${attrs}>${P('filtre')}</button>`;
   };

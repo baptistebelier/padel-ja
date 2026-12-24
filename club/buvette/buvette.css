@@ -132,12 +132,8 @@ button.ligne { width: 100%; text-align: left; }
 .bv-reponse > .bouton { margin-left: auto; }
 
 /* ---------- commentaires, discussions ---------- */
-.bv-commentaires, .bv-echanges { display: flex; flex-direction: column; gap: var(--space-2); }
-.bv-commentaire { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.25rem var(--space-2); align-items: start; }
-.bv-commentaire > .t-petit { grid-column: 2; }
-.bv-commentaire > .bouton-picto { grid-column: 3; grid-row: 1; }
+.bv-echanges { display: flex; flex-direction: column; gap: var(--space-2); }
 .bv-bulle { max-width: min(85%, 34rem); width: fit-content; padding: var(--space-2) var(--space-4); border-radius: var(--radius-control); background: var(--c-surface); overflow-wrap: anywhere; }
-.bv-commentaire .bv-bulle { max-width: 100%; }
 .bv-bulle p { margin: 0.125rem 0; font: var(--t-corps); }
 .bv-bulle a { color: inherit; }
 .bv-conversation .bv-bulle:not(.bv-bulle--moi) { background: var(--c-sunken); }

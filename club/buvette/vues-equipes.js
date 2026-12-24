@@ -52,6 +52,7 @@
         : ''
     });
   };
+  BV.jeuEquipe.grande = grandeRencontre;
   const PUCES = { ok: ['Dispo', 'oui'], no: ['Pas dispo'], wait: ['En attente'] };
   const ligneJoueur = (k, r) =>
     BV.ligne({

@@ -333,18 +333,37 @@
       fin: `<span class="bv-ligne-fin"><span class="t-petit t-second">${esc(c.der ? BV.moment(c.at) : '')}</span>${pastille(c)}</span>`
     });
   /* le prochain rendez-vous qui va avec une discussion : son cours ou sa rencontre */
-  const rendezVous = c => {
+  const rendezVous = (BV.rendezVous = c => {
     const id = c.cid.slice(2),
-      a = BV.auj();
-    if (c.cid[0] === 's') {
-      const x = M.prochaines(id).find(y => !c.qui || y.coach === c.qui);
-      return x && { d: x.d, h: x.h, nom: 'cours' };
-    }
+      a = BV.auj(),
+      cours = x =>
+        x && {
+          d: x.d,
+          h: x.h,
+          nom: 'cours',
+          titre: BV.net(x.g.name) || 'Cours',
+          href: '#/seance/' + encodeURIComponent(x.id + '|' + x.k),
+          a: x.g.coach === D.moi && x.k === D.moi ? '' : 'presence',
+          donnees: `data-id="${esc(x.id)}" data-k="${esc(x.k)}"`,
+          reponse: M.reponse(x.g, x.d, x.k)
+        };
+    if (c.cid[0] === 's') return cours(M.prochaines(id).find(y => !c.qui || y.coach === c.qui));
     const r = M.rencontres().find(y => y.tid === id && y.d >= a && y.st !== 'done');
-    if (r) return { d: r.d, h: r.h, nom: 'rencontre' };
-    const x = M.prochaines().find(y => y.g.id === id);
-    return x && { d: x.d, h: x.h, nom: 'cours' };
-  };
+    if (r) {
+      const m = M.convocations().find(x => x.r.id === r.id);
+      return {
+        d: r.d,
+        h: r.h,
+        nom: 'rencontre',
+        titre: 'Contre ' + BV.net(r.opp),
+        href: '#/rencontre/' + r.id,
+        a: m ? 'convocation' : '',
+        donnees: m && `data-id="${esc(r.id)}" data-k="${esc(m.k)}"`,
+        reponse: m && (r.conv || {})[m.k]
+      };
+    }
+    return cours(M.prochaines().find(y => y.g.id === id));
+  });
   V.messages = {
     a: (l, choisi) => {
       const neufs = l.filter(c => c.neufs && !c.muet);

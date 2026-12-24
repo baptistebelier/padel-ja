@@ -50,53 +50,38 @@
             : '';
     return `<div class="bv-aff__col">${BV.recherche('chercherAdh', 'Un nom, un niveau')}${BV.filtreActif('adherents', FILTRES)}${corps || BV.etat('recherche', 'Rien trouvé', q ? 'Essaie un autre nom.' : f === 'niveau' ? 'Indique ton niveau dans Moi, Mon jeu.' : 'La liste est vide.')}</div>`;
   };
-  /* ses derniers matchs */
-  BV.palmares = k =>
-    BV.liste(
-      (M.fiche(k).res || [])
-        .slice(0, 20)
-        .map(r =>
-          BV.ligne({
-            picto: r.w ? 'trophee' : 'jouer',
-            titre: BV.net(r.opp) || 'Match',
-            detail: [BV.net(r.sc), BV.net(r.ctx), r.d ? BV.net(r.d) : ''].filter(Boolean).join(' · '),
-            fin: `${r.perf ? BV.etiquette('attention', 'Perf') : ''}${BV.etiquette(r.w ? 'reussi' : 'neutre', r.w ? 'Gagné' : 'Perdu')}`
-          })
-        )
-        .concat(
-          (M.fiche(k).pres || []).slice(0, 20).map(p =>
-            BV.ligne({
-              picto: 'trophee',
-              titre: BV.net(p.t || p.name) || 'Tournoi',
-              detail: BV.net(p.date || p.d),
-              fin: `<b>${t(p.place)}</b>`
-            })
-          )
-        )
-    );
   const contacts = m => {
-    const c = m.ct || {},
-      l = (u, picto, nom) =>
-        `<a class="bouton bouton--surface" href="${esc(u)}">${P(picto)}<span class="bouton__nom">${nom}</span></a>`;
-    const vu = M.equipe() || M.estMien(m.id) || m.ctOk;
-    return !vu
-      ? ''
-      : `${c.tel ? l('tel:' + BV.net(c.tel).replace(/[^\d+]/g, ''), 'message', 'Appeler') : ''}${c.mail ? l('mailto:' + BV.net(c.mail), 'envoyer', 'Écrire un e-mail') : ''}`;
+    const c = m.ct || {};
+    return M.equipe() || M.estMien(m.id) || m.ctOk
+      ? [
+          c.tel && ['tel:' + BV.net(c.tel).replace(/[^\d+]/g, ''), 'message', 'Appeler'],
+          c.mail && ['mailto:' + BV.net(c.mail), 'envoyer', 'E-mail']
+        ].filter(Boolean)
+      : [];
   };
   const profil = k => {
     const m = D.get('member', k);
     if (!m) return BV.etat('joueur', 'Adhérent introuvable', 'Il ne fait peut-être plus partie du club.');
-    const suivi = (D.prefs().follow || []).includes(k),
-      eq = M.equipes().filter(g => (g.mem || []).includes(k)),
-      role = { coach: 'Enseignant', bureau: 'Bureau', anim: 'Animateur' }[M.roleDe(k)],
-      moi = k === D.moi,
-      ch = (n, v, d) =>
-        `<div class="carte-chiffre"><span class="carte-chiffre__nom">${n}</span><span class="carte-chiffre__valeur">${v}</span>${d ? `<span class="carte-chiffre__detail">${d}</span>` : ''}</div>`,
-      gagnes = (m.res || []).filter(r => r.w).length;
-    return `<div class="bv-lecture"><div class="carte bv-identite">${BV.visage(k, 72)}<div class="ligne__textes"><h2 class="t-section">${esc(M.nom(k))}</h2><span class="ligne__detail">${esc([role, M.niveau(k)].filter(Boolean).join(' · '))}</span></div></div>${moi ? `<a class="bouton bouton--surface" href="#/reglage/jeu">${P('crayon')}<span class="bouton__nom">Modifier mon jeu</span></a>` : `<div class="bv-boutons">${BV.bouton(suivi ? 'Suivi' : 'Suivre', 'suivre', { id: k, picto: suivi ? 'cocher' : 'plus' })}${contacts(m)}<button class="bouton-picto" type="button" data-a="optionsAdh" data-id="${esc(k)}" aria-label="Options">${P('plusdoptions')}</button></div>`}
-      <div class="rangee-chiffres">${ch('Points', BV.nombre(M.points(k)), 'cette saison')}${(m.res || []).length ? ch('Matchs', m.res.length, `${gagnes} gagné${gagnes > 1 ? 's' : ''}`) : ''}</div>
-      ${BV.section('Équipes', BV.liste(eq.map(g => BV.ligne({ href: '#/equipe/' + g.id, picto: 'groupe', titre: BV.net(g.name) }))))}${(m.resVis || 'club') === 'club' || M.equipe() || M.estMien(k) ? BV.section('Palmarès', BV.palmares(k)) : ''}</div>`;
+    return BV.vue('adherent', {
+      k,
+      m,
+      moi: k === D.moi,
+      role: { coach: 'Enseignant', bureau: 'Bureau', anim: 'Animateur' }[M.roleDe(k)] || '',
+      suivi: (D.prefs().follow || []).includes(k),
+      equipes: M.equipes().filter(g => (g.mem || []).includes(k)),
+      voit: (m.resVis || 'club') === 'club' || M.equipe() || M.estMien(k),
+      res: m.res || [],
+      pres: m.pres || [],
+      contacts: k === D.moi ? [] : contacts(m)
+    });
   };
+  const outilsProfil = k =>
+    D.get('member', k)
+      ? BV.boutonAffichage('adherent') +
+        (k === D.moi
+          ? ''
+          : `<button class="bouton-picto" type="button" data-a="optionsAdh" data-id="${esc(k)}" aria-label="Options">${P('plusdoptions')}</button>`)
+      : '';
   BV.ECRANS.adherents = {
     parent: 'club',
     menu: 'club',
@@ -106,13 +91,15 @@
     choisir: id => (choisi = id),
     corps: () =>
       BV.grand()
-        ? `<div class="colonnes bv-deux bv-deux--liste"><div class="bv-colonne">${liste()}</div><div class="bv-colonne">${choisi ? profil(choisi) : BV.etat('joueur', 'Choisis un adhérent', 'Son profil s’affiche ici.')}</div></div>`
+        ? `<div class="colonnes bv-deux bv-deux--liste"><div class="bv-colonne">${liste()}</div><div class="bv-colonne">${choisi ? `<div class="bv-tete-fiche">${outilsProfil(choisi)}</div>${profil(choisi)}` : BV.etat('joueur', 'Choisis un adhérent', 'Son profil s’affiche ici.')}</div></div>`
         : liste()
   };
   BV.ECRANS.adherent = {
     parent: 'adherents',
     menu: 'club',
     titre: k => [D.get('member', k) ? M.nom(k) : 'Adhérent', M.nomClub()],
+    outilsTel: true,
+    outils: outilsProfil,
     corps: profil
   };
   BV.A.optionsAdh = d => {

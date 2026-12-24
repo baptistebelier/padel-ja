@@ -94,7 +94,7 @@
         ],
         v.resVis
       )}</div>`
-    )}${BV.fichePista() ? R.bloc('Mes tournois /Pista', BV.fichePista()) : ''}${R.bloc('Mes résultats', BV.palmares(D.moi) || '<p class="t-petit t-second">Ajoute ton premier match.</p>')}${BV.bouton('Ajouter un résultat', 'nouvellePub', { picto: 'plus', attr: ' data-v="resultat"' })}`;
+    )}${BV.fichePista() ? R.bloc('Mes tournois /Pista', BV.fichePista()) : ''}${R.bloc('Mes résultats', mesResultats() || '<p class="t-petit t-second">Ajoute ton premier match.</p>')}${BV.bouton('Ajouter un résultat', 'nouvellePub', { picto: 'plus', attr: ' data-v="resultat"' })}`;
   };
   R.garder('jeu', v => {
     D.modifier('member', D.moi, m => {
@@ -105,6 +105,32 @@
     BV.suivreJeu(v);
     return { titre: 'Ton jeu est à jour' };
   });
+  /* mes derniers matchs et tournois */
+  const mesResultats = () => {
+    const m = M.fiche(D.moi);
+    return BV.liste(
+      (m.res || [])
+        .slice(0, 20)
+        .map(r =>
+          BV.ligne({
+            picto: r.w ? 'trophee' : 'jouer',
+            titre: BV.net(r.opp) || 'Match',
+            detail: [BV.net(r.sc), BV.net(r.ctx), r.d ? BV.net(r.d) : ''].filter(Boolean).join(' · '),
+            fin: `${r.perf ? BV.etiquette('attention', 'Perf') : ''}${BV.etiquette(r.w ? 'reussi' : 'neutre', r.w ? 'Gagné' : 'Perdu')}`
+          })
+        )
+        .concat(
+          (m.pres || []).slice(0, 20).map(p =>
+            BV.ligne({
+              picto: 'trophee',
+              titre: BV.net(p.t || p.name) || 'Tournoi',
+              detail: BV.net(p.date || p.d),
+              fin: `<b>${t(p.place)}</b>`
+            })
+          )
+        )
+    );
+  };
   const infos = () => {
     const m = M.fiche(D.moi),
       c = m.ct || {},
