@@ -297,7 +297,7 @@ test('JA en direct : un écran TV qui reçoit des différences retrouve exacteme
 });
 
 test('Club et Coach servis : un seul fichier de scripts, tout l’écran fonctionne, et le fichier est gardé pour le hors-ligne', async () => {
-  for (const [page0, onglet] of [['/club/demo', 'home'], ['/club/coach.html?ui=1', 'planning']]) {
+  for (const [page0, onglet] of [['/club/index.html', 'home'],['/club/coach.html?ui=1', 'planning']]) {
     const ctx = await browser.newContext({ viewport: { width: 1100, height: 800 } }), page = await ctx.newPage(), errs = [], js = [];
     page.on('pageerror', x => errs.push(x.message));
     page.on('response', r => { const p = new URL(r.url()).pathname; if (p.endsWith('.js') && !p.endsWith('sw.js')) js.push(p); });
@@ -322,7 +322,7 @@ test('Cache sur l’appareil : deuxième ouverture sans tout retélécharger, no
   await post('/api/auth/signup', { email: `cache-${Date.now()}@exemple.test`, password: 'essai-' + Date.now(), first: 'Essai', last: 'Cache' });
   const a = await post('/api/ram/clubs', { name: 'Club Cache' });
   await post(`/api/ram/c/${a.id}/ops`, { ops: [{ coll: 'post', id: 'p1', op: 'put', data: { by: a.key, kind: 'txt', body: 'avant', at: Date.now() } }] });
-  await page.goto(JA + '/club/');
+  await page.goto(JA + '/club/index.html');
   await page.waitForFunction(() => window.RAM && RAM.live, null, { timeout: 15000 });
   assert.ok(syncs.includes('0'), 'première ouverture : tout');
   await page.waitForTimeout(5000);   // écriture du cache
@@ -332,7 +332,7 @@ test('Cache sur l’appareil : deuxième ouverture sans tout retélécharger, no
   await page.goto('about:blank');
   await post(`/api/ram/c/${a.id}/ops`, { ops: [{ coll: 'post', id: 'p2', op: 'put', data: { by: a.key, kind: 'txt', body: 'pendant', at: Date.now() } }] });
   syncs.length = 0;
-  await page.goto(JA + '/club/');
+  await page.goto(JA + '/club/index.html');
   await page.waitForFunction(() => window.RAM && RAM.live && posts.some(p => p.id === 'p1') && posts.some(p => p.id === 'p2'), null, { timeout: 10000 });
   assert.ok(syncs.length && !syncs.includes('0'), 'deuxième ouverture : seulement les nouveautés : ' + syncs.join(','));
   // rien n'a été renvoyé ni effacé côté serveur
@@ -618,7 +618,7 @@ test('Rétroplanning : l’enseignant le construit et le propose (/Dojo), l’é
     assert.deepEqual(await page.evaluate(() => [RETROS[0].v, RETROS[0].etat, RETROS[0].pub.objectifs.length]), [2, 'propose', 7], 'nouvelle version proposée, copie figée');
     const ctx2 = await browser.newContext({ viewport: { width: w, height: 800 } }), club = await ctx2.newPage();   // appareil à part : l'élève n'a pas les données de l'enseignant
     club.on('pageerror', x => errs.push(x.message));
-    await club.goto(JA + '/club/demo');
+    await club.goto(JA + '/club/index.html');
     await club.waitForSelector('#tabs', { state: 'attached', timeout: 8000 });
     await club.evaluate(() => openFromUrl('/club/#/retro/retro-demo'));
     await club.waitForSelector('.rtbox [data-a="rtOk"]');
@@ -3404,7 +3404,7 @@ test('Coach : durée d’une séance ou de tout son cycle ; thèmes sans proposi
   // filet : une appli qui ne démarre pas propose de se recharger au lieu de rester blanche
   const p2 = await browser.newPage({ viewport: { width: 360, height: 760 } });
   await p2.route(/\/(b-[0-9a-f]{16}|app\/8-demarrage)\.js$/, rt => rt.abort());
-  await p2.goto(JA + '/club/demo');
+  await p2.goto(JA + '/club/index.html');
   await p2.waitForSelector('[role="alert"] button', { timeout: 15000 });
   assert.match(await p2.textContent('[role="alert"]'), /n’a pas pu démarrer/);
   await p2.close();

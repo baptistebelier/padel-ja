@@ -113,6 +113,7 @@ test('sans réseau : /Pista rouvre le dernier tournoi, puis se remet à jour', a
   await ctx.setOffline(true);
   await page.reload();
   await pret();
+  await page.waitForFunction(() => document.body.textContent.includes('Tes actions sont gardées'));   // dit dès que l'appel au serveur a échoué
   assert.deepEqual(await lire(), { ...avant, hors: true });
   await page.goto(B + '/dashboard');   // l'icône de l'appli installée
   await page.waitForFunction(() => window.PI && PI.D.mode === 'live');
@@ -1961,4 +1962,62 @@ test('/Buvette : du club créé à la vie du club, à deux comptes', async () =>
   await b.page.evaluate(() => { BV.A.seDeconnecter(); });
   await ouiBV(b.page);
   await b.page.waitForFunction(() => window.BV && BV.D.mode === 'demo');
+});
+
+/* ---------- /Buvette à son adresse habituelle (25/12) : l'appli installée s'ouvre sans réseau, les anciennes adresses marchent ---------- */
+test('sans réseau : /Buvette, à son adresse, rouvre le club et ses anciens liens', async () => {
+  // un relais local qui parle au serveur au nom du domaine : le navigateur n'accepte le mode hors connexion que sur 127.0.0.1 ou en https
+  const { createServer, request } = await import('node:http');
+  const relais = createServer((q, r) => {
+    const vers = request(B + q.url, { method: q.method, headers: { ...q.headers, 'x-forwarded-host': 'buvette.riseandmove.fr' } }, a => {
+      const h = { ...a.headers };
+      if (h['set-cookie']) h['set-cookie'] = h['set-cookie'].map(c => c.replace(/; *Domain=[^;]+/i, ''));
+      r.writeHead(a.statusCode, h);
+      a.pipe(r);
+    });
+    vers.on('error', () => r.destroy());
+    q.pipe(vers);
+  });
+  await new Promise(ok => relais.listen(0, '127.0.0.1', ok));
+  const hote = 'http://127.0.0.1:' + relais.address().port;
+  let ctx;
+  try {
+    ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage(), errs = [];
+    page.on('pageerror', e => errs.push(e.message));
+    await page.goto(hote + '/demo');
+    await page.waitForFunction(() => window.BV && BV.D.mode === 'demo' && document.querySelector('h1'));
+    // un compte, son club, une publication : tout se fait depuis la page, avec son vrai cookie
+    await page.evaluate(async mdp => {
+      const p = async (u, d) => { const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };
+      await p('/api/auth/signup', { email: 'buvette-sans-reseau@exemple.test', password: mdp, first: 'Inès', last: 'Faure' });
+      const c = await p('/api/ram/clubs', { name: 'Club Hors Ligne' });
+      await p('/api/ram/c/' + c.id + '/ops', { ops: [{ coll: 'post', id: 'p1', op: 'put', data: { by: c.key, kind: 'annonce', title: 'Bonjour le club', body: '', at: Date.now() } }] });
+      localStorage.setItem('ram-club', c.id);
+    }, 'essai-' + Date.now());
+    const pret = () => page.waitForFunction(() => window.BV && BV.D.mode === 'live' && BV.D.liste('post').some(p => p.id === 'p1') && document.querySelector('h1'));
+    await page.goto(hote + '/');
+    await pret();
+    await page.waitForFunction(() => navigator.serviceWorker.controller);
+    await page.waitForTimeout(2500);
+    await ctx.setOffline(true);
+    await page.goto(hote + '/');
+    await pret();
+    assert.match(await page.textContent('#bv-page'), /Bonjour le club/);
+    // l'adresse des notifications déjà reçues
+    await page.goto(hote + '/index.html#/post/p1');
+    await pret();
+    await page.waitForFunction(() => location.hash === '#/publication/p1');
+    await ctx.setOffline(false);
+    // l'ancienne version pour 24 h, puis retour
+    await page.goto(hote + '/ancienne');
+    await page.waitForSelector('#tabs', { state: 'attached' });
+    await page.goto(hote + '/nouvelle');
+    await pret();
+    assert.deepEqual(errs, []);
+  } finally {
+    if (ctx) await ctx.close();
+    relais.closeAllConnections();
+    relais.close();
+  }
 });

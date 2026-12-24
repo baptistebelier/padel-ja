@@ -15,14 +15,14 @@ const lancer = async (plus = {}) => {
   await serverReady(base);
   return { srv, va: (p, host) => fetch(base + p, { redirect: 'manual', headers: host ? { 'X-Forwarded-Host': host } : {} }) };
 };
-const DOJO = 'dojo.riseandmove.fr', PISTA = 'pista.riseandmove.fr';
+const DOJO = 'dojo.riseandmove.fr', PISTA = 'pista.riseandmove.fr', BUVETTE = 'buvette.riseandmove.fr';
 
 test('pages publiques : la bonne page, à la bonne adresse, avec tous ses fichiers', async () => {
   const { srv, va } = await lancer();
   try {
     const CAS = [
       [PISTA, '/', 'accueil/accueil.css', 'pista'], [DOJO, '/', 'accueil/accueil.css', 'dojo'], [DOJO, '/presentation', 'accueil/accueil.css', 'dojo'],
-      ...['/connexion', '/inscription', '/mot-de-passe-oublie', '/reinitialiser?t=x'].flatMap(p => [[PISTA, p, 'acces/acces.js', 'pista'], [DOJO, p, 'acces/acces.js', 'dojo']]),
+      ...['/connexion', '/inscription', '/mot-de-passe-oublie', '/reinitialiser?t=x'].flatMap(p => [[PISTA, p, 'acces/acces.js', 'pista'], [DOJO, p, 'acces/acces.js', 'dojo'], [BUVETTE, p, 'acces/acces.js', 'buvette']]),
       [PISTA, '/reinitialiser?t=x&retour=%2Fr%2Fc1%2Fk1', 'acces/acces.js', 'dojo'],
       ...['/r/c1/k1', '/r/annuler?c=c1&id=1&t=x', '/reservation/sarah', '/reservation/sarah/mon-club'].flatMap(p => [[PISTA, p, 'reserver/reserver.js', 'dojo'], [DOJO, p, 'reserver/reserver.js', 'dojo']])
     ];
@@ -30,7 +30,7 @@ test('pages publiques : la bonne page, à la bonne adresse, avec tous ses fichie
     for (const [host, p, marque, app] of CAS) {
       const r = await va(p, host), html = await r.text();
       assert.equal(r.status, 200, host + p);
-      assert.ok(html.includes((host === DOJO ? '"/' : '"/club/') + marque), `${host}${p} : ${marque}`);
+      assert.ok(html.includes((host !== PISTA ? '"/' : '"/club/') + marque), `${host}${p} : ${marque}`);
       assert.match(html, new RegExp(`<html[^>]* data-app="${app}"`), host + p);
       assert.ok(r.headers.get('content-security-policy'), 'règle de contenu');
       for (const [, u] of html.matchAll(/ (?:href|src)="(\/[^"#?]+\.[a-z0-9]+)"/g)) vus.add(host + '|' + u);

@@ -233,7 +233,9 @@ const Bascule = require('./lib/bascule.js');   // les adresses habituelles ouvre
 // pages de /Buvette à adresse propre : connexion (et inscription, mot de passe oublié), présentation et démo.
 // L'adresse de base (comme /Pista) : l'appli pour un compte connecté, sinon la présentation ;
 // /demo : l'appli de démonstration (club fictif), connecté ou non.
-const CLUB_PAGES = { '/connexion': '/connexion.html', '/inscription': '/connexion.html', '/mot-de-passe-oublie': '/connexion.html', '/presentation': '/presentation.html', '/demo': '/index.html' };
+const CLUB_PAGES = { '/connexion': '/connexion.html', '/inscription': '/connexion.html', '/mot-de-passe-oublie': '/connexion.html', '/presentation': '/presentation.html' };
+// l'appli /Buvette : la page réécrite (24/12/2026), ou l'ancienne pour un retour (lib/bascule.js)
+const pageBuvette = req => (Bascule.anciennes(req) ? '/index.html' : '/buvette.html');
 const bundler = require('./lib/bundle.js').createBundler(CLUB_ROOT);   // un seul fichier au lieu d'une quarantaine
 function sendClub(res, rel, logged) {
   // le fichier réuni : son adresse porte son empreinte, gardé un an par l'appareil
@@ -241,7 +243,9 @@ function sendClub(res, rel, logged) {
   if (b) return sendStatic(res, rel, b, { 'Content-Type': MIME['.js'], 'Cache-Control': 'public, max-age=31536000, immutable' });
   if ((!rel || rel === '/') && !logged) rel = '/presentation.html';
   if (CLUB_PAGES[rel]) rel = CLUB_PAGES[rel];
-  if (!rel || rel.endsWith('/')) rel = (rel || '/') + 'index.html';
+  // sur son domaine, /index.html est l'adresse des anciennes notifications et des applis installées : la même appli
+  if (!rel || rel === '/' || rel === '/demo' || (rel === '/index.html' && Noms.appOf(hoteDe(res._req)) === 'club')) rel = pageBuvette(res._req);
+  if (rel.endsWith('/')) rel += 'index.html';
   const file = path.normalize(path.join(CLUB_ROOT, rel));
   if (!file.startsWith(CLUB_ROOT)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => {
@@ -252,7 +256,7 @@ function sendClub(res, rel, logged) {
     else if (ext === '.html' && familleSortie(res._req) === 'nouveaux') data = Noms.reecrire(data.toString('utf8'), 'nouveaux', nomsOfficiels() === 'anciens');
     const longCache = /\.(png|webp|jpg|woff2)$/.test(ext) && !/icon|favicon/.test(rel);
     // l'appli elle-même : le service worker ne garde en cache (hors ligne) que cette page, jamais la présentation ni la connexion
-    sendStatic(res, file, data, Object.assign({ 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': longCache ? 'public, max-age=604800' : 'no-cache' }, appli ? { 'X-Club-Page': { dojo: 'dojo', pista: 'pista' }[appli[1]] || 'appli',_csp: bundler.empreintes(data) } : {}));
+    sendStatic(res, file, data, Object.assign({ 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': longCache ? 'public, max-age=604800' : 'no-cache' }, appli ? { 'X-Club-Page': { dojo: 'dojo', pista: 'pista', buvette: 'buvette' }[appli[1]] || 'appli',_csp: bundler.empreintes(data) } : {}));
   });
 }
 /* Pages publiques réécrites (présentations, connexion, réservation) : fichiers de club/, ouverts à des adresses sans rapport avec leur
@@ -272,7 +276,7 @@ function sendPublique(res, rel, app) {
 /* Compression définitive de tous les fichiers de l'appli : mise en file au démarrage (après le démarrage et la réponse du
    contrôle de santé), préparée en arrière-plan un fichier à la fois par lib/compress.js. Un visiteur arrivé avant reçoit
    une compression rapide. Les mêmes clés (chemin + empreinte) que sendStatic : un fichier préparé est servi tel quel. */
-const TEXTE = /\.(html|js|css|svg|json|webmanifest)$/, APPLI = /\/(index|coach|dojo|pista)\.html$/;
+const TEXTE = /\.(html|js|css|svg|json|webmanifest)$/, APPLI = /\/(index|coach|dojo|pista|buvette)\.html$/;
 function preparerCompression() {
   const walk = (dir, out) => {
     let l = []; try { l = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return out; }
@@ -1028,6 +1032,7 @@ const server = http.createServer(async (req, res) => {
     if (/^\/apple-touch-icon(-precomposed)?\.png$/.test(p)) return sendFile(res, '/img/app-icon-180.png');
     // /ancienne et /nouvelle : choisir sa version sur cet appareil (lib/bascule.js)
     const ancien = Bascule.anciennes(req), pageDojo = ancien ? '/coach.html' : '/dojo.html', ch = Bascule.choix(p);
+    if (ch && (appHote === 'club' || (appHote !== 'coach' && url.searchParams.get('app') === 'buvette'))) return redirect(res, appHote === 'club' ? '/' : '/club/', { 'Set-Cookie': Bascule.cookie(req, ch.on) });
     if (ch && ch.dojo && coachLive && appHote !== 'coach') return redirect(res, Noms.urlApp('coach', nomsOfficiels()) + p.slice(p.lastIndexOf('/')));
     if (ch) return redirect(res, appHote === 'coach' ? '/' : ch.dojo ? '/coach/' : '/dashboard', { 'Set-Cookie': Bascule.cookie(req, ch.on) });
     if (appHote === 'coach' && !p.startsWith('/api/') && !PARTAGES_PUBLICS.test(p)) {
@@ -1044,6 +1049,10 @@ const server = http.createServer(async (req, res) => {
       if (coachLive) return redirect(res, Noms.urlApp('coach', nomsOfficiels()) + (p.length <= 7 ? '/demo' : p.slice(6)));
       if (p === '/coach') return redirect(res, '/coach/');
       return sendClub(res, p === '/coach/' || p === '/coach/demo' ? pageDojo : p.slice(6), true);
+    }
+    if (appHote === 'club' && !ancien && ACCES.test(p)) {
+      if ((p === '/connexion' || p === '/inscription') && !url.searchParams.get('retour') && await clubLogged()) return redirect(res, '/');
+      return sendPublique(res, '/acces.html', 'buvette');
     }
     if (appHote === 'club' && !p.startsWith('/api/') && !PARTAGES_PUBLICS.test(p)) return sendClub(res, p, p === '/' && await clubLogged());
     if (p === '/club') return redirect(res, '/club/');

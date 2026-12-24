@@ -272,7 +272,7 @@
       photo: M.photo(D.moi),
       connecte: D.mode === 'live',
       connexion: D.adresseConnexion(),
-      ancienne: location.hostname.startsWith('buvette.') || location.hostname.startsWith('club.') ? '/' : '/club/',
+      ancienne: location.pathname.startsWith('/club/') ? '/club/ancienne?app=buvette' : '/ancienne',
       sortir: 'seDeconnecter',
       plus:
         D.mode === 'live'

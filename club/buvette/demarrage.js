@@ -3,10 +3,10 @@
   const BV = window.BV,
     D = BV.D;
   BV.lancer();
-  // l'adresse d'essai n'installe rien : le mode hors connexion de /club/ est encore celui de l'appli actuelle
+  // l'appli installée : à son adresse à elle seulement (sous /club/, elle passerait devant /Pista et /Dojo)
   window.Appareil.demarrer({
     app: 'club',
-    sw: '',
+    sw: /^https?:$/.test(location.protocol) && !location.pathname.startsWith('/club/') ? 'sw.js' : '',
     connecte: () => D.mode === 'live',
     ouvrir: BV.ouvrirLien,
     redessiner: BV.redessiner

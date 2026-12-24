@@ -404,13 +404,14 @@
   D.adresseConnexion = () =>
     (/^\/club\//.test(location.pathname) ? '/club' : '') +
     '/acces.html?app=buvette&retour=' +
-    encodeURIComponent(location.pathname + location.search);
+    encodeURIComponent(location.pathname.replace(/demo\/?$/, '') + location.search.replace(/[?&]demo\b/, ''));
 
   D.demarrer = async () => {
     if (
       !/^https?:$/.test(location.protocol) ||
       /github\.io$/.test(location.hostname) ||
-      /[?&]demo\b/.test(location.search)
+      /[?&]demo\b/.test(location.search) ||
+      /\/demo\/?$/.test(location.pathname)
     )
       return demo();
     const memoire = Promise.race([rouvrir(), new Promise(ok => setTimeout(ok, 1000, false))]).catch(() => false),
@@ -446,7 +447,7 @@
       return;
     }
     D.mode = 'live';
-    const garde = lireChoix('buvette-club'),
+    const garde = lireChoix('buvette-club') || lireChoix('ram-club'), // le club ouvert dans l'ancienne appli
       c = clubs.find(x => x.id === garde) || clubs.find(x => x.main) || clubs[0];
     try {
       if (D.club === c.id) {

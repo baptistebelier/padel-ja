@@ -1,106 +1,26 @@
 /* ---------- Service worker de l'appli du club : hors connexion + notifications push ----------
    Changer VERSION à chaque mise en ligne : l'ancien cache est supprimé à l'activation. */
-const VERSION = '2026-12-24-nouvelle-buvette';
+const VERSION = '2026-12-25-bascule-buvette';
 /* /Dojo (dojo.html) enregistre ce même fichier avec « ?app=coach » : sa page et ses fichiers à lui */
 const APP = new URL(location.href).searchParams.get('app') === 'coach' ? 'coach' : 'club';
-const SHELL = APP === 'coach' ? 'dojo.html' : 'index.html',
-  PAGE = APP === 'coach' ? 'dojo' : 'appli'; // la page à garder hors connexion (en-tête X-Club-Page) : jamais l'ancienne /Dojo
+const SHELL = APP === 'coach' ? 'dojo.html' : 'buvette.html',
+  PAGE = APP === 'coach' ? 'dojo' : 'buvette'; // la page à garder hors connexion (en-tête X-Club-Page) : jamais les anciennes
 const CACHE = 'appli-' + APP + '-' + VERSION;
 /* regroupement des notifications d'une même discussion (FIL_NOTIF) */
 try {
   importScripts('fil-notif.js');
 } catch (_) {}
-/* Fichiers de l'appli mis en cache dès l'installation */
+/* Images et polices mises en cache dès l'installation ; les scripts et les styles sont lus dans la page (voir « cites ») */
 const CORE = [
-  'index.html',
-  'ds.css',
-  'composants.css',
-  'buvette-sport.css',
-  'club.css',
-  'dojo.css',
-  'ram-sync.js',
-  'noms.js',
-  'img/buvette-detoure-blanc.png',
-  'img/buvette-detoure-noir.png',
-  'img/favicon.png',
-  'icon-192.png',
-  'logo.js',
-  'fonts/fonts.css',
   'fonts/Anton-400-latin.woff2',
-  'fonts/BarlowCondensed-500-latin.woff2',
-  'fonts/BarlowCondensed-600-latin.woff2',
-  'fonts/BarlowCondensed-700-latin.woff2',
   'fonts/WorkSans-400-latin.woff2',
   'fonts/WorkSans-500-latin.woff2',
-  'fonts/WorkSans-600-latin.woff2',
-  'regles.js',
-  'fil-notif.js',
-  'data.js',
-  'ko-scenes.js',
-  'ko-etats.js',
-  'ui/1-briques.js',
-  'ui/2-publications.js',
-  'ui/3-rencontres.js',
-  'ui/4-agenda.js',
-  'ui/5-club.js',
-  'ui/6-profil.js',
-  'ui/7-ecole.js',
-  'ui/8-ecrans.js',
-  'ui/9-bar.js',
-  'ui/10-niveaux.js',
-  'ui/11-tournois.js',
-  'ui/12-aide.js',
-  'ui/13-suivi.js',
-  'retro.js',
-  'sons.js',
-  'trophees.js',
-  'app/1-affichage.js',
-  'app/2-couleurs.js',
-  'app/3-direct.js',
-  'app/4-formulaires.js',
-  'app/5-actions.js',
-  'app/6-gestes.js',
-  'app/7-enregistrement.js',
-  'app/8-demarrage.js',
-  'app/9-bar.js',
-  'app/10-niveaux.js',
-  'app/11-tournois.js',
-  'app/12-finitions.js',
-  'app/13-favoris.js',
-  'app/14-discussions.js',
-  'app/15-bandeaux.js',
-  'app/16-suivi.js',
-  'app/17-promo.js',
-  'app/18-stage.js',
-  'app/19-formulaires.js',
-  'empilement.js',
-  'mouvement.js',
-  'app/20-interne.js',
-  'app/21-equipes.js',
-  'app/22-suggestions.js',
-  'app/23-refonte.js',
-  'app/24-interface.js',
-  'app/24-achats.js',
-  'app/25-ecole.js',
-  'app/26-tournois.js',
-  'app/27-idees.js',
-  'app/28-retro.js',
-  'manifest.webmanifest',
-  'icon-180.png',
-  'icon-512.png'
-];
-/* /Dojo : ses scripts et ses styles sont lus dans sa page (voir « cites ») ; ici ses images et ses polices */
-if (APP === 'coach')
-  CORE.splice(
-    0,
-    CORE.length,
-    ...CORE.filter(f => /^fonts\/.*woff2$/.test(f)),
-    'coach.webmanifest',
-    'dojo-icon-180.png',
-    'dojo-icon-192.png',
-    'dojo-icon-512.png',
-    'img/dojo-favicon.png'
-  );
+  'fonts/WorkSans-600-latin.woff2'
+].concat(
+  APP === 'coach'
+    ? ['coach.webmanifest', 'dojo-icon-180.png', 'dojo-icon-192.png', 'dojo-icon-512.png', 'img/dojo-favicon.png']
+    : ['manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'img/favicon.png']
+);
 
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -108,10 +28,13 @@ self.addEventListener('install', e => {
       .open(CACHE)
       .then(async c => {
         // les fichiers que la page cite vraiment : le fichier réuni en ligne, les fichiers séparés sur GitHub Pages
-        const html = await (await fetch(SHELL, { cache: 'no-cache' })).text(),
+        const rep = await fetch(SHELL, { cache: 'no-cache' }),
+          html = await rep.clone().text(),
           cites = [...html.matchAll(/(?:src|href)="([\w./-]+\.(?:js|css))"/g)].map(m => m[1]),
-          fixes = CORE.filter(f => !/\.js$/.test(f) && !/\.css$/.test(f));
-        await c.addAll([...new Set(cites.concat(fixes))]);
+          page = SHELL.replace('.html', '');
+        if (!html.includes('data-app="' + page + '"')) throw new Error('page inattendue');
+        await c.addAll([...new Set(cites.concat(CORE))]);
+        await c.put(SHELL, rep); // dès la première visite, l'appli s'ouvre sans réseau
       })
       .then(() => self.skipWaiting())
   );
@@ -176,7 +99,7 @@ self.addEventListener('fetch', e => {
 
 /* ---------- Notifications push ----------
    Le serveur envoie un JSON : {"title":"…","body":"…","url":"#/rec/r1","tag":"direct-r1"}
-   url = écran à ouvrir dans l'appli (voir openFromUrl dans app/8-demarrage.js). */
+   url = écran à ouvrir dans l'appli (voir openFromUrl dans buvette/coque.js, BV.ouvrirLien). */
 self.addEventListener('push', e => {
   let d = {};
   try {

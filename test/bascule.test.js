@@ -50,6 +50,17 @@ test('bascule : adresses de /Pista et de /Dojo, retour par appareil', async () =
     assert.equal((await va('/t/' + tid, { Cookie: avec })).status, 200);
     assert.equal((await va('/coach/', { Cookie: avec })).headers.get('x-club-page'), 'appli');
     assert.match((await va('/nouvelle', { Cookie: avec })).headers.getSetCookie()[0], /Max-Age=0/);
+    // /Buvette : ses adresses, celles des applis déjà installées, et l'ancienne pour 24 h
+    const BV = { 'X-Forwarded-Host': 'buvette.riseandmove.fr' }, page = async (p, h) => (await va(p, h)).headers.get('x-club-page');
+    for (const p of ['/demo', '/index.html', '/buvette.html']) assert.equal(await page(p, BV), 'buvette', p);
+    assert.equal(await page('/', BV), null, 'sans compte : la présentation');
+    assert.equal(await page('/club/demo', {}), 'buvette');
+    const av = await va('/ancienne', BV);
+    assert.equal(av.headers.get('location'), '/');
+    const vieux = { ...BV, Cookie: av.headers.getSetCookie()[0].split(';')[0] };
+    assert.equal(await page('/demo', vieux), 'appli');
+    assert.equal((await va('/nouvelle', vieux)).headers.get('location'), '/');
+    assert.equal((await va('/club/ancienne?app=buvette')).headers.get('location'), '/club/');
   } finally {
     srv.kill();
   }
@@ -61,6 +72,7 @@ test('bascule : ANCIENNES_APPLIS=1 rouvre les anciennes pour tout le monde', asy
     assert.equal((await va('/dashboard', { Cookie })).status, 200);
     assert.equal((await va('/t/' + tid, { Cookie })).status, 200);
     assert.equal((await va('/coach/')).headers.get('x-club-page'), 'appli');
+    assert.equal((await va('/club/demo')).headers.get('x-club-page'), 'appli');
   } finally {
     srv.kill();
   }
