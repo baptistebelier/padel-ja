@@ -1,4 +1,4 @@
-/* Nouvelle /Dojo — dojo/tableau.js : Mon tableau, à côté de Ma journée (maquette Figma 32:5006).
+/* Nouvelle /Dojo — dojo/tableau.js : Mon tableau, ouvert depuis Aujourd'hui (maquette Figma 32:5006).
    Les fiches et les colonnes sont celles du tableau du club (collection tache), lues par tous les enseignants :
    colonne { k: 'col', tab, by, nom, ord } ; fiche { k: 'carte', tab, by, col, titre, txt, ech, ord, at }.
    « Perso » (tab perso) n'est lu que par son auteur, comme le veut le serveur (lib/ramclub.js). */
@@ -7,7 +7,7 @@
     D = DJ.D,
     P = DJ.P,
     esc = DJ.esc;
-  const S = (DJ.S.tableau = { vue: 'jour', tab: 'club' });
+  const S = (DJ.S.tableau = { tab: 'club' });
   const DEPART = [
     ['afaire', 'À faire'],
     ['encours', 'En cours'],
@@ -70,25 +70,19 @@
         .join('')}</div>`;
   }
 
-  /* ---------- la bascule Ma journée / Mon tableau ---------- */
-  const bascule = () =>
-    `<div class="segments dj-bascule" role="radiogroup" aria-label="Vue" data-seg-nom="vueJour"><button class="segment" type="button" role="radio" aria-checked="${S.vue === 'jour'}" data-valeur="jour">Ma journée</button><button class="segment" type="button" role="radio" aria-checked="${S.vue === 'tableau'}" data-valeur="tableau">Mon tableau</button></div>`;
-  const E = DJ.ECRANS.aujourdhui,
-    corpsJour = E.corps,
-    titreJour = E.titre;
-  E.outils = () => (DJ.large() ? bascule() : '');
-  E.titre = () => {
-    const t = titreJour();
-    if (S.vue !== 'tableau') return t;
-    const n = colonnes().reduce((s, c) => s + fiches(c.id).length, 0);
-    return [t[0], DJ.pluriel(n, 'fiche')];
+  /* ---------- l'écran, et ce qu'en dit Aujourd'hui ---------- */
+  const combien = () => colonnes().reduce((s, c) => s + fiches(c.id).length, 0);
+  DJ.fichesTableau = () => {
+    const n = combien();
+    return n ? DJ.pluriel(n, 'fiche') : 'Note ce que tu as à faire';
   };
-  E.corps = () => (DJ.large() ? '' : bascule()) + (S.vue === 'tableau' ? tableau() : corpsJour());
-  document.addEventListener('choix', ev => {
-    if (!ev.target.closest('[data-seg-nom="vueJour"]')) return;
-    S.vue = ev.detail.valeur;
-    DJ.redessiner();
-  });
+  DJ.ECRANS.tableau = {
+    parent: 'aujourdhui',
+    menu: 'aujourdhui',
+    pleinePage: true,
+    titre: () => ['Mon tableau', DJ.pluriel(combien(), 'fiche')],
+    corps: tableau
+  };
 
   /* ---------- gestes ---------- */
   DJ.A.tableauTab = d => {

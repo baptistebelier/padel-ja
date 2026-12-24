@@ -195,6 +195,22 @@
     return { n, faites, posees, reste: Math.max(0, n - faites - posees.length) };
   };
   const achatPrincipal = k => M.achats(k).achats.find(a => a.t === 'pack' || a.t === 'abo');
+  /* la formule en cours, résumée pour la fiche : faites, posées, à poser, et où en est le paiement */
+  DJ.formuleDe = k => {
+    const a = achatPrincipal(k);
+    if (!a) return null;
+    return Object.assign(point(k, a), {
+      a,
+      nom: nomAchat(a),
+      abo: a.t === 'abo',
+      paiement:
+        a.aPayer > 0
+          ? `${DJ.euros(a.aPayer)} à encaisser`
+          : a.reste > 0
+            ? `${DJ.euros(a.reste)} à venir`
+            : 'tout est payé'
+    });
+  };
   const etatPaiement = a =>
     a.aPayer > 0
       ? etiquette('attention', 'attention', `${DJ.euros(a.aPayer)} à encaisser`)
@@ -844,7 +860,6 @@
       if (g) {
         M.poserAuGroupe(g, c, SP.liste, SP);
         SP.id = '';
-        DJ.S.groupes.onglet = 'seances';
         DJ.ouvrirGroupe(g.id);
         return dire(DJ.pluriel(n, 'séance posée', 'séances posées'), g.name);
       }

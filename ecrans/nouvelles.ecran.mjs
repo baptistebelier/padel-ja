@@ -226,7 +226,7 @@ test('sélection qui glisse : ni clignotement à l’arrivée, ni onglet sans se
   const { page, errs } = await ouvrir('dojo', 'DJ', 1440, 'eleves');
   const r = await page.evaluate(async () => {
     const w = ms => new Promise(ok => setTimeout(ok, ms));
-    if (!document.querySelector('.dossier__onglet')) { document.querySelector('.liste a.ligne').click(); await w(600); }
+    document.querySelector('.liste a.ligne').click(); await w(600);
     // après l'arrivée de la pastille, le fond de l'élément choisi ne passe par aucune autre couleur
     const suivre = async (clic, choisi) => {
       const fonds = new Set(); let vue = false;
@@ -242,6 +242,7 @@ test('sélection qui glisse : ni clignotement à l’arrivée, ni onglet sans se
     const nav = await suivre(() => document.querySelector('.lien-menu[href="#/groupes"]').click(), '.lien-menu[aria-current="page"]');
     DJ.aller('eleves', ''); await w(500);
     document.querySelectorAll('.liste a.ligne')[0].click(); await w(600);
+    document.querySelector('[data-a="eleveOnglet"][data-id="seances"]').click(); await w(600);
     const coins = () => { const s = getComputedStyle(document.querySelector('.dossier__panneau')); return [s.borderTopLeftRadius === '0px', s.borderTopRightRadius === '0px']; };
     const premier = coins();
     document.querySelectorAll('.dossier__onglet')[2].click();
@@ -324,7 +325,7 @@ test('nouvelle /Dojo : la fiche montre toutes les séances passées, même ancie
     D.modifier('group', 'autre', g => Object.assign(g, { type: 'train', name: 'Groupe visité', once: d1, h: '18 h', dur: '1 h', coach: D.moi, mem: [], ext: [] }));
     D.modifier('seance', 'autre.' + d1, s => Object.assign(s, { g: 'autre', d: d1, pres: { ancien: 'P' } }));
     D.modifier('seance', 'parti.' + d2, s => Object.assign(s, { g: 'parti', d: d2, pres: { ancien: 'P' }, gnom: 'Groupe parti', gh: '9 h' }));
-    DJ.aller('eleve', 'ancien'); await w(400);
+    DJ.aller('dossier', 'ancien/seances'); await w(400);
     const lignes = () => document.querySelectorAll('.dossier__panneau .ligne').length, avant = lignes();
     document.querySelector('[data-a="toutesSeances"]').click(); await w(200);
     const t = document.querySelector('.dossier__panneau').innerText;
@@ -620,7 +621,7 @@ test('fiches à onglets : même largeur sur un onglet long et un onglet court', 
     await page.goto(`${B}/club/dojo.html#/groupes`);
     await page.waitForFunction(() => window.DJ && DJ.D.mode === 'demo' && document.querySelector('a[href*="#/groupe/"]'));
     const r = await page.evaluate(async () => {
-      const w = ms => new Promise(ok => setTimeout(ok, ms)), out = {}, l = [document.querySelector('a[href*="#/groupe/"]').getAttribute('href'), '#/argent'];
+      const w = ms => new Promise(ok => setTimeout(ok, ms)), out = {}, l = [document.querySelector('a[href*="#/groupe/"]').getAttribute('href').replace('#/groupe/', '#/dossiergroupe/') + '/seances', '#/argent'];
       for (const h of l) {
         location.hash = h; await w(500); out[h] = { larg: [], haut: [] };
         for (let i = 0; i < document.querySelectorAll('.dossier__onglet').length; i++) {
@@ -647,6 +648,7 @@ test('toucher : l’élément s’active sans attendre un contenu long, et rien 
     const e = DJ.ECRANS.eleves, vrai = e.corps; let dessins = 0;
     e.corps = id => { const t = performance.now(); while (performance.now() - t < 120); dessins++; return vrai(id); };
     $('.dj-eleves__liste a.ligne', 0).click(); await w(700);
+    $('[data-a="eleveOnglet"][data-id="seances"]').click(); await w(700);
     dessins = 0;
     $('.dossier__onglet', 1).click();
     out.onglet = [$('.dossier__onglet', 1).getAttribute('aria-selected'), !!$('.glisse--onglet'), dessins];
@@ -1093,7 +1095,7 @@ test('nouvelle /Dojo : une discussion s’ouvre en bas, sur les derniers message
     assert.equal(c.neufs, '30 nouveaux messages');
     assert.ok(c.saisie && /^(Message|Bonjour)/.test(c.premier) && /^Nouveau/.test(c.dernier) && c.dernier !== 'Nouveau 29', `${l} : ${JSON.stringify(c)}`);
     // l'onglet Échanges de la fiche : lui aussi tout en bas, avec la saisie à l'écran
-    await page.evaluate(() => { DJ.aller('eleve', 'ami'); }); await page.waitForTimeout(500);
+    await page.evaluate(() => { DJ.aller('eleve', 'ami'); }); await page.waitForTimeout(700);
     await page.click('[data-a="eleveOnglet"][data-id="echanges"]'); await page.waitForTimeout(500);
     const d = await page.evaluate(() => { const s = document.querySelector('.discussion form').getBoundingClientRect(), m = [...document.querySelectorAll('.discussion .dj-bulle')].at(-1).getBoundingClientRect(); return [s.bottom <= innerHeight + 1, m.bottom <= s.top + 1 && m.top > 0]; });
     assert.deepEqual(d, [true, true], 'échanges à ' + l);
@@ -1133,7 +1135,7 @@ test('nouvelles applis : l’en-tête reste en haut avec son voile, et montre le
 });
 
 test('nouvelle /Dojo : un achat se suit case par case, se termine et se rouvre ; ses séances se posent', async () => {
-  const { page, errs } = await ouvrir('dojo', 'DJ', 390, 'eleve/paul');
+  const { page, errs } = await ouvrir('dojo', 'DJ', 390, 'dossier/paul/seances');
   const nb = s => page.locator('.dj-cases ' + s).count();
   await page.waitForSelector('.dj-cases');
   assert.deepEqual([await nb('[data-faite]'), await nb('[data-posee]'), await nb('[data-libre]')], [3, 1, 2]);
@@ -1145,6 +1147,7 @@ test('nouvelle /Dojo : un achat se suit case par case, se termine et se rouvre ;
   await page.fill('[data-form="poserDate"] input[name="d"]', await page.evaluate(() => window.DJ.plus(window.DJ.auj(), 40)));
   await page.click('#dj-panneau [type="submit"]');
   await page.locator('[data-form="poser"] [type="submit"]').click();
+  await page.click('[data-a="eleveOnglet"][data-id="seances"]');
   await page.waitForSelector('.dj-cases');
   assert.deepEqual([await nb('[data-posee]'), await nb('[data-libre]')], [3, 0], 'les séances posées sont dans le pack');
   // terminer, en annulant les séances posées
@@ -1155,7 +1158,7 @@ test('nouvelle /Dojo : un achat se suit case par case, se termine et se rouvre ;
   await page.waitForFunction(() => !document.querySelector('.dj-cases'));
   const annulees = () => page.evaluate(() => window.DJ.D.liste('cours').filter(g => (g.cancel || []).length).length);
   assert.equal(await annulees(), 3);
-  await page.click('[data-a="eleveOnglet"][data-id="paiements"]');
+  await page.locator('[data-a="eleveOnglet"][data-id="paiements"]').first().click();
   await page.click('[data-a="rouvrirAchat"]');
   await page.waitForSelector('.dj-cases');
   assert.deepEqual([await nb('[data-faite]'), await nb('[data-libre]')], [3, 3]);
@@ -1163,7 +1166,7 @@ test('nouvelle /Dojo : un achat se suit case par case, se termine et se rouvre ;
 });
 
 test('nouvelle /Dojo : les élèves d’un pack duo se voient, se retirent et s’associent', async () => {
-  const { page, errs } = await ouvrir('dojo', 'DJ', 390, 'eleve/paul');
+  const { page, errs } = await ouvrir('dojo', 'DJ', 390, 'dossier/paul/seances');
   // un pack duo : Paul seul inscrit pour l'instant, avec deux séances posées
   await page.evaluate(() => {
     const { D, plus, auj } = window.DJ, R = window.REGLES;
@@ -1185,6 +1188,7 @@ test('nouvelle /Dojo : les élèves d’un pack duo se voient, se retirent et s�
   await page.waitForFunction(() => !document.querySelector('#dj-panneau[open]'));
   await page.click('.dj-achat__pied [data-a="poserSeances"]');
   await page.locator('[data-form="poser"] [type="submit"]').click();
+  await page.click('[data-a="eleveOnglet"][data-id="seances"]');
   await page.waitForSelector('.dj-pack');
   assert.deepEqual((await etat()).cases, [4, 4]);
   // retirer : son achat reste sur sa fiche, plus aucune séance à venir en commun
@@ -1198,7 +1202,7 @@ test('nouvelle /Dojo : les élèves d’un pack duo se voient, se retirent et s�
 });
 
 test('nouvelle /Dojo : l’éditeur de paiement partage, encaisse, corrige et garde toujours le total', async () => {
-  const { page, errs } = await ouvrir('dojo', 'DJ', 390, 'eleve/paul');
+  const { page, errs } = await ouvrir('dojo', 'DJ', 390, 'dossier/paul/seances');
   await page.evaluate(() => { const { D, auj } = window.DJ; D.offres.packs.push({ id: 'p10', formule: 'f3', nom: 'Cycle', seances: 10, prix: 270 }); D.modifier('eleve', 'paul', e => (e.achats = [{ id: 'x', t: 'pack', ref: 'p10', nom: 'Cycle', n: 10, prix: 270, d: auj(), pay: { ech: [{ s: 0, m: 270, ok: '' }] } }])); window.DJ.redessiner(); });
   await page.click('.dj-achat [data-a="paiementAchat"]');
   await page.waitForSelector('.dj-regler');
@@ -1765,10 +1769,10 @@ for (const width of [360, 1280])
     await page.click('#dj-panneau [type="submit"]');
     await page.waitForFunction(() => DJ.S.poser.liste.length === 5);
     await page.click('[data-form="poser"] [type="submit"]');
-    await page.waitForSelector('.dj-cycle');
+    await page.waitForSelector('.dj-fonce');
     const apres = await page.evaluate(() => {
       const g = DJ.M.groupe('compet'), c = g.cycles[0], auj = DJ.auj();
-      return { n: c.dates.length, venir: DJ.M.seances(auj, DJ.plus(auj, 90), 'tous').filter(x => x.g.id === 'compet').length, fini: DJ.M.termine(g), reste: DJ.M.sansDate(g, c), bouton: !!document.querySelector('[data-a="poserGroupe"]'), texte: document.querySelector('.dj-cycle').innerText };
+      return { n: c.dates.length, venir: DJ.M.seances(auj, DJ.plus(auj, 90), 'tous').filter(x => x.g.id === 'compet').length, fini: DJ.M.termine(g), reste: DJ.M.sansDate(g, c), bouton: !!document.querySelector('[data-a="poserGroupe"]'), texte: document.querySelector('.dj-fonce').innerText };
     });
     // la période du groupe n'a pas bougé : seules les dates posées sont au planning
     assert.equal(apres.n, 10); assert.equal(apres.venir, 4); assert.equal(apres.fini, false); assert.equal(apres.reste, 0); assert.equal(apres.bouton, false);
@@ -1787,3 +1791,52 @@ for (const width of [360, 1280])
     if (process.env.PHOTO) { await page.waitForTimeout(700); await page.screenshot({ path: process.env.PHOTO + width + '.png' }); await page.click('[data-a="poserGroupe"]'); await page.waitForTimeout(600); await page.screenshot({ path: process.env.PHOTO + width + '-poser.png' }); }
     assert.deepEqual(errs, []);
   });
+
+for (const width of [360, 820, 1280])
+  test('/Dojo : six pages, trois affichages chacune, sans débordement, à ' + width + ' px', async () => {
+    const { page, errs } = await ouvrir('dojo', 'DJ', width, 'aujourdhui'), soucis = [];
+    for (const [p, adresse] of [['aujourdhui', 'aujourdhui'], ['planning', 'planning'], ['messages', 'messages'], ['eleve', 'eleve/camille'], ['groupe', 'groupe/compet'], ['statistiques', 'statistiques']]) {
+      await page.evaluate(a => { location.hash = '#/' + a; }, adresse);
+      await page.waitForSelector('[data-a="affichage"][data-page="' + p + '"]');
+      const vus = new Set();
+      for (const v of ['a', 'b', 'c']) {
+        await page.click('[data-a="affichage"][data-page="' + p + '"]');
+        if (v === 'a') assert.equal(await page.locator('#dj-panneau [data-page="' + p + '"][aria-pressed="true"]').getAttribute('data-v'), 'a', p + ' s’ouvre sur le premier affichage');
+        await page.click('#dj-panneau [data-page="' + p + '"][data-v="' + v + '"]');
+        await page.waitForTimeout(400);
+        const r = await page.evaluate(() => {
+          const z = document.getElementById('dj-page'), h = document.querySelector('.entete__titre');
+          return {
+            texte: z.innerText,
+            large: document.documentElement.scrollWidth > innerWidth,
+            titre: h.offsetHeight > 3 * parseFloat(getComputedStyle(h).fontSize),
+            sort: [...z.querySelectorAll('*')].filter(e => e.offsetWidth && !e.closest('.filtres, .dj-semaine--trois, .dj-ronds') && e.getBoundingClientRect().right > innerWidth + 1).map(e => e.className)
+          };
+        });
+        vus.add(await page.evaluate(() => document.getElementById('dj-page').innerHTML));
+        if (r.large || r.titre || r.sort.length || /undefined|NaN|\[object/.test(r.texte)) soucis.push([p, v, r.large, r.titre, r.sort.slice(0, 3)]);
+      }
+      assert.equal(vus.size, 3, p + ' : trois affichages différents');
+    }
+    assert.deepEqual(soucis, []);
+    assert.deepEqual(errs, []);
+  });
+
+test('/Dojo : l’affichage choisi est retenu page par page ; le dossier s’ouvre depuis la fiche et en revient', async () => {
+  const { page, errs } = await ouvrir('dojo', 'DJ', 390, 'eleve/camille');
+  await page.click('[data-a="affichage"]');
+  await page.click('#dj-panneau [data-v="b"]');
+  await page.reload();
+  await page.waitForSelector('[data-a="affichage"]');
+  assert.deepEqual(await page.evaluate(() => [DJ.affichage('eleve'), DJ.affichage('groupe')]), ['b', 'a']);
+  await page.click('[data-a="eleveOnglet"][data-id="paiements"]');
+  await page.waitForSelector('.dossier__panneau');
+  assert.match(await page.evaluate(() => location.hash), /^#\/dossier\/camille(\/|%2F)paiements/);
+  await page.locator('.dossier__onglet').first().click();
+  await page.waitForFunction(() => /camille(\/|%2F)seances/.test(location.hash));
+  // changer d'onglet ne remplit pas l'historique : un seul retour ramène à la fiche
+  await page.goBack();
+  await page.waitForFunction(() => /^#\/eleve\/camille/.test(location.hash));
+  await page.waitForSelector('[data-a="affichage"][data-page="eleve"]');
+  assert.deepEqual(errs, []);
+});

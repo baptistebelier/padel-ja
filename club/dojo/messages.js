@@ -1,4 +1,5 @@
-/* Nouvelle /Dojo — dojo/messages.js : les Messages et une conversation (maquettes Figma 30:4828 et 30:4896).
+/* Nouvelle /Dojo — dojo/messages.js : les Messages et une conversation (maquettes Figma 124:2 et 30:4896).
+   Trois affichages : à lire d'abord, les groupes en haut, ou dans l'ordre des prochains cours.
    Deux sortes de conversations, les mêmes que /Buvette :
    - avec un élève : le suivi (collection suivi, { to, by, k, txt, at }) ;
    - d'un groupe : sa discussion (collection chan, messages msg { ref: 'c:id', by, x, at }).
@@ -8,8 +9,9 @@
     D = DJ.D,
     M = DJ.M,
     P = DJ.P,
+    B = DJ.B,
     esc = DJ.esc;
-  const S = (DJ.S.messages = { q: '', filtre: 'tout' });
+  const S = (DJ.S.messages = { q: '' });
 
   /* ---------- lu / non lu ---------- */
   const lus = () => {
@@ -56,7 +58,8 @@
         return Object.assign(c, {
           der,
           at: der ? der.at : 0,
-          nonLu: !!der && der.by !== D.moi && der.at > (vu[c.cid] || 0)
+          nonLu: !!der && der.by !== D.moi && der.at > (vu[c.cid] || 0),
+          neufs: f.filter(x => x.by !== D.moi && x.at > (vu[c.cid] || 0)).length
         });
       })
       .filter(c => c.der || c.sorte === 'groupe')
@@ -76,36 +79,126 @@
   };
 
   /* ---------- la liste ---------- */
+  const lien = c => '#/conversation/' + encodeURIComponent(D.ref(c, c.cid));
+  const compte = c =>
+    c.nonLu
+      ? `<span class="nombre" aria-label="${DJ.pluriel(c.neufs, 'message à lire', 'messages à lire')}">${Math.min(c.neufs, 99)}</span>`
+      : '';
+  /* quand : le moment du dernier message, ou celui du prochain cours */
+  const ligne = (c, choisi, quand) =>
+    B.ligne({
+      href: lien(c),
+      classe: c.nonLu ? 'dj-non-lu' : '',
+      choisie: c.cid === choisi && c.dans === D.club,
+      gauche: c.sorte === 'eleve' ? DJ.avatar(c.nom) : B.vignette('groupe'),
+      titre: c.nom,
+      detail: c.der ? (c.der.by === D.moi ? 'Toi : ' : '') + c.der.txt.slice(0, 80) : 'Pas encore de message',
+      sans: true,
+      fin: `<span class="dj-fin"><span>${esc(quand == null ? (c.der ? DJ.moment(c.der.at) : '') : quand)}</span>${compte(c)}</span>`
+    });
+  const bloc = (titre, detail, l, choisi, quand) =>
+    l.length ? B.bloc(titre, detail, l.map(c => ligne(c, choisi, quand && quand(c))).join('')) : '';
+  function aLire(l, choisi) {
+    const lire = l.filter(c => c.nonLu),
+      reste = l.filter(c => !c.nonLu);
+    return (
+      bloc('À lire', String(lire.length), lire, choisi) +
+      bloc(lire.length ? 'Les autres' : 'Toutes', String(reste.length), reste, choisi)
+    );
+  }
+  function groupesEnHaut(l, choisi) {
+    const g = l.filter(c => c.sorte === 'groupe'),
+      e = l.filter(c => c.sorte === 'eleve'),
+      n = e.filter(c => c.nonLu).length;
+    return (
+      (g.length
+        ? `<section class="tri-bloc"><div class="tri-bloc__tete"><h2 class="repertoire__titre">Groupes</h2><span>${g.length}</span></div><div class="dj-ronds">${g
+            .map(
+              c =>
+                `<a href="${esc(lien(c))}"${c.nonLu ? ' data-neuf' : ''}${c.cid === choisi && c.dans === D.club ? ' aria-current="true"' : ''}><span class="dj-rond">${esc(B.sigle(c.nom))}${compte(c)}</span><span>${esc(c.nom)}</span></a>`
+            )
+            .join('')}</div></section>`
+        : '') + bloc('Élèves', n ? `${n} à lire` : String(e.length), e, choisi)
+    );
+  }
+  /* le prochain cours de chaque conversation, dans les trois semaines */
+  const avecCours = () =>
+    D.reunir(() => {
+      const auj = DJ.auj(),
+        l = M.seances(auj, DJ.plus(auj, 21)).filter(x => !x.annulee);
+      return M.conversations().map(c => {
+        const id = c.cid.slice(2);
+        return Object.assign(c, {
+          cours: l.find(x => (c.sorte === 'eleve' ? M.eleves(x.g).includes(id) : x.g.id === id))
+        });
+      });
+    });
+  function parCours(l, choisi) {
+    const avec = l
+        .filter(c => c.cours)
+        .sort((a, b) => a.cours.d.localeCompare(b.cours.d) || DJ.minutes(a.cours.h) - DJ.minutes(b.cours.h)),
+      sans = l.filter(c => !c.cours),
+      jours = [...new Set(avec.map(c => c.cours.d))],
+      premier = jours[0],
+      dans = premier ? B.dans(premier) : 9,
+      tot =
+        premier &&
+        (dans === 0 ? 'Tu les vois aujourd’hui' : dans === 1 ? 'Tu les vois demain' : `Tu les vois ${B.jour(premier)}`),
+      suite = jours.slice(1, 3),
+      nomSuite = suite.map((d, i) => (i ? B.jour(d) : DJ.maj(B.jour(d)))).join(' et '),
+      loin = c =>
+        (B.dans(c.cours.d) < 7
+          ? B.jourCourt(c.cours.d)
+          : `${DJ.date(c.cours.d).getDate()} ${DJ.moisCourt(DJ.date(c.cours.d).getMonth())}`) +
+        ' ' +
+        B.heure(c.cours.h);
+    return (
+      (premier
+        ? bloc(
+            tot,
+            DJ.jourLong(premier).split(' ').slice(1).join(' '),
+            avec.filter(c => c.cours.d === premier),
+            choisi,
+            c => B.heure(c.cours.h)
+          )
+        : '') +
+      bloc(
+        nomSuite,
+        '',
+        avec.filter(c => suite.includes(c.cours.d)),
+        choisi,
+        loin
+      ) +
+      bloc(
+        'Ensuite',
+        '',
+        avec.filter(c => jours.indexOf(c.cours.d) > 2),
+        choisi,
+        loin
+      ) +
+      bloc('Pas de cours prévu', '', sans, choisi)
+    );
+  }
   function liste(choisi) {
     const q = DJ.plat(S.q.trim()),
-      tous = M.conversationsAffichees();
-    const l = tous.filter(
-      c =>
-        (S.filtre === 'tout' || (S.filtre === 'eleves' ? c.sorte === 'eleve' : c.sorte === 'groupe')) &&
-        (!q || DJ.plat(c.nom).includes(q))
-    );
-    const filtres = [
-      ['tout', 'Tout'],
-      ['eleves', 'Élèves'],
-      ['groupes', 'Groupes']
-    ];
+      v = DJ.affichage('messages'),
+      tous = v === 'c' ? avecCours().sort((a, b) => b.at - a.at) : M.conversationsAffichees(),
+      // celle qui est ouverte est lue : la liste et le titre disent le même nombre
+      l = tous
+        .map(c => (c.cid === choisi && c.dans === D.club ? Object.assign(c, { nonLu: false }) : c))
+        .filter(c => !q || DJ.plat(c.nom).includes(q));
     return `<div class="pile dj-messages__liste">
-      <label class="recherche">${P('recherche')}<input type="search" placeholder="Rechercher une conversation" value="${esc(S.q)}" data-saisie="messagesQ" aria-label="Rechercher une conversation"></label>
-      <div class="filtres" data-un-seul role="group" aria-label="Filtrer">${filtres.map(([v, n]) => `<button class="filtre" type="button" aria-pressed="${S.filtre === v}" data-a="messagesFiltre" data-id="${v}">${S.filtre === v ? P('cocher') : ''}${n}</button>`).join('')}</div>
+      <div class="dj-chercher"><label class="recherche">${P('recherche')}<input type="search" placeholder="Élève ou groupe" value="${esc(S.q)}" data-saisie="messagesQ" aria-label="Rechercher une conversation"></label>${DJ.boutonAffichage('messages', true)}</div>
       ${
         l.length
-          ? `<div class="liste">${l
-              .map(
-                c =>
-                  `<a class="ligne${c.nonLu ? ' dj-non-lu' : ''}" href="#/conversation/${encodeURIComponent(D.ref(c, c.cid))}"${c.cid === choisi && c.dans === D.club ? ' aria-selected="true"' : ''}>${DJ.avatar(c.nom)}<span class="ligne__textes"><span class="ligne__titre">${esc(c.nom)}</span><span class="ligne__detail">${esc(c.der ? `${c.der.txt.slice(0, 60)} · ${DJ.moment(c.der.at)}` : 'Pas encore de message')}</span></span>${c.nonLu ? '<span class="nombre" aria-label="Non lu">1</span>' : P('droite', 'ligne__chevron')}</a>`
-              )
-              .join('')}</div>`
+          ? B.page((v === 'b' ? groupesEnHaut : v === 'c' ? parCours : aLire)(l, choisi))
           : DJ.etat(
               'message',
               tous.length ? 'Aucune conversation trouvée' : 'Pas encore de message',
+              tous.length ? 'Essaie un autre nom.' : 'Écris à un élève ou à un groupe : il te répond dans /Buvette.',
               tous.length
-                ? 'Essaie un autre nom ou un autre filtre.'
-                : 'Écris à un élève ou à un groupe : il te répond dans /Buvette.'
+                ? ''
+                : `<button class="bouton bouton--principal" type="button" data-a="nouveauMessage">${P('plus')}<span class="bouton__nom">Nouveau message</span></button>`
             )
       }
     </div>`;
@@ -149,15 +242,15 @@
     choisir: cid => (S.choisi = cid),
     titre: () => {
       const n = DJ.nonLus();
-      return ['Messages', n ? DJ.pluriel(n, 'non lu', 'non lus') : ''];
+      return ['Messages', n ? `${n} à lire` : 'Tout est lu'];
     },
+    outilsTel: true,
     outils: () =>
-      `<button class="bouton bouton--principal" type="button" data-a="nouveauMessage">${P('plus')}<span class="bouton__nom">Message</span></button>`,
+      DJ.large()
+        ? `<button class="bouton bouton--principal" type="button" data-a="nouveauMessage">${P('plus')}<span class="bouton__nom">Message</span></button>`
+        : `<button class="bouton-picto" type="button" data-a="nouveauMessage" aria-label="Nouveau message">${P('plus')}</button>`,
     corps: () => {
-      const fab = DJ.large()
-        ? ''
-        : `<button class="bouton bouton--principal dj-flottant" type="button" data-a="nouveauMessage">${P('plus')}<span class="bouton__nom">Message</span></button>`;
-      if (!grand()) return liste('') + fab;
+      if (!grand()) return liste('');
       const l = M.conversations(),
         cid = S.choisi && l.some(c => c.cid === S.choisi) ? S.choisi : (l[0] || {}).cid;
       return `<div class="colonnes dj-deux">${liste(cid)}${cid ? conversation(cid) : ''}</div>`;
@@ -210,10 +303,6 @@
       c.setSelectionRange(pos, pos);
     }
   });
-  DJ.A.messagesFiltre = d => {
-    S.filtre = d.id;
-    DJ.redessiner();
-  };
   DJ.ouvrirConversation = cid => {
     S.choisi = cid;
     DJ.aller(grand() ? 'messages' : 'conversation', grand() ? '' : cid);

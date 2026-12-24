@@ -1,6 +1,6 @@
 /* Nouvelle /Dojo — dojo/coque.js : la coque de l'appli (navigation, en-tête, panneaux) et le dessin des écrans.
    Un écran = DJ.ECRANS[nom] = { titre(id) → [titre, sous-titre], corps(id) → HTML, outils?(id) → boutons de l'en-tête
-   sur ordinateur, menu: entrée du menu allumée, sousPage: écran ouvert depuis un autre (bouton retour) }.
+   sur ordinateur (outilsTel : au téléphone aussi), menu: entrée du menu allumée, sousPage: écran ouvert depuis un autre (bouton retour) }.
    L'adresse garde l'écran ouvert (#/seance/compet.2026-12-22) : le bouton retour du téléphone marche.
    Les gestes passent par data-a="action" (DJ.A) et data-va="écran" (+ data-id). */
 (function () {
@@ -28,7 +28,17 @@
   const BARRE = ['aujourdhui', 'planning', 'eleves', 'messages'];
   DJ.large = () => matchMedia('(min-width: 768px)').matches;
 
-  const DU_CLUB = ['seance', 'eleve', 'groupe', 'conversation', 'collectif', 'poser', 'paiement']; // ces fiches sont dans un club
+  const DU_CLUB = [
+    'seance',
+    'eleve',
+    'dossier',
+    'groupe',
+    'dossiergroupe',
+    'conversation',
+    'collectif',
+    'poser',
+    'paiement'
+  ]; // ces fiches sont dans un club
   /* ---------- adresse ↔ écran ---------- */
   /* les liens des notifications et des e-mails (« #/seance/id.date?club=x ») → l'adresse d'un écran d'ici */
   const VERS = {
@@ -112,6 +122,11 @@
       lireAdresse();
       dessiner();
     } else location.hash = h;
+  };
+  /* un onglet du même écran : l'adresse suit, sans étape de plus pour « Retour » */
+  DJ.changerAdresse = (vue, id) => {
+    history.replaceState(null, '', `#/${vue}/${encodeURIComponent((D.plusieurs() ? D.club + '~' : '') + id)}`);
+    DJ.redessiner();
   };
   DJ.retour = () => {
     if (history.length > 1 && DJ.S.depuis) history.back();
@@ -209,7 +224,7 @@
   function entete(e) {
     const [titre, sous] = e.titre ? e.titre(DJ.S.id) : ['', ''];
     const sousPage = !!e.parent;
-    const outils = e.outils && (DJ.large() || sousPage) ? e.outils(DJ.S.id) : '';
+    const outils = e.outils && (DJ.large() || sousPage || e.outilsTel) ? e.outils(DJ.S.id) : '';
     return (
       window.Socle.boutonMenu('dj-laterale') +
       (sousPage
@@ -279,8 +294,10 @@
           reglage: 'reglages',
           eleves: 'deux',
           eleve: 'deux',
+          dossier: 'deux',
           groupes: 'deux',
           groupe: 'deux',
+          dossiergroupe: 'deux',
           messages: 'deux',
           conversation: 'deux',
           argent: 'argent',

@@ -1,9 +1,12 @@
-/* Nouvelle /Dojo — dojo/statistiques.js : les Statistiques (maquette Figma 35:11181).
+/* Nouvelle /Dojo — dojo/statistiques.js : les Statistiques (maquettes Figma 35:11181 et 124:2).
+   A : un grand chiffre, puis mois par mois ; B : où passe le temps ; C : chaque chiffre comparé à la période d'avant,
+   arrêtée à la même date. Le détail (graphiques, élèves, saison, mois) suit dans les trois.
    Tout se compte sur mes séances (celles que j'enseigne), annulées exclues, jusqu'à aujourd'hui. */
 (function () {
   const DJ = window.DJ,
     M = DJ.M,
     P = DJ.P,
+    B = DJ.B,
     D = DJ.D,
     R = window.REGLES,
     G = window.GRAPHES,
@@ -21,37 +24,39 @@
     return lues.get(c);
   };
 
-  /* la période choisie et celle d'avant, pour comparer */
+  /* la période choisie et celle d'avant, arrêtée au même jour : une saison commencée ne se compare pas à une saison finie */
+  const unAnAvant = d => {
+    const x = DJ.date(d);
+    return DJ.iso(
+      new Date(x.getFullYear() - 1, x.getMonth(), Math.min(x.getDate(), jours(x.getFullYear() - 1, x.getMonth())))
+    );
+  };
   const periodes = () => {
     const auj = DJ.auj(),
       d = DJ.date(auj),
       y = d.getFullYear(),
       m = d.getMonth();
     if (S.periode === 'mois') {
-      const du = auj.slice(0, 8) + '01',
-        avantDu = DJ.iso(new Date(y, m - 1, 1));
-      return { du, au: auj, avantDu, avantAu: DJ.plus(du, -1), nom: `${DJ.MOIS[m]} ${y}`, compare: 'le mois dernier' };
-    }
-    if (S.periode === 'annee') {
-      const du = `${y}-01-01`;
+      const avant = new Date(y, m - 1, 1);
       return {
-        du,
+        du: auj.slice(0, 8) + '01',
         au: auj,
-        avantDu: `${y - 1}-01-01`,
-        avantAu: `${y - 1}-12-31`,
-        nom: `Année ${y}`,
-        compare: 'l’an dernier'
+        avantDu: DJ.iso(avant),
+        avantAu: DJ.iso(new Date(y, m - 1, Math.min(d.getDate(), jours(avant.getFullYear(), avant.getMonth())))),
+        nom: `${DJ.maj(DJ.MOIS[m])} ${y}`,
+        compare: 'le mois dernier'
       };
     }
     const s = m >= 8 ? y : y - 1,
-      du = `${s}-09-01`;
+      annee = S.periode === 'annee',
+      du = annee ? `${y}-01-01` : `${s}-09-01`;
     return {
       du,
       au: auj,
-      avantDu: `${s - 1}-09-01`,
-      avantAu: `${s}-08-31`,
-      nom: `Saison ${s} – ${s + 1}`,
-      compare: 'la saison dernière'
+      avantDu: unAnAvant(du),
+      avantAu: unAnAvant(auj),
+      nom: annee ? `Année ${y}` : `Saison ${s} – ${s + 1}`,
+      compare: annee ? 'l’an dernier' : 'la saison dernière'
     };
   };
   const mesure = (du, au) => {
@@ -79,6 +84,7 @@
     return {
       l,
       seances: l.length,
+      min,
       heures: Math.round(min / 60),
       eleves: eleves.size,
       par: eleves,
@@ -97,17 +103,48 @@
   const carte = (nom, valeur, detail) =>
     `<div class="carte-chiffre"><span class="carte-chiffre__nom">${esc(nom)}</span><span class="carte-chiffre__valeur">${esc(valeur)}</span>${detail ? `<span class="carte-chiffre__detail">${esc(detail)}</span>` : ''}</div>`;
 
-  function parMois(p, l) {
-    const mois = [];
-    for (let d = p.du.slice(0, 7); d <= p.au.slice(0, 7);) {
-      mois.push(d);
-      const [y, m] = d.split('-').map(Number);
-      d = DJ.iso(new Date(y, m, 1)).slice(0, 7);
+  /* les morceaux d'une période : ses mois, ou les semaines d'un seul mois ; chacun avec les dates d'avant */
+  const morceaux = p => {
+    const l = [];
+    if (S.periode === 'mois') {
+      const n = jours(+p.du.slice(0, 4), +p.du.slice(5, 7) - 1);
+      for (let j = 1; j <= n; j += 7) {
+        const fin = Math.min(n, j + 6),
+          a = x => base =>
+            base.slice(0, 8) + String(Math.min(x, jours(+base.slice(0, 4), +base.slice(5, 7) - 1))).padStart(2, '0');
+        l.push({
+          nom: `${j}–${fin}`,
+          dit: `Du ${j} au ${fin}`,
+          du: a(j)(p.du),
+          au: a(fin)(p.du),
+          avantDu: a(j)(p.avantDu),
+          avantAu: a(fin)(p.avantDu)
+        });
+      }
+      return l.filter(x => x.du <= p.au);
     }
+    for (let d = p.du; d <= p.au;) {
+      const [y, m] = d.split('-').map(Number),
+        fin = DJ.iso(new Date(y, m, 0));
+      l.push({
+        nom: DJ.moisCourt(m - 1),
+        dit: DJ.maj(DJ.MOIS[m - 1]),
+        du: d,
+        au: fin,
+        avantDu: unAnAvant(d),
+        avantAu: DJ.iso(new Date(y - 1, m, 0))
+      });
+      d = DJ.iso(new Date(y, m, 1));
+    }
+    return l;
+  };
+  const entreDates = (l, du, au) => l.filter(x => x.d >= du && x.d <= au).length;
+  function parMois(p, l) {
+    const mois = S.periode === 'mois' ? [] : morceaux(p);
     if (mois.length < 2) return '';
     return G.colonnes(
       'Séances par mois',
-      mois.map(m => [DJ.moisCourt(+m.slice(5) - 1), l.filter(x => x.d.startsWith(m)).length])
+      mois.map(m => [m.nom, entreDates(l, m.du, m.au)])
     );
   }
   const parFormule = l =>
@@ -313,52 +350,165 @@
     DJ.redessiner();
   };
 
+  /* ---------- les trois affichages ---------- */
+  const encaisse = p => {
+    const vus = D.reunir(() => M.mesEleves().map(e => ({ v: M.depense(e.fiche, p.du, p.au) })));
+    return vus.reduce((t, x) => t + x.v, 0);
+  };
+  const ligneChiffre = (picto, nom, detail, valeur) =>
+    B.ligne({
+      gauche: B.vignette(picto),
+      titre: nom,
+      detail,
+      fin: `<span class="tri-fin"><b>${esc(valeur)}</b></span>`
+    });
+  /* des barres sur fond foncé ; avec « avant », une barre plus pâle derrière chacune */
+  const barres = (p, l, avant) => {
+    const m = morceaux(p).map(x =>
+      Object.assign(x, { n: entreDates(l, x.du, x.au), b: avant ? entreDates(avant, x.avantDu, x.avantAu) : 0 })
+    );
+    if (m.length < 2) return '';
+    const haut = Math.max(1, ...m.map(x => Math.max(x.n, x.b)));
+    return `<div class="dj-barres"${avant ? ' data-deux' : ''} role="img" aria-label="${esc(m.map(x => `${x.dit} : ${x.n}${avant ? `, avant ${x.b}` : ''}`).join(' ; '))}">${m
+      .map(
+        x =>
+          `<span><b>${x.n}</b><span class="dj-barres__place">${avant ? `<i data-avant style="height:${(100 * x.b) / haut}%"></i>` : ''}<i style="height:${(100 * x.n) / haut}%"></i></span><em>${esc(x.nom)}</em></span>`
+      )
+      .join('')}</div>`;
+  };
+  const signe = (a, b) => (a > b ? '+' : a < b ? '−' : '') + Math.abs(a - b);
+  const deux = (gauche, droite) => `<div class="dj-stats-tete">${B.page(gauche)}${B.page(droite)}</div>`;
+  function vueA(p, a, b) {
+    return deux(
+      `<section class="dj-fonce dj-grand"><p class="dj-grand__sur">${esc(p.nom)}</p><p class="dj-grand__compte"><b>${a.seances}</b> ${a.seances > 1 ? 'séances données' : 'séance donnée'}</p><p class="dj-grand__detail">${esc(`${ecart(a.seances, b.seances)}${a.seances === b.seances ? '' : ` que ${p.compare} à la même date`}`)}</p>${barres(p, a.l)}</section>`,
+      B.bloc(
+        'En détail',
+        '',
+        ligneChiffre('horloge', 'Heures', ecart(a.heures, b.heures, ' h'), String(a.heures)) +
+          ligneChiffre('groupe', 'Élèves', 'Venus au moins une fois', String(a.eleves)) +
+          ligneChiffre(
+            'pointage',
+            'Présence',
+            a.presence == null ? 'Aucun appel' : ecart(a.presence, b.presence, ' points'),
+            a.presence == null ? '–' : `${a.presence} %`
+          ) +
+          ligneChiffre('argent', 'Encaissé', 'Achats réglés sur la période', euros(encaisse(p))) +
+          (a.places
+            ? ligneChiffre('joueur', 'Remplissage', `${a.inscrits} places sur ${a.places}`, `${a.remplissage} %`)
+            : '')
+      )
+    );
+  }
+  function vueB(p, a) {
+    const total = a.min || 1,
+      minutes = l => l.reduce((t, x) => t + R.durMin(x.dur), 0),
+      heuresDe = min => `${G.nb(min / 60)} h`,
+      sortes = [
+        ['joueur', 'Particuliers', n => n <= 1],
+        ['groupe', 'Duos', n => n === 2],
+        ['cours', 'Collectifs', n => n > 2]
+      ].map(([picto, nom, test]) => {
+        const l = a.l.filter(x => test(M.eleves(x.g).length));
+        return { picto, nom, n: l.length, min: minutes(l) };
+      }),
+      plus = sortes.slice().sort((x, y) => y.min - x.min)[0],
+      part = x => Math.round((100 * x.min) / total),
+      parJ = [1, 2, 3, 4, 5, 6, 0]
+        .map(j => ({ j, min: minutes(a.l.filter(x => DJ.date(x.d).getDay() === j)) }))
+        .filter(x => x.min),
+      max = Math.max(1, ...parJ.map(x => x.min));
+    return deux(
+      `<section class="dj-fonce dj-grand"><p class="dj-grand__sur">${esc(p.nom)}</p><p class="dj-grand__compte"><b>${esc(heuresDe(a.min))}</b> sur le terrain</p><p class="dj-grand__detail">${a.min ? esc(`Surtout des ${plus.nom.toLowerCase()} : ${part(plus)} % de ton temps`) : 'Pas encore de séance sur la période'}</p></section>` +
+        B.bloc(
+          'Le type de cours',
+          '',
+          sortes
+            .map(
+              x =>
+                `<div class="ligne">${B.vignette(x.picto)}<span class="ligne__textes"><span class="ligne__titre">${x.nom}</span><span class="ligne__detail">${esc(`${DJ.pluriel(x.n, 'séance')}, ${heuresDe(x.min)}`)}</span>${window.Tris.barre(part(x))}</span><span class="tri-fin"><b>${part(x)} %</b></span></div>`
+            )
+            .join('')
+        ),
+      B.bloc(
+        'Tes jours',
+        'heures',
+        parJ
+          .map(
+            x =>
+              `<div class="ligne"><span class="ligne__textes"><span class="ligne__titre">${DJ.maj(DJ.JOURS[x.j])}</span>${window.Tris.barre((100 * x.min) / max)}</span><span class="tri-fin"><b>${G.nb(x.min / 60)}</b></span></div>`
+          )
+          .join('') || B.ligne({ titre: 'Aucune séance', detail: 'Les jours chargés apparaîtront ici' })
+      )
+    );
+  }
+  function vueC(p, a, b) {
+    const tuile = (nom, x, y, unite = '') =>
+        B.tuile(
+          nom,
+          x == null ? '–' : x + unite,
+          !b.seances || x == null || y == null
+            ? 'Rien à comparer'
+            : `${signe(x, y)}${unite === ' %' ? ' points' : unite}, contre ${y}${unite}`,
+          { mieux: b.seances && x > y ? 'plus' : '' }
+        ),
+      e = a.seances - b.seances;
+    return deux(
+      `<section class="dj-fonce dj-grand"><p class="dj-grand__sur">Par rapport à ${esc(p.compare)}, à la même date</p><p class="dj-grand__compte"><b>${signe(a.seances, b.seances)}</b> ${Math.abs(e) > 1 ? 'séances' : 'séance'}</p><p class="dj-grand__detail">${esc(`${a.seances} contre ${b.seances}`)}</p>${barres(p, a.l, mesSeances(p.avantDu, S.periode === 'mois' ? DJ.plus(p.du, -1) : unAnAvant(morceaux(p).at(-1).au)))}<p class="dj-grand__detail dj-legende"><i></i>${esc(p.nom)} <i data-avant></i>${esc(DJ.maj(p.compare))}</p></section>`,
+      B.tuiles(
+        tuile('Heures', a.heures, b.heures, ' h') +
+          tuile('Élèves', a.eleves, b.eleves) +
+          tuile('Présence', a.presence, b.presence, ' %') +
+          tuile('Venues', a.venues, b.venues)
+      )
+    );
+  }
+
   DJ.ECRANS.statistiques = {
     titre: () => ['Statistiques', periodes().nom],
     info: () => periodes().nom.replace('Saison ', ''),
+    outilsTel: true,
     outils: () =>
-      `<button class="bouton bouton--surface" type="button" data-a="exporterStats">${P('telecharger')}<span class="bouton__nom">Exporter</span></button>`,
+      (DJ.large()
+        ? `<button class="bouton bouton--surface" type="button" data-a="exporterStats">${P('telecharger')}<span class="bouton__nom">Exporter</span></button>`
+        : '') + DJ.boutonAffichage('statistiques'),
     corps: () => {
       lues = new Map();
       const p = periodes(),
         a = mesure(p.du, p.au),
-        b = mesure(p.avantDu, p.avantAu);
+        b = mesure(p.avantDu, p.avantAu),
+        v = DJ.affichage('statistiques');
       if (!a.seances && !b.seances)
         return (
-          `<div class="filtres dj-stats-periodes" role="group" aria-label="Période">${filtres()}</div>` +
+          choixPeriode() +
           DJ.etat(
             'statistiques',
             'Pas encore de chiffres',
             'Fais l’appel de tes séances : les statistiques se remplissent toutes seules.'
           )
         );
-      return `<div class="filtres dj-stats-periodes" role="group" aria-label="Période">${filtres()}</div>
-        <div class="rangee-chiffres dj-chiffres dj-chiffres--5">
-          ${carte('Séances', String(a.seances), ecart(a.seances, b.seances) && `${ecart(a.seances, b.seances)} que ${p.compare}`)}
-          ${carte('Heures', String(a.heures), ecart(a.heures, b.heures))}
-          ${carte('Élèves', String(a.eleves), 'Venus au moins une fois')}
-          ${carte('Présence', a.presence == null ? '—' : `${a.presence} %`, a.presence == null ? 'Aucun appel' : ecart(a.presence, b.presence, ' points'))}
-          ${carte('Remplissage', a.remplissage == null ? '—' : `${a.remplissage} %`, a.places ? `${a.inscrits} places sur ${a.places}` : 'Aucun groupe à places')}
-        </div>
-        <div class="dj-stats-deux">${parMois(p, a.l)}${parFormule(a.l)}${parJour(a.l)}${parMoment(a.l)}</div>
+      // le détail ne répète pas ce que l'affichage montre déjà
+      const suite = v === 'b' ? parMois(p, a.l) + parMoment(a.l) : parFormule(a.l) + parJour(a.l) + parMoment(a.l);
+      return `${choixPeriode()}${{ a: vueA, b: vueB, c: vueC }[v](p, a, b)}
+        <div class="dj-stats-deux">${suite}</div>
         ${mesEleves(p, a)}${laSaison()}${leMois()}`;
     }
   };
-  const filtres = () =>
-    [
+  const choixPeriode = () =>
+    `<div class="segments dj-stats-periodes" role="radiogroup" aria-label="Période" data-choix="stats-periode">${[
       ['mois', 'Mois'],
       ['saison', 'Saison'],
       ['annee', 'Année']
     ]
       .map(
         ([v, n]) =>
-          `<button class="filtre" type="button" aria-pressed="${S.periode === v}" data-a="statsPeriode" data-id="${v}">${S.periode === v ? P('cocher') : ''}${n}</button>`
+          `<button class="segment" type="button" role="radio" aria-checked="${S.periode === v}" data-valeur="${v}">${n}</button>`
       )
-      .join('');
-  DJ.A.statsPeriode = d => {
-    S.periode = d.id;
+      .join('')}</div>`;
+  document.addEventListener('choix', ev => {
+    if (!ev.target.closest('[data-choix="stats-periode"]')) return;
+    S.periode = ev.detail.valeur;
     DJ.redessiner();
-  };
+  });
   DJ.A.exporterStats = () => {
     const p = periodes(),
       q = s => `"${String(s == null ? '' : s).replace(/"/g, '""')}"`;

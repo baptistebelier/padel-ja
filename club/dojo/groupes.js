@@ -1,5 +1,5 @@
 /* Nouvelle /Dojo — dojo/groupes.js : les Groupes, la page d'un groupe et la création d'un groupe
-   (maquettes Figma 34:10020, 34:10252, 34:10465 et 32:5880).
+   (maquettes Figma 34:10020, 124:2 et 32:5880). La page a trois affichages (fiches.js), et un dossier complet.
    Un groupe s'écrit comme coach_creer_groupe (lib/mcp.js) : type train, jour, heure, durée, lieu, élèves (mem pour les
    adhérents, ext pour les autres), et sa discussion /Buvette (collection chan, même identifiant). */
 (function () {
@@ -9,7 +9,7 @@
     P = DJ.P,
     R = window.REGLES,
     esc = DJ.esc;
-  const S = (DJ.S.groupes = { q: '', filtre: 'encours', onglet: 'seances' });
+  const S = (DJ.S.groupes = { q: '', filtre: 'encours' });
 
   /* mes groupes d'entraînement (pas les séances ponctuelles) */
   M.listeGroupes = () =>
@@ -153,26 +153,6 @@
   });
 
   /* ---------- la page d'un groupe ---------- */
-  function carteCycle(g) {
-    const c = R.cycleCourant(g, DJ.auj());
-    if (!c) return '';
-    const e = R.cycleEtat(g, c, d => M.seance(g, d), DJ.auj()),
-      total = Math.max(e.prevues, 1);
-    const cases = Array.from({ length: total }, (_, i) => `<span${i < e.faites ? ' data-faite' : ''}></span>`).join('');
-    return `<div class="dj-cycle"><div class="dj-cycle__tete"><span class="t-carte">${esc(c.nom || 'Cycle')}</span><span class="t-petit-fort">${e.faites} séance${e.faites > 1 ? 's' : ''} sur ${e.prevues}</span></div><div class="dj-cycle__barre" role="img" aria-label="${e.faites} séances faites sur ${e.prevues}">${cases}</div><p class="t-petit">${esc(
-      [
-        e.aVenir ? `${e.aVenir} à venir` : '',
-        e.aVerifier ? `${DJ.pluriel(e.aVerifier, 'appel', 'appels')} à faire` : '',
-        e.sansDate ? `${e.sansDate} sans date` : e.aVenir || e.aVerifier ? '' : 'Toutes les séances sont posées'
-      ]
-        .filter(Boolean)
-        .join(' · ')
-    )}</p><div class="dj-cycle__pied">${
-      e.sansDate
-        ? `<button class="bouton bouton--surface bouton--petit" type="button" data-a="poserGroupe" data-id="${esc(g.id)}">${P('agenda')}<span class="bouton__nom">${e.sansDate > 1 ? `Poser ${e.sansDate} séances` : 'Poser la séance'}</span></button>`
-        : ''
-    }<button class="bouton bouton--surface bouton--petit" type="button" data-a="formuleGroupe" data-id="${esc(g.id)}" data-cycle="${esc(c.id)}">${P('crayon')}<span class="bouton__nom">Modifier</span></button></div></div>`;
-  }
   /* sans formule en cours : une séance de plus s'ajoute quand même au groupe */
   const ajouter = g =>
     R.cycleCourant(g, DJ.auj())
@@ -248,24 +228,33 @@
       g.defLoc,
       g.max ? `${M.eleves(g).length} élèves sur ${g.max}` : DJ.pluriel(M.eleves(g).length, 'élève')
     ]
-      .filter(Boolean)
+      .filter(x => String(x || '').trim())
       .join(' · ');
-  function page(g, enPage) {
-    const o = ONGLETS.find(x => x[0] === S.onglet) || ONGLETS[0];
-    return `<div class="pile dj-fiche">
-      ${enPage ? '' : `<div class="dj-fiche__tete"><div class="entete__titres"><h2 class="entete__titre">${esc(g.name)}</h2><span class="entete__sous">${esc(sousTitre(g))}</span></div><button class="bouton-picto" type="button" data-a="groupeMenu" data-id="${esc(g.id)}" aria-label="Modifier le groupe">${P('plusdoptions')}</button></div>`}
-      ${carteCycle(g)}
+  const tete = (g, outils) =>
+    `<div class="dj-fiche__tete"><div class="entete__titres"><h2 class="entete__titre">${esc(g.name)}</h2><span class="entete__sous">${esc(sousTitre(g))}</span></div>${outils}</div>`;
+  const boutonMenu = id =>
+    `<button class="bouton-picto" type="button" data-a="groupeMenu" data-id="${esc(id)}" aria-label="Modifier le groupe">${P('plusdoptions')}</button>`;
+  const page = (g, enPage) =>
+    `<div class="pile dj-fiche" data-cle="fiche">${enPage ? '' : tete(g, DJ.boutonAffichage('groupe', true) + boutonMenu(g.id))}${DJ.fiches.groupe(g)}</div>`;
+  /* le dossier : « groupe/section » */
+  const lireDossier = id => {
+    const i = String(id || '').lastIndexOf('/'),
+      o = i > 0 && ONGLETS.find(x => x[0] === id.slice(i + 1));
+    return o ? { id: id.slice(0, i), o } : { id, o: null };
+  };
+  const dossier = (g, o, enPage) =>
+    `<div class="pile dj-fiche" data-cle="dossier ${o[0]}">
+      ${enPage ? '' : tete(g, `<a class="bouton bouton--surface bouton--petit" href="#/groupe/${encodeURIComponent(g.id)}">${P('gauche')}<span class="bouton__nom">Le groupe</span></a>`)}
       <div class="dossier">
         <div class="dossier__onglets" role="tablist">${ONGLETS.map(([v, nom]) => `<button class="dossier__onglet" type="button" role="tab" aria-selected="${o[0] === v}" data-a="groupeOnglet" data-id="${v}">${nom}</button>`).join('')}</div>
         <div class="dossier__panneau" role="tabpanel">${o[2](g)}</div>
       </div>
     </div>`;
-  }
 
   const grand = () => matchMedia('(min-width: 1100px)').matches;
   DJ.ECRANS.groupes = {
     choisir: id => {
-      const g = M.groupe(id);
+      const g = M.groupe(lireDossier(id).id);
       S.choisi = id;
       if (g) S.filtre = M.termine(g) ? 'termines' : 'encours';
     },
@@ -281,8 +270,10 @@
       if (!grand()) return liste('');
       if (S.filtre === 'ouverts') return liste('');
       const l = M.listeGroupes().filter(g => (S.filtre === 'encours' ? !M.termine(g) : M.termine(g)));
-      const g = (S.choisi && M.groupe(S.choisi)) || l[0];
-      return `<div class="colonnes dj-deux">${liste(g ? g.id : '')}${g ? page(g) : ''}</div>`;
+      const { id, o } = lireDossier(S.choisi),
+        ici = id && M.groupe(id),
+        g = ici || l[0];
+      return `<div class="colonnes dj-deux">${liste(g ? g.id : '')}${g ? (ici && o ? dossier(g, o) : page(g)) : ''}</div>`;
     }
   };
   DJ.ECRANS.groupe = {
@@ -292,12 +283,28 @@
       const g = M.groupe(id);
       return g ? [g.name, sousTitre(g)] : ['Groupe', ''];
     },
-    outils: id =>
-      `<button class="bouton-picto" type="button" data-a="groupeMenu" data-id="${esc(id)}" aria-label="Modifier le groupe">${P('plusdoptions')}</button>`,
+    outils: id => DJ.boutonAffichage('groupe', true) + boutonMenu(id),
     corps: id => {
       const g = M.groupe(id);
       if (!g) return DJ.etat('groupe', 'Groupe introuvable', 'Il a peut-être été supprimé.');
       return page(g, true);
+    }
+  };
+
+  DJ.ECRANS.dossiergroupe = {
+    parent: 'groupes',
+    menu: 'groupes',
+    retour: id => ['groupe', lireDossier(id).id],
+    titre: id => {
+      const { id: i, o } = lireDossier(id),
+        g = M.groupe(i);
+      return [g ? g.name : 'Groupe', o ? o[1] : ''];
+    },
+    corps: id => {
+      const { id: i, o } = lireDossier(id),
+        g = M.groupe(i);
+      if (!g) return DJ.etat('groupe', 'Groupe introuvable', 'Il a peut-être été supprimé.');
+      return o ? dossier(g, o, true) : page(g, true);
     }
   };
 
@@ -524,7 +531,11 @@
     DJ.redessiner();
   };
   DJ.A.groupeOnglet = d => {
-    S.onglet = d.id;
-    DJ.redessiner();
+    if (d.g) return DJ.aller('dossiergroupe', d.g + '/' + d.id);
+    const ici = DJ.S.vue === 'dossiergroupe',
+      id = lireDossier(ici ? DJ.S.id : S.choisi).id + '/' + d.id;
+    if (ici) DJ.S.id = id;
+    else S.choisi = id;
+    DJ.changerAdresse('dossiergroupe', id);
   };
 })();

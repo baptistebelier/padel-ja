@@ -31,6 +31,14 @@ Dernière mise à jour : 24/12/2026.
 - **Formule d’un groupe, /Dojo (24/12)** : la carte de la fiche groupe permet de poser les séances sans date (écran `poserGroupe`, le même que pour un élève)
   et de changer le nom ou le nombre de séances (le pack lié de chaque élève suit, pas son prix). Une date posée entre dans `g.cycles[].dates` et dans
   `g.extra` ; la période du groupe ne bouge pas. Un groupe dont la période est finie reste « en cours » tant qu’il a une date posée à venir.
+- **Six pages /Dojo (24/12) : trois affichages par page, codés** (Figma page 124:2). Version `2026-12-24-affichages-dojo`. Même règle que
+  /Pista : la A par défaut, B et C par le bouton « Affichage », choix retenu page par page sur l'appareil (`dojo-affichages`).
+  Aujourd'hui, Planning, Messages, fiche élève, fiche groupe, Statistiques. Liste, bouton et briques (`DJ.B`) : `dojo/affichages.js` et
+  `.css` ; les deux fiches : `dojo/fiches.js`.
+  Ce qui change aussi : les onglets d'une fiche sont maintenant le « dossier », ouvert depuis le bas de la fiche
+  (`#/dossier/<élève>/<section>`, `#/dossiergroupe/<groupe>/<section>`) ; « Mon tableau » est un écran à part (`#/tableau`) ; le
+  planning s'ouvre sur la semaine, aussi au téléphone ; les statistiques comparent deux périodes arrêtées à la même date.
+  Tablette debout : les outils de l'en-tête deviennent des pictos.
 - **Cinq pages /Pista (24/12) : trois affichages par page, codés** (Figma page 117:2). Version `2026-12-24-affichages`. Choix de Baptiste : la A
   par défaut, la B et la C en option par le bouton « Affichage » de l'en-tête, choix retenu page par page sur l'appareil (`pista-affichages`).
   Accueil, Tournois, Calendrier, Statistiques, Administration. Liste des affichages, bouton et briques communes (`PI.B`) dans

@@ -1,12 +1,14 @@
-/* Nouvelle /Dojo — dojo/aujourdhui.js : l'écran Aujourd'hui (maquettes Figma 19:182 et 20:1612).
-   Toutes les séances du jour, chacune avec son appel et ses actions, puis les prochains jours,
-   ce qu'il reste à faire et les chiffres du mois. */
+/* Nouvelle /Dojo — dojo/aujourdhui.js : l'écran Aujourd'hui (maquettes Figma 124:2).
+   A : les séances du jour, chacune avec son appel et ses actions, ou le prochain cours en grand ; ce qu'il reste à faire.
+   B : une ligne par bilan et par appel. C : la semaine, un jour après l'autre. */
 (function () {
   const DJ = window.DJ,
     D = DJ.D,
     M = DJ.M,
     P = DJ.P,
+    B = DJ.B,
     esc = DJ.esc;
+  const S = (DJ.S.jour = { touche: '' });
 
   /* ---------- briques partagées avec Planning et Séance ---------- */
   /* séance d'un autre de mes clubs : le geste ouvre d'abord ce club (coque.js) */
@@ -116,29 +118,67 @@
   };
 
   /* ---------- ce qu'il reste à faire ---------- */
-  M.aFaire = () => {
+  /* les séances des trois dernières semaines sans appel, ou sans bilan (la plus récente d'abord) */
+  M.enRetard = () => {
     const auj = DJ.auj(),
-      passees = M.partout(DJ.plus(auj, -21), DJ.plus(auj, -1)).filter(x => !x.annulee && M.eleves(x.g).length);
-    const sansAppel = passees.filter(x => !M.appelFait(x)),
-      sansBilan = passees.filter(x => M.appelFait(x) && !(x.s && x.s.recap));
-    const out = [];
-    const noms = l => [...new Set(l.map(x => x.g.name))].slice(0, 2).join(', ');
-    if (sansAppel.length)
-      out.push({
-        n: sansAppel.length,
-        titre: `Faire ${DJ.pluriel(sansAppel.length, 'appel')}`,
-        detail: noms(sansAppel),
-        id: sansAppel[sansAppel.length - 1].id
-      });
-    if (sansBilan.length)
-      out.push({
-        n: sansBilan.length,
-        titre: `Écrire ${DJ.pluriel(sansBilan.length, 'bilan')}`,
-        detail: noms(sansBilan),
-        id: sansBilan[sansBilan.length - 1].id
-      });
-    return out;
+      l = M.partout(DJ.plus(auj, -21), DJ.plus(auj, -1))
+        .filter(x => !x.annulee && M.eleves(x.g).length)
+        .reverse();
+    return {
+      appels: l.filter(x => !M.appelFait(x)),
+      bilans: l.filter(x => M.appelFait(x) && !(x.s && x.s.recap))
+    };
   };
+  const ligneRetard = (x, quoi) =>
+    B.ligne({
+      href: '#/seance/' + encodeURIComponent(x.id),
+      gauche: B.vignette(quoi === 'bilans' ? 'crayon' : 'pointage'),
+      titre: `${quoi === 'bilans' ? 'Bilan' : 'Appel'} · ${x.g.name || 'Cours'}`,
+      detail: [`Séance du ${B.jour(x.d)} ${DJ.date(x.d).getDate()}`, x.club && x.club.name].filter(Boolean).join(', ')
+    });
+  /* une ligne pour tous les bilans, une pour tous les appels : une seule séance s'ouvre, plusieurs se choisissent */
+  const resume = r =>
+    [
+      ['bilans', 'crayon', 'Bilan à écrire', 'Bilans à écrire'],
+      ['appels', 'pointage', 'Appel à faire', 'Appels à faire']
+    ]
+      .filter(([q]) => r[q].length)
+      .map(([q, picto, un, plusieurs]) => {
+        const l = r[q],
+          noms = [...new Set(l.map(x => x.g.name || 'Cours'))];
+        return B.ligne({
+          ...(l.length > 1
+            ? { attrs: `data-a="enRetard" data-id="${q}"` }
+            : { href: '#/seance/' + encodeURIComponent(l[0].id) }),
+          gauche: B.vignette(picto),
+          titre: l.length > 1 ? plusieurs : un,
+          detail: noms.slice(0, 3).join(', ') + (noms.length > 3 ? '…' : ''),
+          fin: `<span class="nombre">${l.length}</span>`
+        });
+      })
+      .join('');
+  DJ.A.enRetard = d => {
+    const r = M.enRetard(),
+      blocs = [
+        ['bilans', 'Bilans à écrire'],
+        ['appels', 'Appels à faire']
+      ].filter(([q]) => r[q].length && (!d.id || d.id === q));
+    DJ.panneau(
+      blocs.length === 1 ? blocs[0][1] : 'À faire',
+      blocs
+        .map(
+          ([q, nom]) =>
+            (blocs.length > 1 ? `<h3 class="dj-sous-titre">${nom}</h3>` : '') +
+            `<div class="liste" data-fermer-lien>${r[q].map(x => ligneRetard(x, q)).join('')}</div>`
+        )
+        .join('') || DJ.etat('cocher', 'Rien en retard', 'Appels et bilans sont à jour.', '', 'reussi'),
+      '',
+      { sous: 'Sur les trois dernières semaines' }
+    );
+  };
+  document.addEventListener('click', ev => {
+    if (ev.target.closest('#dj-panneau [data-fermer-lien] a')) DJ.fermerPanneau();
+  });
   /* séances et heures d'un mois */
   M.mois = (an, mois) => {
     const du = `${an}-${String(mois + 1).padStart(2, '0')}-01`,
@@ -152,60 +192,163 @@
     const auj = DJ.auj();
     return M.partout(auj, auj);
   }
+  const bientot = () => {
+    const auj = DJ.auj();
+    return M.partout(DJ.plus(auj, 1), DJ.plus(auj, 60)).filter(x => !x.annulee);
+  };
+  const ajouter = () => B.principal('plus', 'Ajouter une séance', 'data-a="nouveau"');
+  const auClub = d => {
+    const l = M.tournois(d);
+    return l.length
+      ? `<section><h2 class="dj-section">Au club</h2><div class="liste">${l.map(DJ.ligneTournoi).join('')}</div></section>`
+      : '';
+  };
+  const rien = () =>
+    `<div class="carte">${DJ.etat('agenda', 'Pas encore de cours', 'Pose ton premier cours : il apparaîtra ici avec l’appel.', `<button class="bouton bouton--principal" type="button" data-a="nouveau">${P('plus')}<span class="bouton__nom">Nouveau cours</span></button>`)}</div>`;
+  const aJour = () =>
+    `<div class="carte">${DJ.etat('cocher', 'Rien en retard', 'Appels et bilans sont à jour.', '', 'reussi')}</div>`;
+  /* le prochain cours, en grand */
+  const grand = x => {
+    const l = M.eleves(x.g);
+    return `<section class="dj-fonce dj-grand" aria-label="Prochain cours"><p class="dj-grand__sur">Prochain cours, ${esc(B.quand(x.d))}</p><h2 class="dj-grand__quand">${esc(B.jourHeure(x))}</h2><div class="dj-grand__qui">${DJ.avatar(l.length === 1 ? M.nom(l[0]) : x.g.name || 'Cours')}<span><b>${esc(x.g.name || 'Cours')}</b><span>${esc([l.length === 1 ? x.g.sport : DJ.pluriel(l.length, 'élève'), x.dur, x.lieu, x.club && x.club.name, M.rang(x)].filter(Boolean).join(', '))}</span></span></div>${B.principalLien('crayon', 'Préparer la séance', '#/seance/' + encodeURIComponent(x.id))}</section>`;
+  };
+  const chiffres = () => {
+    const d = DJ.date(DJ.auj()),
+      m = d.getMonth(),
+      ce = M.mois(d.getFullYear(), m),
+      avant = M.mois(m ? d.getFullYear() : d.getFullYear() - 1, (m + 11) % 12),
+      nom = DJ.MOIS[(m + 11) % 12];
+    return { m, ce, avant, nom };
+  };
+  const cours = n => DJ.pluriel(n, 'cours', 'cours');
+  /* « 11 cours la semaine prochaine » : la semaine du premier des cours qui suivent */
+  const combien = l => {
+    const du = DJ.lundi(l[0].d),
+      ici = DJ.lundi(DJ.auj()),
+      n = l.filter(x => x.d >= du && x.d <= DJ.plus(du, 6)).length;
+    return du === ici ? `${cours(n)} d’ici dimanche` : du === DJ.plus(ici, 7) ? `${cours(n)} la semaine prochaine` : '';
+  };
+  const versTableau = () =>
+    `<div class="liste repertoire__bloc">${B.ligne({ href: '#/tableau', gauche: B.vignette('tableau'), titre: 'Mon tableau', detail: DJ.fichesTableau ? DJ.fichesTableau() : 'Tes fiches et celles du club' })}</div>`;
+
+  function vueA() {
+    const jour = duJour(),
+      suite = bientot(),
+      r = M.enRetard(),
+      n = r.appels.length + r.bilans.length,
+      { m, ce, avant, nom } = chiffres(),
+      ensuite = jour.length ? suite : suite.slice(1),
+      ecart = (x, y, u) =>
+        x === y ? `Autant qu’en ${nom}` : `${Math.abs(x - y)}${u} de ${x > y ? 'plus' : 'moins'} qu’en ${nom}`,
+      h = x => Math.round(x.min / 60);
+    const tete = jour.length
+      ? `<div class="dj-pile-seances">${jour.map(DJ.carteDuJour).join('')}</div>`
+      : suite.length
+        ? grand(suite[0])
+        : rien();
+    const faire = n ? B.bloc('À faire', String(n), resume(r)) : suite.length || jour.length ? aJour() : '';
+    const apres = ensuite.length
+      ? B.bloc(
+          'Ensuite',
+          combien(ensuite),
+          ensuite
+            .slice(0, 5)
+            .map(x => B.seance(x, B.jourCourt(x.d) + ' ' + DJ.date(x.d).getDate()))
+            .join('')
+        )
+      : '';
+    const mois = `<section><h2 class="dj-section">${DJ.maj(DJ.MOIS[m])}</h2>${B.tuiles(B.tuile('Séances', String(ce.n), ecart(ce.n, avant.n, '')) + B.tuile('Heures', String(h(ce)), ecart(h(ce), h(avant), ' h')))}</section>`;
+    const club = auClub(DJ.auj());
+    return B.grand()
+      ? `<div class="colonnes dj-jour"><div>${B.page(tete + club + apres)}</div><aside>${B.page(faire + mois + versTableau())}</aside></div>`
+      : B.page(tete + faire + club + apres + mois + versTableau());
+  }
+  /* le jour qui compte : aujourd'hui s'il y a cours, sinon le prochain */
+  const blocJour = () => {
+    const auj = duJour(),
+      suite = bientot(),
+      d = auj.length ? DJ.auj() : suite.length ? suite[0].d : '',
+      l = auj.length ? auj : suite.filter(x => x.d === d);
+    return d
+      ? B.bloc(
+          auj.length ? 'Aujourd’hui' : DJ.jourLong(d),
+          cours(l.filter(x => !x.annulee).length),
+          l.map(x => B.seance(x, x.dur)).join('')
+        )
+      : rien();
+  };
+  function vueB() {
+    const r = M.enRetard(),
+      lignes = r.bilans.map(x => ligneRetard(x, 'bilans')).concat(r.appels.map(x => ligneRetard(x, 'appels'))),
+      faire = lignes.length ? B.bloc('À faire', String(lignes.length), lignes.join('')) : aJour(),
+      reste = blocJour() + auClub(DJ.auj()) + ajouter();
+    return B.grand()
+      ? `<div class="colonnes dj-jour"><div>${B.page(faire)}</div><aside>${B.page(reste)}</aside></div>`
+      : B.page(faire + reste);
+  }
+  function vueC() {
+    const auj = DJ.auj(),
+      ici = DJ.lundi(auj),
+      tout = M.partout(ici, DJ.plus(ici, 13)).filter(x => !x.annulee),
+      cette = tout.some(x => x.d >= auj && x.d <= DJ.plus(ici, 6)),
+      du = cette || !tout.some(x => x.d > DJ.plus(ici, 6)) ? ici : DJ.plus(ici, 7),
+      jours = [0, 1, 2, 3, 4, 5, 6].map(i => DJ.plus(du, i)),
+      l = tout.filter(x => jours.includes(x.d)),
+      depart = l.find(x => x.d >= auj),
+      touche = jours.includes(S.touche) ? S.touche : depart ? depart.d : jours.includes(auj) ? auj : du,
+      ceJour = M.partout(touche, touche),
+      r = M.enRetard(),
+      { m, ce } = chiffres();
+    const bande = `<section class="tri-bloc"><div class="tri-bloc__tete"><h2 class="repertoire__titre">${du === ici ? 'Cette semaine' : 'La semaine prochaine'}</h2><span>${cours(l.length)}</span></div><div class="dj-sept" role="group" aria-label="Choisir un jour">${jours
+      .map(d => {
+        const n = l.filter(x => x.d === d).length;
+        return `<button type="button" data-a="jourTouche" data-id="${d}" aria-pressed="${d === touche}"${d === auj ? ' aria-current="date"' : ''} aria-label="${esc(DJ.jourLong(d))}, ${n ? cours(n) : 'pas de cours'}"><span>${DJ.maj(B.jour(d))[0]}</span><i>${DJ.date(d).getDate()}</i><b>${n || '–'}</b></button>`;
+      })
+      .join('')}</div></section>`;
+    const detail = ceJour.length
+      ? `<div class="liste repertoire__bloc">${ceJour.map(x => B.seance(x, x.dur)).join('')}</div>`
+      : `<p class="dj-libre">${esc(DJ.jourLong(touche))} : pas de cours.</p>`;
+    const n = r.appels.length + r.bilans.length,
+      tuiles = B.tuiles(
+        B.tuile(
+          'À faire',
+          String(n),
+          n
+            ? [
+                r.bilans.length && DJ.pluriel(r.bilans.length, 'bilan'),
+                r.appels.length && DJ.pluriel(r.appels.length, 'appel')
+              ]
+                .filter(Boolean)
+                .join(', ')
+            : 'Tout est à jour',
+          { fonce: true, attrs: 'data-a="enRetard" data-id=""' }
+        ) +
+          B.tuile(`En ${DJ.MOIS[m]}`, String(ce.n), `${ce.n > 1 ? 'séances' : 'séance'}, ${Math.round(ce.min / 60)} h`)
+      ),
+      club = auClub(touche);
+    return B.grand()
+      ? `<div class="colonnes dj-jour"><div>${B.page(bande + detail + club)}</div><aside>${B.page(tuiles + ajouter())}</aside></div>`
+      : B.page(bande + detail + club + tuiles + ajouter());
+  }
+  DJ.A.jourTouche = d => {
+    S.touche = d.id;
+    DJ.redessiner();
+  };
   DJ.ECRANS.aujourdhui = {
+    outilsTel: true,
+    outils: () =>
+      DJ.large()
+        ? `<a class="bouton bouton--surface" href="#/tableau">${P('tableau')}<span class="bouton__nom">Mon tableau</span></a>${DJ.boutonAffichage('aujourdhui')}`
+        : `<button class="bouton-picto dj-plus-tel" type="button" data-a="nouveau" aria-label="Nouveau">${P('plus')}</button>${DJ.boutonAffichage('aujourdhui')}`,
     titre: () => {
       const l = duJour().filter(x => !x.annulee),
         min = l.reduce((t, x) => t + window.REGLES.durMin(x.dur), 0);
       return [
-        matchMedia('(min-width: 1100px)').matches ? DJ.jourLong(DJ.auj()) : DJ.jourCourt(DJ.auj()),
-        l.length ? `${DJ.pluriel(l.length, 'séance')} · ${DJ.duree(min)}` : 'Pas de séance aujourd’hui'
+        B.grand() ? DJ.jourLong(DJ.auj()) : DJ.jourCourt(DJ.auj()),
+        l.length ? `${DJ.pluriel(l.length, 'séance')} · ${DJ.duree(min)}` : 'Pas de cours aujourd’hui'
       ];
     },
-    corps: () => {
-      // toutes les séances du jour, à égalité et jusqu'au soir : l'appel et le bilan se font souvent en rentrant
-      const auj = DJ.auj(),
-        jour = duJour(),
-        tournois = M.tournois(auj),
-        plusTard = M.partout(DJ.plus(auj, 1), DJ.plus(auj, 30)).filter(x => !x.annulee);
-      const gauche =
-        (jour.length
-          ? `<div class="dj-pile-seances">${jour.map(DJ.carteDuJour).join('')}</div>`
-          : `<div class="carte">${DJ.etat('agenda', 'Pas de séance aujourd’hui', plusTard.length ? 'Profite de ta journée.' : 'Pose ton premier cours : il apparaîtra ici avec l’appel.', plusTard.length ? '' : `<button class="bouton bouton--principal" type="button" data-a="nouveau">${P('plus')}<span class="bouton__nom">Nouveau cours</span></button>`)}</div>`) +
-        (tournois.length
-          ? `<h2 class="dj-section">Au club</h2><div class="liste">${tournois.map(DJ.ligneTournoi).join('')}</div>`
-          : '') +
-        (plusTard.length
-          ? `<h2 class="dj-section">Les prochains jours</h2><div class="liste">${plusTard
-              .slice(0, 6)
-              .map(x => DJ.ligneSeance(x, true))
-              .join('')}</div>`
-          : '');
-
-      const af = M.aFaire();
-      const d = DJ.date(auj),
-        ce = M.mois(d.getFullYear(), d.getMonth()),
-        avant = M.mois(d.getMonth() ? d.getFullYear() : d.getFullYear() - 1, (d.getMonth() + 11) % 12),
-        ecart = (a, b, u) =>
-          a === b
-            ? `Autant qu’en ${DJ.MOIS[(d.getMonth() + 11) % 12]}`
-            : `${Math.abs(a - b)}${u} de ${a > b ? 'plus' : 'moins'} qu’en ${DJ.MOIS[(d.getMonth() + 11) % 12]}`;
-      const droite =
-        `<h2 class="dj-section">À faire</h2>` +
-        (af.length
-          ? `<div class="liste dj-afaire">${af
-              .map(
-                t =>
-                  `<a class="ligne" href="#/seance/${encodeURIComponent(t.id)}"><span class="dj-pastille">${t.n}</span><span class="ligne__textes"><span class="ligne__titre">${esc(t.titre)}</span><span class="ligne__detail">${esc(t.detail)}</span></span>${P('droite', 'ligne__chevron')}</a>`
-              )
-              .join('')}</div>`
-          : `<div class="carte">${DJ.etat('cocher', 'Rien en retard', 'Appels et bilans sont à jour.', '', 'reussi')}</div>`) +
-        `<h2 class="dj-section">${DJ.maj(DJ.MOIS[d.getMonth()])}</h2>
-        <div class="rangee-chiffres dj-chiffres">
-          <div class="carte-chiffre"><span class="carte-chiffre__nom">Séances</span><span class="carte-chiffre__valeur">${ce.n}</span><span class="carte-chiffre__detail">${esc(ecart(ce.n, avant.n, ''))}</span></div>
-          <div class="carte-chiffre"><span class="carte-chiffre__nom">Heures</span><span class="carte-chiffre__valeur">${Math.round(ce.min / 60)}</span><span class="carte-chiffre__detail">${esc(ecart(Math.round(ce.min / 60), Math.round(avant.min / 60), ' h'))}</span></div>
-        </div>`;
-      return `<div class="colonnes dj-jour"><div>${gauche}</div><aside>${droite}</aside></div>`;
-    }
+    corps: () => ({ a: vueA, b: vueB, c: vueC })[DJ.affichage('aujourdhui')]()
   };
 
   /* ---------- gestes ---------- */
