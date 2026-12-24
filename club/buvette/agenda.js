@@ -6,8 +6,7 @@
     P = BV.P,
     R = window.REGLES,
     esc = BV.esc,
-    t = BV.t,
-    GENRES = { cours: 'cours', partie: 'jouer', tournoi: 'trophee', event: 'agenda' };
+    t = BV.t;
   let jour = '';
 
   BV.ligneAgenda = x =>
@@ -17,16 +16,6 @@
       titre: x.titre,
       detail: [x.d === BV.auj() ? 'Aujourd’hui' : '', x.h, x.detail].filter(Boolean).join(' · ')
     });
-  const carte = x => {
-    const dedans = `<span class="bv-heure">${esc(x.h || 'Journée')}</span><span class="ligne__textes"><span class="ligne__titre">${esc(x.titre)}</span><span class="ligne__detail">${esc([x.qui && x.qui !== D.moi ? BV.prenom(M.nom(x.qui)) : '', x.dur, x.detail].filter(Boolean).join(' · '))}</span></span>${x.annule ? BV.etiquette('erreur', 'Annulé') : x.moi === 'no' ? BV.etiquette('neutre', 'Absent') : x.moi ? BV.etiquette('reussi', 'Inscrit', 'cocher') : P(GENRES[x.type])}`;
-    return x.href
-      ? `<a class="ligne bv-agenda-ligne" href="${esc(x.href)}">${dedans}</a>`
-      : `<div class="ligne bv-agenda-ligne">${dedans}</div>`;
-  };
-  const filtre = l => {
-    const f = BV.F.agenda || 'tout';
-    return f === 'tout' ? l : l.filter(x => (f === 'tournoi' ? x.type === 'tournoi' : x.type === f));
-  };
   const titreSemaine = l => {
     const a = BV.lundi(BV.auj());
     if (l === a) return 'Cette semaine';
@@ -48,84 +37,16 @@
             .join('')}</section>`
       )
       .join('')}</div>`;
+  /* sur ordinateur, la semaine entière au-dessus de la liste ; lire(du, au) : l'agenda déjà filtré */
+  BV.semaineAgenda = lire => {
+    const l = BV.lundi(jour || BV.auj());
+    return `<div class="bv-semaine-nav"><button class="bouton-picto" type="button" data-a="semaine" data-v="-7" aria-label="Semaine d’avant">${P('gauche')}</button><h2 class="bv-section">${esc(titreSemaine(l))}</h2><button class="bouton-picto" type="button" data-a="semaine" data-v="7" aria-label="Semaine d’après">${P('droite')}</button>${l !== BV.lundi(BV.auj()) ? BV.bouton('Aujourd’hui', 'semaine', { attr: ' data-v="0"' }) : ''}</div>${semaine(l, lire(l, BV.plus(l, 6)))}`;
+  };
   BV.ECRANS.agenda = {
     titre: () => ['Agenda', M.nomClub()],
-    outils: () =>
-      (M.equipe() ? BV.bouton('Mettre en avant', 'mettreEnAvant', { picto: 'haut' }) : '') +
-      BV.bouton('Ajouter à mon agenda', 'icsTout', { picto: 'agenda' }),
-    corps: () => {
-      const a = BV.auj(),
-        tout = BV.F.portee === 'club',
-        choisi = jour || a,
-        l = BV.lundi(choisi),
-        sem = filtre(M.agenda(l, BV.plus(l, 6), tout)),
-        tete = `${BV.onglets(
-          'portee',
-          [
-            ['moi', 'Mes événements'],
-            ['club', 'Agenda du club']
-          ],
-          tout ? 'club' : 'moi'
-        )}${BV.filtres(
-          'agenda',
-          [
-            ['tout', 'Tout'],
-            ['cours', 'Cours'],
-            ['partie', 'Parties'],
-            ['tournoi', 'Tournois'],
-            ['event', 'Événements']
-          ],
-          BV.F.agenda || 'tout'
-        )}`,
-        nav = `<div class="bv-semaine-nav"><button class="bouton-picto" type="button" data-a="semaine" data-v="-7" aria-label="Semaine d’avant">${P('gauche')}</button><h2 class="bv-section">${esc(titreSemaine(l))}</h2><button class="bouton-picto" type="button" data-a="semaine" data-v="7" aria-label="Semaine d’après">${P('droite')}</button>${l !== BV.lundi(a) ? BV.bouton('Aujourd’hui', 'semaine', { attr: ' data-v="0"' }) : ''}</div>`,
-        vide = BV.etat(
-          'agenda',
-          tout ? 'Rien de prévu au club' : 'Rien de prévu pour toi',
-          tout ? 'Les prochains rendez-vous s’afficheront ici.' : 'Trouve une partie ou un événement du club.',
-          tout ? '' : `<a class="bouton bouton--surface" href="#/parties">Voir les parties</a>`
-        );
-      if (BV.grand()) return tete + nav + semaine(l, sem) + (sem.length ? '' : vide);
-      // au téléphone : la bande des jours, puis tout ce qui suit, semaine par semaine
-      const bande = `<div class="bv-jours" role="group" aria-label="Jours">${Array.from({ length: 7 }, (x, i) =>
-          BV.plus(l, i)
-        )
-          .map(
-            d =>
-              `<button class="jour-sem" type="button" data-a="jour" data-d="${d}" aria-pressed="${d === choisi}" aria-label="${esc(BV.jourLong(d))}"${sem.some(x => x.d === d) ? ' data-seance' : ''}><span class="jour-sem__nom">${BV.JOURS[BV.date(d).getDay()].slice(0, 1).toUpperCase()}</span><span class="jour-sem__num">${BV.date(d).getDate()}</span></button>`
-          )
-          .join('')}</div>`,
-        suite = filtre(M.agenda(choisi, BV.plus(choisi, 45), tout)),
-        groupes = new Map();
-      suite.forEach(x => {
-        const k =
-          x.d <= BV.plus(l, 6)
-            ? BV.quand(x.d)
-            : BV.lundi(x.d) === BV.plus(l, 7)
-              ? titreSemaine(BV.plus(l, 7))
-              : 'En ' + BV.MOIS[BV.date(x.d).getMonth()];
-        groupes.set(k, (groupes.get(k) || []).concat(x));
-      });
-      return (
-        tete +
-        nav +
-        bande +
-        (suite.length
-          ? [...groupes]
-              .map(([k, g]) =>
-                BV.section(
-                  k,
-                  `<div class="liste">${g.map(x => (/^(En |La semaine)/.test(k) ? BV.ligneAgenda(x) : carte(x))).join('')}</div>`
-                )
-              )
-              .join('')
-          : vide) +
-        `<div class="bv-boutons">${M.equipe() ? BV.bouton('Mettre en avant', 'mettreEnAvant', { picto: 'haut' }) : ''}${BV.bouton('Ajouter à mon agenda', 'icsTout', { picto: 'agenda' })}</div>`
-      );
-    }
-  };
-  BV.A.jour = d => {
-    jour = d.d;
-    BV.redessiner();
+    outilsTel: true,
+    outils: () => BV.boutonAffichage('agenda'),
+    corps: () => BV.vue('agenda')
   };
   BV.A.semaine = d => {
     jour = +d.v ? BV.plus(jour || BV.auj(), +d.v) : BV.auj();

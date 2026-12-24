@@ -9,56 +9,14 @@
   const aRepondre = () =>
     D.liste('form').filter(f => !f.clos && (!f.fin || f.fin >= BV.auj()) && !D.get('rep', f.id + '.' + D.moi));
   M.formulairesOuverts = aRepondre;
-  const suite = () => {
-    const eq = M.mesEquipes()[0],
-      r = eq && M.rencontres().find(x => x.tid === eq.id && x.d >= BV.auj()),
-      ouvertes = M.parties().filter(p => M.reste(p)).length,
-      tour = M.tournois().filter(p => M.etatTournoi(p) !== 'fini').length;
-    const l = (href, picto, titre, detail) => BV.ligne({ href: '#/' + href, picto, titre, detail });
-    return {
-      jouer: [
-        l(
-          'parties',
-          'jouer',
-          'Parties',
-          ouvertes ? `${ouvertes} ouverte${ouvertes > 1 ? 's' : ''}` : 'Proposer ou rejoindre'
-        ),
-        l('tournois', 'trophee', 'Tournois', tour ? `${tour} à venir` : 'Calendrier et résultats'),
-        l(
-          'equipes',
-          'groupe',
-          eq ? 'Mon équipe' : 'Équipes',
-          r ? `${BV.quand(r.d)}${r.h ? ' à ' + r.h : ''}` : BV.pluriel(M.equipes().length, 'équipe')
-        )
-      ],
-      club: [
-        M.active('bar') ? l('bar', 'bar', 'Bar et repas', 'Carte et réservation') : '',
-        l('leclub', 'horloge', 'Horaires, tarifs et contact', BV.net(M.info().house) || 'Tout pour venir'),
-        l(
-          'vie',
-          'document',
-          'Actus et commissions',
-          aRepondre().length ? BV.pluriel(aRepondre().length, 'formulaire') + ' à remplir' : 'La vie du club'
-        ),
-        l(
-          'idees',
-          'info',
-          'Boîte à idées',
-          BV.pluriel(M.idees().filter(p => p.st !== 'faite' && p.st !== 'ecartee').length, 'idée')
-        ),
-        l('adherents', 'joueur', 'Adhérents', BV.pluriel(M.adherents().length, 'adhérent'))
-      ]
-    };
-  };
   BV.ECRANS.club = {
     titre: () => ['Club', M.nomClub()],
-    corps: () => {
-      const s = suite(),
-        fc = (nom, v, detail, href) =>
-          `<a class="carte-chiffre" href="#/${href}"><span class="carte-chiffre__nom">${nom}</span><span class="carte-chiffre__valeur">${v}</span><span class="carte-chiffre__detail">${detail}</span></a>`;
-      if (!BV.grand()) return BV.section('Jouer', BV.liste(s.jouer)) + BV.section('Au club', BV.liste(s.club));
-      return `<div class="rangee-chiffres">${fc('Parties', M.parties().filter(p => M.reste(p)).length, 'ouvertes', 'parties')}${fc('Tournois', M.tournois().filter(p => M.etatTournoi(p) !== 'fini').length, 'à venir', 'tournois')}${fc('Adhérents', M.adherents().length, 'dans l’appli', 'adherents')}</div><div class="bv-deux"><div class="bv-colonne">${BV.section('Jouer', BV.liste(s.jouer))}${BV.section('Au club', BV.liste(s.club))}</div><div class="bv-colonne">${fiche()}</div></div>`;
-    }
+    outilsTel: true,
+    outils: () => BV.boutonAffichage('club'),
+    corps: () =>
+      BV.grand()
+        ? `<div class="bv-deux"><div class="bv-colonne">${BV.vue('club')}</div><div class="bv-colonne">${fiche()}</div></div>`
+        : BV.vue('club')
   };
 
   const contacts = i => [

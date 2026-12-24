@@ -12,8 +12,9 @@
       live: ['erreur', 'En direct'],
       done: ['neutre', 'Terminé']
     };
-  const heure = h => (/^\d{1,2}:\d{2}/.test(h || '') ? BV.deChamp(String(h).padStart(5, '0')) : h || '');
-  const ouvert = p => {
+  const heure = (BV.heureTournoi = h =>
+    /^\d{1,2}:\d{2}/.test(h || '') ? BV.deChamp(String(h).padStart(5, '0')) : h || '');
+  const ouvert = (BV.tournoiOuvert = p => {
     const j = p.ja || {};
     return (
       p.kind === 'jatour' &&
@@ -22,55 +23,15 @@
       j.open !== false &&
       M.finDe(p) >= BV.auj()
     );
-  };
-  const ligne = p => {
-    const j = p.ja || {},
-      mien = M.mes().find(k => M.inscriptionJa(p, k)),
-      s = STATUTS[M.etatTournoi(p) === 'fini' ? 'done' : j.status];
-    return BV.ligne({
-      href: '#/tournoi/' + p.id,
-      avant: p.d ? BV.pastilleJour(p.d) : '',
-      picto: 'trophee',
-      titre: M.titre(p),
-      detail: [
-        p.kind === 'jaint' ? 'Tournoi interne' : BV.net(j.cat),
-        heure(j.time),
-        +j.max ? `${+j.count || 0} sur ${j.max}` : ''
-      ]
-        .filter(Boolean)
-        .join(' · '),
-      fin: mien ? BV.etiquette('reussi', 'Inscrit', 'cocher') : s ? BV.etiquette(s[0], s[1]) : ''
-    });
-  };
+  });
   let clubs = null;
   BV.ECRANS.tournois = {
     parent: 'club',
     menu: 'club',
     titre: () => ['Tournois', M.nomClub()],
-    corps: () => {
-      const f = BV.F.tournois || 'avenir',
-        l = M.tournois(),
-        g = {
-          avenir: l.filter(p => M.etatTournoi(p) === 'avenir'),
-          direct: l.filter(p => M.etatTournoi(p) === 'direct'),
-          fini: l.filter(p => M.etatTournoi(p) === 'fini').reverse()
-        },
-        tete = `<div class="bv-tete-actions">${BV.onglets(
-          'tournois',
-          [
-            ['avenir', 'À venir'],
-            ['direct', 'En direct'],
-            ['fini', 'Résultats']
-          ],
-          f
-        )}${BV.bouton('Classement des clubs', 'classementClubs', { picto: 'statistiques' })}</div>`,
-        VIDES = {
-          avenir: ['Pas de tournoi à venir', 'Les prochains tournois du club s’afficheront ici.'],
-          direct: ['Rien en ce moment', 'Pendant un tournoi, les matchs se suivent ici.'],
-          fini: ['Pas encore de résultat', 'Les tournois terminés s’afficheront ici.']
-        };
-      return tete + (g[f].length ? BV.liste(g[f].map(ligne)) : BV.etat('trophee', ...VIDES[f]));
-    }
+    outilsTel: true,
+    outils: () => BV.boutonAffichage('tournois'),
+    corps: () => BV.vue('tournois')
   };
   BV.A.classementClubs = async d => {
     const tri = d.v || 'activity',

@@ -11,51 +11,9 @@
     parent: 'club',
     menu: 'club',
     titre: () => ['Parties', M.nomClub()],
-    corps: () => {
-      const f = BV.F.parties || 'ouvertes',
-        niv = M.fiche(D.moi),
-        pourMoi = p => {
-          const y = p.play,
-            n = y.sport === 'Tennis' ? window.REGLES.RANKS.indexOf(niv.r) : +niv.pl,
-            v = x => (y.sport === 'Tennis' ? window.REGLES.RANKS.indexOf(x) : +x);
-          return y.lo == null || !n || n < 0 || (n >= v(y.lo) && n <= v(y.hi));
-        },
-        l = M.parties().filter(p => BV.F.niveauP !== 'oui' || pourMoi(p) || M.estMien(p.by)),
-        col = M.collectifs().filter(p => p.nv.mode === 'partie'),
-        res = M.publications()
-          .filter(p => p.kind === 'perf' || p.kind === 'padel')
-          .slice(0, 40),
-        tete = `<div class="bv-tete-actions">${BV.onglets(
-          'parties',
-          [
-            ['ouvertes', 'Ouvertes'],
-            ['resultats', 'Résultats']
-          ],
-          f
-        )}${BV.bouton(f === 'ouvertes' ? 'Proposer une partie' : 'Ajouter un résultat', 'nouvellePub', { genre: 'principal', picto: 'plus', attr: ` data-v="${f === 'ouvertes' ? 'partie' : 'resultat'}"` })}</div>`;
-      if (f === 'resultats')
-        return (
-          tete +
-          (res.length
-            ? `<div class="bv-fil bv-fil--grille">${res.map(p => BV.publication(p)).join('')}</div>`
-            : BV.etat('trophee', 'Pas encore de résultat', 'Raconte ton dernier match.'))
-        );
-      return `${tete}${BV.filtres(
-        'niveauP',
-        [
-          ['', 'Tous les niveaux'],
-          ['oui', 'Mon niveau']
-        ],
-        BV.F.niveauP || ''
-      )}${
-        l.length + col.length
-          ? `<div class="bv-fil bv-fil--grille">${l
-              .concat(col)
-              .map(p => BV.publication(p))
-              .join('')}</div>`
-          : BV.etat('jouer', 'Aucune partie ouverte', 'Propose la tienne, les joueurs de ton niveau la verront.')
-      }`;
-    }
+    outilsTel: true,
+    outils: () => BV.boutonAffichage('parties'),
+    corps: () => BV.vue('parties')
   };
 
   /* ---------- équipes ---------- */
@@ -82,23 +40,20 @@
           : ''
     });
   };
+  BV.jeuEquipe = { score, resultat, ligne: ligneRec };
   BV.ECRANS.equipes = {
     parent: 'club',
     menu: 'club',
-    titre: () => ['Équipes', M.nomClub()],
-    corps: () => {
-      const a = BV.auj(),
-        rs = M.rencontres().filter(r => !r.arch),
-        venir = rs.filter(r => r.d >= a && r.st !== 'done').slice(0, 12),
-        faites = rs
-          .filter(r => r.st === 'done' || r.d < a)
-          .reverse()
-          .slice(0, 20),
-        eq = M.equipes().sort((x, y) => M.dansEquipe(y) - M.dansEquipe(x));
-      if (!eq.length && !rs.length)
-        return BV.etat('groupe', 'Pas encore d’équipe', 'Les championnats se créent dans /Pista, page Équipes.');
-      return `<div class="bv-deux"><div class="bv-colonne">${BV.section('Les équipes', BV.liste(eq.map(g => BV.ligne({ href: '#/equipe/' + g.id, avant: `<span class="avatar">${P('groupe')}</span>`, titre: BV.net(g.name) || 'Équipe', detail: [BV.net(g.sub) || BV.net(M.champ(g).name), M.dansEquipe(g) && 'mon équipe'].filter(Boolean).join(' · '), fin: '' }))))}</div><div class="bv-colonne">${BV.section('À venir', BV.liste(venir.map(ligneRec)))}${BV.section('Résultats', BV.liste(faites.map(ligneRec)))}</div></div>`;
-    }
+    titre: () => [M.mesEquipes().length ? 'Mon équipe' : 'Équipes', M.nomClub()],
+    outilsTel: true,
+    outils: () => {
+      const u = BV.discussionEquipe();
+      return (
+        BV.boutonAffichage('equipes') +
+        (u ? `<a class="bouton-picto" href="${esc(u)}" aria-label="Écrire à l’équipe">${P('message')}</a>` : '')
+      );
+    },
+    corps: () => BV.vue('equipes')
   };
   BV.ECRANS.equipe = {
     parent: 'equipes',

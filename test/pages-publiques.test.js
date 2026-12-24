@@ -22,6 +22,7 @@ test('pages publiques : la bonne page, à la bonne adresse, avec tous ses fichie
   try {
     const CAS = [
       [PISTA, '/', 'accueil/accueil.css', 'pista'], [DOJO, '/', 'accueil/accueil.css', 'dojo'], [DOJO, '/presentation', 'accueil/accueil.css', 'dojo'],
+      [BUVETTE, '/', 'accueil/buvette.css', 'buvette'], [BUVETTE, '/presentation', 'accueil/buvette.css', 'buvette'],
       ...['/connexion', '/inscription', '/mot-de-passe-oublie', '/reinitialiser?t=x'].flatMap(p => [[PISTA, p, 'acces/acces.js', 'pista'], [DOJO, p, 'acces/acces.js', 'dojo'], [BUVETTE, p, 'acces/acces.js', 'buvette']]),
       [PISTA, '/reinitialiser?t=x&retour=%2Fr%2Fc1%2Fk1', 'acces/acces.js', 'dojo'],
       ...['/r/c1/k1', '/r/annuler?c=c1&id=1&t=x', '/reservation/sarah', '/reservation/sarah/mon-club'].flatMap(p => [[PISTA, p, 'reserver/reserver.js', 'dojo'], [DOJO, p, 'reserver/reserver.js', 'dojo']])
@@ -47,10 +48,10 @@ test('pages publiques : la bonne page, à la bonne adresse, avec tous ses fichie
 test('pages publiques : ANCIENNES_APPLIS=1 rend les anciennes', async () => {
   const { srv, va } = await lancer({ ANCIENNES_APPLIS: '1' });
   try {
-    for (const [host, p] of [[PISTA, '/'], [DOJO, '/presentation'], [PISTA, '/connexion'], [DOJO, '/connexion'], [PISTA, '/r/c1/k1']]) {
+    for (const [host, p] of [[PISTA, '/'], [DOJO, '/presentation'], [BUVETTE, '/'], [BUVETTE, '/presentation'], [PISTA, '/connexion'], [DOJO, '/connexion'], [PISTA, '/r/c1/k1']]) {
       const r = await va(p, host), html = await r.text();
       assert.equal(r.status, 200, host + p);
-      assert.doesNotMatch(html, /accueil\/accueil\.css|acces\/acces\.js|reserver\/reserver\.js/, host + p);
+      assert.doesNotMatch(html, /accueil\/(accueil|buvette)\.css|acces\/acces\.js|reserver\/reserver\.js/, host + p);
     }
   } finally { srv.kill(); }
 });

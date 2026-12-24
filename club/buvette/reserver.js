@@ -4,10 +4,9 @@
   const BV = window.BV,
     D = BV.D,
     M = BV.M,
-    P = BV.P,
     esc = BV.esc,
     // ce qui est affiché : enseignant, formule, jour, créneau, réponses déjà lues
-    E = { k: '', f: '', d: '', t: null, pour: '', lus: {}, mes: null, profs: null };
+    E = { k: '', f: '', d: '', t: null, pour: '', lus: {}, mes: null, page: 0 };
   BV.FORMULES_DEMO = [
     { id: 'i', nom: 'Cours individuel', sport: 'Padel', joueurs: 1, duree: 60, prix: 40, par: 'seance' },
     { id: 'd', nom: 'Cours à deux', sport: 'Padel', joueurs: 2, duree: 90, prix: 30, par: 'personne' }
@@ -78,6 +77,8 @@
     parent: 'cours',
     menu: 'cours',
     titre: () => ['Réserver un cours', M.nomClub()],
+    outilsTel: true,
+    outils: () => BV.boutonAffichage('reserver'),
     corps: id => {
       const l = profs();
       if (id && id !== E.vu) {
@@ -94,28 +95,22 @@
           l[0].id;
       const o = lire(E.k),
         mes = lireMes(),
-        choixProf = BV.section(
-          'Avec qui',
-          `<div class="bv-gens" role="group" aria-label="Enseignant">${l.map(m => `<button class="bv-gens__un" type="button" data-a="resa" data-n="k" data-v="${esc(m.id)}" aria-pressed="${m.id === E.k}">${BV.visage(m.id)}<span>${esc(BV.prenom(M.nom(m.id)))}</span></button>`).join('')}</div>`
-        ),
+        choixProf = BV.VUES.reserver.profs({ k: E.k, profs: l.map(m => m.id) }),
         deja = mes.length
-          ? BV.section(
+          ? BV.B.bloc(
               'Déjà réservé',
-              BV.liste(
-                mes.map(c =>
-                  BV.ligne({
-                    avant: BV.pastilleJour(c.d),
-                    titre: `${BV.quand(c.d)} à ${c.h}`,
-                    detail: `${M.nom(c.coach)}${c.pour && c.pour !== D.moi ? ' · ' + BV.prenom(M.nom(c.pour)) : ''}`,
-                    fin: c.annulable
-                      ? BV.bouton('Annuler', 'annulerCours', {
-                          id: c.id,
-                          genre: 'surface',
-                          attr: ` data-quand="${esc(BV.quand(c.d) + ' à ' + c.h)}"`
-                        })
-                      : ''
-                  })
-                )
+              mes.map(c =>
+                BV.ligne({
+                  avant: BV.pastilleJour(c.d),
+                  titre: `${BV.quand(c.d)} à ${c.h}`,
+                  detail: `${M.nom(c.coach)}${c.pour && c.pour !== D.moi ? ' · ' + BV.prenom(M.nom(c.pour)) : ''}`,
+                  fin: c.annulable
+                    ? BV.bouton('Annuler', 'annulerCours', {
+                        id: c.id,
+                        attr: ` data-quand="${esc(BV.quand(c.d) + ' à ' + c.h)}"`
+                      })
+                    : ''
+                })
               )
             )
           : '';
@@ -144,47 +139,44 @@
             `<a class="bouton bouton--surface" href="#/messages">Mes messages</a>`
           )
         );
-      const jours = o.jours || [],
-        j = jours.find(x => x.d === E.d) || jours.find(x => creneaux(x, fo.duree).length) || jours[0],
-        libres = creneaux(j, fo.duree),
-        file = Array.isArray(o.attente) ? o.attente : [],
-        prix = `${BV.euros(fo.prix)}${fo.par === 'personne' && fo.joueurs > 1 ? ' par joueur' : ''}`;
+      const jours = (o.jours || []).map(x => ({ ...x, l: creneaux(x, +fo.duree) })),
+        j = jours.find(x => x.d === E.d) || jours.find(x => x.l.length) || jours[0],
+        file = Array.isArray(o.attente) ? o.attente : [];
       E.fo = fo;
       E.jour = j && j.d;
-      return `<div class="bv-deux"><div class="bv-colonne">${choixProf}${BV.section('Quel cours', `<div class="liste" role="radiogroup" aria-label="Formule">${f.map(x => `<button class="ligne" type="button" role="radio" aria-checked="${x.id === fo.id}"${x.id === fo.id ? ' aria-selected="true"' : ''} data-a="resa" data-n="f" data-v="${esc(x.id)}"><span class="ligne__textes"><span class="ligne__titre">${BV.t(x.nom)}</span><span class="ligne__detail">${esc([BV.duree(+x.duree), x.joueurs > 1 ? `${x.joueurs} joueurs, ouvert à ton niveau` : ''].filter(Boolean).join(' · '))}</span></span><span class="t-corps-fort">${esc(BV.euros(x.prix))}</span>${x.id === fo.id ? P('cocher') : ''}</button>`).join('')}</div>`)}${deja}</div>
-        <div class="bv-colonne">${BV.section(
-          'Quel jour',
-          `<div class="bv-jours bv-jours--long" role="group" aria-label="Jours">${jours
-            .map(x => {
-              const n = creneaux(x, fo.duree).length,
-                dt = BV.date(x.d);
-              return `<button class="jour-sem" type="button" data-a="resa" data-n="d" data-v="${x.d}" aria-pressed="${j && x.d === j.d}" aria-label="${esc(BV.jourLong(x.d))}, ${n ? BV.pluriel(n, 'créneau', 'créneaux') : 'complet'}"${n ? ' data-seance' : ''}><span class="jour-sem__nom">${BV.JOURS[dt.getDay()].slice(0, 3)}</span><span class="jour-sem__num">${dt.getDate()}</span></button>`;
-            })
-            .join('')}</div>`
-        )}
-        ${
-          j
-            ? BV.section(
-                BV.quand(j.d),
-                libres.length
-                  ? `<div class="bv-creneaux">${libres.map(m => `<button class="creneau" type="button" data-a="resa" data-n="t" data-v="${m}" aria-pressed="${E.t === m}">${esc(BV.heure(m))}</button>`).join('')}</div>`
-                  : `<p class="t-corps t-second">Complet ce jour-là.</p>${(j.pris || [])
-                      .slice(0, 6)
-                      .map(p => {
-                        const on = file.some(a => a.d === j.d && a.du === p.du);
-                        return `<div class="carte bv-reponse"><span class="ligne__textes"><span class="ligne__titre">${esc(BV.heure(p.du))} – ${esc(BV.heure(p.au))}</span><span class="ligne__detail">${on ? 'On te prévient si la place se libère' : 'Déjà pris'}</span></span>${BV.bouton(on ? 'Ne plus attendre' : 'Me prévenir', 'resaAttendre', { attr: ` data-d="${j.d}" data-du="${p.du}" data-au="${p.au}"` })}</div>`;
-                      })
-                      .join('')}`
-              )
-            : ''
-        }
-        ${E.t != null && libres.includes(E.t) ? `<div class="carte pile"><p class="t-corps-fort">${esc(BV.quand(j.d))} à ${esc(BV.heure(E.t))} avec ${esc(M.nom(E.k))}</p><p class="t-petit t-second">${esc(BV.net(fo.nom))} · ${esc(prix)}</p>${BV.bouton('Continuer', 'resaSuite', { genre: 'principal', plein: true })}<p class="t-petit t-second">Annulation gratuite jusqu’à 24 h avant.</p></div>` : ''}</div></div>`;
+      if (!j || !j.l.includes(E.t)) E.t = null;
+      return BV.vue('reserver', {
+        k: E.k,
+        profs: l.map(m => m.id),
+        f: fo,
+        formules: f,
+        prix: `${BV.euros(fo.prix)}${fo.par === 'personne' && fo.joueurs > 1 ? ' par joueur' : ''}`,
+        jours,
+        d: E.jour,
+        t: E.t,
+        choisi: !!E.d,
+        page: E.page,
+        pris: ((j || {}).pris || []).map(p => ({ ...p, attend: file.some(a => a.d === j.d && a.du === p.du) })),
+        deja
+      });
     }
+  };
+  /* un créneau touché dans la liste ou le tableau : le jour et l'heure d'un coup */
+  BV.A.resaCreneau = d => {
+    E.d = E.jour = d.d;
+    E.t = +d.t;
+    BV.redessiner();
+    if (d.suite) BV.A.resaSuite();
+  };
+  BV.A.resaPage = d => {
+    E.page = Math.max(0, E.page + +d.v);
+    BV.redessiner();
   };
   BV.A.resa = d => {
     E[d.n] = d.n === 't' ? +d.v : d.v;
     if (d.n !== 't') E.t = null;
     if (d.n === 'k') E.f = E.d = '';
+    if (d.n !== 't') E.page = 0;
     BV.redessiner();
   };
   BV.A.resaRelire = () => {

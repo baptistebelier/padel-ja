@@ -17,11 +17,7 @@
   const pour = k => (k === D.moi ? '' : ' de ' + BV.prenom(M.nom(k)));
   BV.carteSeance = x => {
     const r = M.reponse(x.g, x.d, x.k);
-    return `<article class="bv-fonce"><a class="bv-fonce__corps" href="#/seance/${id_(x.id + '|' + x.k)}"><span class="bv-fonce__sur">${esc(x.k === D.moi ? 'Ton prochain cours' : 'Le prochain cours' + pour(x.k))}</span><span class="bv-fonce__quand">${esc(BV.quand(x.d))} · ${esc(x.h)}</span><span class="bv-fonce__nom">${t(x.g.name || 'Cours')}</span><span class="bv-fonce__detail">${esc([M.nom(x.coach), x.lieu].filter(Boolean).join(' · '))}</span></a>${x.g.coach === D.moi && x.k === D.moi ? '' : deux(x.k === D.moi ? 'Je viens' : 'Présent', 'Absent', 'presence', `data-id="${esc(x.id)}" data-k="${esc(x.k)}"`, r, x.k === D.moi ? 'Tu viens' : BV.prenom(M.nom(x.k)) + ' vient')}</article>`;
-  };
-  const carteConvocation = ({ r, k }) => {
-    const v = (r.conv || {})[k];
-    return `<article class="bv-fonce"><a class="bv-fonce__corps" href="#/rencontre/${esc(r.id)}"><span class="bv-fonce__sur">Convocation${esc(pour(k))}</span><span class="bv-fonce__quand">${esc(BV.quand(r.d))} · ${esc(r.h || '')}</span><span class="bv-fonce__nom">Contre ${t(r.opp)}</span><span class="bv-fonce__detail">${esc(M.nomEquipe(r.tid))} · ${(r.lineup || {})[k] === 'R' ? 'Remplaçant' : 'Titulaire'}</span></a>${deux('Dispo', 'Pas dispo', 'convocation', `data-id="${esc(r.id)}" data-k="${esc(k)}"`, v === 'wait' ? '' : v, 'Tu es dispo')}</article>`;
+    return `<article class="bv-fonce"><a class="bv-fonce__corps" href="#/seance/${id_(x.id + '|' + x.k)}"><span class="bv-fonce__sur">${esc((x.k === D.moi ? 'Ton prochain cours' : 'Le prochain cours' + pour(x.k)) + ', ' + BV.B.dans(x.d))}</span><span class="bv-fonce__quand">${esc(BV.maj(BV.JOURS[BV.date(x.d).getDay()]))}, ${esc(BV.B.heure(x.h))}</span><span class="bv-fonce__nom">${t(x.g.name || 'Cours')}</span><span class="bv-fonce__detail">${esc(['Avec ' + M.nom(x.coach), x.lieu].filter(Boolean).join(', '))}</span></a>${x.g.coach === D.moi && x.k === D.moi ? '' : deux(x.k === D.moi ? 'Je viens' : 'Présent', 'Absent', 'presence', `data-id="${esc(x.id)}" data-k="${esc(x.k)}"`, r, x.k === D.moi ? 'Tu viens' : BV.prenom(M.nom(x.k)) + ' vient')}</article>`;
   };
   M.convocations = () => {
     const a = BV.auj();
@@ -32,17 +28,6 @@
           .filter(k => (r.lineup || {})[k] || (r.conv || {})[k] === 'wait')
           .map(k => ({ r, k }))
       );
-  };
-  const pourToi = () => {
-    const vus = new Set(),
-      cours = M.prochaines().filter(x => !vus.has(x.k) && vus.add(x.k));
-    return M.convocations().slice(0, 2).map(carteConvocation).concat(cours.slice(0, 3).map(BV.carteSeance));
-  };
-  /* ce qui arrive bientôt et où je suis inscrit */
-  const bientot = () => {
-    const a = BV.auj(),
-      l = M.agenda(a, BV.plus(a, 30), false).filter(x => x.type !== 'cours' || x.seance == null);
-    return BV.liste(l.slice(0, 4).map(BV.ligneAgenda));
   };
   const saluer = () => 'Salut' + (D.moi ? ' ' + BV.prenom(M.nom(D.moi)) : '');
 
@@ -75,7 +60,7 @@
       reste = M.reste(p),
       passee = y.d && y.d < BV.auj();
     return `${quand(y.d, esc([y.time, y.dur].filter(Boolean).join(' · ')))}<p class="t-petit t-second">${esc([y.sport, y.fmt, M.niveauPartie(y)].filter(Boolean).join(' · '))}</p>
-      <div class="bv-pub__qui">${BV.visages([p.by, ...(y.in || [])])}<span class="t-petit-fort">${passee ? 'Partie passée' : reste ? `Il manque ${BV.pluriel(reste, 'joueur')}` : 'Partie complète'}</span></div>
+      <div class="bv-pub__qui">${BV.B.places([p.by, ...(y.in || [])], passee ? 0 : reste)}<span class="t-petit-fort">${passee ? 'Partie passée' : reste ? `Il manque ${BV.pluriel(reste, 'joueur')}` : 'Partie complète'}</span></div>
       ${passee || p.by === D.moi ? '' : dans ? BV.bouton('Tu joues · Me retirer', 'jouer', { id: p.id, picto: 'cocher', plein: true, attr: ' data-v=""' }) : reste ? BV.bouton('Je joue', 'jouer', { id: p.id, plein: true, attr: ' data-v="ok"' }) : BV.bouton(attend ? 'En attente · Me retirer' : 'Me mettre en attente', 'jouer', { id: p.id, plein: true, attr: ` data-v="${attend ? '' : 'wait'}"` })}`;
   };
   const evenement = p => {
@@ -198,29 +183,38 @@
   const lienPub = p =>
     (M.estTournoi(p) ? '#/tournoi/' : p.kind === 'event' ? '#/evenement/' : '#/publication/') + esc(p.id);
 
+  BV.lienPub = lienPub;
+  /* le mur : ce qui est montré, la suite, le mur vide (les trois affichages de l'accueil s'en servent) */
+  BV.montrees = () => montrees;
+  BV.murSuite = () =>
+    M.mur().length > montrees || D.avant ? BV.bouton('Voir plus', 'plusDeFil', { plein: true }) : '';
+  BV.murVide = () =>
+    BV.etat(
+      'club',
+      'Le mur est encore calme',
+      'Lance la première publication du club.',
+      BV.bouton('Publier', 'publier', { genre: 'principal', picto: 'plus' })
+    );
+  BV.murEnFil = titre => {
+    const l = M.mur();
+    return BV.B.groupe(
+      titre,
+      l.length
+        ? `<div class="bv-fil">${l
+            .slice(0, montrees)
+            .map(p => BV.publication(p))
+            .join('')}${BV.murSuite()}</div>`
+        : BV.murVide()
+    );
+  };
+  BV.flottant = () =>
+    `<button class="bouton bouton--principal bv-flottant" type="button" data-a="publier">${P('plus')}<span class="bouton__nom">Publier</span></button>`;
   BV.ECRANS.accueil = {
     titre: () => [saluer(), M.nomClub()],
-    corps: () => {
-      const l = M.mur(),
-        moi = pourToi(),
-        proche = bientot(),
-        suite = l.length > montrees || D.avant,
-        fil = l.length
-          ? l
-              .slice(0, montrees)
-              .map(p => BV.publication(p))
-              .join('') + (suite ? BV.bouton('Voir plus', 'plusDeFil', { plein: true }) : '')
-          : BV.etat(
-              'club',
-              'Le mur est encore calme',
-              'Lance la première publication du club.',
-              BV.bouton('Publier', 'publier', { genre: 'principal', picto: 'plus' })
-            );
-      return `<div class="bv-accueil"><div class="bv-accueil__toi">${BV.estCeToi()}${BV.autresClubs()}${BV.section('Pour toi', moi.join(''))}${BV.section('Bientôt', proche, `<a class="bouton bouton--discret bouton--petit" href="#/agenda">Agenda</a>`)}${!moi.length && !proche ? `<div class="carte pile"><p class="t-corps">Rien ne t’attend pour l’instant.</p><a class="bouton bouton--surface" href="#/parties"><span class="bouton__nom">Trouver une partie</span></a></div>` : ''}</div><div class="bv-accueil__fil">${BV.section('Au club', `<div class="bv-fil">${fil}</div>`)}</div></div>${flottant()}`;
-    }
+    outilsTel: true,
+    outils: () => BV.boutonAffichage('accueil'),
+    corps: () => BV.vue('accueil')
   };
-  const flottant = () =>
-    `<button class="bouton bouton--principal bv-flottant" type="button" data-a="publier">${P('plus')}<span class="bouton__nom">Publier</span></button>`;
   BV.A.plusDeFil = async () => {
     montrees += 12;
     if (M.mur().length <= montrees && D.avant && D.mode === 'live')

@@ -241,6 +241,8 @@ function sendClub(res, rel, logged) {
   // le fichier réuni : son adresse porte son empreinte, gardé un an par l'appareil
   const b = /^\/b-[0-9a-f]{16}\.js$/.test(rel || '') ? bundler.file(rel) : null;
   if (b) return sendStatic(res, rel, b, { 'Content-Type': MIME['.js'], 'Cache-Control': 'public, max-age=31536000, immutable' });
+  // la présentation réécrite (24/12/2026) ; l'ancienne reste pour un retour (lib/bascule.js)
+  if ((rel === '/presentation' || ((!rel || rel === '/') && !logged)) && !Bascule.anciennes(res._req)) return sendPublique(res, '/accueil-buvette.html');
   if ((!rel || rel === '/') && !logged) rel = '/presentation.html';
   if (CLUB_PAGES[rel]) rel = CLUB_PAGES[rel];
   // sur son domaine, /index.html est l'adresse des anciennes notifications et des applis installées : la même appli

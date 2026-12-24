@@ -534,43 +534,30 @@
     saison: ['Saison', vieSaison]
   };
   let choisi = 'adherents';
-  const compte = n => (n ? String(n) : '');
-  const index = () => ({
-    nom: M.nomClub(),
-    avant: BV.visage('club'),
-    vers: 'gestion',
-    sous: 'Réservé au bureau',
-    groupes: [
-      [
-        'À suivre',
-        [
-          [
-            'adherents',
-            'joueur',
-            'Adhérents',
-            demandes().length ? BV.pluriel(demandes().length, 'demande') : compte(M.adherents().length)
-          ],
-          [
-            'publications',
-            'message',
-            'Publications',
-            signales().length ? BV.pluriel(signales().length, 'signalement') : ''
-          ],
-          ['bar', 'bar', 'Bar', commandes().length ? BV.pluriel(commandes().length, 'repas', 'repas') : '']
-        ]
-      ],
-      [
-        'Le club',
-        [
-          ['commissions', 'groupe', 'Commissions', ''],
-          ['formulaires', 'document', 'Formulaires', ''],
-          ['partenaires', 'etoile', 'Partenaires', compte(D.liste('partner').length)],
-          ['infos', 'info', 'Infos et tarifs', ''],
-          ['saison', 'agenda', 'Saison', saison() === 'demo' ? '' : saison() || '']
-        ]
-      ]
-    ]
-  });
+  /* une rubrique : [picto, nom, valeur] */
+  const VALEURS = {
+    adherents: () => ['joueur', 'Adhérents', BV.pluriel(M.adherents().length, 'adhérent')],
+    publications: () => [
+      'message',
+      'Publications',
+      signales().length ? BV.pluriel(signales().length, 'signalement') : 'Annonces et événements'
+    ],
+    bar: () => ['bar', 'Bar', commandes().length ? BV.pluriel(commandes().length, 'repas', 'repas') : 'Carte et repas'],
+    commissions: () => ['groupe', 'Commissions', 'Membres et responsables'],
+    formulaires: () => ['document', 'Formulaires', 'Questions et réponses'],
+    partenaires: () => ['etoile', 'Partenaires', BV.pluriel(D.liste('partner').length, 'partenaire')],
+    infos: () => ['info', 'Infos et tarifs', 'Horaires, contact, logo'],
+    saison: () => ['agenda', 'Saison', saison() === 'demo' ? '' : saison() || '']
+  };
+  const vue = () =>
+    BV.vue('gerer', {
+      ligne: id => BV.ligneReglage('gestion', id, VALEURS[id](), choisi),
+      demandes: demandes(),
+      signales: signales(),
+      repas: commandes(),
+      aValider: M.adherents().filter(m => m.valid !== saison() && M.roleDe(m.id) === 'mem').length,
+      forms: D.liste('form').filter(f => !f.clos && (!f.fin || f.fin >= BV.auj()))
+    });
   const reserve = f =>
     M.bureau()
       ? f()
@@ -582,10 +569,11 @@
         );
   BV.ECRANS.gerer = {
     menu: 'gerer',
-    titre: () => ['Gérer le club', M.nomClub()],
+    titre: () => ['Gérer le club', 'Réservé au bureau'],
+    outilsTel: true,
+    outils: () => (M.bureau() ? BV.boutonAffichage('gerer') : ''),
     choisir: id => (choisi = PAGES[id] ? id : 'adherents'),
-    corps: () =>
-      reserve(() => (BV.grand() ? R.deux(index(), choisi, PAGES[choisi][0], PAGES[choisi][1]()) : R.index(index())))
+    corps: () => reserve(() => (BV.grand() ? BV.deuxReglages(vue(), PAGES[choisi][0], PAGES[choisi][1]()) : vue()))
   };
   BV.ECRANS.gestion = {
     parent: 'gerer',

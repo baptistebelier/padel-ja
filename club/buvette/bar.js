@@ -4,34 +4,31 @@
     D = BV.D,
     M = BV.M,
     P = BV.P,
-    esc = BV.esc,
     t = BV.t,
     MOMENTS = [
       ['midi', 'Midi'],
       ['soir', 'Soir']
     ],
     CATS = ['Formule', 'Plat', 'Dessert', 'Snack', 'Boisson'],
-    E = { d: '', moment: 'midi', n: {} };
+    E = { d: '', moment: 'midi', n: {}, voir: false };
   const jourOuvert = d => Date.now() < M.limiteBar(d);
   const jours = () => Array.from({ length: 8 }, (x, i) => BV.plus(BV.auj(), i)).filter(jourOuvert);
 
   BV.ECRANS.bar = {
     parent: 'club',
     menu: 'club',
-    titre: () => ['Bar et repas', M.nomClub()],
+    titre: () => ['Bar et repas', `${BV.pluriel(M.solde(), 'point')} à dépenser`],
+    outilsTel: true,
     outils: () =>
-      `<a class="bouton bouton--surface" href="#/points">${P('etoile')}<span class="bouton__nom">${BV.nombre(M.solde())} points</span></a>`,
+      BV.boutonAffichage('bar') + `<a class="bouton-picto" href="#/points" aria-label="Mes points">${P('etoile')}</a>`,
     corps: () => {
       const l = jours();
       if (!l.includes(E.d)) E.d = l[0] || '';
       const carte = M.carte(),
         resa = carte.filter(b => b.resa && (!(b.moments || []).length || b.moments.includes(E.moment))),
-        place = carte.filter(b => !b.resa),
         mes = M.commandes()
           .filter(o => o.date >= BV.auj())
-          .sort((a, b) => a.date.localeCompare(b.date)),
-        total = resa.reduce((s, b) => s + (E.n[b.id] || 0) * M.prix(b.price), 0),
-        n = resa.reduce((s, b) => s + (E.n[b.id] || 0), 0);
+          .sort((a, b) => a.date.localeCompare(b.date));
       if (!carte.length)
         return BV.etat(
           'bar',
@@ -41,40 +38,37 @@
             : 'Le club n’a pas encore mis sa carte en ligne.',
           M.bureau() ? `<a class="bouton bouton--surface" href="#/gestion/bar">Gérer le bar</a>` : ''
         );
-      const produit = b =>
-        `<div class="ligne bv-produit">${BV.image(b.img) ? `<img class="bv-produit__photo" src="${esc(BV.image(b.img))}" alt="" loading="lazy">` : ''}<span class="ligne__textes"><span class="ligne__titre">${t(b.name)}</span><span class="ligne__detail">${[t(b.price), t(b.desc)].filter(Boolean).join(' · ')}</span></span>`;
-      const parCat = (liste, fin) =>
-        CATS.concat('')
-          .map(c => {
-            const x = liste.filter(b => (CATS.includes(b.cat) ? b.cat : '') === c);
-            return x.length
-              ? BV.section(
-                  c ? BV.maj(c) + (x.length > 1 ? 's' : '') : 'Autres',
-                  `<div class="liste">${x.map(b => produit(b) + fin(b) + '</div>').join('')}</div>`
-                )
-              : '';
-          })
-          .join('');
-      return `<div class="bv-deux"><div class="bv-colonne">${
-        resa.length || carte.some(b => b.resa)
-          ? `<div class="bv-reserver-repas">${BV.choix(
-              'jourBar',
-              'Pour quand',
-              l.map(d => [d, BV.quand(d)]),
-              E.d
-            )}${BV.onglets('moment', MOMENTS, E.moment, 'momentBar')}</div>${resa.length ? parCat(resa, b => `<div class="bv-compte">${E.n[b.id] ? `<button class="bouton-picto" type="button" data-a="barMoins" data-id="${esc(b.id)}" aria-label="Un ${t(b.name)} de moins">${P('moins')}</button><b>${E.n[b.id]}</b>` : ''}<button class="bouton-picto" type="button" data-a="barPlus" data-id="${esc(b.id)}" aria-label="Un ${t(b.name)} de plus">${P('plus')}</button></div>`) : `<p class="t-corps t-second">Rien à réserver pour ce moment.</p>`}${n ? `<div class="carte pile bv-panier" data-brouillon="bar">${BV.champ('note', 'Une précision (allergie, cuisson…)', '', { max: 140 })}<button class="bouton bouton--principal bouton--plein" type="button" data-a="barReserver"><span class="bouton__nom">Réserver · ${esc(BV.euros(total))}</span></button><p class="t-petit t-second">Tu règles sur place.</p></div>` : ''}<p class="t-petit t-second">On réserve jusqu’à la veille, ${esc(BV.heure(new Date(M.limiteBar(E.d || BV.auj())).getHours() * 60))}.</p>`
-          : ''
-      }</div><div class="bv-colonne">${BV.section('Mes réservations', BV.liste(mes.map(o => BV.ligne({ avant: BV.pastilleJour(o.date), titre: `${o.qty > 1 ? o.qty + ' × ' : ''}${BV.net(o.name)}`, detail: [o.moment === 'soir' ? 'Soir' : 'Midi', BV.net(o.note)].filter(Boolean).join(' · '), fin: o.st === 'servi' ? BV.etiquette('reussi', 'Servi') : jourOuvert(o.date) ? BV.bouton('Annuler', 'barAnnuler', { id: o.id }) : BV.etiquette('info', 'Réservé') }))))}${place.length ? BV.section('Sur place', '') + `<div class="bv-colonne">${parCat(place, () => '')}</div>` : ''}<a class="bouton bv-tel" href="#/points">${P('etoile')}<span class="bouton__nom">Mes points · ${BV.nombre(M.solde())}</span></a></div></div>`;
+      return BV.vue('bar', {
+        jours: l,
+        d: E.d,
+        moment: E.moment,
+        voir: E.voir,
+        n: E.n,
+        moments: MOMENTS,
+        sortes: CATS,
+        carte,
+        resa,
+        aReserver: carte.some(b => b.resa),
+        place: carte.filter(b => !b.resa),
+        mes,
+        total: resa.reduce((s, b) => s + (E.n[b.id] || 0) * M.prix(b.price), 0),
+        combien: resa.reduce((s, b) => s + (E.n[b.id] || 0), 0),
+        ouvert: jourOuvert,
+        limite: `On réserve jusqu’à la veille, ${BV.heure(new Date(M.limiteBar(E.d || BV.auj())).getHours() * 60)}.`
+      });
     }
   };
-  document.addEventListener('click', ev => {
-    const o = ev.target.closest('[data-choix-nom="jourBar"] .option');
-    if (o)
+  /* data-voir : depuis la liste des jours, la carte de ce jour s'ouvre dessous */
+  BV.A.jourBar = d => {
+    E.d = d.v;
+    if (d.voir) E.voir = true;
+    BV.redessiner();
+    if (d.voir && !BV.grand())
       setTimeout(() => {
-        E.d = o.dataset.v;
-        BV.redessiner();
-      });
-  });
+        const c = document.querySelector('.bv-commande');
+        if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      }, 60);
+  };
   BV.A.momentBar = d => {
     E.moment = d.v;
     BV.redessiner();

@@ -6,10 +6,10 @@ Dernière mise à jour : 24/12/2026.
 
 ## Où on en est (19/12) — à lire en premier
 
-- **La nouvelle /Buvette remplace l’ancienne (accord du 24/12)** : buvette.riseandmove.fr ouvre `club/buvette.html` (`/demo` : club fictif), en local `/club/` et `/club/demo`. Version `2026-12-25-accent-orange`.
+- **La nouvelle /Buvette remplace l’ancienne (accord du 24/12)** : buvette.riseandmove.fr ouvre `club/buvette.html` (`/demo` : club fictif), en local `/club/` et `/club/demo`. Version `2026-12-25-affichages-buvette`.
   Retour : un appareil, buvette.riseandmove.fr/ancienne (24 h) puis /nouvelle ; tout le monde, ANCIENNES_APPLIS=1 (ramène aussi /Dojo et /Pista). L'ancienne est `club/index.html` ;
   ses tests d'écran ouvrent `/club/index.html`. Hors connexion : `sw.js` garde la page neuve dès l'installation. Anciennes notifications (`/index.html#/post/…`) traduites par `BV.lienDe`.
-  La présentation publique de /Buvette (`presentation.html`) est encore l'ancienne ; la connexion est la neuve (`acces.html`).
+  La présentation publique est neuve (`accueil-buvette.html`, `accueil/buvette.css`, version A de Figma) ; `presentation.html` ne sert plus qu’au retour.
   Code neuf dans `club/buvette/` (aucun ancien fichier chargé), mêmes données et mêmes routes que l'ancienne.
   Données : `donnees.js` (`BV.D`) ; calculs : `metier.js` (`BV.M`) ; coque : `coque.js` (écrans `BV.ECRANS`, gestes `BV.A`, formulaires `BV.envoi`) ;
   un fichier par sujet ensuite (fil, publier, agenda, cours, reserver, messages, club, jouer, tournois, bar, vie, adherents, moi, gerer, liens, avis).
@@ -17,7 +17,10 @@ Dernière mise à jour : 24/12/2026.
   plus un parcours à deux comptes. Reste à vérifier : vraies données, vraie notification. Retrait de l'ancienne vers le 08/01/2027, avec son accord.
 - **Accent orange de /Buvette (24/12)** : `--c-primary` et `--c-structure-accent` = orange (#ff8c1a, nuit #ff9b33), texte foncé dessus. Le bleu reste l’appli :
   liens et textes de couleur en `--c-info` (l’orange est illisible en texte sur fond clair), logo en `--c-logo`, Kō et motif bleus, grandes dates en blanc.
-- **Quinze pages /Buvette, trois maquettes chacune** : Figma, page 133:2 ; choix de Baptiste attendu, rien de codé.
+- **Quatorze pages /Buvette, trois affichages chacune (24/12)**, Figma 133:2 : A par défaut, B et C par le bouton « Affichage » de l’en-tête, retenu page par page
+  sur l’appareil (`buvette-affichages`). `affichages.js` : choix, volet, filtres de la page (`BV.affichagePlus`), briques communes (`BV.B`) et `M.attentes()` (ce qui
+  attend ma réponse). `vues-jour.js` (Accueil, Agenda, Messages), `vues-cours.js`, `vues-club.js` (Club, Bar, Vie), `vues-jouer.js`, `vues-equipes.js`, `vues-gens.js`
+  (Adhérents, Moi, Gérer). Les écrans gardent données et gestes, et n’affichent plus que `BV.vue(page, …)`. Un cours chaque semaine : seule la prochaine séance demande une réponse.
 - **Finition de /Dojo et /Pista avant /Buvette (23/12)** (« Avant /Buvette on peaufine les deux autres »). Codé : statistiques sans
   débordement (`rangee-chiffres`, `nbCourt`), noms coupés, pointage, calendrier, barre du bas, états « introuvable » ; réservation :
   adresse personnalisée et choix du club (le serveur ne garde qu'UN club ouvert, `offres.page`).

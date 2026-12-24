@@ -16,22 +16,17 @@
     parent: 'club',
     menu: 'club',
     titre: () => ['Vie du club', M.nomClub()],
-    corps: () => {
-      const a = actus(),
-        c = D.liste('comm').filter(x => !x.arch),
-        f = M.formulairesOuverts();
-      if (!a.length && !c.length && !f.length)
-        return BV.etat(
-          'document',
-          'Pas encore d’actu',
-          'Les nouvelles du club et ses commissions s’afficheront ici.',
-          M.equipe() ? BV.bouton('Écrire une actu', 'ecrireActu') : ''
-        );
-      return `<div class="bv-deux"><div class="bv-colonne">${f.length ? BV.section('À remplir', BV.liste(f.map(x => BV.ligne({ href: '#/formulaire/' + x.id, picto: 'crayon', titre: BV.net(x.title), detail: x.fin ? 'Jusqu’au ' + BV.jourCourt(x.fin).toLowerCase() : BV.pluriel((x.qs || []).length, 'question') })))) : ''}${BV.section('Actus', a.map(carteActu).join('') || (M.equipe() ? '' : ''), M.equipe() ? BV.bouton('Écrire', 'ecrireActu', { picto: 'crayon' }) : '')}</div><div class="bv-colonne">${BV.section('Commissions', BV.liste(c.map(x => BV.ligne({ href: '#/commission/' + x.id, avant: `<span class="avatar">${P('groupe')}</span>`, titre: BV.net(x.name), detail: BV.net(x.desc), fin: (x.mem || []).includes(D.moi) ? BV.etiquette('info', 'Membre') : '' }))))}</div></div>`;
-    }
+    outilsTel: true,
+    outils: () =>
+      BV.boutonAffichage('vie') + (M.equipe() ? BV.bouton('Écrire une actu', 'ecrireActu', { picto: 'crayon' }) : ''),
+    corps: () =>
+      BV.vue('vie', {
+        actus: actus(),
+        comms: D.liste('comm').filter(x => !x.arch),
+        forms: M.formulairesOuverts(),
+        idees: M.idees().filter(p => p.st !== 'faite' && p.st !== 'ecartee')
+      })
   };
-  const carteActu = a =>
-    `<a class="carte bv-actu" href="#/actu/${esc(a.id)}">${BV.image(a.img) ? `<img src="${esc(BV.image(a.img))}" alt="" loading="lazy">` : ''}<span class="t-petit t-second">${esc([a.cat, a.date].filter(Boolean).map(BV.net).join(' · '))}</span><span class="t-carte">${t(a.title)}</span>${a.lead ? `<span class="t-corps">${t(a.lead)}</span>` : ''}</a>`;
   BV.ECRANS.actu = {
     parent: 'vie',
     menu: 'club',

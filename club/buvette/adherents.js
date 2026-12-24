@@ -16,46 +16,39 @@
         (R.indexOf(moi.r) > 0 && R.indexOf(m.r) > 0 && Math.abs(R.indexOf(moi.r) - R.indexOf(m.r)) <= 2))
     );
   };
+  const FILTRES = [
+    ['tous', 'Tous'],
+    ['niveau', 'Mon niveau'],
+    ['equipes', 'Équipes'],
+    ['suivis', 'Suivis']
+  ];
+  BV.affichagePlus.adherents = () => BV.filtreVolet('adherents', 'Qui afficher', FILTRES);
+  const li = m =>
+    BV.ligne({
+      href: '#/adherent/' + m.id,
+      avant: BV.visage(m.id),
+      titre: m.id === D.moi ? M.nom(m.id) + ' (toi)' : M.nom(m.id),
+      detail: M.niveau(m.id) || { coach: 'Enseignant', bureau: 'Bureau' }[M.roleDe(m.id)] || '',
+      chevron: false,
+      choisi: BV.grand() && m.id === choisi
+    });
   const liste = () => {
     const f = BV.F.adherents || 'tous',
       q = BV.plat(BV.F.chercherAdh),
       l = M.adherents().filter(
         m =>
-          (!q || BV.plat(M.nom(m.id)).includes(q)) &&
+          (!q || BV.plat(M.nom(m.id) + ' ' + M.niveau(m.id)).includes(q)) &&
           (f === 'niveau' ? memeNiveau(m) : f === 'suivis' ? (D.prefs().follow || []).includes(m.id) : true)
-      );
-    const li = m =>
-      BV.ligne({
-        href: '#/adherent/' + m.id,
-        avant: BV.visage(m.id),
-        titre: M.nom(m.id),
-        detail: M.niveau(m.id) || { coach: 'Enseignant', bureau: 'Bureau' }[M.roleDe(m.id)] || '',
-        chevron: false,
-        choisi: BV.grand() && m.id === choisi
-      });
-    const corps =
-      f === 'equipes'
-        ? M.equipes()
-            .map(g =>
-              BV.section(BV.net(g.name) || 'Équipe', BV.liste(l.filter(m => (g.mem || []).includes(m.id)).map(li)))
-            )
-            .join('')
-        : l.length
-          ? window.Repertoire.html(
-              l.map(m => ({ nom: M.nom(m.id), html: li(m) })),
-              { lettres: true }
-            )
-          : '';
-    return `${BV.recherche('chercherAdh', 'Chercher un adhérent')}${BV.filtres(
-      'adherents',
-      [
-        ['tous', 'Tous'],
-        ['niveau', 'Mon niveau'],
-        ['equipes', 'Équipes'],
-        ['suivis', 'Suivis']
-      ],
-      f
-    )}${corps || BV.etat('recherche', 'Rien trouvé', q ? 'Essaie un autre nom.' : f === 'niveau' ? 'Indique ton niveau dans Moi, Mon jeu.' : 'La liste est vide.')}`;
+      ),
+      corps =
+        f === 'equipes'
+          ? `<div class="tri repertoire bv-aff__col">${M.equipes()
+              .map(g => BV.B.bloc(BV.net(g.name) || 'Équipe', l.filter(m => (g.mem || []).includes(m.id)).map(li)))
+              .join('')}</div>`
+          : l.length
+            ? BV.vue('adherents', { l, li, choisi })
+            : '';
+    return `<div class="bv-aff__col">${BV.recherche('chercherAdh', 'Un nom, un niveau')}${BV.filtreActif('adherents', FILTRES)}${corps || BV.etat('recherche', 'Rien trouvé', q ? 'Essaie un autre nom.' : f === 'niveau' ? 'Indique ton niveau dans Moi, Mon jeu.' : 'La liste est vide.')}</div>`;
   };
   /* ses derniers matchs */
   BV.palmares = k =>
@@ -108,6 +101,8 @@
     parent: 'club',
     menu: 'club',
     titre: () => ['Adhérents', BV.pluriel(M.adherents().length, 'adhérent')],
+    outilsTel: true,
+    outils: () => BV.boutonAffichage('adherents'),
     choisir: id => (choisi = id),
     corps: () =>
       BV.grand()

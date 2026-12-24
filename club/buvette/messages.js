@@ -16,43 +16,30 @@
       .reduce((s, c) => s + c.neufs, 0);
 
   const SORTES = { club: 'club', cours: 'cours', equipe: 'groupe' };
-  const visageConv = c => (c.prive ? BV.visage(c.qui) : `<span class="avatar">${P(SORTES[c.sorte])}</span>`);
+  const visageConv = (BV.visageConv = c =>
+    c.prive ? BV.visage(c.qui) : `<span class="avatar">${P(SORTES[c.sorte])}</span>`);
+  const FILTRES = [
+    ['tout', 'Tout'],
+    ['cours', 'Cours'],
+    ['equipe', 'Équipes'],
+    ['club', 'Club']
+  ];
+  BV.affichagePlus.messages = () => BV.filtreVolet('messages', 'Quelles discussions', FILTRES);
   const liste = () => {
     const f = BV.F.messages || 'tout',
       q = BV.plat(BV.F.chercherMsg),
       l = M.conversations().filter(
         c => (f === 'tout' || c.sorte === f) && (!q || BV.plat(c.nom + ' ' + c.txt).includes(q))
       );
-    return `${BV.recherche('chercherMsg', 'Chercher une discussion')}${BV.filtres(
-      'messages',
-      [
-        ['tout', 'Tout'],
-        ['cours', 'Cours'],
-        ['equipe', 'Équipes'],
-        ['club', 'Club']
-      ],
-      f
-    )}${
+    return `<div class="bv-aff__col">${BV.recherche('chercherMsg', 'Personne ou groupe')}${BV.filtreActif('messages', FILTRES)}${
       l.length
-        ? BV.liste(
-            l.map(c =>
-              BV.ligne({
-                href: '#/conversation/' + encodeURIComponent(c.cid),
-                avant: visageConv(c),
-                titre: c.nom,
-                detail: c.txt,
-                choisi: c.cid === choisi && BV.grand(),
-                chevron: false,
-                fin: `<span class="bv-ligne-fin"><span class="t-petit t-second">${esc(c.der ? BV.moment(c.at) : '')}</span>${c.neufs ? `<span class="nombre"${c.muet ? ' data-muet' : ''}>${Math.min(c.neufs, 99)}</span>` : c.muet ? P('interdit') : ''}</span>`
-              })
-            )
-          )
+        ? BV.vue('messages', l, choisi, q)
         : BV.etat(
             q ? 'recherche' : 'message',
             q ? 'Rien trouvé' : 'Pas encore de discussion',
             q ? 'Essaie un autre mot.' : 'Les discussions du club, de tes cours et de ton équipe s’afficheront ici.'
           )
-    }`;
+    }</div>`;
   };
 
   /* ---------- le fil ---------- */
@@ -140,8 +127,8 @@
       : '') +
     `<button class="bouton-picto" type="button" data-a="infosConv" data-id="${esc(cid)}" aria-label="Infos de la discussion">${P('info')}</button>`;
   BV.ECRANS.messages = {
-    titre: () => ['Messages', M.nomClub()],
-    outils: () => BV.bouton('Nouveau message', 'nouvelleConv', { picto: 'plus' }),
+    titre: () => ['Messages', BV.nonLus() ? `${BV.nonLus()} à lire` : M.nomClub()],
+    outils: () => BV.boutonAffichage('messages') + BV.bouton('Nouveau message', 'nouvelleConv', { picto: 'plus' }),
     outilsTel: true,
     choisir: id => (choisi = id),
     corps: () => {
