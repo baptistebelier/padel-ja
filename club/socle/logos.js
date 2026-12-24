@@ -1,8 +1,8 @@
 /* Logos des 3 applis (page « Pictos, logos et Kō » du Figma, 40 × 40), aux couleurs du thème :
-   A = accent de la barre (citron /Dojo, rose /Pista, bleu clair /Buvette), T = texte clair de la barre.
+   A = accent de la barre (citron /Dojo, rose /Pista, bleu clair /Buvette, par --c-logo), T = texte clair de la barre.
    Usage : <span data-logo="dojo"></span>, rempli par SocleLogos.poser(). */
 (function () {
-  const C = { A: 'var(--c-structure-accent)', T: 'var(--c-on-structure)' };
+  const C = { A: 'var(--c-logo, var(--c-structure-accent))', T: 'var(--c-on-structure)' };
   const L = {
     'dojo': [
       [

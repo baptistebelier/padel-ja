@@ -3,7 +3,7 @@
 /* --ambiance-doux : le rouge de /Pista est foncé, il pèse plus vite que le lime sur un fond clair ; la nuit, c'est l'inverse */
 :root { --ambiance-encre: var(--c-structure); --ambiance-a: var(--c-primary); --ambiance-b: var(--c-structure); --ambiance-doux: 0.75; }
 :root[data-app="pista"] { --ambiance-doux: 0.4; }
-:root[data-app="buvette"] { --ambiance-doux: 0.3; }
+:root[data-app="buvette"] { --ambiance-doux: 0.3; --ambiance-a: var(--c-info); }
 :root[data-mode="nuit"][data-app] { --ambiance-encre: var(--c-on-structure-secondary); --ambiance-b: var(--c-structure-raised); --ambiance-doux: 0.33; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-mode])[data-app] { --ambiance-encre: var(--c-on-structure-secondary); --ambiance-b: var(--c-structure-raised); --ambiance-doux: 0.33; }

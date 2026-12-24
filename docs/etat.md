@@ -6,7 +6,7 @@ Dernière mise à jour : 24/12/2026.
 
 ## Où on en est (19/12) — à lire en premier
 
-- **La nouvelle /Buvette remplace l’ancienne (accord du 24/12)** : buvette.riseandmove.fr ouvre `club/buvette.html` (`/demo` : club fictif), en local `/club/` et `/club/demo`. Version `2026-12-25-bascule-buvette`.
+- **La nouvelle /Buvette remplace l’ancienne (accord du 24/12)** : buvette.riseandmove.fr ouvre `club/buvette.html` (`/demo` : club fictif), en local `/club/` et `/club/demo`. Version `2026-12-25-accent-orange`.
   Retour : un appareil, buvette.riseandmove.fr/ancienne (24 h) puis /nouvelle ; tout le monde, ANCIENNES_APPLIS=1 (ramène aussi /Dojo et /Pista). L'ancienne est `club/index.html` ;
   ses tests d'écran ouvrent `/club/index.html`. Hors connexion : `sw.js` garde la page neuve dès l'installation. Anciennes notifications (`/index.html#/post/…`) traduites par `BV.lienDe`.
   La présentation publique de /Buvette (`presentation.html`) est encore l'ancienne ; la connexion est la neuve (`acces.html`).
@@ -15,6 +15,9 @@ Dernière mise à jour : 24/12/2026.
   un fichier par sujet ensuite (fil, publier, agenda, cours, reserver, messages, club, jouer, tournois, bar, vie, adherents, moi, gerer, liens, avis).
   Textes stockés échappés : `BV.net` à la lecture, `BV.sur` à l'écriture. Tests : les contrôles communs de `ecrans/nouvelles.ecran.mjs`,
   plus un parcours à deux comptes. Reste à vérifier : vraies données, vraie notification. Retrait de l'ancienne vers le 08/01/2027, avec son accord.
+- **Accent orange de /Buvette (24/12)** : `--c-primary` et `--c-structure-accent` = orange (#ff8c1a, nuit #ff9b33), texte foncé dessus. Le bleu reste l’appli :
+  liens et textes de couleur en `--c-info` (l’orange est illisible en texte sur fond clair), logo en `--c-logo`, Kō et motif bleus, grandes dates en blanc.
+- **Quinze pages /Buvette, trois maquettes chacune** : Figma, page 133:2 ; choix de Baptiste attendu, rien de codé.
 - **Finition de /Dojo et /Pista avant /Buvette (23/12)** (« Avant /Buvette on peaufine les deux autres »). Codé : statistiques sans
   débordement (`rangee-chiffres`, `nbCourt`), noms coupés, pointage, calendrier, barre du bas, états « introuvable » ; réservation :
   adresse personnalisée et choix du club (le serveur ne garde qu'UN club ouvert, `offres.page`).

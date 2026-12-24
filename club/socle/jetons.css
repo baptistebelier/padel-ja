@@ -228,7 +228,8 @@
   }
 }
 
-/* --- /Buvette --- */
+/* --- /Buvette : bleu, avec un accent orange (action principale, actif, compteurs).
+   L’orange ne sert jamais de couleur de texte sur fond clair : pour ça, --c-info. --- */
 :root[data-app="buvette"],
 :root[data-app="buvette"][data-mode="jour"] {
   --c-background: #edf2fa;
@@ -239,13 +240,14 @@
   --c-text: #0d2145;
   --c-text-secondary: #4b5e7e;
   --c-border: #c9d6e8;
-  --c-primary: #2160cc;
-  --c-on-primary: #ffffff;
+  --c-primary: #ff8c1a;
+  --c-on-primary: #0d2145;
   --c-structure: #102b5c;
   --c-structure-raised: #1d3f7c;
   --c-on-structure: #f3f7ff;
   --c-on-structure-secondary: #a9c4ee;
-  --c-structure-accent: #8bbbff;
+  --c-structure-accent: #ff8c1a;
+  --c-logo: #8bbbff;
   --c-success: #1b7a4b;
   --c-warning: #9a5b00;
   --c-error: #c0271c;
@@ -263,19 +265,20 @@
   --c-text: #e6e8eb;
   --c-text-secondary: #a0a9b8;
   --c-border: #35455d;
-  --c-primary: #86a4d5;
+  --c-primary: #ff9b33;
   --c-on-primary: #0b1830;
   --c-structure: #1c3357;
   --c-structure-raised: #2a4672;
   --c-on-structure: #e6e8eb;
   --c-on-structure-secondary: #a9c0e2;
-  --c-structure-accent: #86a4d5;
+  --c-structure-accent: #ff9b33;
+  --c-logo: #86a4d5;
   --c-success: #6cc79a;
   --c-warning: #e0b064;
   --c-error: #f0948b;
   --c-info: #8fb2ea;
   --c-scrim: #060a1280;
-  --c-relief: #2f6bff;
+  --c-relief: #c24e00;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -288,19 +291,20 @@
     --c-text: #e6e8eb;
     --c-text-secondary: #a0a9b8;
     --c-border: #35455d;
-    --c-primary: #86a4d5;
+    --c-primary: #ff9b33;
     --c-on-primary: #0b1830;
     --c-structure: #1c3357;
     --c-structure-raised: #2a4672;
     --c-on-structure: #e6e8eb;
     --c-on-structure-secondary: #a9c0e2;
-    --c-structure-accent: #86a4d5;
+    --c-structure-accent: #ff9b33;
+    --c-logo: #86a4d5;
     --c-success: #6cc79a;
     --c-warning: #e0b064;
     --c-error: #f0948b;
     --c-info: #8fb2ea;
     --c-scrim: #060a1280;
-    --c-relief: #2f6bff;
+    --c-relief: #c24e00;
     color-scheme: dark;
   }
 }
