@@ -787,7 +787,8 @@
     ['.etapes', '.etape', '[aria-current="step"]'],
     ['.filtres', '.filtre', '[aria-pressed="true"], [aria-checked="true"]'],
     ['.dj-jours', '.jour-sem', '[aria-pressed="true"]'],
-    ['.liste', '.ligne', '[aria-selected="true"]']
+    // un répertoire a un bloc par lettre : la pastille passe de l'un à l'autre
+    ['.repertoire__liste, .liste:not(.repertoire__bloc)', '.ligne', '[aria-selected="true"]']
   ];
   const choisisDe = (hote, item, etat) => $$(item, hote).filter(x => x.matches(etat));
   const place = (el, hote) => {

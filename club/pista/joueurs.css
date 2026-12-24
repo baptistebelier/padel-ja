@@ -6,7 +6,6 @@
 .pi-j-liste, .pi-j-fiche { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; gap: var(--space-4); align-content: start; }
 .pi-j-chercher { display: flex; gap: var(--space-2); }
 .pi-j-chercher .recherche { flex: 1; min-width: 0; }
-.pi-j-lignes .ligne { content-visibility: auto; contain-intrinsic-size: auto 4.25rem; }
 .pi-j-chiffre { flex: none; display: grid; justify-items: end; font: var(--t-petit); }
 .pi-j-chiffre b, .pi-j-score { font: var(--t-score); font-variant-numeric: tabular-nums; }
 .pi-j-score { font-size: 1.25rem; white-space: nowrap; }

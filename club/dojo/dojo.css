@@ -147,8 +147,6 @@ body { background: var(--c-background); }
 .dj-deux { display: grid; gap: var(--space-6); }
 @media (min-width: 1100px) {
   .dj-deux { grid-template-columns: minmax(16rem, 0.75fr) minmax(0, 1.4fr); align-items: start; }
-  /* la fiche s'ouvre à côté : la flèche laisse sa place au nom */
-  .dj-eleves__liste .ligne__chevron { display: none; }
 }
 .dj-fiche__tete { display: flex; align-items: center; gap: var(--space-4); }
 .dj-fiche__tete .entete__titre { font: var(--t-ecran); }

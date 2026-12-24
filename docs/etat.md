@@ -22,6 +22,10 @@ Dernière mise à jour : 23/12/2026.
 - **Menu « Plus » du téléphone (23/12), version C choisie par Baptiste** (Figma 103:2). Brique commune `Socle.menuTel` + `Reglages.compteMenu` :
   compte en haut, rubriques en blocs, écran ouvert plein, Jour/Nuit en bas, sans défiler dès 375 × 667. Chaque écran donne son chiffre
   par `info()` (vide s'il n'est pas connu). À reprendre dans /Buvette. Un panneau s'ouvre sur son titre : plus de contour autour de la croix.
+- **Longues listes en répertoire (24/12), version A choisie par Baptiste** (Figma 107:2). Brique commune `socle/repertoire.js`
+  (`Repertoire.html`) : un bloc par lettre, lignes de 52 px, alphabet à droite (toucher, glisser, flèches du clavier). Sous 12
+  personnes, ou triée par autre chose que le nom : un seul bloc sans lettres. Élèves (/Dojo) et Joueurs (/Pista, tri par nom
+  d'office). La ligne ne dit que ce qui est à faire (« 60 € à encaisser », classement périmé d'un inscrit). À reprendre dans /Buvette.
 - **Notifications jour par jour (24/12), version A choisie par Baptiste** (Figma 106:2). Brique commune `socle/avis.js` (`Avis.creer`) :
   blocs par jour, picto du sujet, point des nouvelles, « Tout lu » ; toucher une ligne la marque lue. Les phrases du serveur deviennent
   titre + détail par `DJ.sujetAvis` (`dojo/recherche.js`) et `PI.sujetAvis` (`pista/avis.js`) : nouvelle phrase = l'y ajouter.

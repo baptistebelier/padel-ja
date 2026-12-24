@@ -1503,3 +1503,54 @@ test('notifications : chaque phrase du serveur devient un titre court et son dé
   const j = await d.evaluate(() => { const t = (...a) => new Date(2026, 11, ...a).getTime(), n = t(24, 10); return [[24, 9, 5], [23, 18], [22, 8], [20, 9], [14, 9], [13, 9]].map(a => Avis.place(t(...a), n)); });
   assert.deepEqual(j, [['Aujourd’hui', '9 h 05'], ['Hier', '18 h 00'], ['Mardi', '8 h 00'], ['La semaine dernière', 'Dim.'], ['La semaine dernière', 'Lun.'], ['Plus ancien', '13 déc.']]);
 });
+
+/* une vraie longue liste : 120 personnes inventées ajoutées à la démonstration */
+const GENS = 'Adam Alice Anaïs Basile Bruno Camille Chloé David Élodie Elsa Fanny Gaël Hugo Inès Jules Karim Léa Marc Nathan Oscar Paul Quentin Romane Sarah Thomas Ulysse Victor William Yann Zoé'.split(' ');
+const remplir = (page, app) => page.evaluate(([app, gens]) => {
+  const l = Array.from({ length: 120 }, (_, i) => [gens[i % 30], ['Petit', 'Moreau', 'Blanc', 'Faure'][i >> 5] || 'Colin']);
+  if (app === 'dojo') {
+    const { DJ } = window, vrai = DJ.M.mesEleves, situ = DJ.M.situation;
+    DJ.M.mesEleves = () => vrai().concat(l.map(([p, n], i) => ({ k: 'zz' + i, n: p + ' ' + n, fiche: i % 3 ? { lvl: 1 + (i % 7) } : {} })));
+    DJ.M.situation = k => (k === 'zz1' ? { txt: 'À encaisser', filtre: 'encaisser', faire: '60 € à encaisser' } : /^zz/.test(k) ? { txt: 'À jour', filtre: 'tous' } : situ(k));
+    DJ.redessiner();
+  } else {
+    const S = window.PI.S.joueurs, m = S.d.joueurs[0];
+    S.d = Object.assign({}, S.d, { joueurs: S.d.joueurs.concat(l.map(([p, n], i) => Object.assign({}, m, { k: 'zz' + i, first: n, last: p, pad: 100 + i * 37, ten: '', ins: 'P100', u: '' }))) });
+    window.PI.redessiner();
+  }
+}, [app, GENS]);
+for (const [a, o, vue] of [['dojo', 'DJ', 'eleves'], ['pista', 'PI', 'joueurs']])
+  test(`nouvelle ${a === 'dojo' ? '/Dojo' : '/Pista'} : une longue liste est rangée par lettre, l’alphabet y saute, au doigt comme au clavier`, async () => {
+    for (const [w, h] of [[360, 740], [1280, 800]]) {
+      const { page, errs } = await ouvrir(a, o, w, vue); await page.setViewportSize({ width: w, height: h });
+      await remplir(page, a); await page.waitForSelector('.repertoire--lettres'); await page.waitForTimeout(500);
+      await page.evaluate(() => document.querySelector('[data-lettre="C"]').scrollIntoView({ block: 'start', behavior: 'instant' })); await page.waitForTimeout(300);
+      const m = await page.evaluate(() => {
+        const l = [...document.querySelectorAll('.repertoire__lettre')], r = document.querySelector('.repertoire__alphabet').getBoundingClientRect(), n = document.querySelectorAll('.repertoire .ligne').length;
+        return { n, lettres: l.map(x => x.dataset.lettre).join(''), rail: [...document.querySelectorAll('.repertoire__alphabet b')].map(b => b.textContent).join(''), dedans: document.documentElement.scrollWidth <= innerWidth, railVu: r.right <= innerWidth && r.bottom <= (document.querySelector('.barre-bas')?.offsetHeight ? document.querySelector('.barre-bas').getBoundingClientRect().top : innerHeight), doigt: [...document.querySelectorAll('.repertoire .ligne')].every(e => e.offsetHeight >= 44), coupe: [...document.querySelectorAll('.repertoire .ligne__titre')].filter(e => e.scrollWidth > e.clientWidth).length };
+      });
+      assert.ok(m.n >= 120, String(m.n)); assert.equal(m.lettres, m.rail); assert.equal(new Set(m.lettres).size, m.lettres.length, 'une seule fois chaque lettre'); assert.ok(m.lettres.length > 20);
+      assert.deepEqual([m.dedans, m.railVu, m.doigt, m.coupe], [true, true, true, 0], a + ' ' + w);
+      // le titre de la lettre choisie arrive en haut, jamais caché par l'en-tête
+      const ou = k => page.evaluate(k => { const t = document.querySelector(`[data-lettre="${k}"] .repertoire__titre`).getBoundingClientRect(), col = document.querySelector('.cadre .colonnes > *'), haut = col ? col.getBoundingClientRect().top : document.querySelector('.entete').getBoundingClientRect().bottom; return { t: t.top - haut, ici: document.querySelector('.repertoire__alphabet [data-ici]').dataset.l }; }, k);
+      const c = await page.locator('.repertoire__alphabet [data-l="M"]').boundingBox();
+      await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2); await page.mouse.down(); await page.waitForTimeout(250);
+      let x = await ou('M'); assert.ok(x.t >= -2 && x.t < 90, a + ' ' + w + ' M ' + x.t); assert.equal(x.ici, 'M');
+      const g = await page.locator('.repertoire__alphabet [data-l="G"]').boundingBox();
+      await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(250);
+      x = await ou('G'); assert.ok(x.t >= -2 && x.t < 90, 'G ' + x.t); assert.equal(x.ici, 'G');
+      await page.focus('.repertoire__alphabet'); await page.keyboard.press('ArrowDown'); await page.waitForTimeout(250); assert.equal((await ou('H')).ici, 'H');
+      await page.keyboard.press('Home'); await page.waitForTimeout(250); assert.equal((await ou('A')).ici, 'A');
+      // une recherche courte n'a pas besoin d'alphabet
+      await page.fill('.recherche input', 'zoe'); await page.waitForFunction(() => !document.querySelector('.repertoire--lettres') && document.querySelectorAll('.repertoire .ligne').length >= 4);
+      assert.deepEqual(errs, []); await page.context().close();
+    }
+  });
+
+test('longues listes : la ligne ne dit que ce qui est utile, un autre tri enlève les lettres', async () => {
+  const { page, errs } = await ouvrir('dojo', 'DJ', 390, 'eleves'); await remplir(page, 'dojo'); await page.waitForSelector('.repertoire--lettres');
+  const r = await page.evaluate(() => { const l = [...document.querySelectorAll('.repertoire .ligne')], alice = l.find(e => /Alice Petit/.test(e.textContent)); return { alerte: alice.querySelector('.repertoire__alerte').textContent, bavard: l.filter(e => /À jour|Abonné/.test(e.textContent)).length, tous: document.querySelector('.filtre').textContent.trim() + '=' + l.length }; });
+  assert.equal(r.alerte, '60 € à encaisser'); assert.equal(r.bavard, 0); assert.match(r.tous, /^Tous (\d+)=\1$/);
+  await page.click('[data-a="trier"]'); await page.click('[data-a="trierPar"][data-c="niveau"]'); await page.waitForFunction(() => !document.querySelector('.repertoire--lettres') && document.querySelector('.repertoire .ligne'));
+  assert.deepEqual(errs, []);
+});

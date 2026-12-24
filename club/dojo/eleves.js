@@ -48,7 +48,8 @@
   /* « 3 séances restantes », « À encaisser », « Abonné », « À jour » */
   M.situation = k => {
     const r = M.achats(k).achats;
-    if (r.some(a => a.aPayer > 0)) return { txt: 'À encaisser', filtre: 'encaisser' };
+    const du = r.reduce((n, a) => n + Math.max(0, a.aPayer || 0), 0);
+    if (du) return { txt: 'À encaisser', filtre: 'encaisser', faire: `${DJ.euros(du)} à encaisser` };
     const abo = r.find(a => a.t === 'abo');
     if (abo) return { txt: 'Abonné', filtre: 'abonnes' };
     const pack = r.find(a => a.t === 'pack');
@@ -56,7 +57,8 @@
       const reste = Math.max(0, pack.n - pack.used);
       return {
         txt: reste ? `${DJ.pluriel(reste, 'séance restante', 'séances restantes')}` : 'Pack terminé',
-        filtre: 'tous'
+        filtre: 'tous',
+        faire: reste ? '' : 'Pack terminé'
       };
     }
     return { txt: 'À jour', filtre: 'tous' };
@@ -67,6 +69,21 @@
     const q = DJ.plat(S.q.trim());
     const tous = M.elevesAffiches();
     const l = tous.filter(e => (!q || DJ.plat(e.n).includes(q)) && (S.filtre === 'tous' || e.sit.filtre === S.filtre));
+    const combien = v => (v === 'tous' ? tous.length : tous.filter(e => e.sit.filtre === v).length);
+    // tous mes clubs réunis : le club ne s'écrit que s'il n'est pas celui de presque tout le monde
+    const parClub = {};
+    tous.forEach(e => (parClub[e.dans] = (parClub[e.dans] || 0) + 1));
+    const habituel = Object.keys(parClub).sort((a, b) => parClub[b] - parClub[a])[0];
+    // la ligne ne dit que ce qui est utile : le critère du tri, un autre club, et ce qu'il y a à faire
+    const detail = e => {
+      const t = [DJ.detailTri('eleves', e), D.tous && e.dans !== habituel && D.nomDe(e.dans)]
+        .filter(Boolean)
+        .join(' · ');
+      return (
+        (t ? `<span class="ligne__detail">${esc(t)}</span>` : '') +
+        (e.sit.faire ? `<span class="ligne__detail repertoire__alerte">${esc(e.sit.faire)}</span>` : '')
+      );
+    };
     const filtres = [
       ['tous', 'Tous'],
       ['abonnes', 'Abonnés'],
@@ -77,18 +94,19 @@
       <div class="filtres" data-un-seul role="group" aria-label="Filtrer">${filtres
         .map(
           ([v, n]) =>
-            `<button class="filtre" type="button" aria-pressed="${S.filtre === v}" data-a="elevesFiltre" data-id="${v}">${S.filtre === v ? P('cocher') : ''}${n}</button>`
+            `<button class="filtre" type="button" aria-pressed="${S.filtre === v}" data-a="elevesFiltre" data-id="${v}">${n} <span class="filtre__nombre">${combien(v)}</span></button>`
         )
         .join('')}</div>
       ${DJ.carteDoublons()}
       ${
         l.length
-          ? `<div class="liste">${l
-              .map(
-                e =>
-                  `<a class="ligne" href="#/eleve/${encodeURIComponent(D.ref(e, e.k))}"${e.k === choisi && e.dans === D.club ? ' aria-selected="true"' : ''}>${DJ.avatar(e.n)}<span class="ligne__textes"><span class="ligne__titre">${esc(e.n)}</span><span class="ligne__detail">${esc([DJ.detailTri('eleves', e) || e.sit.txt, D.tous && D.nomDe(e.dans)].filter(Boolean).join(' · '))}</span></span>${+e.fiche.lvl ? `<span class="etiquette etiquette--neutre dj-niveau">${P('etoile')}<span class="dj-niveau__mot">Niveau </span>${esc(String(e.fiche.lvl))}</span>` : ''}${P('droite', 'ligne__chevron')}</a>`
-              )
-              .join('')}</div>`
+          ? window.Repertoire.html(
+              l.map(e => ({
+                nom: e.n,
+                html: `<a class="ligne" href="#/eleve/${encodeURIComponent(D.ref(e, e.k))}"${e.k === choisi && e.dans === D.club ? ' aria-selected="true"' : ''}>${DJ.avatar(e.n)}<span class="ligne__textes"><span class="ligne__titre">${esc(e.n)}</span>${detail(e)}</span>${+e.fiche.lvl ? `<span class="repertoire__fin" title="Niveau ${esc(String(e.fiche.lvl))}"><span class="lecteur">Niveau </span>${esc(String(e.fiche.lvl))}</span>` : ''}</a>`
+              })),
+              { lettres: DJ.triPar('eleves') === 'nom' }
+            )
           : DJ.etat(
               'joueur',
               tous.length ? 'Aucun élève trouvé' : 'Pas encore d’élève',

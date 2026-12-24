@@ -148,6 +148,7 @@
       (a, b) => sansValeur(a) - sansValeur(b) || s * (a.tri < b.tri ? -1 : a.tri > b.tri ? 1 : 0) || alpha(a, b)
     );
   };
+  DJ.triPar = quoi => tri(quoi).c;
   /* ce que la ligne montre pour le critère choisi (rien quand c'est déjà visible) */
   DJ.detailTri = (quoi, x) => {
     const f = CRITERES[quoi][tri(quoi).c][4];

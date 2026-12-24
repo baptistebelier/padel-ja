@@ -19,6 +19,7 @@
   const nom = x => PI.nomComplet(x);
   const actifs = () => SJ.d.joueurs;
   const reste = () => (SJ.d ? actifs().filter(x => !C.aJour(x, ce())) : []);
+  PI.classementAJour = x => C.aJour(x, ce());
   const nomMois = () => PI.MOIS[+ce().slice(5) - 1];
   const de = m => (/^[aâoéeiu]/i.test(m) ? 'd’' : 'de ') + m;
 

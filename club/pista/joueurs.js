@@ -16,7 +16,7 @@
     lu: 0,
     erreur: '',
     q: '',
-    tri: 'v',
+    tri: 'nom',
     vue: 'fiches',
     k: '', // le joueur ouvert
     contre: '', // celui à qui on le compare
@@ -138,6 +138,7 @@
   const filtres = f =>
     ['club', 'type', 'titre', 'relie', 'min'].filter(k => f[k]).length + (f.periode === 'tout' ? 0 : 1);
   const TRIS = [
+    ['nom', 'Nom'],
     ['v', 'Victoires', 'victoire'],
     ['m', 'Matchs', 'match', 'matchs'],
     ['t', 'Tournois', 'tournoi', 'tournois'],
@@ -165,17 +166,36 @@
 
   function colonneListe(l) {
     const tri = TRIS.find(x => x[0] === S.tri) || TRIS[0],
+      parNom = tri[0] === 'nom',
       n = filtres(S.f);
+    // par nom, la ligne ne dit que ce qui est utile ; un classement périmé ne compte que pour qui joue bientôt
+    const detail = (x, j) =>
+      j.ins && !PI.classementAJour(j)
+        ? '<span class="ligne__detail repertoire__alerte">Inscrit, classement à mettre à jour</span>'
+        : !x.t
+          ? '<span class="ligne__detail">Inscrit bientôt</span>'
+          : parNom
+            ? ''
+            : `<span class="ligne__detail">${PI.pluriel(x.t, 'tournoi')}</span>`;
     return `<div class="pi-j-liste"><div class="pi-j-chercher">${champRecherche()}<button class="bouton-picto" type="button" data-a="filtrerJoueurs" aria-label="Filtrer${n ? `, ${PI.pluriel(n, 'filtre')}` : ''}">${P('filtre')}${n ? `<span class="nombre">${n}</span>` : ''}</button></div><div class="filtres" role="group" aria-label="Trier par">${TRIS.map(t => puce('trierJoueurs', t[0], t[1], t[0] === tri[0])).join('')}</div>${
       l.length
-        ? `<div class="liste pi-j-lignes">${l
-            .slice(0, S.max)
-            .map(x => {
+        ? `<div class="pi-j-lignes">${window.Repertoire.html(
+            (parNom ? l : l.slice(0, S.max)).map(x => {
               const j = S.d.joueurs[x.i],
                 v = x[tri[0]];
-              return `<a class="ligne" href="#/joueur/${encodeURIComponent(j.k)}"${cote.matches && j.k === S.k ? ' aria-selected="true"' : ''}>${PI.avatar(nom(j))}<span class="ligne__textes"><span class="ligne__titre">${esc(nom(j))}</span><span class="ligne__detail">${x.t ? PI.pluriel(x.t, 'tournoi') : 'Inscrit bientôt'}</span></span><span class="pi-j-chiffre"><b>${nb(v)}</b><span>${v > 1 ? tri[3] || tri[2] + 's' : tri[2]}</span></span></a>`;
-            })
-            .join('')}</div>${suite(l)}`
+              return {
+                nom: famille(j),
+                html: `<a class="ligne" href="#/joueur/${encodeURIComponent(j.k)}"${cote.matches && j.k === S.k ? ' aria-selected="true"' : ''}>${PI.avatar(nom(j))}<span class="ligne__textes"><span class="ligne__titre">${esc(nom(j))}</span>${detail(x, j)}</span>${
+                  parNom
+                    ? j.pad || j.ten
+                      ? `<span class="repertoire__fin"><span class="lecteur">Classement </span>${esc(rang(j.pad) || j.ten)}</span>`
+                      : ''
+                    : `<span class="pi-j-chiffre"><b>${nb(v)}</b><span>${v > 1 ? tri[3] || tri[2] + 's' : tri[2]}</span></span>`
+                }</a>`
+              };
+            }),
+            { lettres: parNom }
+          )}</div>${parNom ? '' : suite(l)}`
         : personne()
     }</div>`;
   }
@@ -504,7 +524,7 @@
     titre: () => ['Joueurs', compteur()],
     info: () => (S.d ? PI.pluriel(S.d.joueurs.length, 'joueur') : ''),
     outils: () =>
-      (PI.large() && S.d && S.d.joueurs.length
+      PI.large() && S.d && S.d.joueurs.length
         ? segments(
             'vue',
             'Affichage',
@@ -514,7 +534,7 @@
             ],
             S.vue
           )
-        : ''),
+        : '',
     // sur grand écran, la fiche s'ouvre à côté de la liste
     choisir: k => ouvrirFiche(k),
     corps: () =>
