@@ -163,7 +163,7 @@
           : '') +
         (lancee
           ? `<button class="bouton bouton--surface bouton--plein" type="button" data-a="absentAnim" data-id="${esc(p.id)}" data-v="${p.out ? '' : '1'}">${p.out ? 'De retour' : 'Absent pour la suite'}</button>`
-          : `<button class="bouton bouton--discret bouton--plein" type="button" data-a="retirerAnim" data-id="${esc(p.id)}">${P('corbeille')}<span class="bouton__nom">Retirer</span></button>`)
+          : `<button class="action-panneau action-panneau--danger" type="button" data-a="retirerAnim" data-id="${esc(p.id)}">${P('corbeille')}<span class="bouton__nom">Retirer</span></button>`)
     );
   };
   PI.A.garderFicheAnim = d => {

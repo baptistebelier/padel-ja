@@ -67,15 +67,19 @@
   DJ.A.seanceMenu = d => {
     const x = M.trouver(d.id);
     if (!x) return;
+    const action = (a, picto, titre, detail, danger) =>
+      `<button class="action-panneau${danger ? ' action-panneau--danger' : ''}" type="button" data-fermer data-a="${a}" data-id="${esc(x.id)}">${P(picto)}<span class="ligne__textes"><span class="ligne__titre">${titre}</span><span class="ligne__detail">${detail}</span></span>${danger ? '' : P('droite', 'ligne__chevron')}</button>`;
     DJ.panneau(
       x.g.name || 'Séance',
-      `<div class="panneau__actions">
-        <button class="action-panneau" type="button" data-fermer data-a="reporter" data-id="${esc(x.id)}">${P('reporter')}Reporter</button>
-        <button class="action-panneau" type="button" data-fermer data-a="deplacer" data-id="${esc(x.id)}">${P('fleche')}Déplacer</button>
-        <button class="action-panneau" type="button" data-fermer data-a="remplacant" data-id="${esc(x.id)}">${P('echange')}Remplaçant</button>
-        <button class="action-panneau" type="button" data-fermer data-a="${x.annulee ? 'retablir' : 'annuler'}" data-id="${esc(x.id)}">${P(x.annulee ? 'recharger' : 'interdit')}${x.annulee ? 'Rétablir la séance' : 'Annuler la séance'}</button>
-      </div>`,
-      `<button class="bouton bouton--principal bouton--plein" type="button" data-fermer data-a="bilan" data-id="${esc(x.id)}">${P('crayon')}<span class="bouton__nom">Écrire le bilan</span></button>`
+      `<div class="panneau__actions">${action('bilan', 'crayon', 'Écrire le bilan', 'Ce qui a été travaillé')}</div>
+      <div class="panneau__actions">${action('reporter', 'reporter', 'Reporter', 'Les suivantes glissent d’autant')}${action('deplacer', 'fleche', 'Déplacer', 'Un autre jour ou une autre heure')}${action('remplacant', 'echange', 'Remplaçant', 'Un autre enseignant fait le cours')}</div>
+      <div class="panneau__actions">${
+        x.annulee
+          ? action('retablir', 'recharger', 'Rétablir la séance', 'Elle revient au planning')
+          : action('annuler', 'interdit', 'Annuler la séance', 'Tu pourras la rétablir', true)
+      }</div>`,
+      '',
+      { sous: `${DJ.jourLong(x.d)}, ${x.h}` }
     );
   };
 })();

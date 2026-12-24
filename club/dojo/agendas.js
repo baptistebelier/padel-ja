@@ -249,7 +249,7 @@
       faire = FORMS[f.dataset.form];
     if (!faire) return;
     ev.preventDefault();
-    const b = f.querySelector('[type="submit"]');
+    const b = window.Socle.envoi(f);
     if (b.disabled || demo()) return;
     b.disabled = true;
     try {

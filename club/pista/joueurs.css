@@ -6,8 +6,7 @@
 .pi-j-liste, .pi-j-fiche { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; gap: var(--space-4); align-content: start; }
 .pi-j-chercher { display: flex; gap: var(--space-2); }
 .pi-j-chercher .recherche { flex: 1; min-width: 0; }
-.pi-j-chiffre { flex: none; display: grid; justify-items: end; font: var(--t-petit); }
-.pi-j-chiffre b, .pi-j-score { font: var(--t-score); font-variant-numeric: tabular-nums; }
+.pi-j-score { font: var(--t-score); font-variant-numeric: tabular-nums; }
 .pi-j-score { font-size: 1.25rem; white-space: nowrap; }
 .pi-j-segments { min-width: 14rem; }
 
@@ -40,6 +39,17 @@
 .pi-j-medaille[data-fort] > .picto { color: var(--c-structure-accent); }
 .pi-j-forme { display: flex; gap: var(--space-1); }
 .pi-j-forme .pi-j-vd { flex: 1; max-width: 3rem; }
+.pi-j-forme--mini { margin-top: 0.25rem; }
+.pi-j-forme--mini .pi-j-vd { flex: none; width: 1.25rem; height: 1.25rem; border-radius: 0.375rem; font-size: 0.6875rem; background: var(--c-sunken); }
+.pi-j-forme--mini .pi-j-vd[data-v='1'] { background: var(--c-structure-raised); color: var(--c-on-structure); }
+.ligne[aria-selected='true'] .pi-j-forme--mini .pi-j-vd[data-v='1'] { background: var(--c-structure-accent); color: var(--c-structure); }
+.ligne[aria-selected='true'] .pi-j-forme--mini .pi-j-vd[data-v='0'] { background: color-mix(in srgb, var(--c-on-structure) 20%, transparent); color: inherit; }
+/* les critères du volet « Filtrer », deux par bloc */
+.pi-j-criteres { border-radius: var(--radius-card); background: var(--c-surface); box-shadow: var(--elevation-1); }
+.pi-j-critere { display: grid; gap: var(--space-2); padding: 0.75rem var(--space-4) var(--space-4); }
+.pi-j-critere > h3 { color: var(--c-text-secondary); }
+.pi-j-critere + .pi-j-critere { box-shadow: inset 0 1px 0 var(--c-border); }
+.pi-j-critere .filtre[aria-pressed='true'] { background: var(--c-structure-raised); color: var(--c-on-structure); }
 .pi-j-vd { flex: none; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 0.5rem; background: var(--c-background); color: var(--c-text-secondary); font: var(--t-petit-fort); }
 .pi-j-vd[data-v='1'] { background: var(--c-success); color: var(--c-surface); }
 .pi-j-infos { display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -115,8 +125,6 @@
 @media (hover: hover) { .pi-j-table tbody tr:hover { background: var(--c-sunken); } }
 .pi-j-table [data-tri] { font: var(--t-score); font-size: 1.25rem; }
 .pi-j-nom { display: flex; align-items: center; gap: 0.75rem; padding: 0; border: 0; background: none; text-align: left; white-space: normal; }
-.pi-j-filtrer { display: grid; gap: var(--space-2); }
-.pi-j-filtrer h3:not(:first-child) { margin-top: var(--space-2); }
 .pi-j-choix { flex-wrap: wrap; }
 
 /* ---------- le classement, mois par mois ---------- */

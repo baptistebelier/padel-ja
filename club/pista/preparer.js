@@ -289,7 +289,7 @@
       M.nomPaire(d.id),
       `<div class="liste">${SUIVI.map(
         ([v, n]) =>
-          `<button class="ligne" type="button" data-a="noterConvoc" data-id="${esc(d.id)}" data-v="${v}"><span class="ligne__textes"><span class="ligne__titre">${n}</span></span>${v === s ? P('cocher') : ''}</button>`
+          `<button class="ligne" type="button" data-a="noterConvoc" data-id="${esc(d.id)}" data-v="${v}" aria-pressed="${v === s}"><span class="ligne__textes"><span class="ligne__titre">${n}</span></span>${v === s ? P('cocher') : ''}</button>`
       ).join('')}</div>${
         libres.length
           ? `<h3 class="pi-section">Remplacer par</h3><div class="liste">${libres

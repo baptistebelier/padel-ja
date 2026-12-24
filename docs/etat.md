@@ -2,7 +2,7 @@
 
 À lire au début de chaque session (Claude ou Codex), puis à tenir à jour à la fin : ce qui est fait, ce qui reste,
 les décisions prises. Court et factuel ; le détail est dans le code et l'historique git.
-Dernière mise à jour : 23/12/2026.
+Dernière mise à jour : 24/12/2026.
 
 ## Où on en est (19/12) — à lire en premier
 
@@ -27,6 +27,19 @@ Dernière mise à jour : 23/12/2026.
   personnes, ou triée par autre chose que le nom : un seul bloc sans lettres. Élèves (/Dojo) et Joueurs (/Pista, tri par nom
   d'office). La ligne ne dit que ce qui est à faire (« 60 € à encaisser », classement périmé d'un inscrit). À reprendre dans /Buvette.
   L'alphabet est fixe : il ne bouge ni au défilement ni au lâcher, et prend le toucher dès `touchstart` (sinon l'iPhone fait défiler la page).
+- **Cinq pages /Pista (24/12) : maquettes EN ATTENTE du choix de Baptiste** (Figma page 117:2). Accueil, Tournois, Calendrier, Statistiques,
+  Administration : trois versions A, B, C chacune, téléphone, jour et nuit. Rien à coder avant son choix.
+- **Défauts vus sur ses captures (24/12)**, version `2026-12-24-volets-2` : le titre descend un peu plus bas sur iPhone (iOS estompe sous la
+  barre d'état), un e-mail long se coupe avant son étiquette, écart sous les flèches de saison, pastille du tri accrochée à son bouton.
+- **Volets et tris (24/12) : validés et codés dans /Dojo et /Pista** (Figma page 111:2). Version `2026-12-24-volets`.
+  Modèle commun des volets dans `socle/composants.css` et `Socle.volet()` (`socle/socle.js`) : fond de l'appli, blocs blancs, champs qui se
+  suivent réunis dans `.champs`, bouton d'enregistrement déplacé dans `.panneau__pied` (toujours visible), un seul style « choisi »
+  (`aria-pressed`, `aria-selected` ou `aria-checked`), action risquée en `.action-panneau--danger`. Un volet neuf en profite sans rien faire ;
+  pour trouver le bouton d'un formulaire de volet : `Socle.envoi(form)`, pas `form.querySelector`.
+  Tris : briques dans `socle/tris.js` (`Tris` : bouton, choix, bloc, resume, barre, echelle, colonnes, podium, ilYA), présentations dans
+  `dojo/tri.js` (`DJ.presenter`) et `pista/joueurs.js` (`presenter`). Toucher le tri actif inverse l'ordre. À reprendre dans /Buvette.
+  Écart avec la maquette : « Contacter » vide n'a pas de bouton « Compléter sa fiche », car la fiche n'a ni téléphone ni e-mail (ils se
+  notent dans un tournoi) ; le volet l'explique.
 - **Notifications jour par jour (24/12), version A choisie par Baptiste** (Figma 106:2). Brique commune `socle/avis.js` (`Avis.creer`) :
   blocs par jour, picto du sujet, point des nouvelles, « Tout lu » ; toucher une ligne la marque lue. Les phrases du serveur deviennent
   titre + détail par `DJ.sujetAvis` (`dojo/recherche.js`) et `PI.sujetAvis` (`pista/avis.js`) : nouvelle phrase = l'y ajouter.

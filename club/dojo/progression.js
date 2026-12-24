@@ -202,7 +202,7 @@
   const feuilleObjectif = (k, o) =>
     DJ.panneau(
       o ? 'Objectif' : 'Nouvel objectif',
-      `<form class="dj-feuille" data-progres="objectif" data-id="${esc(k)}" data-o="${esc(o ? o.id : '')}">${DJ.champ('nom', 'Objectif', o ? o.nom : '', { requis: true, max: 80 })}${DJ.champ('comps', 'Compétences à valider', o ? (o.comps || []).map(c => c.nom).join('\n') : '', { long: true, lignes: 6, requis: true, aide: 'Une par ligne.' })}${fermer('Enregistrer')}${o ? `<button class="bouton bouton--discret bouton--plein" type="button" data-a="supprimerObjectif" data-o="${esc(o.id)}">${P('corbeille')}<span class="bouton__nom">Supprimer</span></button>` : ''}</form>`
+      `<form class="dj-feuille" data-progres="objectif" data-id="${esc(k)}" data-o="${esc(o ? o.id : '')}">${DJ.champ('nom', 'Objectif', o ? o.nom : '', { requis: true, max: 80 })}${DJ.champ('comps', 'Compétences à valider', o ? (o.comps || []).map(c => c.nom).join('\n') : '', { long: true, lignes: 6, requis: true, aide: 'Une par ligne.' })}${fermer('Enregistrer')}${o ? `<button class="action-panneau action-panneau--danger" type="button" data-a="supprimerObjectif" data-o="${esc(o.id)}">${P('corbeille')}<span class="bouton__nom">Supprimer</span></button>` : ''}</form>`
     );
   DJ.A.nouvelObjectif = d => feuilleObjectif(d.id);
   DJ.A.modifierObjectif = d => feuilleObjectif(d.id, D.get('objectif', d.o));

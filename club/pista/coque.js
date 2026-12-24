@@ -289,12 +289,16 @@
   /* ---------- briques communes ---------- */
   PI.etat = (picto, titre, texte, bouton, genre) =>
     `<div class="etat${genre ? ' etat--' + genre : ''}">${window.Socle.ko(picto) || `<span class="etat__signe">${P(picto)}</span>`}<p class="etat__titre">${esc(titre)}</p>${texte ? `<p class="etat__texte">${esc(texte)}</p>` : ''}${bouton || ''}</div>`;
+  /* rien à montrer dans un volet : une ligne qui le dit, à la place habituelle */
+  PI.rienIci = (picto, titre, texte) =>
+    `<div class="liste"><div class="ligne">${P(picto)}<span class="ligne__textes"><span class="ligne__titre">${esc(titre)}</span><span class="ligne__detail">${esc(texte)}</span></span></div></div>`;
   PI.avatar = (nom, classe) => `<span class="avatar${classe ? ' ' + classe : ''}">${esc(PI.initiales(nom))}</span>`;
   PI.panneau = (titre, corps, pied, sous, outil) => {
     const d = document.getElementById('pi-panneau');
     const suite = window.Socle.suivre(d);
     if (PI.panneauAutre) PI.panneauAutre();
-    d.innerHTML = `<div class="panneau__poignee" aria-hidden="true"></div><div class="panneau__corps"><div class="panneau__tete"><div class="panneau__titres"><h2 class="panneau__titre" id="pi-panneau-titre">${esc(titre)}</h2>${sous ? `<p class="t-petit t-second">${esc(sous)}</p>` : ''}</div>${outil || ''}<button class="bouton-picto" type="button" data-fermer aria-label="Fermer">${P('fermer')}</button></div>${corps}${pied || ''}</div>`;
+    d.innerHTML = `<div class="panneau__poignee" aria-hidden="true"></div><div class="panneau__corps"><div class="panneau__tete"><div class="panneau__titres"><h2 class="panneau__titre" id="pi-panneau-titre">${esc(titre)}</h2>${sous ? `<p class="t-petit t-second">${esc(sous)}</p>` : ''}</div>${outil || ''}<button class="bouton-picto" type="button" data-fermer aria-label="Fermer">${P('fermer')}</button></div>${corps}<div class="panneau__pied">${pied || ''}</div></div>`;
+    window.Socle.volet(d);
     window.Socle.init(d);
     window.Socle.ouvrir(d);
     suite();
@@ -389,22 +393,34 @@
     );
   };
   PI.A.choisirTournoi = () => {
-    const l = D.tournois.filter(t => !t.closed);
+    const l = D.tournois.filter(t => !t.closed),
+      auj = PI.auj(),
+      cours = l.filter(t => (t.dateStart || '9') <= auj);
+    const bloc = (titre, m) =>
+      m.length
+        ? `<h3 class="volet__titre">${titre}</h3><div class="liste">${m
+            .map(
+              t =>
+                `<button class="ligne" type="button" data-a="ouvrirTournoi" data-id="${esc(t.id)}"${t.id === D.tid ? ' aria-selected="true"' : ''}>${PI.sigle(t)}<span class="ligne__textes"><span class="ligne__titre">${esc(t.name)}</span><span class="ligne__detail">${esc(M.resume(t))}</span></span>${t.id === D.tid ? P('cocher') : ''}</button>`
+            )
+            .join('')}</div>`
+        : '';
     PI.panneau(
       'Choisir le tournoi',
       l.length
-        ? `<div class="liste">${l
-            .map(
-              t =>
-                `<button class="ligne" type="button" data-a="ouvrirTournoi" data-id="${esc(t.id)}"${t.id === D.tid ? ' aria-selected="true"' : ''}>${PI.sigle(t)}<span class="ligne__textes"><span class="ligne__titre">${esc(t.name)}</span><span class="ligne__detail">${esc(M.resume(t))}</span></span>${t.id === D.tid ? P('cocher') : P('droite', 'ligne__chevron')}</button>`
+        ? bloc('En cours', cours) +
+            bloc(
+              'À venir',
+              l.filter(t => !cours.includes(t))
             )
-            .join('')}</div>`
         : PI.etat(
             'trophee',
             'Pas de tournoi',
             D.compte ? 'Aucun tournoi sur le compte ' + D.compte + '.' : '',
             `<button class="bouton bouton--principal" type="button" data-a="nouveauTournoi">Nouveau tournoi</button>`
-          )
+          ),
+      '',
+      l.length ? PI.pluriel(l.length, 'tournoi') : ''
     );
   };
   PI.A.ouvrirTournoi = async d => {

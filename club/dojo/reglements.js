@@ -301,7 +301,7 @@
       libres = suivi && !a.clos ? aRattacher(k).length : 0,
       vues = lesDe(k, a).faites.length + lesDe(k, a).posees.length;
     const action = (nom, picto, titre, detail, off) =>
-      `<button class="action-panneau dj-action-double" type="button" data-fermer data-a="${nom}"${lienAchat(k, a)}${off ? ' disabled' : ''}>${P(picto)}<span><b>${esc(titre)}</b><small>${esc(detail)}</small></span></button>`;
+      `<button class="action-panneau" type="button" data-fermer data-a="${nom}"${lienAchat(k, a)}${off ? ' disabled' : ''}>${P(picto)}<span class="ligne__textes"><span class="ligne__titre">${esc(titre)}</span><span class="ligne__detail">${esc(detail)}</span></span>${P('droite', 'ligne__chevron')}</button>`;
     DJ.panneau(
       nomAchat(a),
       `<div class="panneau__actions">
@@ -442,8 +442,8 @@
       c = a && point(f.dataset.id, a),
       ids = [...f.querySelectorAll('.dj-plusieurs [aria-pressed="true"]')].map(x => M.trouver(x.dataset.v)),
       futures = ids.filter(x => x && !M.presences(x)[f.dataset.id]).length;
-    f.querySelector('[type="submit"]').disabled = !n;
-    f.querySelector('[type="submit"] .bouton__nom').textContent = n
+    window.Socle.envoi(f).disabled = !n;
+    window.Socle.envoi(f).querySelector('.bouton__nom').textContent = n
       ? `Rattacher ${DJ.pluriel(n, 'séance')}`
       : 'Rattacher';
     f.querySelector('[data-apres]').textContent =
@@ -500,8 +500,7 @@
     DJ.panneau(
       'Règlement',
       `<form class="dj-feuille" data-form="reglement" data-id="${esc(x.id)}" data-k="${esc(k)}">
-        <p class="t-corps t-second">${esc(M.nom(k))} · ${esc(DJ.jourLong(x.d))}, ${esc(x.h)}</p>
-        <p class="dj-sous-titre">Cette séance est réglée avec</p>
+        <h3 class="dj-sous-titre">Réglée avec</h3>
         <div class="liste dj-choix-liste" data-coche-nom="choix">
           ${achats.map(o => option(o.a.id, nomAchat(o.a), o.detail)).join('')}
           ${option('unite', 'Séance à l’unité', prix ? `${DJ.euros(prix)} à encaisser` : 'Son prix se note dessous')}
@@ -510,7 +509,9 @@
         <div class="dj-unite" data-unite${actuel === 'unite' ? '' : ' hidden'}>${DJ.champ('prix', 'Prix (€)', prix ? String(prix).replace('.', ',') : '', { mode: 'decimal' })}<div class="reglages__groupe">${DJ.inter('paye', 'Déjà payée', !!(r && r.t === 'seance' && r.ok), 'argent')}</div></div>
         <button class="bouton bouton--surface bouton--plein" type="button" data-fermer data-a="nouvelAchat" data-id="${esc(k)}">${P('plus')}<span class="bouton__nom">Nouvel achat</span></button>
         <button class="bouton bouton--principal bouton--plein" type="submit">${P('cocher')}<span class="bouton__nom">Enregistrer</span></button>
-      </form>`
+      </form>`,
+      '',
+      { sous: `${M.nom(k)}, ${DJ.jourLong(x.d).toLowerCase()} à ${x.h}` }
     );
   };
   document.addEventListener('click', ev => {
@@ -682,7 +683,7 @@
           x ? x.h : SP.h
         )}
         <button class="bouton bouton--principal bouton--plein" type="submit">${P('cocher')}<span class="bouton__nom">${x ? 'Changer' : 'Ajouter'}</span></button>
-        ${x ? `<button class="bouton bouton--discret bouton--plein" type="button" data-fermer data-a="poserRetirer" data-i="${esc(d.i)}">${P('corbeille')}<span class="bouton__nom">Retirer cette date</span></button>` : ''}
+        ${x ? `<button class="action-panneau action-panneau--danger" type="button" data-fermer data-a="poserRetirer" data-i="${esc(d.i)}">${P('corbeille')}<span class="bouton__nom">Retirer cette date</span></button>` : ''}
       </form>`
     );
   };

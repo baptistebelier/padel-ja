@@ -17,6 +17,7 @@
     erreur: '',
     q: '',
     tri: 'nom',
+    sens: 0, // 1 : dans l'ordre naturel du tri ; -1 : à l'envers
     vue: 'fiches',
     k: '', // le joueur ouvert
     contre: '', // celui à qui on le compare
@@ -104,7 +105,7 @@
   /* ---------- la liste triée et filtrée (gardée tant que rien ne change) ---------- */
   let cache = { cle: '', d: null, l: [] };
   function liste(f = S.f) {
-    const cle = JSON.stringify([f, S.tri, PI.plat(S.q)]);
+    const cle = JSON.stringify([f, S.tri, S.sens, PI.plat(S.q)]);
     if (cache.d === S.d && cache.cle === cle) return cache.l;
     const q = PI.plat(S.q),
       js = S.d.joueurs,
@@ -132,17 +133,19 @@
               ? (b.m ? b.v / b.m : -1) - (a.m ? a.v / a.m : -1)
               : b[S.tri] - a[S.tri] || b.v - a.v || famille(js[a.i]).localeCompare(famille(js[b.i]))
       );
+    if (S.sens < 0) l.reverse();
     cache = { cle, d: S.d, l };
     return l;
   }
   const filtres = f =>
     ['club', 'type', 'titre', 'relie', 'min'].filter(k => f[k]).length + (f.periode === 'tout' ? 0 : 1);
+  const PLUS = ['Plus d’abord', 'Moins d’abord'];
   const TRIS = [
-    ['nom', 'Nom'],
-    ['v', 'Victoires', 'victoire'],
-    ['m', 'Matchs', 'match', 'matchs'],
-    ['t', 'Tournois', 'tournoi', 'tournois'],
-    ['pts', 'Points', 'point']
+    ['nom', 'Nom', 'document', 'Par lettre, avec l’alphabet', ['A à Z', 'Z à A']],
+    ['v', 'Victoires', 'trophee', 'Avec les cinq derniers matchs', PLUS],
+    ['m', 'Matchs', 'balle', 'Joués, gagnés, perdus', PLUS],
+    ['t', 'Tournois', 'tableau', 'Habitués, réguliers, de passage', PLUS],
+    ['pts', 'Points', 'statistiques', 'Podium et classement', PLUS]
   ];
   const puce = (a, v, n, actif) =>
     `<button class="filtre" type="button" data-a="${a}" data-v="${esc(v)}" aria-pressed="${!!actif}">${esc(n)}</button>`;
@@ -164,38 +167,152 @@
         : ''
     );
 
+  /* ---------- une présentation par façon de trier (maquettes Figma 111:2) ---------- */
+  const T = window.Tris;
+  function presenter(tri, l) {
+    const js = S.d.joueurs,
+      F = tri === 'v' || tri === 't' ? C.forme(S.d, S.f) : null;
+    // un classement périmé ne compte que pour qui joue bientôt
+    const alerte = (x, j) => (j.ins && !PI.classementAJour(j) ? 'Inscrit, classement à mettre à jour' : '');
+    const ligne = (x, { avant, sous = '', detail = '', fin = '' }) => {
+      const j = js[x.i];
+      return `<a class="ligne" href="#/joueur/${encodeURIComponent(j.k)}"${cote.matches && j.k === S.k ? ' aria-selected="true"' : ''}>${avant || PI.avatar(nom(j))}<span class="ligne__textes"><span class="ligne__titre">${esc(nom(j))}</span>${sous}${detail ? `<span class="ligne__detail">${esc(detail)}</span>` : ''}${
+        alerte(x, j) ? `<span class="ligne__detail repertoire__alerte">${alerte(x, j)}</span>` : ''
+      }</span>${fin}</a>`;
+    };
+    const fin = (v, d) => `<span class="tri-fin"><b>${nb(v)}</b>${d ? `<span>${d}</span>` : ''}</span>`;
+    const VUES = {
+      nom: () =>
+        window.Repertoire.html(
+          l.map(x => {
+            const j = js[x.i];
+            return {
+              nom: famille(j),
+              html: ligne(x, {
+                detail: x.t || alerte(x, j) ? '' : 'Inscrit bientôt',
+                fin:
+                  j.pad || j.ten
+                    ? `<span class="repertoire__fin"><span class="lecteur">Classement </span>${esc(rang(j.pad) || j.ten)}</span>`
+                    : ''
+              })
+            };
+          })
+        ),
+      v: () =>
+        T.page(
+          T.bloc({
+            lignes: l
+              .map(x =>
+                ligne(x, {
+                  sous: F[x.i].v.length
+                    ? `<span class="pi-j-forme pi-j-forme--mini" role="img" aria-label="Derniers matchs : ${F[x.i].v.map(v => (v ? 'victoire' : 'défaite')).join(', ')}">${F[x.i].v.map(v => `<span class="pi-j-vd" data-v="${v ? 1 : 0}">${v ? 'V' : 'D'}</span>`).join('')}</span>`
+                    : '',
+                  detail: x.m ? '' : 'Pas encore de match',
+                  fin: fin(x.v, x.m ? pct(x.v, x.m) : '')
+                })
+              )
+              .join('')
+          })
+        ),
+      m: () => {
+        const max = Math.max(1, ...l.map(x => x.m));
+        return T.page(
+          T.bloc({
+            lignes: l
+              .map(x =>
+                ligne(x, {
+                  sous: T.barre((100 * x.v) / max, (100 * (x.m - x.v)) / max),
+                  detail: x.m
+                    ? `${PI.pluriel(x.v, 'gagné')}, ${PI.pluriel(x.m - x.v, 'perdu')}`
+                    : 'Pas encore de match',
+                  fin: fin(x.m)
+                })
+              )
+              .join('')
+          })
+        );
+      },
+      t: () => {
+        const FAMILLES = [
+            ['Les habitués', '10 tournois et plus', n => n >= 10],
+            ['Réguliers', 'De 3 à 9', n => n >= 3 && n < 10],
+            ['De passage', '1 ou 2', n => n > 0 && n < 3],
+            ['Inscrits bientôt', 'Pas encore joué', n => !n]
+          ],
+          quand = d =>
+            d === S.d.auj
+              ? 'aujourd’hui'
+              : dateCourte(d) + (d.slice(0, 4) === S.d.auj.slice(0, 4) ? '' : ' ' + d.slice(0, 4));
+        return T.page(
+          (S.sens < 0 ? FAMILLES.slice().reverse() : FAMILLES)
+            .map(([titreBloc, detail, dedans]) => {
+              const m = l.filter(x => dedans(x.t));
+              return m.length
+                ? T.bloc({
+                    titre: titreBloc,
+                    detail,
+                    lignes: m
+                      .map(x => {
+                        const d = F[x.i].der;
+                        return ligne(x, {
+                          detail: d ? `Dernier : ${C.typeDe(d)}, ${quand(d.d)}` : '',
+                          fin: x.t ? fin(x.t) : ''
+                        });
+                      })
+                      .join('')
+                  })
+                : '';
+            })
+            .join('')
+        );
+      },
+      pts: () => {
+        const place = T.rangs(l.map(x => x.pts)),
+          haut = S.sens >= 0 && !S.q && l.length > 3 && l[2].pts > 0 ? l.slice(0, 3) : [];
+        return T.page(
+          (haut.length
+            ? T.podium(
+                haut.map(x => {
+                  const j = js[x.i];
+                  return {
+                    href: '#/joueur/' + encodeURIComponent(j.k),
+                    avatar: PI.avatar(nom(j)),
+                    nom: esc(j.first || famille(j)),
+                    valeur: `${nb(x.pts)} pts`,
+                    label: esc(`${nom(j)}, ${nb(x.pts)} points`)
+                  };
+                })
+              )
+            : '') +
+            T.bloc({
+              lignes: l
+                .slice(haut.length)
+                .map(x =>
+                  ligne(x, {
+                    avant: `<span class="tri-rang">${place(x.pts)}</span>${PI.avatar(nom(js[x.i]))}`,
+                    fin: `<span class="tri-fin tri-fin--texte">${nb(x.pts)} pts</span>`
+                  })
+                )
+                .join('')
+            })
+        );
+      }
+    };
+    return VUES[tri]();
+  }
+
   function colonneListe(l) {
-    const tri = TRIS.find(x => x[0] === S.tri) || TRIS[0],
-      parNom = tri[0] === 'nom',
+    const [tri, nomTri, , , sens] = TRIS.find(x => x[0] === S.tri) || TRIS[0],
+      parNom = tri === 'nom',
       n = filtres(S.f);
-    // par nom, la ligne ne dit que ce qui est utile ; un classement périmé ne compte que pour qui joue bientôt
-    const detail = (x, j) =>
-      j.ins && !PI.classementAJour(j)
-        ? '<span class="ligne__detail repertoire__alerte">Inscrit, classement à mettre à jour</span>'
-        : !x.t
-          ? '<span class="ligne__detail">Inscrit bientôt</span>'
-          : parNom
-            ? ''
-            : `<span class="ligne__detail">${PI.pluriel(x.t, 'tournoi')}</span>`;
-    return `<div class="pi-j-liste"><div class="pi-j-chercher">${champRecherche()}<button class="bouton-picto" type="button" data-a="filtrerJoueurs" aria-label="Filtrer${n ? `, ${PI.pluriel(n, 'filtre')}` : ''}">${P('filtre')}${n ? `<span class="nombre">${n}</span>` : ''}</button></div><div class="filtres" role="group" aria-label="Trier par">${TRIS.map(t => puce('trierJoueurs', t[0], t[1], t[0] === tri[0])).join('')}</div>${
+    return `<div class="pi-j-liste"><div class="pi-j-chercher">${champRecherche()}${T.bouton({
+      nom: nomTri,
+      label: `Trier : ${nomTri.toLowerCase()}, ${sens[S.sens < 0 ? 1 : 0].toLowerCase()}${n ? `, ${PI.pluriel(n, 'filtre')}` : ''}`,
+      attrs: 'data-a="trier"',
+      nombre: n
+    })}</div>${
       l.length
-        ? `<div class="pi-j-lignes">${window.Repertoire.html(
-            (parNom ? l : l.slice(0, S.max)).map(x => {
-              const j = S.d.joueurs[x.i],
-                v = x[tri[0]];
-              return {
-                nom: famille(j),
-                html: `<a class="ligne" href="#/joueur/${encodeURIComponent(j.k)}"${cote.matches && j.k === S.k ? ' aria-selected="true"' : ''}>${PI.avatar(nom(j))}<span class="ligne__textes"><span class="ligne__titre">${esc(nom(j))}</span>${detail(x, j)}</span>${
-                  parNom
-                    ? j.pad || j.ten
-                      ? `<span class="repertoire__fin"><span class="lecteur">Classement </span>${esc(rang(j.pad) || j.ten)}</span>`
-                      : ''
-                    : `<span class="pi-j-chiffre"><b>${nb(v)}</b><span>${v > 1 ? tri[3] || tri[2] + 's' : tri[2]}</span></span>`
-                }</a>`
-              };
-            }),
-            { lettres: parNom }
-          )}</div>${parNom ? '' : suite(l)}`
+        ? `<div class="pi-j-lignes">${presenter(tri, parNom ? l : l.slice(0, S.max))}</div>${parNom ? '' : suite(l)}`
         : personne()
     }</div>`;
   }
@@ -477,7 +594,7 @@
     const f = S.f;
     return `<div class="pi-j-outils">${champRecherche()}<div class="filtres">${puce('filtrerJoueurs', '', f.periode === 'saison' ? 'Saison ' + G.saison(C.saisonDe(S.d.auj)).nom : f.periode === 'an' ? 'Douze derniers mois' : 'Depuis le début')}${puce('filtrerJoueurs', '', f.club || 'Tous les clubs')}${puce('filtrerJoueurs', '', f.type || 'Tous les types')}</div><button class="bouton bouton--surface" type="button" data-a="filtrerJoueurs">${P('filtre')}Filtres</button><button class="bouton bouton--surface" type="button" data-a="exporterJoueurs">${P('telecharger')}Exporter</button></div>${
       l.length
-        ? `<div class="pi-j-table"><table><thead><tr>${COLONNES.map(([k, n]) => `<th scope="col"${S.tri === k ? ` aria-sort="${k === 'nom' ? 'ascending' : 'descending'}"` : ''}><button type="button" data-a="trierJoueurs" data-v="${k}">${n}</button></th>`).join('')}</tr></thead><tbody>${l
+        ? `<div class="pi-j-table"><table><thead><tr>${COLONNES.map(([k, n]) => `<th scope="col"${S.tri === k ? ` aria-sort="${(k === 'nom') === S.sens >= 0 ? 'ascending' : 'descending'}"` : ''}><button type="button" data-a="trierJoueurs" data-v="${k}">${n}</button></th>`).join('')}</tr></thead><tbody>${l
             .slice(0, S.max)
             .map(x => {
               const j = S.d.joueurs[x.i];
@@ -599,9 +716,35 @@
     }
     PI.redessiner();
   });
+  PI.A.trier = () =>
+    PI.panneau(
+      'Trier les joueurs',
+      window.Tris.choix(
+        TRIS.map(([k, nomTri, picto, detail, sens]) => ({
+          nom: nomTri,
+          detail,
+          picto,
+          sens: k === S.tri ? sens[S.sens < 0 ? 1 : 0] : '',
+          attrs: `data-a="trierJoueurs" data-v="${k}"`
+        }))
+      ) +
+        `<div class="panneau__actions"><button class="action-panneau" type="button" data-a="filtrerJoueurs">${P('filtre')}<span class="ligne__textes"><span class="ligne__titre">Filtrer</span><span class="ligne__detail">${filtres(S.f) ? PI.pluriel(filtres(S.f), 'filtre') + ' en place' : 'Période, club, tournoi'}</span></span>${P('droite', 'ligne__chevron')}</button></div>`,
+      '',
+      PI.pluriel(liste().length, 'joueur')
+    );
+  /* un autre tri : la liste change et le volet se ferme ; le même : l'ordre s'inverse, le volet reste */
   PI.A.trierJoueurs = d => {
+    const p = document.getElementById('pi-panneau'),
+      volet = p.open,
+      meme = S.tri === d.v;
+    S.sens = meme ? (S.sens < 0 ? 1 : -1) : 1;
     S.tri = d.v;
+    if (volet && !meme) PI.fermerPanneau();
     PI.redessiner();
+    if (volet && meme) {
+      PI.A.trier();
+      p.querySelector(`[data-v="${d.v}"]`).focus({ preventScroll: true });
+    } else if (volet) scrollTo({ top: 0, behavior: 'instant' });
   };
   PI.A.suiteJoueurs = () => {
     S.max += 200;
@@ -677,30 +820,45 @@
       types = [...new Set(ts.map(t => C.typeDe(t)))].sort((a, b) => a.localeCompare(b, 'fr', { numeric: true })),
       rangee = (t, k, l) =>
         l.length > 1
-          ? `<h3 class="t-petit-fort">${t}</h3><div class="filtres pi-j-choix">${l.map(([v, n]) => `<button class="filtre" type="button" data-a="choisirFiltre" data-k="${k}" data-v="${esc(v)}" aria-pressed="${String(f[k]) === String(v)}">${esc(n)}</button>`).join('')}</div>`
+          ? `<div class="pi-j-critere"><h3 class="t-petit-fort">${t}</h3><div class="filtres pi-j-choix">${l.map(([v, n]) => `<button class="filtre" type="button" data-a="choisirFiltre" data-k="${k}" data-v="${esc(v)}" aria-pressed="${String(f[k]) === String(v)}">${esc(n)}</button>`).join('')}</div></div>`
           : '',
+      bloc = (...l) => (l.some(Boolean) ? `<div class="pi-j-criteres">${l.join('')}</div>` : ''),
       inter = (k, picto, n) =>
         `<label class="ligne-reglage interrupteur">${P(picto)}<span class="ligne-reglage__nom">${n}</span><input class="lecteur" type="checkbox" role="switch" data-filtre-oui="${k}"${f[k] ? ' checked' : ''}><span class="interrupteur__piste"><span class="interrupteur__bouton"></span></span></label>`,
       n = liste(f).length;
     PI.panneau(
       'Filtrer',
-      `<div class="pi-j-filtrer">${rangee('Période', 'periode', [
-        ['saison', 'Cette saison'],
-        ['an', 'Douze mois'],
-        ['tout', 'Tout']
-      ])}${rangee('Club', 'club', [['', 'Tous']].concat(clubs.map(c => [c, c])))}${rangee('Type de tournoi', 'type', [['', 'Tous']].concat(types.map(t => [t, t === 'Animation' ? 'Animations' : t])))}${rangee(
-        'Au moins',
-        'min',
-        [
+      `${bloc(
+        rangee('Période', 'periode', [
+          ['tout', 'Tout'],
+          ['saison', 'Cette saison'],
+          ['an', 'Douze mois']
+        ]),
+        rangee('Club', 'club', [['', 'Tous']].concat(clubs.map(c => [c, c])))
+      )}${bloc(
+        rangee(
+          'Type de tournoi',
+          'type',
+          [['', 'Tous']].concat(types.map(t => [t, t === 'Animation' ? 'Animations' : t]))
+        ),
+        rangee('Au moins', 'min', [
           [0, 'Tous'],
-          [1, '1 tournoi'],
-          [3, '3 tournois'],
+          [1, '1'],
+          [3, '3'],
           [5, '5 tournois']
-        ]
-      )}<h3 class="t-petit-fort">Afficher seulement</h3>${inter('titre', 'trophee', 'Joueurs avec un titre')}${inter('relie', 'coeur', 'Reliés à /Buvette')}</div>`,
-      `<div class="pi-j-boutons"><button class="bouton bouton--surface" type="button" data-a="viderFiltresJoueurs">Tout effacer</button><button class="bouton bouton--principal" type="button" data-a="appliquerFiltres">Voir ${PI.pluriel(n, 'joueur')}</button></div>`
+        ])
+      )}<div class="reglages__groupe">${inter('titre', 'trophee', 'Avec un titre')}${inter('relie', 'coeur', 'Reliés à /Buvette')}</div>`,
+      `<button class="bouton bouton--principal bouton--plein" type="button" data-a="appliquerFiltres"><span class="bouton__nom">Voir ${PI.pluriel(n, 'joueur')}</span></button>`,
+      PI.pluriel(n, 'joueur'),
+      filtres(f)
+        ? '<button class="bouton bouton--surface" type="button" data-a="toutEffacer">Tout effacer</button>'
+        : ''
     );
   }
+  PI.A.toutEffacer = () => {
+    S.brouillon = ZERO();
+    panneauFiltres();
+  };
   PI.A.filtrerJoueurs = () => {
     S.brouillon = Object.assign({}, S.f);
     panneauFiltres();
@@ -713,8 +871,8 @@
     const k = ev.target.dataset && ev.target.dataset.filtreOui;
     if (!k || !S.brouillon) return;
     S.brouillon[k] = ev.target.checked;
-    const b = document.querySelector('#pi-panneau [data-a="appliquerFiltres"]');
-    if (b) b.textContent = `Voir ${PI.pluriel(liste(S.brouillon).length, 'joueur')}`;
+    panneauFiltres();
+    document.querySelector(`[data-filtre-oui="${k}"]`).focus({ preventScroll: true });
   });
   PI.A.appliquerFiltres = () => {
     S.f = S.brouillon;
@@ -781,7 +939,11 @@
               ? `<a class="ligne" href="tel:${esc(chiffresTel(x.tel))}">${P('envoyer')}<span class="ligne__textes"><span class="ligne__titre">Appeler</span><span class="ligne__detail">${esc(x.tel)}</span></span></a><a class="ligne" href="sms:${esc(chiffresTel(x.tel))}">${P('message')}<span class="ligne__textes"><span class="ligne__titre">Écrire un SMS</span><span class="ligne__detail">${esc(x.tel)}</span></span></a>`
               : ''
           }${x.mail ? `<a class="ligne" href="mailto:${esc(x.mail)}">${P('envoyer')}<span class="ligne__textes"><span class="ligne__titre">Écrire un e-mail</span><span class="ligne__detail">${esc(x.mail)}</span></span></a>` : ''}</div>`
-        : `<p class="t-corps">Pas de téléphone ni d’e-mail pour ${esc(nom(x))}. Ajoute-les dans un tournoi : touche sa paire, puis « Téléphones et e-mails ».</p>`,
+        : PI.rienIci(
+            'message',
+            'Aucun moyen de le joindre',
+            'Ni téléphone, ni e-mail. Ils s’ajoutent dans un tournoi : touche sa paire, puis « Téléphones et e-mails ».'
+          ),
       '',
       nom(x)
     );
@@ -798,8 +960,16 @@
       'Inscrire à un tournoi',
       l.length
         ? `<div class="liste">${l.map(t => `<button class="ligne" type="button" data-a="inscrireDans" data-id="${esc(t.id)}">${PI.sigle(t)}<span class="ligne__textes"><span class="ligne__titre">${esc(t.name)}</span><span class="ligne__detail">${esc(PI.M.resume(t))}</span></span>${P('droite', 'ligne__chevron')}</button>`).join('')}</div>`
-        : `<p class="t-corps">${D.mode === 'demo' ? 'Connecte-toi pour inscrire un joueur.' : 'Aucun tournoi à venir où le tirage reste à faire.'}</p>`,
-      '',
+        : PI.rienIci(
+            'trophee',
+            'Aucun tournoi ouvert',
+            D.mode === 'demo'
+              ? 'Connecte-toi pour inscrire un joueur.'
+              : 'Aucun tournoi à venir où le tirage reste à faire.'
+          ),
+      l.length || D.mode === 'demo'
+        ? ''
+        : `<button class="bouton bouton--principal bouton--plein" type="button" data-a="nouveauTournoi">${P('plus')}<span class="bouton__nom">Nouveau tournoi</span></button>`,
       nom(ici())
     );
   };

@@ -163,7 +163,7 @@
     if (!f) return;
     ev.preventDefault();
     const nom = f.dataset.garde,
-      b = f.querySelector('[type="submit"]');
+      b = window.Socle.envoi(f);
     if (!F[nom] || b.disabled) return;
     suivre(f);
     b.disabled = true;

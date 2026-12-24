@@ -1,5 +1,6 @@
-/* Nouvelle /Dojo — dojo/tri.js : classer les listes d'élèves et de groupes (22/12/2026).
-   Un bouton à côté de la recherche ouvre un panneau : le sens, puis le critère. Le choix est gardé sur l'appareil.
+/* Nouvelle /Dojo — dojo/tri.js : classer les listes d'élèves et de groupes, et les présenter (24/12/2026).
+   Chaque façon de trier a sa présentation (maquettes Figma 111:2) ; les briques viennent de socle/tris.js.
+   Le bouton à côté de la recherche dit le tri en cours et ouvre le volet. Le choix est gardé sur l'appareil.
    Ce qui n'a pas de valeur (pas de niveau, jamais venu) reste toujours en dernier, dans les deux sens.
    Séances : présences notées depuis le 1er septembre. Argent : règlements encaissés depuis le début. */
 (function () {
@@ -11,41 +12,30 @@
     esc = DJ.esc;
 
   const euros = n => `${Math.round(n).toLocaleString('fr-FR')} €`;
-  const seances = n => (n ? DJ.pluriel(n, 'séance') : 'Aucune séance');
-  /* critère : [nom, sens de départ, texte croissant, texte décroissant, ce que la ligne montre] */
+  const PLUS = ['Moins d’abord', 'Plus d’abord'];
+  /* critère : [nom, sens de départ, [texte croissant, texte décroissant], picto, ce qu'on verra, nom court] */
   const CRITERES = {
     eleves: {
-      nom: ['Nom', 1, 'De A à Z', 'De Z à A'],
-      niveau: ['Niveau', -1, 'Plus bas d’abord', 'Plus haut d’abord'],
-      seances: ['Séances de la saison', -1, 'Moins d’abord', 'Plus d’abord', seances],
-      derniere: [
-        'Dernière séance',
-        -1,
-        'Plus ancienne',
-        'Plus récente',
-        d => (d ? `Venu le ${DJ.jourCourt(d).toLowerCase()}` : 'Jamais venu')
-      ],
-      argent: ['Argent dépensé', -1, 'Moins d’abord', 'Plus d’abord', euros]
+      nom: ['Nom', 1, ['A à Z', 'Z à A'], 'document', 'Par lettre, avec l’alphabet'],
+      niveau: ['Niveau', -1, ['Débutants', 'Meilleurs'], 'etoile', 'Un bloc par niveau'],
+      seances: ['Séances de la saison', -1, PLUS, 'statistiques', 'Du plus au moins assidu', 'Séances'],
+      derniere: ['Dernière séance', -1, ['Récents', 'À relancer'], 'horloge', 'Qui n’est pas venu depuis longtemps'],
+      argent: ['Argent dépensé', -1, PLUS, 'argent', 'Le total de chacun, et sa part', 'Argent']
     },
     groupes: {
-      jour: ['Jour de la semaine', 1, 'Lundi d’abord', 'Dimanche d’abord'],
-      nom: ['Nom', 1, 'De A à Z', 'De Z à A'],
+      jour: ['Jour de la semaine', 1, ['Lundi', 'Dimanche'], 'agenda', 'Comme ton planning', 'Jour'],
+      nom: ['Nom', 1, ['A à Z', 'Z à A'], 'document', 'De A à Z'],
       niveau: [
         'Niveau moyen',
         -1,
-        'Plus bas d’abord',
-        'Plus haut d’abord',
-        v => (v ? `Niveau ${v.toLocaleString('fr-FR', { maximumFractionDigits: 1 })}` : 'Sans niveau')
+        ['Débutants', 'Meilleurs'],
+        'etoile',
+        'La moyenne, et l’écart entre élèves',
+        'Niveau'
       ],
-      seances: ['Séances de la saison', -1, 'Moins d’abord', 'Plus d’abord', seances],
-      derniere: [
-        'Dernière séance',
-        -1,
-        'Plus ancienne',
-        'Plus récente',
-        d => (d ? `Séance le ${DJ.jourCourt(d).toLowerCase()}` : 'Pas encore de séance')
-      ],
-      argent: ['Argent dépensé par ses élèves', -1, 'Moins d’abord', 'Plus d’abord', euros]
+      seances: ['Séances de la saison', -1, PLUS, 'statistiques', 'Du plus au moins actif', 'Séances'],
+      derniere: ['Dernière séance', -1, ['Récents', 'En pause'], 'horloge', 'Les groupes en pause ressortent'],
+      argent: ['Argent dépensé', -1, PLUS, 'argent', 'Le total par groupe', 'Argent']
     }
   };
   const DEPART = { eleves: 'nom', groupes: 'jour' };
@@ -117,6 +107,20 @@
   }
   const niveau = k => +(D.get('eleve', k) || {}).lvl || 0;
 
+  /* ce qu'il a acheté : « 2 packs, 1 abonnement » */
+  const achete = f => {
+    const n = { pack: 0, abo: 0, seance: 0 };
+    ((f && f.achats) || []).forEach(a => (n[a.t] = (n[a.t] || 0) + 1));
+    return [
+      [n.pack, 'pack'],
+      [n.abo, 'abonnement'],
+      [n.seance, 'séance']
+    ]
+      .filter(x => x[0])
+      .map(([k, mot]) => DJ.pluriel(k, mot))
+      .join(', ');
+  };
+
   /* à appeler dans le club de la liste (D.reunir) : pose x.tri, la valeur du critère choisi */
   DJ.mesurer = (quoi, l) => {
     const c = tri(quoi).c;
@@ -130,8 +134,12 @@
       if (c === 'niveau') {
         const n = mem.map(niveau).filter(Boolean);
         v = n.length ? n.reduce((s, y) => s + y, 0) / n.length : 0;
-      } else if (c === 'argent') v = mem.reduce((s, k) => s + M.depense(D.get('eleve', k)), 0);
-      else v = c === 'seances' ? a.n : a.der;
+        if (n.length) x.ecart = [Math.min(...n), Math.max(...n)];
+      } else if (c === 'argent') {
+        v = mem.reduce((s, k) => s + M.depense(D.get('eleve', k)), 0);
+        x.du = mem.reduce((s, k) => s + (M.situation(k).du || 0), 0);
+        x.quoi = quoi === 'eleves' ? achete(D.get('eleve', x.k)) : DJ.pluriel(mem.length, 'élève');
+      } else v = c === 'seances' ? a.n : a.der;
       return Object.assign(x, { tri: v });
     });
   };
@@ -143,66 +151,287 @@
     if (c === 'nom') return l.sort((a, b) => s * alpha(a, b));
     if (c === 'jour')
       return l.sort((a, b) => s * (rang(a) - rang(b)) || DJ.minutes(a.g.h) - DJ.minutes(b.g.h) || alpha(a, b));
-    const sansValeur = x => ((c === 'niveau' || c === 'derniere') && !x.tri ? 1 : 0);
+    if (c === 'derniere') return l.sort((a, b) => (a.tri < b.tri ? 1 : a.tri > b.tri ? -1 : alpha(a, b))); // le sens range les blocs
+    const sansValeur = x => (c === 'niveau' && !x.tri ? 1 : 0);
     return l.sort(
       (a, b) => sansValeur(a) - sansValeur(b) || s * (a.tri < b.tri ? -1 : a.tri > b.tri ? 1 : 0) || alpha(a, b)
     );
   };
   DJ.triPar = quoi => tri(quoi).c;
-  /* ce que la ligne montre pour le critère choisi (rien quand c'est déjà visible) */
-  DJ.detailTri = (quoi, x) => {
-    const f = CRITERES[quoi][tri(quoi).c][4];
-    return f ? f(x.tri) : '';
+
+  /* ---------- une présentation par critère ---------- */
+  const T = window.Tris,
+    nomDe = x => x.n || x.name;
+  const nombre = (quoi, n) => DJ.pluriel(n, quoi === 'eleves' ? 'élève' : 'groupe');
+  /* o = { lien(x), choisi(x), ailleurs(x) } */
+  DJ.presenter = (quoi, l, o) => {
+    const { c, s } = tri(quoi),
+      eleves = quoi === 'eleves',
+      auj = DJ.auj();
+    const attrs = x => ` href="${o.lien(x)}"${o.choisi(x) ? ' aria-selected="true"' : ''}`;
+    const textes = (x, detail = '', alerte) =>
+      `<span class="ligne__textes"><span class="ligne__titre">${esc(nomDe(x))}</span>${[
+        [[detail, o.ailleurs(x)].filter(Boolean).join(' · '), ''],
+        [alerte, ' repertoire__alerte']
+      ]
+        .filter(y => y[0])
+        .map(y => `<span class="ligne__detail${y[1]}">${esc(y[0])}</span>`)
+        .join('')}</span>`;
+    const ligne = (x, avant, corps, fin = '') => `<a class="ligne"${attrs(x)}>${avant}${corps}${fin}</a>`;
+    const fin = (v, detail) =>
+      `<span class="tri-fin"><b>${esc(v)}</b>${detail ? `<span>${esc(detail)}</span>` : ''}</span>`;
+    /* range dans l'ordre d'arrivée : Map clé → lignes */
+    const ranger = cle => {
+      const m = new Map();
+      l.forEach(x => {
+        const k = cle(x);
+        if (!m.has(k)) m.set(k, []);
+        m.get(k).push(x);
+      });
+      return m;
+    };
+
+    const VUES = {
+      nom: () =>
+        window.Repertoire.html(
+          l.map(x => ({ nom: nomDe(x), html: ligne(x, DJ.avatar(nomDe(x)), textes(x, x.detail)) }))
+        ),
+
+      jour: () =>
+        T.page(
+          [...ranger(x => (x.g.day == null || x.g.libre ? '' : x.g.day))]
+            .map(([j, m]) =>
+              T.bloc({
+                titre: j === '' ? 'Sans jour fixe' : esc(DJ.JOURS[j]),
+                detail: nombre(quoi, m.length),
+                lignes: m
+                  .map(x => {
+                    const [debut, a] = DJ.plage(x.g.h, x.g.dur).split(' – '),
+                      n = M.eleves(x.g).length;
+                    return ligne(
+                      x,
+                      `<span class="tri-heure"><b>${esc(debut || '–')}</b>${a ? `<span>${esc(a)}</span>` : ''}</span>`,
+                      textes(
+                        x,
+                        [x.g.max ? `${DJ.pluriel(n, 'élève')} sur ${x.g.max}` : DJ.pluriel(n, 'élève'), x.g.defLoc]
+                          .filter(Boolean)
+                          .join(' · ')
+                      )
+                    );
+                  })
+                  .join('')
+              })
+            )
+            .join('')
+        ),
+
+      niveau: () => {
+        if (!eleves)
+          return T.page(
+            T.bloc({
+              lignes: l
+                .map(x =>
+                  ligne(
+                    x,
+                    '',
+                    textes(
+                      x,
+                      x.tri
+                        ? x.ecart[0] === x.ecart[1]
+                          ? `Tous au niveau ${x.ecart[0]}`
+                          : `De ${x.ecart[0]} à ${x.ecart[1]}`
+                        : 'Aucun niveau noté'
+                    ).replace(
+                      /<\/span>$/,
+                      () => (x.tri ? T.echelle(x.ecart[0], x.ecart[1], Math.max(10, x.ecart[1])) : '') + '</span>'
+                    ),
+                    x.tri ? fin(x.tri.toLocaleString('fr-FR', { maximumFractionDigits: 1 })) : ''
+                  )
+                )
+                .join('')
+            })
+          );
+        const m = ranger(x => Math.floor(x.tri) || ''),
+          vus = [...m.keys()].filter(Boolean),
+          bas = Math.min(...vus),
+          haut = Math.max(...vus),
+          cols = Array.from({ length: vus.length ? haut - bas + 1 : 0 }, (_, i) => bas + i)
+            .filter(n => m.has(n))
+            .map(n => ({
+              cle: n,
+              nom: n,
+              n: m.get(n).length,
+              label: `Niveau ${n} : ${nombre(quoi, m.get(n).length)}`
+            }));
+        if (m.has(''))
+          cols.push({
+            cle: 'sans',
+            nom: '–',
+            n: m.get('').length,
+            label: `Sans niveau : ${nombre(quoi, m.get('').length)}`
+          });
+        return T.page(
+          (cols.length > 1 ? T.colonnes(cols, [...m.keys()][0] || 'sans') : '') +
+            [...m]
+              .map(([n, q]) =>
+                T.bloc({
+                  titre: n ? `Niveau ${n}` : 'Sans niveau',
+                  detail: nombre(quoi, q.length),
+                  cle: n || 'sans',
+                  classe: 'tri-paires',
+                  lignes: q.map(x => ligne(x, DJ.avatar(x.n), textes(x))).join('')
+                })
+              )
+              .join('')
+        );
+      },
+
+      seances: () => {
+        const total = l.reduce((n, x) => n + x.tri, 0),
+          venus = l.filter(x => x.tri),
+          max = Math.max(1, ...l.map(x => x.tri)),
+          rang = T.rangs(l.map(x => x.tri));
+        return T.page(
+          T.resume([
+            [total.toLocaleString('fr-FR'), eleves ? 'présences cette saison' : 'séances cette saison'],
+            [venus.length ? Math.round(total / venus.length) : 0, 'en moyenne'],
+            [l.length - venus.length, eleves ? 'élèves sans séance' : 'groupes sans séance']
+          ]) +
+            T.bloc({
+              lignes: l
+                .map(x =>
+                  ligne(
+                    x,
+                    `<span class="tri-rang">${rang(x.tri)}</span>`,
+                    textes(x).replace(/<\/span>$/, () => T.barre((100 * x.tri) / max) + '</span>'),
+                    fin(x.tri)
+                  )
+                )
+                .join('')
+            })
+        );
+      },
+
+      derniere: () => {
+        const m = ranger(x => {
+          if (!x.tri) return 'jamais';
+          const n = T.enJours(x.tri, auj);
+          return n > 30 ? 'relancer' : n < 7 ? 'semaine' : 'mois';
+        });
+        const BLOCS = {
+          relancer: eleves ? 'À relancer' : 'En pause',
+          semaine: 'Cette semaine',
+          mois: 'Ce mois-ci',
+          jamais: eleves ? 'Jamais venus' : 'Pas encore de séance'
+        };
+        return T.page(
+          (s === -1 ? ['relancer', 'semaine', 'mois', 'jamais'] : ['semaine', 'mois', 'relancer', 'jamais'])
+            .filter(k => m.has(k))
+            .map(k =>
+              T.bloc({
+                titre: BLOCS[k],
+                detail: nombre(quoi, m.get(k).length),
+                alerte: k === 'relancer',
+                lignes: m
+                  .get(k)
+                  .map(x => {
+                    const avant = x.tri
+                        ? T.date(+x.tri.slice(8), esc(DJ.jourCourt(x.tri).split(' ').pop()))
+                        : DJ.avatar(nomDe(x)),
+                      quand = x.tri ? T.ilYA(x.tri, auj) : '',
+                      corps = k === 'relancer' ? textes(x, '', quand) : textes(x, quand);
+                    // écrire se fait dans le club ouvert : ailleurs, la ligne mène à la fiche
+                    const conv = eleves ? 'e:' + x.k : 'c:' + x.id,
+                      peut =
+                        (k === 'relancer' || k === 'jamais') && x.dans === D.club && (eleves || D.get('chan', x.id));
+                    if (!peut) return ligne(x, avant, corps);
+                    return `<div class="ligne tri-ligne"${o.choisi(x) ? ' aria-selected="true"' : ''}>${avant}${corps
+                      .replace(/^<span/, `<a href="${o.lien(x)}"`)
+                      .replace(
+                        /<\/span>$/,
+                        '</a>'
+                      )}<button class="bouton-picto" type="button" data-a="ouvrirConv" data-id="${esc(conv)}" aria-label="Écrire à ${esc(nomDe(x))}">${P('message')}</button></div>`;
+                  })
+                  .join('')
+              })
+            )
+            .join('')
+        );
+      },
+
+      argent: () => {
+        const total = l.reduce((n, x) => n + x.tri, 0),
+          du = l.reduce((n, x) => n + x.du, 0),
+          tranche = v =>
+            v > 500 ? 'Plus de 500 €' : v >= 200 ? 'De 200 à 500 €' : v > 0 ? 'Moins de 200 €' : 'Rien d’encaissé';
+        return T.page(
+          T.resume([[euros(total), 'encaissés']].concat(du ? [[euros(du), 'à encaisser', true]] : [])) +
+            [...ranger(x => tranche(x.tri))]
+              .map(([titre, m]) => {
+                const part = total ? Math.round((100 * m.reduce((n, x) => n + x.tri, 0)) / total) : 0;
+                return T.bloc({
+                  titre,
+                  detail: nombre(quoi, m.length) + (part ? ` · ${part} %` : ''),
+                  lignes: m
+                    .map(x =>
+                      ligne(
+                        x,
+                        DJ.avatar(nomDe(x)),
+                        x.du ? textes(x, '', `${DJ.euros(x.du)} à encaisser`) : textes(x, x.quoi),
+                        x.tri ? fin(euros(x.tri)) : ''
+                      )
+                    )
+                    .join('')
+                });
+              })
+              .join('')
+        );
+      }
+    };
+    return VUES[c]();
   };
 
-  /* ---------- le bouton et le panneau ---------- */
+  /* ---------- le bouton et le volet ---------- */
+  const dit = (quoi, k, s) => CRITERES[quoi][k][2][s === 1 ? 0 : 1];
   DJ.boutonTri = quoi => {
     const { c, s } = tri(quoi),
-      K = CRITERES[quoi][c],
-      nom = `Trier : ${K[0].toLowerCase()}, ${K[s === 1 ? 2 : 3].toLowerCase()}`;
-    return `<button class="bouton-picto dj-tri" type="button" data-a="trier" data-quoi="${quoi}" aria-label="${esc(nom)}" title="${esc(nom)}"${c === DEPART[quoi] && s === K[1] ? '' : ' data-actif'}>${P('filtre')}</button>`;
-  };
-  const sens = quoi => {
-    const { c, s } = tri(quoi),
-      K = CRITERES[quoi][c],
-      ordre = [K[1], -K[1]]; // le sens le plus attendu d'abord
-    return `<div class="segments" role="radiogroup" aria-label="Ordre" data-seg-nom="tri-${quoi}">${ordre
-      .map(
-        v =>
-          `<button class="segment" type="button" role="radio" aria-checked="${v === s}" data-valeur="${v}">${esc(K[v === 1 ? 2 : 3])}</button>`
-      )
-      .join('')}</div>`;
+      K = CRITERES[quoi][c];
+    return T.bouton({
+      nom: K[5] || K[0],
+      label: esc(`Trier : ${K[0].toLowerCase()}, ${dit(quoi, c, s).toLowerCase()}`),
+      attrs: `data-a="trier" data-quoi="${quoi}"`
+    });
   };
   DJ.A.trier = d => {
-    const quoi = d.quoi;
+    const quoi = d.quoi,
+      { c, s } = tri(quoi),
+      n = quoi === 'eleves' ? D.reunir(M.mesEleves).length : D.reunir(M.listeGroupes).length;
     DJ.panneau(
       quoi === 'eleves' ? 'Trier les élèves' : 'Trier les groupes',
-      `<div class="dj-tri__sens">${sens(quoi)}</div><div class="liste" role="radiogroup" aria-label="Trier par">${Object.keys(
-        CRITERES[quoi]
-      )
-        .map(
-          c =>
-            `<button class="ligne dj-tri__ligne" type="button" role="radio" aria-checked="${c === tri(quoi).c}" data-a="trierPar" data-quoi="${quoi}" data-c="${c}"><span class="ligne__textes"><span class="ligne__titre">${esc(CRITERES[quoi][c][0])}</span></span>${P('cocher')}</button>`
-        )
-        .join('')}</div>`,
-      '<button class="bouton bouton--principal bouton--plein" type="button" data-fermer>Voir la liste</button>'
+      T.choix(
+        Object.entries(CRITERES[quoi]).map(([k, K]) => ({
+          nom: K[0],
+          detail: K[4],
+          picto: K[3],
+          sens: k === c ? dit(quoi, k, s) : '',
+          attrs: `data-a="trierPar" data-quoi="${quoi}" data-c="${k}"`
+        }))
+      ),
+      '',
+      { sous: nombre(quoi, n) }
     );
   };
-  DJ.A.trierPar = (d, b) => {
-    etat[d.quoi] = { c: d.c, s: CRITERES[d.quoi][d.c][1] };
+  /* un autre critère : la liste change et le volet se ferme ; le même : l'ordre s'inverse, le volet reste */
+  DJ.A.trierPar = d => {
+    const ici = tri(d.quoi),
+      meme = ici.c === d.c;
+    etat[d.quoi] = { c: d.c, s: meme ? -ici.s : CRITERES[d.quoi][d.c][1] };
     garder(d.quoi);
-    const p = b.closest('.panneau');
-    p.querySelectorAll('.dj-tri__ligne').forEach(x => x.setAttribute('aria-checked', String(x === b)));
-    p.querySelector('.dj-tri__sens').innerHTML = sens(d.quoi);
-    window.Socle.init(p);
+    if (!meme) DJ.fermerPanneau();
     DJ.redessiner();
+    if (meme) {
+      DJ.A.trier(d);
+      document.querySelector(`#dj-panneau [data-c="${d.c}"]`).focus({ preventScroll: true });
+    } else scrollTo({ top: 0, behavior: 'instant' });
   };
-  document.addEventListener('choix', ev => {
-    const g = ev.target.closest('[data-seg-nom^="tri-"]');
-    if (!g) return;
-    const quoi = g.dataset.segNom.slice(4);
-    etat[quoi] = { c: tri(quoi).c, s: +ev.detail.valeur };
-    garder(quoi);
-    DJ.redessiner();
-  });
 })();

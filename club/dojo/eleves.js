@@ -49,7 +49,7 @@
   M.situation = k => {
     const r = M.achats(k).achats;
     const du = r.reduce((n, a) => n + Math.max(0, a.aPayer || 0), 0);
-    if (du) return { txt: 'À encaisser', filtre: 'encaisser', faire: `${DJ.euros(du)} à encaisser` };
+    if (du) return { txt: 'À encaisser', filtre: 'encaisser', du, faire: `${DJ.euros(du)} à encaisser` };
     const abo = r.find(a => a.t === 'abo');
     if (abo) return { txt: 'Abonné', filtre: 'abonnes' };
     const pack = r.find(a => a.t === 'pack');
@@ -74,11 +74,10 @@
     const parClub = {};
     tous.forEach(e => (parClub[e.dans] = (parClub[e.dans] || 0) + 1));
     const habituel = Object.keys(parClub).sort((a, b) => parClub[b] - parClub[a])[0];
-    // la ligne ne dit que ce qui est utile : le critère du tri, un autre club, et ce qu'il y a à faire
+    // la ligne ne dit que ce qui est utile : un autre club, et ce qu'il y a à faire
+    const ailleurs = e => (D.tous && e.dans !== habituel ? D.nomDe(e.dans) : '');
     const detail = e => {
-      const t = [DJ.detailTri('eleves', e), D.tous && e.dans !== habituel && D.nomDe(e.dans)]
-        .filter(Boolean)
-        .join(' · ');
+      const t = ailleurs(e);
       return (
         (t ? `<span class="ligne__detail">${esc(t)}</span>` : '') +
         (e.sit.faire ? `<span class="ligne__detail repertoire__alerte">${esc(e.sit.faire)}</span>` : '')
@@ -100,13 +99,18 @@
       ${DJ.carteDoublons()}
       ${
         l.length
-          ? window.Repertoire.html(
-              l.map(e => ({
-                nom: e.n,
-                html: `<a class="ligne" href="#/eleve/${encodeURIComponent(D.ref(e, e.k))}"${e.k === choisi && e.dans === D.club ? ' aria-selected="true"' : ''}>${DJ.avatar(e.n)}<span class="ligne__textes"><span class="ligne__titre">${esc(e.n)}</span>${detail(e)}</span>${+e.fiche.lvl ? `<span class="repertoire__fin" title="Niveau ${esc(String(e.fiche.lvl))}"><span class="lecteur">Niveau </span>${esc(String(e.fiche.lvl))}</span>` : ''}</a>`
-              })),
-              { lettres: DJ.triPar('eleves') === 'nom' }
-            )
+          ? DJ.triPar('eleves') !== 'nom'
+            ? DJ.presenter('eleves', l, {
+                lien: e => '#/eleve/' + encodeURIComponent(D.ref(e, e.k)),
+                choisi: e => e.k === choisi && e.dans === D.club,
+                ailleurs
+              })
+            : window.Repertoire.html(
+                l.map(e => ({
+                  nom: e.n,
+                  html: `<a class="ligne" href="#/eleve/${encodeURIComponent(D.ref(e, e.k))}"${e.k === choisi && e.dans === D.club ? ' aria-selected="true"' : ''}>${DJ.avatar(e.n)}<span class="ligne__textes"><span class="ligne__titre">${esc(e.n)}</span>${detail(e)}</span>${+e.fiche.lvl ? `<span class="repertoire__fin" title="Niveau ${esc(String(e.fiche.lvl))}"><span class="lecteur">Niveau </span>${esc(String(e.fiche.lvl))}</span>` : ''}</a>`
+                }))
+              )
           : DJ.etat(
               'joueur',
               tous.length ? 'Aucun élève trouvé' : 'Pas encore d’élève',

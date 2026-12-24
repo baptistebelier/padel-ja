@@ -169,10 +169,11 @@ test('nouvelle /Dojo : trier les élèves, les sans niveau en dernier dans les d
   const { page, errs } = await ouvrir('dojo', 'DJ', 390, 'eleves');
   const r = await page.evaluate(async () => {
     const w = ms => new Promise(ok => setTimeout(ok, ms)), out = {};
-    const lire = () => [...document.querySelectorAll('.dj-eleves__liste a.ligne')].map(x => { const m = x.innerText.match(/Niveau\s*(\d+)/); return m ? +m[1] : null; });
+    const lire = () => [...document.querySelectorAll('.tri-bloc[data-tri-cle]')].flatMap(b => [...b.querySelectorAll('.ligne')].map(() => +b.dataset.triCle || null));
     DJ.A.trier({ quoi: 'eleves' }); await w(200);
-    document.querySelector('#dj-panneau [data-c=niveau]').click(); await w(200); out.un = lire();
-    [...document.querySelectorAll('#dj-panneau .segment')].find(s => s.getAttribute('aria-checked') !== 'true' && s.getAttribute('aria-selected') !== 'true').click(); await w(200); out.deux = lire();
+    document.querySelector('#dj-panneau [data-c=niveau]').click(); await w(500); out.un = lire(); out.ferme = !document.querySelector('#dj-panneau').open;
+    DJ.A.trier({ quoi: 'eleves' }); await w(200);
+    document.querySelector('#dj-panneau [data-c=niveau]').click(); await w(500); out.deux = lire(); out.reste = document.querySelector('#dj-panneau').open;
     return out;
   });
   for (const l of [r.un, r.deux]) {
@@ -181,6 +182,7 @@ test('nouvelle /Dojo : trier les élèves, les sans niveau en dernier dans les d
     if (fin >= 0) assert.ok(l.slice(fin).every(x => x === null), 'sans niveau en dernier : ' + l);
   }
   assert.notDeepEqual(r.un, r.deux);
+  assert.deepEqual([r.ferme, r.reste], [true, true], 'un autre tri ferme le volet, le même inverse et le laisse ouvert');
   assert.deepEqual(errs, []);
 });
 
@@ -424,7 +426,7 @@ test('nouvelle /Dojo : disponibilités, un jour se règle et se copie sur d’au
       const chevauche = jours().length === 2;
       // une plage le matin, la même journée le mardi : le lieu suit
       poser('du1', '09:00'); poser('au1', '12:00'); $('[data-a="aussiLe"][data-j="2"]').click(); await w(200);
-      const bouton = $('[data-jour-dispo] [type="submit"]').textContent.trim();
+      const bouton = Socle.envoi($('[data-jour-dispo]')).textContent.trim();
       await envoyer();
       const deux = jours(); await w(800);
       await ouvrirJour(3); $('[data-dispo-on]').click(); await w(200); await envoyer();
@@ -1141,7 +1143,7 @@ test('nouvelle /Dojo : un achat se suit case par case, se termine et se rouvre ;
   assert.equal(await page.locator('[data-a="poserDate"]:not([data-i=""])').count(), 2);
   await page.locator('[data-a="poserDate"][data-i="1"]').click();
   await page.fill('[data-form="poserDate"] input[name="d"]', await page.evaluate(() => window.DJ.plus(window.DJ.auj(), 40)));
-  await page.click('[data-form="poserDate"] [type="submit"]');
+  await page.click('#dj-panneau [type="submit"]');
   await page.locator('[data-form="poser"] [type="submit"]').click();
   await page.waitForSelector('.dj-cases');
   assert.deepEqual([await nb('[data-posee]'), await nb('[data-libre]')], [3, 0], 'les séances posées sont dans le pack');
@@ -1149,7 +1151,7 @@ test('nouvelle /Dojo : un achat se suit case par case, se termine et se rouvre ;
   await page.click('[data-a="achatMenu"]');
   await page.click('#dj-panneau [data-a="terminerAchat"]');
   await page.click('[data-form="terminerAchat"] [data-v="annuler"]');
-  await page.click('[data-form="terminerAchat"] [type="submit"]');
+  await page.click('#dj-panneau [type="submit"]');
   await page.waitForFunction(() => !document.querySelector('.dj-cases'));
   const annulees = () => page.evaluate(() => window.DJ.D.liste('cours').filter(g => (g.cancel || []).length).length);
   assert.equal(await annulees(), 3);
@@ -1176,7 +1178,7 @@ test('nouvelle /Dojo : les élèves d’un pack duo se voient, se retirent et s�
   await page.click('.dj-pack');
   await page.click('[data-form="associerPack"] .deroulante__bouton');
   await page.click('[data-form="associerPack"] .option[data-v="ines"]');
-  await page.click('[data-form="associerPack"] [type="submit"]');
+  await page.click('#dj-panneau [type="submit"]');
   await page.waitForFunction(() => /2 élèves/.test(document.querySelector('.dj-pack').textContent));
   assert.deepEqual(await etat(), { paul: ['ines'], ines: ['paul'], du: [[50, ''], [50, '']], inscrits: ['ines', 'paul'], cases: [2, 2] });
   // une séance posée ensuite réunit les deux élèves, chacune décomptée de son achat
@@ -1210,7 +1212,7 @@ test('nouvelle /Dojo : l’éditeur de paiement partage, encaisse, corrige et ga
   // un montant reçu plus petit que prévu : le reste demeure à encaisser
   await page.locator('[data-a="payEncaisser"]').first().click();
   await page.fill('[data-form="payEncaisser"] input[name="montant"]', '50');
-  await page.click('[data-form="payEncaisser"] [type="submit"]');
+  await page.click('#dj-panneau [type="submit"]');
   await ferme();
   let l = await ech();
   assert.deepEqual([l[0], l.length, total(l)], [[1, 50, true], 5, 270]);
@@ -1219,7 +1221,7 @@ test('nouvelle /Dojo : l’éditeur de paiement partage, encaisse, corrige et ga
   await page.fill('[data-form="payModifier"] input[name="montant"]', '100');
   await page.click('[data-form="payModifier"] [data-valeur="date"]');
   await page.fill('[data-form="payModifier"] input[name="j"]', '2027-02-15');
-  await page.click('[data-form="payModifier"] [type="submit"]');
+  await page.click('#dj-panneau [type="submit"]');
   await ferme();
   l = await ech();
   assert.ok(l.some(e => e[0] === 'date' && e[1] === 100));
@@ -1236,7 +1238,7 @@ test('nouvelle /Dojo : l’éditeur de paiement partage, encaisse, corrige et ga
   // le prix change, le total suit
   await page.click('[data-a="payPrix"]');
   await page.fill('[data-form="payPrix"] input[name="prix"]', '250,50');
-  await page.click('[data-form="payPrix"] [type="submit"]');
+  await page.click('#dj-panneau [type="submit"]');
   await ferme();
   assert.equal(total(await ech()), 250.5);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -1258,7 +1260,7 @@ test('nouvelle /Dojo : le règlement d’une séance se voit et se change, élè
     await page.click('.dj-reglements [data-k="ines"]');
     await page.click(`[data-form="reglement"] [data-v="${v}"]`);
     if (plus) await plus();
-    await page.click('[data-form="reglement"] [type="submit"]');
+    await page.click('#dj-panneau [type="submit"]');
   };
   await choisir('offerte');
   assert.deepEqual(await regl('ines'), ['offerte', true]);
@@ -1369,7 +1371,8 @@ test('/Pista : Joueurs en démonstration — chaque onglet, filtres, comparaison
     await page.waitForSelector('.pi-j-duel');
     await net('comparer');
     if (width < 700) await page.evaluate(() => window.PI.aller('joueurs'));
-    await page.click('.pi-j-chercher [data-a="filtrerJoueurs"]');
+    await page.click('.pi-j-chercher [data-a="trier"]');
+    await page.click('#pi-panneau [data-a="filtrerJoueurs"]');
     await page.click('[data-a="choisirFiltre"][data-k="type"][data-v="P250"]');
     const n = parseInt((await page.locator('[data-a="appliquerFiltres"]').innerText()).replace(/\D/g, ''), 10);
     await page.click('[data-a="appliquerFiltres"]');
@@ -1576,3 +1579,102 @@ for (const [a, o, vue] of [['dojo', 'DJ', 'eleves'], ['pista', 'PI', 'joueurs']]
     const e = await etat(); assert.deepEqual([e.ici, e.rail], ['J', depart.rail], 'au lâcher'); assert.equal(await page.locator('[data-tire]').count(), 0);
     assert.equal(await page.evaluate(() => __annule), 0, 'le navigateur ne reprend pas le geste'); assert.deepEqual(errs, []); await c.close();
   });
+
+/* ---------- une présentation par tri, et le modèle commun des volets (24/12) ---------- */
+for (const [a, o, vue, quoi, l] of [
+  ['dojo', 'DJ', 'eleves', 'eleves', { nom: '.repertoire', niveau: '.tri-colonnes', seances: '.tri-resume', derniere: '.tri-date', argent: '.tri-resume' }],
+  ['dojo', 'DJ', 'groupes', 'groupes', { nom: '.repertoire', niveau: '.tri-barre', seances: '.tri-resume', derniere: '.tri-date', argent: '.tri-resume', jour: '.tri-heure' }],
+  ['pista', 'PI', 'joueurs', '', { v: '.pi-j-forme', m: '.tri-barre', t: '.tri-bloc__tete', pts: '.tri-podium', nom: '.repertoire' }]
+])
+  test(`${vue} : chaque façon de trier a sa présentation, lisible à 360 px et sur ordinateur`, async () => {
+    for (const w of [360, 1280]) {
+      const { page, errs } = await ouvrir(a, o, w, vue);
+      const n = await page.locator('.repertoire a').count();
+      for (const [c, repere] of Object.entries(l)) {
+        await page.click('.tri-bouton');
+        const b = page.locator(`dialog[open] .tri-choix[${a === 'dojo' ? 'data-c' : 'data-v'}="${c}"]`);
+        if ((await b.getAttribute('aria-pressed')) === 'true') await page.click('dialog[open] [data-fermer]');
+        else await b.click();
+        await page.waitForSelector('dialog[open]', { state: 'detached' }).catch(() => {});
+        await page.waitForFunction(() => !document.querySelector('dialog[open]'));
+        await page.waitForSelector('.repertoire ' + repere + ', ' + repere + '.repertoire');
+        const m = await page.evaluate(() => ({ large: document.documentElement.scrollWidth <= innerWidth, bas: [...document.querySelectorAll('.repertoire .ligne')].filter(e => e.offsetHeight < 44).length, deborde: [...document.querySelectorAll('.repertoire .ligne > *')].filter(e => { const r = e.getBoundingClientRect(), p = e.parentElement.getBoundingClientRect(); return r.right > p.right + 1 || r.left < p.left - 1; }).length }));
+        assert.deepEqual(m, { large: true, bas: 0, deborde: 0 }, `${vue} ${c} ${w}`);
+        assert.ok((await page.locator('.repertoire .ligne, .tri-podium > a').count()) >= Math.min(n, 3), c + ' : personne ne disparaît');
+      }
+      assert.deepEqual(errs, []);
+      await page.context().close();
+    }
+  });
+
+test('niveaux : toucher une colonne mène à son bloc ; dernière séance : le bouton message ouvre la discussion', async () => {
+  const { page, errs } = await ouvrir('dojo', 'DJ', 390, 'eleves');
+  await remplir(page, 'dojo');
+  await page.evaluate(() => { DJ.A.trierPar({ quoi: 'eleves', c: 'niveau' }); });
+  await page.waitForSelector('.tri-colonnes');
+  const b = page.locator('.tri-colonnes button').last(), cle = await b.getAttribute('data-tri-aller');
+  await b.click();
+  await page.waitForFunction(k => { const r = document.querySelector(`[data-tri-cle="${k}"]`).getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight - 100; }, cle);
+  assert.equal(await b.getAttribute('data-ici'), '');
+  await page.evaluate(() => { DJ.A.trierPar({ quoi: 'eleves', c: 'derniere' }); });
+  await page.waitForSelector('.tri-ligne .bouton-picto');
+  const id = await page.locator('.tri-ligne .bouton-picto').first().getAttribute('data-id');
+  await page.locator('.tri-ligne .bouton-picto').first().click();
+  await page.waitForFunction(x => DJ.S.vue === 'conversation' && decodeURIComponent(location.hash).endsWith(x), id);
+  assert.deepEqual(errs, []);
+});
+
+test('volets : même fond que l’appli, champs regroupés, bouton principal toujours visible et qui enregistre', async () => {
+  const { page, errs } = await ouvrir('dojo', 'DJ', 360, 'planning');
+  await page.setViewportSize({ width: 360, height: 600 });
+  await page.evaluate(() => DJ.A.nouveauCreneau({}));
+  await page.waitForTimeout(500);
+  const r = await page.evaluate(() => {
+    const d = document.querySelector('#dj-panneau'), b = d.querySelector('.panneau__pied [type=submit]').getBoundingClientRect();
+    return { fond: getComputedStyle(d).backgroundColor === getComputedStyle(document.body).backgroundColor, champs: d.querySelectorAll('.champs').length, seul: d.querySelectorAll('.bouton--principal').length, vu: b.bottom <= innerHeight && b.top > 0 };
+  });
+  assert.deepEqual([r.fond, r.champs > 0, r.seul, r.vu], [true, true, 1, true]);
+  await page.fill('#dj-panneau [name="titre"]', 'Essai du volet');
+  await page.click('#dj-panneau .panneau__pied [type=submit]');
+  await page.waitForFunction(() => (DJ.D.offres.creneaux || []).some(c => c.titre === 'Essai du volet'));
+  // nouveau message : la recherche ne montre chaque nom qu'une fois
+  await page.evaluate(() => { if (document.querySelector('#dj-panneau').open) DJ.fermerPanneau(); DJ.A.nouveauMessage(); });
+  const nom = await page.locator('.dj-destinataires').last().locator('.ligne__titre').first().innerText();
+  await page.fill('[data-destinataire]', nom);
+  assert.equal(await page.locator('.dj-destinataires .ligne:visible').count(), 1);
+  await page.fill('[data-destinataire]', 'zzz');
+  assert.ok(await page.locator('[data-personne]').isVisible());
+  assert.deepEqual(errs, []);
+});
+
+test('/Pista abandon ou forfait : un seul volet, le bouton dit qui gagne', async () => {
+  const { page, errs } = await ouvrir('pista', 'PI', 390, 'bureau');
+  const id = await page.evaluate(() => { const m = PI.D.T.matches.find(x => PI.M.etat(x) === 'live'); PI.A.ouvrirMatch({ id: m.id }); return m.id; });
+  await page.click('#pi-panneau [data-a="abandon"]');
+  assert.ok(await page.locator('#pi-panneau [data-a="confirmerAbandon"]').isDisabled());
+  await page.click('#pi-panneau .ligne[data-cote="A"]');
+  await page.click('#pi-panneau .pi-wo [data-valeur="forfait"]');
+  const r = await page.evaluate(id => ({ b: document.querySelector('#pi-panneau [data-a="confirmerAbandon"]').innerText.trim(), n: PI.M.cote(PI.M.match(id), 'B') }), id);
+  assert.equal(r.b, r.n + ' gagnent');
+  await page.click('#pi-panneau [data-a="confirmerAbandon"]');
+  await page.waitForFunction(id => PI.M.etat(PI.M.match(id)) === 'done' && PI.D.R[id].winner === PI.D.R[id].B, id);
+  assert.deepEqual(errs, []);
+});
+
+test('/Pista : un e-mail long ne passe pas sous son étiquette, la saison garde son écart, la pastille du tri tient au bouton', async () => {
+  const { page, errs } = await ouvrir('pista', 'PI', 360, 'statistiques');
+  await page.waitForSelector('.pi-saison');
+  const r = await page.evaluate(() => {
+    const s = document.querySelector('.pi-saison'), ecart = s.nextElementSibling.getBoundingClientRect().top - s.getBoundingClientRect().bottom;
+    const d = document.createElement('div');
+    d.className = 'liste';
+    d.innerHTML = '<button class="ligne" type="button"><span class="avatar">CR</span><span class="ligne__textes"><span class="ligne__titre">Camille Roux</span><span class="ligne__detail">adressetreslonguesanscesure.exemple.fr</span></span><span class="etiquette etiquette--neutre">Sans offre</span></button><button class="tri-bouton" type="button">Nom<b class="nombre">1</b></button>';
+    document.querySelector('.pi-page').prepend(d);
+    const t = document.createRange();
+    t.selectNodeContents(d.querySelector('.ligne__detail'));
+    const e = d.querySelector('.etiquette').getBoundingClientRect(), b = d.querySelector('.tri-bouton').getBoundingClientRect(), n = d.querySelector('.nombre').getBoundingClientRect();
+    return { ecart: ecart >= 12, email: t.getBoundingClientRect().right <= e.left, pastille: Math.abs(n.right - b.right) <= 8 && Math.abs(n.top - b.top) <= 8 };
+  });
+  assert.deepEqual(r, { ecart: true, email: true, pastille: true });
+  assert.deepEqual(errs, []);
+});

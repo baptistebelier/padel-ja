@@ -51,12 +51,11 @@
         S.filtre === 'ouverts'
           ? DJ.listeCollectifs()
           : l.length
-            ? `<div class="liste">${l
-                .map(
-                  g =>
-                    `<a class="ligne" href="#/groupe/${encodeURIComponent(D.ref(g, g.id))}"${g.id === choisi && g.dans === D.club ? ' aria-selected="true"' : ''}>${DJ.avatar(g.name)}<span class="ligne__textes"><span class="ligne__titre">${esc(g.name)}</span><span class="ligne__detail">${esc([g.detail, DJ.detailTri('groupes', g), D.tous && D.nomDe(g.dans)].filter(Boolean).join(' · '))}</span></span>${P('droite', 'ligne__chevron')}</a>`
-                )
-                .join('')}</div>`
+            ? DJ.presenter('groupes', l, {
+                lien: g => '#/groupe/' + encodeURIComponent(D.ref(g, g.id)),
+                choisi: g => g.id === choisi && g.dans === D.club,
+                ailleurs: g => (D.tous ? D.nomDe(g.dans) : '')
+              })
             : DJ.etat(
                 'groupe',
                 tous.length ? 'Aucun groupe ici' : 'Pas encore de groupe',

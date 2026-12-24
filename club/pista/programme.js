@@ -85,23 +85,68 @@
       rep = M.repos(m);
     const ligne = (a, picto, nom, detail, extra) =>
       `<button class="ligne" type="button" data-a="${a}" data-id="${esc(m.id)}"${extra || ''}>${P(picto)}<span class="ligne__textes"><span class="ligne__titre">${esc(nom)}</span>${detail ? `<span class="ligne__detail">${esc(detail)}</span>` : ''}</span>${P('droite', 'ligne__chevron')}</button>`;
+    const r = D.R[m.id],
+      paires = [r.A, r.B].filter(p => p && p !== 'BYE' && !(M.paire(p) || {}).fictif);
+    const bloc = (...l) => (l.some(Boolean) ? `<div class="liste">${l.join('')}</div>` : '');
     PI.panneau(
       `Match ${m.num}`,
-      `<div class="pi-match-fiche">${['A', 'B'].map(s => `<p class="t-corps-fort">${esc(M.cote(m, s))}</p>`).join('<p class="t-petit t-second">contre</p>')}${
-        et === 'done' ? `<p class="t-petit">${esc(E.scoreText(D.R[m.id]))}</p>` : ''
-      }</div>
-      ${rep ? `<div class="bandeau bandeau--attention">${P('attention')}<span class="bandeau__textes"><span class="bandeau__titre">Repos court</span><span class="bandeau__detail">${esc(M.nomPaire(rep.paire))} : ${rep.aura} min de repos sur ${rep.faut}.</span></span></div>` : ''}
-      <div class="liste">
-        ${et === 'ready' ? ligne('lancer', 'jouer', 'Lancer le match', M.nomTerrain(m.court)) : ''}
-        ${et === 'live' || et === 'done' ? ligne('saisir', 'crayon', et === 'done' ? 'Corriger le score' : 'Saisir le score', '') : ''}
-        ${libre ? ligne('changerTerrain', 'terrain', 'Changer de terrain', [M.nomTerrain(m.court), h].filter(Boolean).join(' · ')) : ''}
-        ${libre ? ligne('avancer', 'haut', 'Avancer', 'Passe avant le match précédent sur ce terrain') : ''}
-        ${libre ? ligne('reculer', 'bas', 'Reculer', 'Passe après le match suivant sur ce terrain') : ''}
-        ${libre ? ligne('echanger', 'echange', 'Échanger avec…', 'Les deux matchs prennent la place de l’autre') : ''}
-        ${libre ? ligne('formatMatch', 'reglages', 'Format du match', D.R[m.id].fk) : ''}
-      </div>`,
-      '',
+      `<div class="liste">${['A', 'B']
+        .map(s => {
+          const court = rep && rep.paire === r[s];
+          return `<div class="ligne">${PI.avatar(M.cote(m, s))}<span class="ligne__textes"><span class="ligne__titre">${esc(M.cote(m, s))}</span>${court ? `<span class="ligne__detail pi-alerte">Repos trop court : ${rep.aura} min sur ${rep.faut}</span>` : ''}</span></div>`;
+        })
+        .join(
+          ''
+        )}${et === 'done' ? `<div class="ligne">${P('trophee')}<span class="ligne__textes"><span class="ligne__titre">${esc(E.scoreText(r))}</span></span></div>` : ''}</div>
+      ${bloc(
+        libre
+          ? ligne(
+              'changerTerrain',
+              'terrain',
+              'Changer de terrain',
+              [M.nomTerrain(m.court), h].filter(Boolean).join(' · ')
+            )
+          : '',
+        libre ? ligne('changerOrdre', 'echange', 'Changer l’ordre', 'Avancer, reculer ou échanger') : '',
+        libre ? ligne('formatMatch', 'reglages', 'Format du match', r.fk) : '',
+        libre && paires.length && D.T.draw
+          ? ligne(
+              'convoquerMatch',
+              'envoyer',
+              paires.length > 1 ? 'Convoquer les deux paires' : 'Convoquer la paire',
+              'Tu relis le message avant l’envoi'
+            )
+          : ''
+      )}
+      ${
+        et === 'ready' || et === 'live'
+          ? `<div class="panneau__actions"><button class="action-panneau action-panneau--danger" type="button" data-a="abandon" data-id="${esc(m.id)}">${P('interdit')}<span class="ligne__textes"><span class="ligne__titre">Abandon ou forfait</span><span class="ligne__detail">L’autre paire gagne le match</span></span></button></div>`
+          : ''
+      }`,
+      et === 'ready'
+        ? `<button class="bouton bouton--principal bouton--plein" type="button" data-a="lancer" data-id="${esc(m.id)}">${P('jouer')}<span class="bouton__nom">Lancer le match</span></button>`
+        : et === 'live' || et === 'done'
+          ? `<button class="bouton bouton--principal bouton--plein" type="button" data-a="saisir" data-id="${esc(m.id)}">${P('crayon')}<span class="bouton__nom">${et === 'done' ? 'Corriger le score' : 'Saisir le score'}</span></button>`
+          : '',
       [M.nomTerrain(m.court), h, E.matchLabel(m)].filter(Boolean).join(' · ')
+    );
+  };
+  PI.A.changerOrdre = d => {
+    const m = M.match(d.id);
+    PI.panneau(
+      'Changer l’ordre',
+      `<div class="liste">${[
+        ['avancer', 'haut', 'Avancer', 'Avant le match précédent sur ce terrain'],
+        ['reculer', 'bas', 'Reculer', 'Après le match suivant sur ce terrain'],
+        ['echanger', 'echange', 'Échanger avec un autre', 'Chacun prend la place de l’autre']
+      ]
+        .map(
+          ([a, picto, nom, detail]) =>
+            `<button class="ligne" type="button" data-a="${a}" data-id="${esc(m.id)}">${P(picto)}<span class="ligne__textes"><span class="ligne__titre">${nom}</span><span class="ligne__detail">${detail}</span></span></button>`
+        )
+        .join('')}</div>`,
+      '',
+      `Match ${m.num} · ${M.nomTerrain(m.court)}`
     );
   };
   const voisins = m => D.T.matches.filter(x => x.court === m.court && M.reel(x)).sort((a, b) => a.order - b.order);
@@ -135,7 +180,7 @@
           const n = D.T.matches.filter(
             x => x.court === c.id && (M.etat(x) === 'ready' || M.etat(x) === 'waiting')
           ).length;
-          return `<button class="ligne" type="button" data-a="versTerrain" data-id="${esc(m.id)}" data-court="${esc(c.id)}"${c.id === m.court ? ' aria-selected="true"' : ''}><span class="pi-terrain__sigle pi-terrain__sigle--petit">${esc(M.sigleTerrain(c.id))}</span><span class="ligne__textes"><span class="ligne__titre">${esc(c.name)}</span><span class="ligne__detail">${esc(PI.pluriel(n, 'match', 'matchs'))} à jouer</span></span>${c.id === m.court ? P('cocher') : P('droite', 'ligne__chevron')}</button>`;
+          return `<button class="ligne" type="button" data-a="versTerrain" data-id="${esc(m.id)}" data-court="${esc(c.id)}"${c.id === m.court ? ' aria-selected="true"' : ''}><span class="pi-terrain__sigle pi-terrain__sigle--petit">${esc(M.sigleTerrain(c.id))}</span><span class="ligne__textes"><span class="ligne__titre">${esc(c.name)}</span><span class="ligne__detail">${esc(PI.pluriel(n, 'match', 'matchs'))} à jouer</span></span>${c.id === m.court ? P('cocher') : ''}</button>`;
         })
         .join('')}</div>`,
       '',

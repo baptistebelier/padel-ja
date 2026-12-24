@@ -134,7 +134,7 @@
           c.col
         )}${DJ.champ('ech', 'Échéance', c.ech || '', { type: 'date' })}</div>
         <button class="bouton bouton--principal bouton--plein" type="submit">${P('cocher')}<span class="bouton__nom">Enregistrer</span></button>
-        <button class="bouton bouton--discret bouton--plein" type="button" data-a="supprimerFiche" data-id="${esc(c.id)}">${P('corbeille')}<span class="bouton__nom">Supprimer la fiche</span></button>
+        <button class="action-panneau action-panneau--danger" type="button" data-a="supprimerFiche" data-id="${esc(c.id)}">${P('corbeille')}<span class="bouton__nom">Supprimer la fiche</span></button>
       </form>`
     );
   };

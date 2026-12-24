@@ -91,7 +91,7 @@
       'Heure de convocation',
       `<div class="liste">${AVANCES.map(
         n =>
-          `<button class="ligne" type="button" data-a="poserAvance" data-n="${n}"><span class="ligne__textes"><span class="ligne__titre">${n ? n + ' min avant le match' : 'À l’heure du match'}</span></span>${n === v ? P('cocher') : ''}</button>`
+          `<button class="ligne" type="button" data-a="poserAvance" data-n="${n}" aria-pressed="${n === v}"><span class="ligne__textes"><span class="ligne__titre">${n ? n + ' min avant le match' : 'À l’heure du match'}</span></span>${n === v ? P('cocher') : ''}</button>`
       ).join('')}</div>`
     );
   };
@@ -205,7 +205,7 @@
         .concat(E.FORMAT_KEYS.map(k => [k, k, E.FORMATS[k].name]))
         .map(
           ([v, n, t]) =>
-            `<button class="ligne" type="button" data-a="poserFormat" data-id="${esc(m.id)}" data-v="${v}"><span class="ligne__textes"><span class="ligne__titre">${esc(n)}</span><span class="ligne__detail">${esc(t)}</span></span>${(m.format || '') === v ? P('cocher') : ''}</button>`
+            `<button class="ligne" type="button" data-a="poserFormat" data-id="${esc(m.id)}" data-v="${v}" aria-pressed="${(m.format || '') === v}"><span class="ligne__textes"><span class="ligne__titre">${esc(n)}</span><span class="ligne__detail">${esc(t)}</span></span>${(m.format || '') === v ? P('cocher') : ''}</button>`
         )
         .join('')}</div>`,
       '',

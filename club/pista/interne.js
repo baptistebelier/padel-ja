@@ -183,7 +183,7 @@
           })
       ),
       PI.pied('garderFicheInt', 'Enregistrer', ` data-id="${esc(p.id)}"`) +
-        `<button class="bouton bouton--discret bouton--plein" type="button" data-a="retirerInt" data-id="${esc(p.id)}">${P('corbeille')}<span class="bouton__nom">Retirer</span></button>`
+        `<button class="action-panneau action-panneau--danger" type="button" data-a="retirerInt" data-id="${esc(p.id)}">${P('corbeille')}<span class="bouton__nom">Retirer</span></button>`
     );
   };
   PI.A.garderFicheInt = async d => {
@@ -452,7 +452,7 @@
       }<h3 class="pi-section">Mettre à cette place</h3><div class="liste">${l
         .map(
           x =>
-            `<button class="ligne" type="button" data-a="poserLigne" data-t="${esc(d.t)}" data-l="${d.l}" data-x="${esc(x)}"><span class="ligne__textes"><span class="ligne__titre">${esc(nom(x))}</span></span>${x === ici ? P('cocher') : ''}</button>`
+            `<button class="ligne" type="button" data-a="poserLigne" data-t="${esc(d.t)}" data-l="${d.l}" data-x="${esc(x)}" aria-pressed="${x === ici}"><span class="ligne__textes"><span class="ligne__titre">${esc(nom(x))}</span></span>${x === ici ? P('cocher') : ''}</button>`
         )
         .join('')}</div>`,
       '',

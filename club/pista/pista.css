@@ -141,6 +141,7 @@ body {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 .pi-saison .pi-section {
   flex: 1;
@@ -346,17 +347,13 @@ button.pi-terrain:focus-visible {
 }
 
 /* ---------- la saisie du score ---------- */
-.pi-modes {
-  margin-bottom: var(--space-4);
-}
 .pi-score-carte {
   display: grid;
   gap: var(--space-2);
   padding: var(--space-4);
-  margin-bottom: var(--space-4);
-  border: 1px solid var(--c-text);
-  border-radius: var(--radius-inner);
-  background: var(--c-sunken);
+  border-radius: var(--radius-card);
+  background: var(--c-surface);
+  box-shadow: var(--elevation-1);
 }
 .pi-score-ligne {
   display: flex;
@@ -381,17 +378,22 @@ button.pi-terrain:focus-visible {
 }
 .pi-plus,
 .pi-moins {
-  width: 3rem;
-  height: 3rem;
+  width: 3.25rem;
+  height: 3.25rem;
+  background: var(--c-sunken);
+  box-shadow: none;
 }
 .pi-plus {
-  background: var(--c-text);
-  color: var(--c-surface);
+  background: var(--c-structure-raised);
+  color: var(--c-on-structure);
 }
 .pi-par-sets {
   display: grid;
   gap: var(--space-2);
-  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--c-surface);
+  box-shadow: var(--elevation-1);
 }
 .pi-par-sets__tete,
 .pi-par-sets__ligne {
@@ -404,9 +406,8 @@ button.pi-terrain:focus-visible {
   text-align: center;
 }
 .pi-par-sets__ligne .t-corps-fort {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
 }
 .pi-case {
   width: 100%;
@@ -422,14 +423,6 @@ button.pi-terrain:focus-visible {
 .pi-case:focus-visible {
   outline: 2px solid var(--c-primary);
   outline-offset: 1px;
-}
-.pi-valider {
-  margin-top: var(--space-2);
-}
-.pi-match-fiche {
-  display: grid;
-  gap: var(--space-1);
-  margin-bottom: var(--space-4);
 }
 
 /* ---------- programme : cartes de match ---------- */

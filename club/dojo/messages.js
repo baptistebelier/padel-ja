@@ -220,20 +220,60 @@
   };
   DJ.A.nouveauMessage = () => {
     const eleves = M.mesEleves(),
-      groupes = M.mesGroupes().filter(g => !M.termine(g) && D.get('chan', g.id));
-    const ligne = (cid, nom, detail) =>
-      `<button class="ligne" type="button" data-fermer data-a="ouvrirConv" data-id="${esc(cid)}">${DJ.avatar(nom)}<span class="ligne__textes"><span class="ligne__titre">${esc(nom)}</span><span class="ligne__detail">${esc(detail)}</span></span>${P('droite', 'ligne__chevron')}</button>`;
+      groupes = M.mesGroupes().filter(g => !M.termine(g) && D.get('chan', g.id)),
+      recents = M.conversations()
+        .filter(c => c.sorte === 'eleve' && c.der)
+        .slice(0, 3);
+    const ligne = (cid, nom, fin) =>
+      `<button class="ligne" type="button" data-fermer data-a="ouvrirConv" data-id="${esc(cid)}" data-nom="${esc(DJ.plat(nom))}">${DJ.avatar(nom)}<span class="ligne__textes"><span class="ligne__titre">${esc(nom)}</span></span>${fin ? `<span class="ligne__fin">${esc(fin)}</span>` : ''}</button>`;
+    const bloc = (titre, l, doublon) =>
+      l.length
+        ? `<section class="dj-destinataires"${doublon ? ' data-doublon' : ''}><h3 class="dj-sous-titre">${titre}</h3><div class="liste">${l.join('')}</div></section>`
+        : '';
     DJ.panneau(
       'Nouveau message',
       DJ.ouCreer('nouveauMessage') +
-        (groupes.length
-          ? `<h3 class="dj-sous-titre">Groupes</h3><div class="liste">${groupes.map(g => ligne('c:' + g.id, g.name, DJ.pluriel(M.eleves(g).length, 'élève'))).join('')}</div>`
+        (eleves.length || groupes.length
+          ? `<label class="recherche">${P('recherche')}<input type="search" placeholder="Rechercher un nom" data-destinataire aria-label="Rechercher un nom"></label>`
           : '') +
+        bloc(
+          'Groupes',
+          groupes.map(g => ligne('c:' + g.id, g.name, DJ.pluriel(M.eleves(g).length, 'élève')))
+        ) +
+        bloc(
+          'Écrits récemment',
+          recents.map(c => ligne(c.cid, c.nom, DJ.moment(c.der.at))),
+          true
+        ) +
+        bloc(
+          'Tous les élèves',
+          eleves.map(e => ligne('e:' + e.k, e.n))
+        ) +
+        `<p class="t-corps t-second" data-personne hidden>Personne à ce nom.</p>` +
         (eleves.length
-          ? `<h3 class="dj-sous-titre">Élèves</h3><div class="liste">${eleves.map(e => ligne('e:' + e.k, e.n, M.situation(e.k).txt)).join('')}</div>`
-          : DJ.etat('joueur', 'Pas encore d’élève', 'Ajoute des élèves à tes cours pour leur écrire.'))
+          ? ''
+          : DJ.etat('joueur', 'Pas encore d’élève', 'Ajoute des élèves à tes cours pour leur écrire.')),
+      '',
+      { sous: 'À un groupe ou à un élève' }
     );
   };
+  document.addEventListener('input', ev => {
+    if (!ev.target.matches('[data-destinataire]')) return;
+    const q = DJ.plat(ev.target.value.trim()),
+      p = ev.target.closest('dialog');
+    let n = 0;
+    p.querySelectorAll('.dj-destinataires').forEach(b => {
+      let ici = 0;
+      b.querySelectorAll('.ligne').forEach(l => {
+        // en cherchant, un élève déjà écrit n'apparaît qu'une fois
+        l.hidden = !!q && ('doublon' in b.dataset || !l.dataset.nom.includes(q));
+        if (!l.hidden) ici++;
+      });
+      b.hidden = !ici;
+      n += ici;
+    });
+    p.querySelector('[data-personne]').hidden = !!n;
+  });
   DJ.A.ouvrirConv = d => DJ.ouvrirConversation(d.id);
   /* « Écrire » sur une séance : la discussion du groupe, sinon l'élève d'un cours individuel */
   DJ.A.ecrire = d => {

@@ -89,6 +89,18 @@
     const reste = g.ids.filter(id => !(cs.suivi[id] || {}).etat || cs.suivi[id].change);
     await ecrire(g, reste.length ? reste : g.ids);
   };
+  PI.A.convoquerMatch = async d => {
+    const r = D.R[d.id],
+      ids = [r.A, r.B].filter(p => p && p !== 'BYE'),
+      g = E.convocState(D.T).groupes.find(x => ids.some(id => x.ids.includes(id)));
+    if (g) await ecrire(g, ids);
+    else
+      window.Socle.message({
+        etat: 'info',
+        titre: 'Pas encore de convocation',
+        detail: 'Lance d’abord la programmation.'
+      });
+  };
   PI.A.ecrirePaire = async d => {
     const g = E.convocState(D.T).groupes.find(x => x.ids.includes(d.id));
     if (g) await ecrire(g, [d.id]);

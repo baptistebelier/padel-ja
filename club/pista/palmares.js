@@ -392,6 +392,28 @@
     });
     return l;
   }
+  /* la liste triée par victoires ou par tournois : les cinq derniers matchs de chacun (le plus récent d'abord) et son
+     dernier tournoi, en une seule lecture */
+  function forme(d, f = TOUT) {
+    const o = d.joueurs.map(() => ({ v: [], der: null }));
+    for (let n = d.ts.length - 1; n >= 0; n--) {
+      const t = d.ts[n];
+      if (!garde(t, f, d.auj)) continue;
+      t.j.forEach(x => {
+        const y = o[x[0]];
+        if (!y.der || t.d > y.der.d) y.der = t;
+      });
+      if (!compteMatchs(t, f)) continue;
+      for (let q = t.ms.length - 1; q >= 0; q--)
+        [t.ms[q].a, t.ms[q].b].forEach((c, k) =>
+          c.forEach(j => {
+            const y = o[t.j[j][0]];
+            if (y.v.length < 5) y.v.push(t.ms[q].w === k);
+          })
+        );
+    }
+    return o;
+  }
   /* un joueur : ses tournois et ses matchs, du plus récent au plus ancien */
   function parcours(d, ji, f = TOUT, rangTennis) {
     const tournois = [],
@@ -471,6 +493,7 @@
     extraire,
     reunir,
     lignes,
+    forme,
     parcours,
     relations,
     place,

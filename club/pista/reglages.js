@@ -328,7 +328,7 @@
       PI.pied('garderPartenaire', 'Enregistrer') +
         (X.i < 0
           ? ''
-          : `<button class="bouton bouton--discret bouton--plein" type="button" data-a="oterPartenaire">${P('corbeille')}<span class="bouton__nom">Retirer ce partenaire</span></button>`)
+          : `<button class="action-panneau action-panneau--danger" type="button" data-a="oterPartenaire">${P('corbeille')}<span class="bouton__nom">Retirer ce partenaire</span></button>`)
     );
   PI.A.partenaire = d => {
     X = Object.assign({ name: '', logo: '' }, partenaires(prefs || {})[+d.i], { i: +d.i });

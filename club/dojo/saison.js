@@ -80,7 +80,7 @@
 
   const valider = `<button class="bouton bouton--principal bouton--plein" type="submit">${P('cocher')}<span class="bouton__nom">Enregistrer</span></button>`;
   const retirer = (a, r, sorte, id) =>
-    `<button class="bouton bouton--discret bouton--plein" type="button" data-a="${a}" data-r="${esc(r)}" data-sorte="${sorte || ''}" data-id="${esc(id || '')}">${P('corbeille')}<span class="bouton__nom">Supprimer</span></button>`;
+    `<button class="action-panneau action-panneau--danger" type="button" data-a="${a}" data-r="${esc(r)}" data-sorte="${sorte || ''}" data-id="${esc(id || '')}">${P('corbeille')}<span class="bouton__nom">Supprimer</span></button>`;
   const deux = (a, b) => `<div class="dj-champs-2">${a}${b}</div>`;
   DJ.A.saison = d => {
     const r = d.r ? D.get('retro', d.r) : null,

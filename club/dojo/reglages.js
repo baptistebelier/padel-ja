@@ -299,7 +299,7 @@
     const f = ev.target.closest('[data-form="nomResa"]');
     if (!f) return;
     ev.preventDefault();
-    const b = f.querySelector('[type="submit"]'),
+    const b = window.Socle.envoi(f),
       dire = window.Socle.message;
     if (b.disabled) return;
     if (D.mode !== 'live')
@@ -320,7 +320,7 @@
     if (!f) return;
     ev.preventDefault();
     const token = f.jeton.value.trim(),
-      b = f.querySelector('[type="submit"]');
+      b = window.Socle.envoi(f);
     if (!token || b.disabled) return;
     if (D.mode !== 'live')
       return window.Socle.message({

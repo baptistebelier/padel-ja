@@ -131,16 +131,17 @@
     }
     return `<div class="segments pi-modes" role="radiogroup" aria-label="Façon de saisir" data-seg-nom="modeScore">${MODES.map(([v, n]) => `<button class="segment" type="button" role="radio" aria-checked="${S.mode === v}" data-valeur="${v}">${n}</button>`).join('')}</div>
       ${milieu}
-      ${r.state !== 'waiting' && !fini ? `<div class="pi-deux"><button class="bouton bouton--surface" type="button" data-a="abandon" data-id="${esc(m.id)}" data-quoi="abandon">Abandon</button><button class="bouton bouton--surface" type="button" data-a="abandon" data-id="${esc(m.id)}" data-quoi="forfait">Forfait</button></div>` : ''}
-      ${m.status !== 'pending' ? `<button class="bouton bouton--discret bouton--plein" type="button" data-a="remettreMatch" data-id="${esc(m.id)}">Remettre le match à zéro</button>` : ''}`;
+      ${
+        m.status !== 'pending' || (r.state !== 'waiting' && !fini)
+          ? `<div class="panneau__actions">${m.status !== 'pending' ? `<button class="action-panneau" type="button" data-a="remettreMatch" data-id="${esc(m.id)}">${P('recharger')}Remettre à zéro</button>` : ''}${r.state !== 'waiting' && !fini ? `<button class="action-panneau action-panneau--danger" type="button" data-a="abandon" data-id="${esc(m.id)}">${P('interdit')}Abandon ou forfait</button>` : ''}</div>`
+          : ''
+      }`;
   }
-  const piedScore = () => {
-    const m = M.match(S.id),
-      fini = m && D.R[m.id].state === 'done';
-    if (S.mode === 'sets')
-      return `<button class="bouton bouton--principal bouton--plein pi-valider" type="button" data-a="validerSets">${P('cocher')}<span class="bouton__nom">Valider le score</span></button>`;
-    return `<button class="bouton bouton--principal bouton--plein pi-valider" type="button" data-fermer>${P('cocher')}<span class="bouton__nom">${fini ? 'Score validé' : 'Fermer'}</span></button>`;
-  };
+  /* jeu par jeu ou point par point, tout s'enregistre au toucher : la croix suffit */
+  const piedScore = () =>
+    S.mode === 'sets'
+      ? `<button class="bouton bouton--principal bouton--plein pi-valider" type="button" data-a="validerSets">${P('cocher')}<span class="bouton__nom">Valider le score</span></button>`
+      : '';
   function ouvrirScore() {
     const m = M.match(S.id);
     if (!m) return;
@@ -229,29 +230,45 @@
       })
       .catch(() => {});
   };
-  /* abandon ou forfait : on choisit la paire qui arrête */
+  /* abandon ou forfait : on choisit la paire qui s'arrête, le bouton dit qui gagne */
   PI.A.abandon = d => {
-    const m = M.match(d.id);
+    const m = M.match(d.id),
+      quoi = d.quoi || 'abandon',
+      cote = d.cote || '';
     PI.panneau(
-      d.quoi === 'forfait' ? 'Forfait' : 'Abandon',
-      `<p class="t-corps">Quelle paire ${d.quoi === 'forfait' ? 'déclare forfait' : 'abandonne'} ? L’autre gagne le match.</p><div class="liste">${[
+      'Abandon ou forfait',
+      `<div class="segments pi-wo" role="radiogroup" aria-label="Abandon ou forfait" data-seg-nom="wo" data-id="${esc(m.id)}" data-cote="${cote}">${[
+        ['abandon', 'Abandon'],
+        ['forfait', 'Forfait']
+      ]
+        .map(
+          ([v, n]) =>
+            `<button class="segment" type="button" role="radio" aria-checked="${v === quoi}" data-valeur="${v}">${n}</button>`
+        )
+        .join(
+          ''
+        )}</div><h3 class="volet__titre">${quoi === 'forfait' ? 'Quelle paire ne vient pas ?' : 'Quelle paire s’arrête ?'}</h3><div class="liste">${[
         'A',
         'B'
       ]
         .map(
           s =>
-            `<button class="ligne" type="button" data-a="confirmerAbandon" data-id="${esc(m.id)}" data-cote="${s}">${PI.avatar(M.cote(m, s))}<span class="ligne__textes"><span class="ligne__titre">${esc(M.cote(m, s))}</span></span>${P('droite', 'ligne__chevron')}</button>`
+            `<button class="ligne" type="button" data-a="abandon" data-id="${esc(m.id)}" data-quoi="${quoi}" data-cote="${s}" aria-pressed="${s === cote}">${PI.avatar(M.cote(m, s))}<span class="ligne__textes"><span class="ligne__titre">${esc(M.cote(m, s))}</span></span>${s === cote ? P('cocher') : ''}</button>`
         )
         .join('')}</div>`,
-      `<button class="bouton bouton--discret bouton--plein" type="button" data-a="saisir" data-id="${esc(m.id)}">Retour au score</button>`,
+      `<button class="bouton bouton--principal bouton--plein" type="button" data-a="confirmerAbandon" data-id="${esc(m.id)}" data-quoi="${quoi}" data-cote="${cote}"${cote ? '' : ' disabled'}><span class="bouton__nom">${cote ? esc(M.cote(m, cote === 'A' ? 'B' : 'A')) + ' gagnent' : 'Choisis une paire'}</span></button>`,
       `Match ${m.num}`
     );
   };
+  document.addEventListener('choix', ev => {
+    const z = ev.target.closest('.pi-wo');
+    if (z) PI.A.abandon({ id: z.dataset.id, cote: z.dataset.cote, quoi: ev.detail.valeur });
+  });
   PI.A.confirmerAbandon = d => {
     const m = M.match(d.id);
     D.agir('match/wo', { id: d.id, team: d.cote }).then(() => {
       PI.fermerPanneau();
-      PI.fait(`Match ${m.num} terminé`, `${M.cote(m, d.cote)} ne joue plus`);
+      PI.fait(`Match ${m.num} terminé`, `${d.quoi === 'forfait' ? 'Forfait' : 'Abandon'} de ${M.cote(m, d.cote)}`);
     });
   };
 })();

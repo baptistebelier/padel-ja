@@ -46,7 +46,7 @@
   const bouton = (nom, picto = 'cocher') =>
     `<button class="bouton bouton--principal bouton--plein" type="submit">${P(picto)}<span class="bouton__nom">${nom}</span></button>`;
   const supprimer = (sorte, id) =>
-    `<button class="bouton bouton--discret bouton--plein" type="button" data-a="supprimerOffre" data-sorte="${sorte}" data-id="${esc(id)}">${P('corbeille')}<span class="bouton__nom">Supprimer</span></button>`;
+    `<button class="action-panneau action-panneau--danger" type="button" data-a="supprimerOffre" data-sorte="${sorte}" data-id="${esc(id)}">${P('corbeille')}<span class="bouton__nom">Supprimer</span></button>`;
 
   /* ---------- formules, packs, abonnements ---------- */
   const PERIODES = { mois: 'mois', trimestre: 'trimestre', '6 mois': '6 mois', an: 'an' };
@@ -215,13 +215,15 @@
     const c = d.i == null ? null : (O().conges || [])[+d.i];
     DJ.panneau(
       c ? 'Modifier les vacances' : 'Ajouter des vacances',
-      `<form class="dj-feuille" data-offre="conge" data-id="${c ? +d.i : ''}">${DJ.champ('nom', 'Nom', c ? c.nom : '', { max: 60, aide: 'Par exemple : vacances de Noël.' })}<div class="dj-champs-2">${DJ.champ('du', 'Du', c ? c.du : DJ.auj(), { type: 'date', requis: true })}${DJ.champ('au', 'Au (inclus)', c ? c.au : DJ.plus(DJ.auj(), 7), { type: 'date', requis: true })}</div>${bouton('Enregistrer')}${c ? `<button class="bouton bouton--discret bouton--plein" type="button" data-a="retirerConge" data-i="${+d.i}">${P('corbeille')}<span class="bouton__nom">Supprimer</span></button>` : ''}</form>`
+      `<form class="dj-feuille" data-offre="conge" data-id="${c ? +d.i : ''}">${DJ.champ('nom', 'Nom', c ? c.nom : '', { max: 60, aide: 'Par exemple : vacances de Noël.' })}<div class="dj-champs-2">${DJ.champ('du', 'Du', c ? c.du : DJ.auj(), { type: 'date', requis: true })}${DJ.champ('au', 'Au (inclus)', c ? c.au : DJ.plus(DJ.auj(), 7), { type: 'date', requis: true })}</div>${bouton('Enregistrer')}${c ? `<button class="action-panneau action-panneau--danger" type="button" data-a="retirerConge" data-i="${+d.i}">${P('corbeille')}<span class="bouton__nom">Supprimer</span></button>` : ''}</form>`
     );
   };
   const feuilleCreneau = (c, jour) =>
     DJ.panneau(
       c.id ? 'Créneau bloqué' : 'Bloquer un créneau',
-      `<form class="dj-feuille" data-offre="creneau" data-id="${esc(c.id || '')}">${DJ.champ('titre', 'Nom', c.id ? DJ.nomCreneau(c) : '', { requis: true, max: 60, aide: 'Toi seul le vois.' })}${DJ.champ('d', 'Date', c.d || jour || DJ.auj(), { type: 'date', requis: true })}${deuxHeures(c.du || '12:00', c.au || '13:00')}<div class="reglages__groupe">${DJ.inter('rep', 'Chaque semaine', c.rep === 'semaine', 'recharger')}</div>${DJ.champ('jusqua', 'Jusqu’au (si chaque semaine)', c.jusqua || '', { type: 'date' })}${DJ.champ('note', 'Note', c.note || '', { long: true, lignes: 2 })}${bouton('Enregistrer')}${c.id && c.rep && jour ? `<button class="bouton bouton--surface bouton--plein" type="button" data-a="sauterCreneau" data-id="${esc(c.id)}" data-jour="${jour}">${P('interdit')}<span class="bouton__nom">Retirer seulement ce jour</span></button>` : ''}${c.id ? supprimer('creneaux', c.id) : ''}</form>`
+      `<form class="dj-feuille" data-offre="creneau" data-id="${esc(c.id || '')}">${DJ.champ('titre', 'Nom', c.id ? DJ.nomCreneau(c) : '', { requis: true, max: 60 })}${DJ.champ('d', 'Date', c.d || jour || DJ.auj(), { type: 'date', requis: true })}${deuxHeures(c.du || '12:00', c.au || '13:00')}<div class="reglages__groupe">${DJ.inter('rep', 'Chaque semaine', c.rep === 'semaine', 'recharger')}</div>${DJ.champ('jusqua', 'Jusqu’au (si chaque semaine)', c.jusqua || '', { type: 'date' })}${DJ.champ('note', 'Note', c.note || '', { long: true, lignes: 2 })}${bouton('Enregistrer')}${c.id && c.rep && jour ? `<button class="action-panneau" type="button" data-a="sauterCreneau" data-id="${esc(c.id)}" data-jour="${jour}">${P('interdit')}<span class="bouton__nom">Retirer seulement ce jour</span></button>` : ''}${c.id ? supprimer('creneaux', c.id) : ''}</form>`,
+      '',
+      { sous: 'Toi seul le vois.' }
     );
   DJ.A.nouveauCreneau = d => feuilleCreneau({}, d.jour);
   DJ.A.creneau = d => {

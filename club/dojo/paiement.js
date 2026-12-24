@@ -360,7 +360,7 @@
         <div data-si="date"${type === 'date' ? '' : ' hidden'}>${DJ.champ('j', 'Le', x.j || DJ.auj(), { type: 'date' })}</div>
         <p class="t-petit t-second">Le total reste au prix de l’achat : la différence passe sur les autres paiements prévus.</p>
         ${pied('cocher', 'Enregistrer')}
-        ${seul ? '' : `<button class="bouton bouton--discret bouton--plein" type="button" data-fermer data-a="payRetirer"${lien(d.id, d.i)}>${P('corbeille')}<span class="bouton__nom">Retirer ce paiement</span></button>`}
+        ${seul ? '' : `<button class="action-panneau action-panneau--danger" type="button" data-fermer data-a="payRetirer"${lien(d.id, d.i)}>${P('corbeille')}<span class="bouton__nom">Retirer ce paiement</span></button>`}
       </form>`
     );
   };

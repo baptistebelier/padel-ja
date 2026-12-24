@@ -157,7 +157,7 @@
   PI.A.changerClub = () =>
     PI.panneau(
       'Choisir le club',
-      `<div class="liste">${S.clubs.map(c => `<button class="ligne" type="button" data-a="poserClub" data-id="${esc(c.id)}"><span class="ligne__textes"><span class="ligne__titre">${esc(c.name)}</span></span>${c === S.club ? P('cocher') : ''}</button>`).join('')}</div>`
+      `<div class="liste">${S.clubs.map(c => `<button class="ligne" type="button" data-a="poserClub" data-id="${esc(c.id)}" aria-pressed="${c === S.club}"><span class="ligne__textes"><span class="ligne__titre">${esc(c.name)}</span></span>${c === S.club ? P('cocher') : ''}</button>`).join('')}</div>`
     );
   PI.A.poserClub = async d => {
     PI.fermerPanneau();
@@ -570,7 +570,7 @@
       ]
         .map(
           ([x, n]) =>
-            `<button class="ligne" type="button" data-a="poserConvocChamp" data-id="${esc(d.id)}" data-k="${esc(d.k)}" data-v="${x}"><span class="ligne__textes"><span class="ligne__titre">${n}</span></span>${x === v ? P('cocher') : ''}</button>`
+            `<button class="ligne" type="button" data-a="poserConvocChamp" data-id="${esc(d.id)}" data-k="${esc(d.k)}" data-v="${x}" aria-pressed="${x === v}"><span class="ligne__textes"><span class="ligne__titre">${n}</span></span>${x === v ? P('cocher') : ''}</button>`
         )
         .join('')}</div>`
     );
