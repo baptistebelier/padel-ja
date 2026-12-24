@@ -696,7 +696,8 @@ test('/Dojo sur téléphone : une carte de séance aux noms longs ne dépasse ja
       const carte = DJ.carteSeance;
       DJ.carteSeance = (x, l) => carte(Object.assign({}, x, { g: Object.assign({}, x.g, { name: 'Perfectionnementintensifcompétition du mercredi' }), lieu: 'Complexe sportif intercommunal, terrain couvert numéro 12' }), l);
       DJ.redessiner();
-      return new Promise(ok => setTimeout(() => ok({ n: document.querySelectorAll('.dj-seance').length, trop: document.documentElement.scrollWidth - innerWidth, cartes: [...document.querySelectorAll('.dj-seance, .dj-seance *')].filter(e => e.getBoundingClientRect().right > innerWidth + 0.5).length }), 400));
+      // certains jours, la démonstration n'a pas de séance : on pose une carte de la semaine
+      return new Promise(ok => setTimeout(() => { if (!document.querySelector('.dj-seance')) document.getElementById('dj-page').insertAdjacentHTML('beforeend', DJ.carteSeance(M.seances(DJ.auj(), DJ.plus(DJ.auj(), 7))[0])); ok({ n: document.querySelectorAll('.dj-seance').length, trop: document.documentElement.scrollWidth - innerWidth, cartes: [...document.querySelectorAll('.dj-seance, .dj-seance *')].filter(e => e.getBoundingClientRect().right > innerWidth + 0.5).length }); }, 400));
     });
     assert.ok(r.n > 0, 'une séance affichée');
     assert.deepEqual([w, r.trop, r.cartes], [w, 0, 0]);
@@ -970,6 +971,8 @@ test('animations : l’appel répond, le compte roule, l’éclat au dernier', a
   const { page, errs, lire } = await anime('dojo', 'DJ', 1280, 'eleves');
   // l'appel d'une séance : le choix répond, le compte roule, l'appel complet a son éclat
   await page.evaluate(() => DJ.aller('aujourdhui')); await page.waitForTimeout(600);
+  // un jour sans cours dans la démonstration : l'appel d'une séance de la semaine
+  await page.evaluate(() => { if (document.querySelector('.presence:not([data-etat])')) return; const x = DJ.M.seances(DJ.plus(DJ.auj(), -14), DJ.plus(DJ.auj(), 7)).find(x => !x.annulee && DJ.M.eleves(x.g).length > 1 && !Object.values(DJ.M.presences(x)).some(Boolean)); if (x) DJ.aller('seance', x.id); }); await page.waitForTimeout(600);
   const s = await page.evaluate(() => (document.querySelector('.presence:not([data-etat])') || {}).dataset?.id || '');
   if (s) {
     const n = await page.locator(`.presence[data-id="${s}"]:not([data-etat])`).count();
@@ -1443,3 +1446,60 @@ for (const [a, o, vue, n] of [['dojo', 'DJ', 'groupes', 5], ['pista', 'PI', 'jou
     await page.waitForFunction(() => location.hash === '#/statistiques' && !document.querySelector('dialog[open]'));
     assert.deepEqual(errs, []);
   });
+
+for (const [a, o, vue] of [['dojo', 'DJ', 'groupes'], ['pista', 'PI', 'joueurs']])
+  test(`nouvelle ${a === 'dojo' ? '/Dojo' : '/Pista'} : panneau ouvert, l’appli derrière ne bouge plus ; fermé, elle défile de nouveau`, async () => {
+    const { page, errs } = await ouvrir(a, o, 390, vue);
+    await page.setViewportSize({ width: 390, height: 420 });
+    // une page plus haute que l'écran, et un panneau plus haut que sa place
+    await page.evaluate(() => { const h = document.createElement('div'); h.style.height = '1500px'; document.body.append(h); });
+    const y = () => page.evaluate(() => Math.round(scrollY));
+    const roue = async (py, dy) => { await page.mouse.move(195, py); await page.mouse.wheel(0, dy); await page.waitForTimeout(300); };
+    await roue(200, 120);
+    const y0 = await y(); assert.ok(y0 > 0, 'la page défile avant');
+    await page.evaluate(o => { window[o].panneau('Essai', '<div style="height:900px;flex:none">Long</div>'); }, o); await page.waitForTimeout(600);
+    await roue(300, 3000); await roue(300, 3000); await roue(5, 900);
+    assert.ok(await page.evaluate(() => document.querySelector('dialog[open] .panneau__corps').scrollTop) > 0, 'le panneau, lui, défile');
+    assert.equal(await y(), y0, 'la page n’a pas bougé');
+    // un doigt qui glisse hors de ce qui défile est arrêté ; dans la liste, il passe
+    const touche = s => page.evaluate(s => { const el = document.querySelector(s), t = new Touch({ identifier: 1, target: el, clientX: 9, clientY: 9 }), e = new TouchEvent('touchmove', { bubbles: true, cancelable: true, touches: [t] }); el.dispatchEvent(e); return e.defaultPrevented; }, s);
+    assert.deepEqual([await touche('dialog[open]'), await touche('dialog[open] .panneau__corps > div:last-child')], [true, false]);
+    await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.querySelector('dialog[open]'));
+    await roue(200, 200); assert.ok(await y() > y0, 'fermé, la page défile');
+    // le geste « retour » ferme le panneau
+    await page.evaluate(() => { location.hash = '#/statistiques'; }); await page.waitForTimeout(500);
+    await page.evaluate(o => { window[o].panneau('Essai', '<p>Court</p>'); }, o); await page.waitForTimeout(600);
+    await page.goBack(); await page.waitForFunction(() => !document.querySelector('dialog[open]'));
+    assert.deepEqual(errs, []);
+  });
+
+for (const [a, o, vue] of [['dojo', 'DJ', 'groupes'], ['pista', 'PI', 'tournois']])
+  test(`nouvelle ${a === 'dojo' ? '/Dojo' : '/Pista'} : notifications rangées par jour, lisibles en entier, marquées lues une par une ou d’un coup`, async () => {
+    const { page, errs } = await ouvrir(a, o, 360, vue);
+    const cloche = () => page.evaluate(() => { const n = document.querySelector('.entete [data-a="notifications"] .nombre'); return n ? +n.textContent : 0; });
+    const n0 = await cloche(); assert.ok(n0 > 0, 'du neuf au départ');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'l’en-tête tient avec la cloche');
+    await page.click('.entete [data-a="notifications"]'); await page.waitForSelector('dialog[open] .avis'); await page.waitForTimeout(500);
+    const m = await page.evaluate(() => { const c = document.querySelector('dialog[open] .panneau__corps'), l = [...c.querySelectorAll('.avis__ligne')]; return { neuves: c.querySelectorAll('.avis__point').length, sous: c.querySelector('.panneau__titres p').textContent, dedans: c.scrollWidth <= c.clientWidth, doigt: l.every(e => e.offsetHeight >= 44), coupe: [...c.querySelectorAll('.avis__titre, .avis__detail')].filter(e => e.scrollWidth > e.clientWidth || !e.textContent.trim() || /undefined|null|NaN/.test(e.textContent)).length, jours: [...c.querySelectorAll('.avis__jour')].map(e => e.textContent) }; });
+    assert.equal(m.neuves, n0); assert.match(m.sous, new RegExp('^' + n0 + ' nouvelle')); assert.deepEqual([m.dedans, m.doigt, m.coupe], [true, true, 0]);
+    assert.equal(new Set(m.jours).size, m.jours.length, 'un seul bloc par jour');
+    // toucher une nouvelle la marque lue, elle seule
+    await page.click('.avis__ligne[data-neuve]'); await page.waitForTimeout(700);
+    await page.evaluate(o => { window[o].fermerPanneau(); location.hash = '#/statistiques'; }, o); await page.waitForTimeout(600);
+    assert.equal(await cloche(), n0 - 1);
+    await page.evaluate(o => window[o].A.notifications(), o); await page.waitForTimeout(500);
+    if (n0 > 1) await page.click('dialog[open] [data-a="toutLu"]');
+    await page.waitForFunction(() => /Tout est lu/.test(document.querySelector('dialog[open] .panneau__titres p').textContent) && !document.querySelector('.avis__point'));
+    assert.equal(await cloche(), 0); assert.deepEqual(errs, []);
+  });
+
+test('notifications : chaque phrase du serveur devient un titre court et son détail, au bon jour', async () => {
+  const { page: d } = await ouvrir('dojo', 'DJ', 390, 'groupes'), { page: p } = await ouvrir('pista', 'PI', 390, 'tournois');
+  const lire = (pg, o, l) => pg.evaluate(([o, l]) => l.map(t => { const x = window[o].sujetAvis(t); return [x.picto, x.titre, x.detail]; }), [o, l]);
+  assert.deepEqual(await lire(d, 'DJ', ["Nouvelle réservation : Cours ven. 8 janv. avec Léa · Objectif : volée", "Léa Martin annule : Cours ven. à 14 h", "Léa s'inscrit par le lien : Collectif, mardi", "Léa Martin a utilisé toutes ses séances : Pack 10", 'Léa : paiement attendu de 240 €, Pack 10', 'Demain : 3 séances, la première à 9 h', 'Une phrase libre']), [
+    ['agenda', 'Nouvelle réservation', 'Cours ven. 8 janv. avec Léa · Objectif : volée'], ['interdit', 'Séance annulée', 'Léa Martin, Cours ven. à 14 h'], ['joueur', 'Nouvelle inscription', 'Léa par le lien, Collectif, mardi'], ['argent', 'Pack terminé', 'Léa Martin, Pack 10'], ['argent', 'Paiement attendu', 'Léa : 240 €, Pack 10'], ['agenda', 'Demain : 3 séances', 'La première à 9 h'], ['cloche', 'Une phrase libre', '']]);
+  assert.deepEqual(await lire(p, 'PI', ["Hugo Blanc s'inscrit : P100 · complet (16/16)", 'Résultat contesté (finale) : A contre B. À trancher dans /Pista.']), [['joueur', 'Nouvelle inscription', 'Hugo Blanc, P100 · complet (16/16)'], ['attention', 'Résultat contesté', 'A contre B. À trancher dans /Pista. (finale)']]);
+  // jeudi 24 décembre 2026, 10 h
+  const j = await d.evaluate(() => { const t = (...a) => new Date(2026, 11, ...a).getTime(), n = t(24, 10); return [[24, 9, 5], [23, 18], [22, 8], [20, 9], [14, 9], [13, 9]].map(a => Avis.place(t(...a), n)); });
+  assert.deepEqual(j, [['Aujourd’hui', '9 h 05'], ['Hier', '18 h 00'], ['Mardi', '8 h 00'], ['La semaine dernière', 'Dim.'], ['La semaine dernière', 'Lun.'], ['Plus ancien', '13 déc.']]);
+});

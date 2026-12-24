@@ -264,15 +264,52 @@
   }
 
   /* ---------- Panneaux du bas et fenêtres ---------- */
+  /* Tant qu'un panneau ou une fenêtre est ouvert, l'appli derrière ne bouge plus : ni défilement (le style
+     fige la page), ni geste qui déborde du panneau (iOS le passe à la page), ni changement d'écran caché dessous. */
+  const ouvertA = new WeakMap();
+  const defileIci = (el, d) => {
+    for (; el && el !== d.parentElement; el = el.parentElement) {
+      if (el.matches('input[type="range"]')) return true;
+      const s = getComputedStyle(el);
+      if (/auto|scroll/.test(s.overflowY) && el.scrollHeight > el.clientHeight) return true;
+      if (/auto|scroll/.test(s.overflowX) && el.scrollWidth > el.clientWidth) return true;
+    }
+    return false;
+  };
+  function figer(d) {
+    const racine = doc.documentElement;
+    // la barre de défilement d'un ordinateur garde sa place : la page ne se décale pas
+    if (innerWidth > racine.clientWidth) racine.style.scrollbarGutter = 'stable';
+    if (!ouvertA.has(d)) {
+      d.addEventListener(
+        'touchmove',
+        e => {
+          if (e.touches.length === 1 && e.cancelable && !defileIci(e.target, d)) e.preventDefault();
+        },
+        { passive: false }
+      );
+      d.addEventListener('close', () => {
+        if (!doc.querySelector('dialog[open]')) racine.style.scrollbarGutter = '';
+      });
+    }
+    ouvertA.set(d, performance.now());
+  }
+  // le geste « retour » : le panneau se ferme avec l'écran qu'il recouvrait (un panneau tout juste ouvert reste)
+  addEventListener('hashchange', () =>
+    $$('dialog[open]').forEach(d => {
+      if (performance.now() - (ouvertA.get(d) || 0) > 400) fermer(d);
+    })
+  );
   function ouvrir(d) {
     if (typeof d === 'string') d = doc.getElementById(d);
     if (!d) return;
     delete d.dataset.sortie; // rouvert pendant sa sortie : il reste ouvert
     if (d.open) return;
+    figer(d);
     d.showModal();
     // le navigateur vise la croix et l'entoure : on part du titre, lu en premier, sans rien entourer
     const titre = d.querySelector('.panneau__titre');
-    if (titre && doc.activeElement && doc.activeElement.matches('.panneau__tete [data-fermer]')) {
+    if (titre && doc.activeElement && doc.activeElement.matches('.panneau__corps, .panneau__tete button')) {
       titre.tabIndex = -1;
       titre.focus({ preventScroll: true });
     }

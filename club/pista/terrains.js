@@ -44,7 +44,6 @@
   PI.ECRANS.terrains = {
     tournoi: true,
     titre: () => ['Terrains', ''],
-    outils: () => PI.outilsTournoi(),
     corps: () => {
       const l = M.parTerrain();
       if (!D.T.draw || !D.T.draw.built)
@@ -58,11 +57,6 @@
       return PI.terrains();
     }
   };
-  PI.outilsTournoi = () => {
-    const n = M.alertes().length + (PI.classementsAFaire() ? 1 : 0); // les classements du mois comptent pour une alerte
-    return `<button class="bouton-picto" type="button" data-a="notifications" aria-label="Alertes">${P('cloche')}${n ? `<span class="nombre">${Math.min(n, 99)}</span>` : ''}</button>`;
-  };
-
   /* ---------- lancer un match ---------- */
   PI.A.lancer = d => {
     const m = M.match(d.id);

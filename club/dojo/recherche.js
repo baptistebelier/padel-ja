@@ -68,23 +68,23 @@
     }
   });
 
-  /* ---------- Notifications : ce que les autres ont écrit ces 14 derniers jours ---------- */
-  const vu = () => {
-    try {
-      return +localStorage.getItem('dojo-notif-vu') || 0;
-    } catch (e) {
-      return 0;
-    }
-  };
+  /* ---------- Notifications, jour par jour (socle/avis.js) ----------
+     Les messages des 14 derniers jours sont lus dans le club ; réservations, absences, paiements et alertes sont gardés 30 jours
+     par le serveur. */
+  const AV = window.Avis.creer('dojo');
+  const cite = t => (t ? `« ${t.length > 120 ? t.slice(0, 119).trimEnd() + '…' : t} »` : '');
   M.notifications = () => {
     const depuis = Date.now() - 14 * 864e5,
       l = [];
     D.liste('suivi').forEach(s => {
       if (s.by === D.moi || !s.at || s.at < depuis) return;
+      const video = s.k === 'video';
       l.push({
         at: s.at,
-        qui: M.nom(s.by),
-        txt: `${M.nom(s.by)} ${s.k === 'video' ? 't’envoie une vidéo' : 't’écrit'}`,
+        cle: 's' + s.at,
+        picto: video ? 'jouer' : 'message',
+        titre: `${M.nom(s.by)} ${video ? 't’envoie une vidéo' : 't’écrit'}`,
+        detail: cite(s.txt),
         cid: 'e:' + s.to
       });
     });
@@ -92,59 +92,110 @@
       if (m.by === D.moi || !m.at || m.at < depuis || !/^c:/.test(m.ref || '')) return;
       const ch = D.get('chan', m.ref.slice(2));
       if (!ch) return;
-      l.push({ at: m.at, qui: M.nom(m.by), txt: `${M.nom(m.by)} dans ${ch.name || 'la discussion'}`, cid: m.ref });
+      l.push({
+        at: m.at,
+        cle: 'm' + m.at,
+        picto: 'groupe',
+        titre: ch.name || 'Discussion',
+        detail: `${M.nom(m.by)} : ${cite(m.x) || 'une photo'}`,
+        cid: m.ref
+      });
     });
     return l.sort((a, b) => b.at - a.at).slice(0, 30);
   };
-  /* réservations, absences, paiements, alertes : gardés par le serveur 30 jours (les messages sont déjà lus dans le club) */
+  /* la phrase envoyée au téléphone devient un titre court, son détail et un picto qui dit le sujet */
+  const SUJETS = [
+    [/^(Nouvelle réservation|Collectif confirmé) : (.+)$/, 'agenda', m => [m[1], m[2]]],
+    [/^Séance annulée : (.+)$/, 'interdit', m => ['Séance annulée', m[1]]],
+    [/^(.+?) annule : (.+)$/, 'interdit', m => ['Séance annulée', `${m[1]}, ${m[2]}`]],
+    [/^Collectif sous le minimum[^:]*: (.+)$/, 'interdit', m => ['Collectif annulé', `Pas assez d’inscrits : ${m[1]}`]],
+    [
+      /^(.+?) s'inscrit( par le lien)? : (.+)$/,
+      'joueur',
+      m => ['Nouvelle inscription', `${m[1]}${m[2] || ''}, ${m[3]}`]
+    ],
+    [/^(.+?) (?:se désinscrit|se retire) : (.+)$/, 'joueur', m => ['Désinscription', `${m[1]}, ${m[2]}`]],
+    [/^(.+?) sera absent : (.+)$/, 'joueur', m => ['Absence prévue', `${m[1]}, ${m[2]}`]],
+    [/^(.+?) sera (?:finalement là|présent) : (.+)$/, 'joueur', m => ['Présence confirmée', `${m[1]}, ${m[2]}`]],
+    [/^(.+?) : paiement attendu de ([^,]+), (.+)$/, 'argent', m => ['Paiement attendu', `${m[1]} : ${m[2]}, ${m[3]}`]],
+    [/^(.+?) a terminé son cycle : (.+)$/, 'argent', m => ['Cycle terminé', `${m[1]}, ${m[2]}`]],
+    [/^(.+?) a utilisé toutes ses séances : (.+)$/, 'argent', m => ['Pack terminé', `${m[1]}, ${m[2]}`]],
+    [
+      /^(.+?) accepte son rétroplanning(?: : (.+))?$/,
+      'agenda',
+      m => ['Rétroplanning accepté', m[1] + (m[2] ? ' : ' + m[2] : '')]
+    ],
+    [
+      /^(.+?) demande une modification de son rétroplanning(?: : (.+))?$/,
+      'agenda',
+      m => ['Rétroplanning à revoir', m[1] + (m[2] ? ' : ' + m[2] : '')]
+    ],
+    [/^(Demain : \d+ séances?), (.+)$/, 'agenda', m => [m[1], m[2][0].toUpperCase() + m[2].slice(1)]],
+    [
+      /^Ton agenda (\d+) est illisible : (.+)$/,
+      'attention',
+      m => [`Agenda ${m[1]} illisible`, m[2][0].toUpperCase() + m[2].slice(1)]
+    ]
+  ];
+  DJ.sujetAvis = txt => {
+    for (const [re, picto, lire] of SUJETS) {
+      const m = re.exec(txt || '');
+      if (m) {
+        const [titre, detail] = lire(m);
+        return { picto, titre, detail };
+      }
+    }
+    return Object.assign({ picto: 'cloche' }, window.Avis.couper(txt));
+  };
+  /* la démonstration montre à quoi ça ressemble ; une vraie connexion la remplace */
+  const DEMO = [
+    [0.02, 'Nouvelle réservation : Cours individuel ven. à 14 h avec Paul Girard'],
+    [2, 'Camille a utilisé toutes ses séances : Cours individuel'],
+    [6, 'Demain : 3 séances, la première à 9 h'],
+    [8, 'Inès sera absent : Adultes compétition, mardi à 19 h'],
+    [12, 'Thomas : paiement attendu de 240 €, Pack 10 séances']
+  ].map(([j, body], i) => ({ id: 'demo' + i, at: Date.now() - j * 864e5, body, url: '#/today' }));
   let avis = [];
   DJ.lireAvis = async () => {
     if (D.mode !== 'live') return;
     const lus = await D.api('/api/ram/notifs?app=coach').catch(() => null);
     if (!lus) return;
-    const nb = avis.length;
+    const signe = l => l.length + ' ' + (l[0] ? l[0].id : ''),
+      avant = signe(avis);
     avis = (lus.items || []).filter(x => !/#\/(dm|chan)\//.test(x.url || ''));
-    if (avis.length !== nb) DJ.redessiner();
+    if (signe(avis) !== avant) DJ.redessiner();
   };
   setInterval(() => document.visibilityState === 'visible' && DJ.lireAvis(), 60000);
   DJ.A.ouvrirAvis = d => DJ.ouvrirLien(d.url);
   const notifs = () =>
     D.reunir(M.notifications)
-      .concat(avis.map(x => ({ at: x.at, qui: x.title, txt: x.body, url: x.url || '' })))
-      .sort((a, b) => b.at - a.at);
-  DJ.nNotifs = () => {
-    const v = vu();
-    return notifs().filter(n => n.at > v).length;
-  };
+      .map(n => Object.assign(n, { a: 'ouvrirConv', d: { club: n.dans, id: n.cid } }))
+      .concat(
+        (D.mode === 'demo' ? DEMO : avis).map(x =>
+          Object.assign(
+            { at: x.at, cle: 'n' + x.id, a: x.url && 'ouvrirAvis', d: { url: x.url } },
+            DJ.sujetAvis(x.body)
+          )
+        )
+      );
+  DJ.nNotifs = () => AV.nouvelles(notifs());
   DJ.A.notifications = () => {
     const l = notifs(),
-      v = vu(),
-      nouvelles = l.filter(n => n.at > v),
-      avant = l.filter(n => n.at <= v);
-    const ligne = n =>
-      `<button class="ligne" type="button" data-fermer data-a="${n.url === undefined ? 'ouvrirConv' : 'ouvrirAvis'}" data-url="${esc(n.url || '')}" data-club="${esc(n.dans)}" data-id="${esc(n.cid)}">${DJ.avatar(n.qui)}<span class="ligne__textes"><span class="ligne__titre">${esc(n.txt)}</span><span class="ligne__detail">${esc(DJ.depuis(n.at))}</span></span>${P('droite', 'ligne__chevron')}</button>`;
+      { sous, outil, corps } = AV.panneau(l);
+    if (l.length) return DJ.panneau('Notifications', corps, '', { sous, outil });
     DJ.panneau(
       'Notifications',
-      l.length
-        ? (nouvelles.length
-            ? `<h3 class="dj-sous-titre">Nouvelles</h3><div class="liste">${nouvelles.map(ligne).join('')}</div>`
-            : '') +
-            (avant.length
-              ? `<h3 class="dj-sous-titre">Avant</h3><div class="liste">${avant.map(ligne).join('')}</div>`
-              : '')
-        : DJ.etat('cloche', 'Rien de neuf', 'Les messages de tes élèves et de tes groupes apparaîtront ici.'),
-      nouvelles.length
-        ? `<div class="panneau__actions"><button class="bouton bouton--surface bouton--plein" type="button" data-a="toutLu">${P('cocher')}<span class="bouton__nom">Tout marquer comme lu</span></button></div>`
-        : ''
+      DJ.etat(
+        'cloche',
+        'Rien de neuf',
+        'Les réservations, les paiements et les messages de tes élèves apparaîtront ici.'
+      )
     );
   };
+  // tout est lu : les points s'éteignent, la liste reste à l'écran
   DJ.A.toutLu = () => {
-    try {
-      localStorage.setItem('dojo-notif-vu', String(Date.now()));
-    } catch (e) {
-      /* stockage interdit */
-    }
-    DJ.fermerPanneau();
+    AV.toutLu(notifs());
+    DJ.A.notifications();
     DJ.redessiner();
   };
 

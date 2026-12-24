@@ -29,7 +29,6 @@
       const p = M.pointage();
       return ['Pointage', p ? `${p.la} arrivés sur ${p.tous}` : ''];
     },
-    outils: () => PI.outilsTournoi(),
     corps: () => {
       const p = M.pointage();
       if (!p)

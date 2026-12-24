@@ -63,7 +63,6 @@
       const f = M.finEstimee();
       return ['Programme', f ? `Fin estimée ${PI.heure(f)}` : ''];
     },
-    outils: () => PI.outilsTournoi(),
     corps: () => {
       if (PI.large()) return PI.grilleProgramme();
       return `<div class="segments pi-vues" role="radiogroup" aria-label="Affichage" data-seg-nom="vueProgramme"><button class="segment" type="button" role="radio" aria-checked="${S.vue === 'heure'}" data-valeur="heure">Par heure</button><button class="segment" type="button" role="radio" aria-checked="${S.vue === 'terrain'}" data-valeur="terrain">Par terrain</button></div>${S.vue === 'heure' ? parHeure() : parTerrain()}`;

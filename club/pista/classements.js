@@ -41,10 +41,20 @@
     !reste().length || tard()
       ? ''
       : `<section class="pi-j-rappel" aria-label="Classements du mois"><span class="etiquette etiquette--attention">${P('attention', 'picto--mini')}${esc(PI.maj(nomMois()))}</span><span class="ligne__textes"><span class="ligne__titre">Les classements ont changé</span><span class="ligne__detail">${esc(phrase())}</span></span><span class="pi-j-boutons"><button class="bouton bouton--surface bouton--petit" type="button" data-a="classementsPlusTard">Plus tard</button><button class="bouton bouton--surface bouton--petit" type="button" data-a="classementsDuMois">Mettre à jour</button></span></section>`;
-  PI.ligneClassements = () =>
+  /* pour la cloche : « Classements de janvier », tant qu'il en reste à mettre à jour */
+  PI.avisClassements = () =>
     reste().length
-      ? `<button class="ligne" type="button" data-a="classementsDuMois">${P('statistiques')}<span class="ligne__textes"><span class="ligne__titre">Classements ${esc(de(nomMois()))}</span><span class="ligne__detail">${esc(phrase())}</span></span>${P('droite', 'ligne__chevron')}</button>`
-      : '';
+      ? [
+          {
+            cle: 'classements-' + ce(),
+            picto: 'trophee',
+            titre: `Classements ${de(nomMois())}`,
+            detail: phrase(),
+            a: 'classementsDuMois',
+            reste: true
+          }
+        ]
+      : [];
   PI.A.classementsPlusTard = () => {
     try {
       localStorage.setItem(CLE, Date.now() + 3 * 864e5);

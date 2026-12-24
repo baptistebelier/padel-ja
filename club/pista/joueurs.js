@@ -514,7 +514,7 @@
             ],
             S.vue
           )
-        : '') + PI.outilsTournoi(),
+        : ''),
     // sur grand écran, la fiche s'ouvre à côté de la liste
     choisir: k => ouvrirFiche(k),
     corps: () =>

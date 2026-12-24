@@ -344,10 +344,10 @@
     `<span class="avatar${taille ? ' avatar--' + taille : ''}">${esc(DJ.initiales(nom))}</span>`;
 
   /* ---------- panneau du bas (au téléphone) ou fenêtre posée (ordinateur) ---------- */
-  DJ.panneau = (titre, corps, pied) => {
+  DJ.panneau = (titre, corps, pied, { sous, outil } = {}) => {
     const d = document.getElementById('dj-panneau');
     const suite = window.Socle.suivre(d);
-    d.innerHTML = `<div class="panneau__poignee" aria-hidden="true"></div><div class="panneau__corps"><div class="panneau__tete"><h2 class="panneau__titre" id="dj-panneau-titre">${esc(titre)}</h2><button class="bouton-picto" type="button" data-fermer aria-label="Fermer">${P('fermer')}</button></div>${corps}${pied || ''}</div>`;
+    d.innerHTML = `<div class="panneau__poignee" aria-hidden="true"></div><div class="panneau__corps"><div class="panneau__tete"><div class="panneau__titres"><h2 class="panneau__titre" id="dj-panneau-titre">${esc(titre)}</h2>${sous ? `<p class="t-petit t-second">${esc(sous)}</p>` : ''}</div>${outil || ''}<button class="bouton-picto" type="button" data-fermer aria-label="Fermer">${P('fermer')}</button></div>${corps}${pied || ''}</div>`;
     window.Socle.init(d);
     window.Socle.ouvrir(d);
     suite();

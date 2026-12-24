@@ -438,25 +438,6 @@
     );
   };
 
-  /* ---------- alertes (cloche) ---------- */
-  PI.A.notifications = () => {
-    const l = M.alertes(),
-      r = M.aSuivre().filter(m => M.repos(m));
-    PI.panneau(
-      'Alertes',
-      l.length || r.length || PI.classementsAFaire()
-        ? `<div class="liste">${PI.ligneClassements()}${r
-            .map(m => {
-              const x = M.repos(m);
-              return `<button class="ligne" type="button" data-a="ouvrirMatch" data-id="${esc(m.id)}">${P('attention', 'pi-alerte')}<span class="ligne__textes"><span class="ligne__titre">Repos court avant le match ${m.num}</span><span class="ligne__detail">${esc(M.nomPaire(x.paire))} : ${x.aura} min sur ${x.faut}</span></span></button>`;
-            })
-            .join(
-              ''
-            )}${l.map(a => `<div class="ligne">${P('info')}<span class="ligne__textes"><span class="ligne__detail">${esc(a.msg)}</span></span></div>`).join('')}</div>`
-        : PI.etat('cocher', 'Rien à signaler', 'Les repos et l’ordre des matchs sont bons.', '', 'reussi')
-    );
-  };
-
   /* ---------- Recherche : tournois, paires, matchs ---------- */
   const SR = (PI.S.recherche = { q: '' });
   PI.ECRANS.recherche = {

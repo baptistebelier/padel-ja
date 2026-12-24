@@ -135,7 +135,7 @@
             ? `<span class="entete__sous"${D.mode === 'chargement' ? ' data-attente' : ''}>${esc(sous)}</span>`
             : ''
       }</div>` +
-      `<div class="pi-entete__outils">${outils}</div>` +
+      `<div class="pi-entete__outils">${outils}${sousPage && !PI.large() ? '' : PI.cloche()}</div>` +
       PI.compteEntete()
     );
   }
@@ -290,11 +290,11 @@
   PI.etat = (picto, titre, texte, bouton, genre) =>
     `<div class="etat${genre ? ' etat--' + genre : ''}">${window.Socle.ko(picto) || `<span class="etat__signe">${P(picto)}</span>`}<p class="etat__titre">${esc(titre)}</p>${texte ? `<p class="etat__texte">${esc(texte)}</p>` : ''}${bouton || ''}</div>`;
   PI.avatar = (nom, classe) => `<span class="avatar${classe ? ' ' + classe : ''}">${esc(PI.initiales(nom))}</span>`;
-  PI.panneau = (titre, corps, pied, sous) => {
+  PI.panneau = (titre, corps, pied, sous, outil) => {
     const d = document.getElementById('pi-panneau');
     const suite = window.Socle.suivre(d);
     if (PI.panneauAutre) PI.panneauAutre();
-    d.innerHTML = `<div class="panneau__poignee" aria-hidden="true"></div><div class="panneau__corps"><div class="panneau__tete"><div><h2 class="panneau__titre" id="pi-panneau-titre">${esc(titre)}</h2>${sous ? `<p class="t-petit t-second">${esc(sous)}</p>` : ''}</div><button class="bouton-picto" type="button" data-fermer aria-label="Fermer">${P('fermer')}</button></div>${corps}${pied || ''}</div>`;
+    d.innerHTML = `<div class="panneau__poignee" aria-hidden="true"></div><div class="panneau__corps"><div class="panneau__tete"><div class="panneau__titres"><h2 class="panneau__titre" id="pi-panneau-titre">${esc(titre)}</h2>${sous ? `<p class="t-petit t-second">${esc(sous)}</p>` : ''}</div>${outil || ''}<button class="bouton-picto" type="button" data-fermer aria-label="Fermer">${P('fermer')}</button></div>${corps}${pied || ''}</div>`;
     window.Socle.init(d);
     window.Socle.ouvrir(d);
     suite();

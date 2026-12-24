@@ -713,6 +713,8 @@ button.lien-menu { width: 100%; border: 0; background: none; cursor: pointer; te
   min-height: 4rem;
   padding: calc(var(--space-2) + var(--safe-haut)) var(--space-4) var(--space-2);
 }
+/* appli installée sur iPhone : iOS estompe ce qui touche la barre d'état, le titre descend un peu plus bas */
+@media (max-width: 767px) { .entete { padding-top: calc(var(--space-2) + var(--safe-haut) + min(var(--safe-haut), 0.75rem)); } }
 @media (min-height: 480px) { :is(.dj-zone, .pi-zone) > .entete { position: sticky; top: 0; z-index: 10; } }
 @media (min-height: 480px) and (min-width: 768px) { :is(.dj-zone, .pi-zone) > .entete { top: var(--space-4); } }
 /* l'effaceur (posé par ambiance.js) : ce qui passe sous l'en-tête devient invisible, sans fond ajouté. Il redessine l'arrière-plan
@@ -835,6 +837,24 @@ a.ligne:active, button.ligne:active { background: var(--c-sunken); }
 .ligne__glisse { position: relative; overflow: hidden; border-radius: var(--radius-control); }
 /* Le menu « Plus » du téléphone : le compte, puis les rubriques en blocs. Il tient en entier sans défiler. */
 .panneau:has(.menu-tel) { background: var(--c-background); }
+/* les notifications, jour par jour (socle/avis.js) */
+.panneau:has(.avis) { background: var(--c-background); }
+.avis { display: flex; flex-direction: column; gap: 0.75rem; }
+.avis__jour { margin: 0 0 0.375rem; padding-left: var(--space-1); font: var(--t-petit-fort); color: var(--c-text-secondary); }
+.avis__bloc { border-radius: var(--radius-card); background: var(--c-surface); box-shadow: var(--elevation-1); overflow: hidden; }
+.avis__ligne { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 3.75rem; padding: 0.625rem 0.875rem 0.625rem 0.75rem; border: 0; background: none; color: var(--c-text); font: inherit; text-align: left; }
+.avis__ligne + .avis__ligne { box-shadow: inset 0 1px 0 var(--c-border); }
+.avis__case { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: calc(var(--radius-card) - 0.75rem); background: var(--c-sunken); }
+[data-neuve] > .avis__case { background: var(--c-structure); color: var(--c-structure-accent); }
+.avis__textes { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.avis__titre { font: var(--t-corps-fort); }
+.avis__detail { font: var(--t-petit); color: var(--c-text-secondary); }
+.avis__quand { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 0.375rem; font: var(--t-petit); color: var(--c-text-secondary); font-variant-numeric: tabular-nums; }
+.avis__point { width: 0.625rem; height: 0.625rem; border-radius: 50%; corner-shape: round; background: var(--c-primary); box-shadow: 0 0 0 1px var(--c-text); }
+button.avis__ligne { cursor: pointer; }
+button.avis__ligne:focus-visible { outline-offset: -3px; border-radius: var(--radius-control); }
+button.avis__ligne:active { background: var(--c-sunken); }
+@media (hover: hover) { button.avis__ligne:hover { background: var(--c-sunken); } }
 .panneau__corps:has(> .menu-tel) { gap: 0; max-height: 94dvh; padding-bottom: calc(var(--space-6) + var(--safe-bas)); }
 /* le compte prend la ligne du titre, à gauche de la croix ; « Menu » reste lu par les lecteurs d'écran */
 .panneau__tete:has(+ .menu-tel) { justify-content: flex-end; height: var(--size-tap); }
@@ -1009,6 +1029,9 @@ a.ligne:active, button.ligne:active { background: var(--c-sunken); }
 /* ============================== 7. Panneaux, fenêtres et menus ============================== */
 /* Au téléphone, tout monte du bas et se ferme en glissant */
 dialog.panneau, dialog.fenetre { padding: 0; border: 0; color: var(--c-text); max-height: none; overflow: visible; }
+/* l'appli derrière ne défile plus tant qu'un panneau ou une fenêtre est ouvert (voir figer, socle.js) */
+html:has(dialog[open]) { overflow: hidden; overscroll-behavior: none; }
+.panneau__corps, .fenetre__corps { overscroll-behavior: contain; }
 dialog.panneau { max-width: 36rem; }
 dialog.fenetre { max-width: 26rem; }
 dialog.panneau::backdrop, dialog.fenetre::backdrop { background: var(--c-scrim); animation: socle-fondu var(--duree-entree) var(--ease-vif); }
@@ -1043,6 +1066,7 @@ dialog[data-sortie]::backdrop { animation: socle-fondu 200ms var(--ease-sortie) 
 .panneau__poignee { display: grid; place-items: center; height: var(--space-4); cursor: grab; touch-action: none; }
 .panneau__poignee::before { content: ''; width: 2.5rem; height: 4px; border-radius: var(--radius-pill); background: var(--c-border); }
 .panneau__tete { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.panneau__titres { flex: 1; min-width: 0; }
 .panneau__titre { font: var(--t-section); text-transform: uppercase; outline: none; }
 .panneau__actions { display: flex; flex-direction: column; }
 .action-panneau, .action-menu {

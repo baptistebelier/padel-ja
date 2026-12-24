@@ -22,6 +22,12 @@ Dernière mise à jour : 23/12/2026.
 - **Menu « Plus » du téléphone (23/12), version C choisie par Baptiste** (Figma 103:2). Brique commune `Socle.menuTel` + `Reglages.compteMenu` :
   compte en haut, rubriques en blocs, écran ouvert plein, Jour/Nuit en bas, sans défiler dès 375 × 667. Chaque écran donne son chiffre
   par `info()` (vide s'il n'est pas connu). À reprendre dans /Buvette. Un panneau s'ouvre sur son titre : plus de contour autour de la croix.
+- **Notifications jour par jour (24/12), version A choisie par Baptiste** (Figma 106:2). Brique commune `socle/avis.js` (`Avis.creer`) :
+  blocs par jour, picto du sujet, point des nouvelles, « Tout lu » ; toucher une ligne la marque lue. Les phrases du serveur deviennent
+  titre + détail par `DJ.sujetAvis` (`dojo/recherche.js`) et `PI.sujetAvis` (`pista/avis.js`) : nouvelle phrase = l'y ajouter.
+  /Pista a maintenant la cloche sur tous ses écrans principaux, et lit ses notifications du serveur. À reprendre dans /Buvette.
+- **Panneau ouvert = appli figée (24/12)**, `figer` dans `socle.js` : la page derrière ne défile plus, le doigt ne déborde plus, et le
+  geste « retour » ferme le panneau. Vaut pour tous les panneaux et fenêtres ouverts par `Socle.ouvrir`.
 - **Attentes (23/12)**, règle donnée par Baptiste, dans /Dojo et /Pista : rien sous 1 s ; ensuite un squelette de la taille des vraies cartes
   (`Socle.squelette(forme)`), une roue quand une seule carte attend (`Socle.roue`) ou sur le bouton (`Socle.occupe`) ; au-delà de 10 s, une barre et
   son pourcentage si le travail sait le dire (`travail(avance)`, branché sur « Synchroniser l’historique »), sinon une phrase. À reprendre dans /Buvette.

@@ -11,7 +11,10 @@
     redessiner: PI.redessiner
   });
   PI.D.demarrer().then(
-    () => PI.dessiner(),
+    () => {
+      PI.dessiner();
+      PI.lireAvis();
+    },
     e => {
       console.error(e);
       PI.D.mode = 'erreur';
