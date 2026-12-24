@@ -6,7 +6,7 @@ Dernière mise à jour : 24/12/2026.
 
 ## Où on en est (19/12) — à lire en premier
 
-- **Nouvelle /Buvette codée (24/12), à une adresse d'essai** : `/club/buvette.html` (`?demo` : club de démonstration). Version `2026-12-24-nouvelle-buvette`.
+- **Nouvelle /Buvette codée (24/12), à une adresse d’essai** : buvette.riseandmove.fr/buvette.html, en local `/club/buvette.html` (`?demo` : club de démonstration). Version `2026-12-24-nouvelle-buvette`.
   Code neuf dans `club/buvette/` (aucun ancien fichier chargé), mêmes données et mêmes routes que l'ancienne, qui reste l'appli officielle.
   Données : `donnees.js` (`BV.D`) ; calculs : `metier.js` (`BV.M`) ; coque : `coque.js` (écrans `BV.ECRANS`, gestes `BV.A`, formulaires `BV.envoi`) ;
   un fichier par sujet ensuite (fil, publier, agenda, cours, reserver, messages, club, jouer, tournois, bar, vie, adherents, moi, gerer, liens, avis).
