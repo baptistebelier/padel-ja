@@ -2182,3 +2182,75 @@ test('sans réseau : /Buvette, à son adresse, rouvre le club et ses anciens lie
     relais.close();
   }
 });
+
+/* ---------- couleurs de l'interface, étiquettes des adhérents, cadres de photo (24/12/2026) ---------- */
+for (const [appli, objet] of [['dojo', 'DJ'], ['pista', 'PI'], ['buvette', 'BV']])
+  test(`nouvelle /${appli} : les couleurs se choisissent, restent sur l’appareil et reviennent à l’origine`, async () => {
+    const { page, errs } = await ouvrir(appli, objet, 360, 'reglage/apparence');
+    const jeton = n => page.evaluate(x => getComputedStyle(document.documentElement).getPropertyValue('--c-' + x).trim(), n);
+    const avant = [await jeton('primary'), await jeton('structure')];
+    await page.click('[data-harmonie="3"]');
+    const ocean = [await jeton('primary'), await jeton('structure')];
+    assert.ok(ocean[0] !== avant[0] && ocean[1] !== avant[1], 'l’harmonie change les boutons et le menu');
+    await page.evaluate(() => { const i = document.querySelector('[data-couleur="structure"]'); i.value = '#ffffff'; i.dispatchEvent(new Event('input', { bubbles: true })); });
+    const blanc = await page.evaluate(() => { const s = getComputedStyle(document.documentElement), v = n => s.getPropertyValue('--c-' + n).trim(); return Teintes.contraste(v('structure'), v('on-structure')); });
+    assert.ok(blanc > 7, 'un menu blanc devient un menu gris foncé, son texte se lit');
+    assert.equal(await page.evaluate(() => document.querySelectorAll('[data-harmonie][aria-checked="true"]').length), 0, 'une couleur à soi n’est plus une harmonie');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    const gris = await jeton('structure');
+    await page.reload(); await page.waitForFunction(() => document.querySelector('h1'));
+    assert.equal(await jeton('structure'), gris, 'gardé après rechargement');
+    await page.evaluate(([o]) => window[o].aller('reglage', 'apparence'), [objet]);
+    await page.waitForSelector('[data-harmonie="0"]'); await page.click('[data-harmonie="0"]');
+    assert.deepEqual([await jeton('primary'), await jeton('structure')], avant);
+    assert.equal(await page.evaluate(a => localStorage.getItem(a + '-couleurs'), appli), null);
+    assert.deepEqual(errs, []);
+    await page.close();
+  });
+
+test('nouvelle /Buvette : le bureau crée une étiquette, la donne, et le répertoire se filtre', async () => {
+  for (const l of [360, 1280]) {
+    const { page, errs } = await ouvrir('buvette', 'BV', l, 'accueil');
+    await page.evaluate(() => { BV.D.role = 'bureau'; BV.aller('gestion', 'etiquettes'); });
+    await page.click('.bv-page [data-a="tagEdit"]:not([data-id]), #bv-page [data-a="tagEdit"]:not([data-id])');
+    await page.fill('[name="nomTag"]', 'Juge <b>arbitre</b>');
+    await page.click('[data-un-de="coulTag"] [data-v="violet"]'); await page.click('[data-un-de="pictoTag"] [data-v="terrain"]');
+    assert.equal(await page.textContent('[data-apercu-tag]'), 'Juge <b>arbitre</b>', 'l’aperçu suit, sans exécuter de code');
+    await page.click('#bv-panneau [type="submit"]'); await page.waitForFunction(() => BV.M.etiquettes().length === 4);
+    const id = await page.evaluate(() => BV.M.etiquettes()[3].id);
+    await page.waitForTimeout(500);
+    await page.click(`[data-a="tagQui"][data-id="${id}"]`); await page.fill('[data-cherche-porteur]', 'zoe');
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll('#bv-panneau [data-nom]')].filter(x => x.offsetHeight).length), 1);
+    await page.click('#bv-panneau [data-v="zoe"]'); await page.click('#bv-panneau [type="submit"]');
+    await page.waitForFunction(i => BV.D.get('member', 'zoe').tags.includes(i), id);
+    assert.deepEqual(await page.evaluate(() => BV.D.get('member', 'thomas').tags), ['benevole', 'capitaine'], 'les autres gardent les leurs');
+    await page.waitForTimeout(500);
+    const r = await page.evaluate(async i => {
+      const w = ms => new Promise(ok => setTimeout(ok, ms));
+      BV.F.adherents = 'tag:' + i; BV.aller('adherents'); await w(300);
+      const un = [...document.querySelectorAll('#bv-page .ligne .ligne__titre')].map(x => x.textContent);
+      BV.aller('adherent', 'zoe'); await w(300);
+      return { un, fiche: [...document.querySelectorAll('#bv-page .bv-fonce .bv-tag')].map(x => x.textContent), large: document.documentElement.scrollWidth > innerWidth };
+    }, id);
+    assert.deepEqual(r, { un: ['Zoé Perrin'], fiche: ['Bénévole', 'Juge <b>arbitre</b>'], large: false });
+    await page.evaluate(() => BV.aller('gestion', 'etiquettes')); await page.waitForTimeout(300);
+    await page.click(`[data-a="tagEdit"][data-id="${id}"]`); await page.click('[data-a="tagSuppr"]');
+    await page.waitForSelector('#bv-fenetre[open]'); await page.getByRole('button', { name: 'Supprimer', exact: true }).last().click();
+    await page.waitForFunction(() => BV.M.etiquettes().length === 3);
+    assert.deepEqual(await page.evaluate(() => BV.D.get('member', 'zoe').tags), ['benevole']);
+    assert.deepEqual(errs, []);
+    await page.close();
+  }
+});
+
+test('nouvelle /Buvette : un cadre gagné se porte, un cadre pas gagné ne s’affiche jamais', async () => {
+  const { page, errs } = await ouvrir('buvette', 'BV', 360, 'reglage/trophees');
+  const etat = async () => { await page.waitForTimeout(250); return page.evaluate(() => ({ porte: document.querySelector('.bv-cadre[aria-checked="true"] .bv-cadre__nom').textContent, moi: BV.M.cadre(BV.D.moi) })); };
+  assert.deepEqual(await etat(), { porte: 'Argent', moi: 2 }, 'le plus haut par défaut');
+  await page.click('.bv-cadre[data-v="1"]'); assert.deepEqual(await etat(), { porte: 'Bronze', moi: 1 });
+  await page.click('.bv-cadre[data-v="6"]'); assert.deepEqual(await etat(), { porte: 'Bronze', moi: 1 }, 'la Légende se gagne');
+  assert.equal(await page.evaluate(() => { BV.D.get('member', 'ines').cadre = 6; return BV.M.cadre('ines') + (BV.visage('ines').includes('cadre') ? ' affiché' : ''); }), '0');
+  await page.click('.bv-cadre[data-v="2"]'); assert.equal(await page.evaluate(() => 'cadre' in BV.D.get('member', BV.D.moi)), false, 'le suivant viendra tout seul');
+  assert.deepEqual(errs, []);
+  await page.close();
+});

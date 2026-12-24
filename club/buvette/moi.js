@@ -32,16 +32,8 @@
       ['match', 'Compétiteur', 'Jouer des rencontres par équipe', [1, 5, 15, 30]],
       ['tourn', 'Habitué des tournois', 'Finir des tournois du club', [1, 3, 8, 15]]
     ],
-    CADRES = [
-      ['Sans cadre', 0],
-      ['Bronze', 150],
-      ['Argent', 500],
-      ['Or', 1200],
-      ['Platine', 2500],
-      ['Diamant', 5000],
-      ['Légende', 10000]
-    ];
-  const rang = pts => CADRES.reduce((r, [, m], i) => (pts >= m ? i : r), 0);
+    CADRES = BV.CADRES,
+    rang = BV.rang;
   const jauge = (nom, v, max) =>
     `<div class="progression__piste" role="progressbar" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${Math.min(v, max)}" aria-label="${esc(nom)}"><span style="--v:${Math.min(100, Math.round((100 * v) / max))}%"></span></div>`;
   const mesTrophees = () => {
@@ -60,6 +52,7 @@
       .sort((a, b) => b[1] - a[1])
       .slice(0, 10);
     return `<div class="bv-fonce bv-solde"><span class="bv-fonce__sur">${i ? 'Cadre ' + CADRES[i][0] : 'Tes points'}</span><span class="bv-solde__n">${BV.nombre(pts)}</span>${suite ? `${jauge('Prochain cadre', pts - CADRES[i][1], suite[1] - CADRES[i][1])}<span class="bv-fonce__detail">Encore ${BV.nombre(suite[1] - pts)} points pour ${suite[0]}</span>` : '<span class="bv-fonce__detail">Tu as tous les cadres.</span>'}</div>
+      ${R.bloc('Cadre de ta photo', BV.galerieCadres())}
       ${R.bloc(
         'Trophées',
         `<div class="bv-trophees">${l

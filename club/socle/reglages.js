@@ -199,7 +199,9 @@
             `<button class="theme" type="button" role="radio" aria-checked="${mode() === m}" data-mode-choix="${m}"><span class="theme__vues">${m === 'auto' ? vue('jour') + vue('nuit') : vue(m)}</span><span class="theme__nom">${P('cocher')}${nom}</span></button>`
         )
         .join('')}</div><p class="t-petit t-second">Auto suit ton appareil.</p></div>`
-    ) + window.Ambiance.reglages();
+    ) +
+    window.Couleurs.reglages() +
+    window.Ambiance.reglages();
 
   /* ---------- compte ---------- */
   const APPLIS = {

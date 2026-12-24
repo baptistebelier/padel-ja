@@ -224,7 +224,17 @@
       detail: `${BV.pluriel(reponses(f).length, 'réponse')}${f.fin ? ', jusqu’au ' + BV.jourCourt(f.fin).toLowerCase() : ''}`
     });
   const versPage = (id, picto, titre, detail) => BV.ligne({ href: '#/gestion/' + id, picto, titre, detail });
-  const TOUTES = ['adherents', 'publications', 'bar', 'commissions', 'formulaires', 'partenaires', 'infos', 'saison'];
+  const TOUTES = [
+    'adherents',
+    'etiquettes',
+    'publications',
+    'bar',
+    'commissions',
+    'formulaires',
+    'partenaires',
+    'infos',
+    'saison'
+  ];
   const prochainRepas = o => (o.repas.length ? B.jour(o.repas.map(x => x.date).sort()[0]) : '');
   /* la première question à choix du questionnaire : combien de réponses à chaque choix */
   const barres = f => {
@@ -308,6 +318,7 @@
           o.aValider ? `${o.aValider} à valider` : 'Tout est à jour'
         ),
         versPage('adherents', 'cadenas', 'Donner un rôle', 'Bureau, enseignant, animateur'),
+        versPage('etiquettes', 'etoile', 'Donner une étiquette', 'Bénévole, capitaine…'),
         versPage('commissions', 'groupe', 'Organiser les commissions', 'Membres et responsables')
       ])}${B.bloc('La vie du club', [
         geste('nouvellePub', 'message', 'Publier une annonce', 'Elle arrive sur le mur', ' data-v="annonce"'),
@@ -328,6 +339,7 @@
           o.signales.length ? BV.pluriel(o.signales.length, 'signalement') : 'Ce qui est sur le mur'
         )
       ])}${B.bloc('Les réglages', [
+        versPage('etiquettes', 'etoile', 'Étiquettes des adhérents', 'Bénévole, capitaine…'),
         versPage('infos', 'info', 'Infos, tarifs et couleurs', 'Horaires, contact, logo'),
         versPage('partenaires', 'etoile', 'Partenaires', 'Logos et liens'),
         versPage(

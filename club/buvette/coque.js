@@ -394,7 +394,7 @@
     l.length
       ? `<span class="bv-visages">${l
           .slice(0, max)
-          .map(k => BV.visage(k, 32))
+          .map(k => BV.visageNu(k, 32))
           .join('')}${l.length > max ? `<span class="avatar avatar--32">+${l.length - max}</span>` : ''}</span>`
       : '';
   BV.section = (titre, corps, lienTitre) =>
@@ -402,9 +402,9 @@
       ? `<section class="bv-bloc"><div class="bv-bloc__tete"><h2 class="bv-section">${esc(titre)}</h2>${lienTitre || ''}</div>${corps}</section>`
       : '';
   BV.liste = l => (l.filter(Boolean).length ? `<div class="liste">${l.filter(Boolean).join('')}</div>` : '');
-  /* une ligne de liste : { href | a, id, picto | avant, titre, detail, fin (HTML sûr), choisi, attr } */
+  /* une ligne de liste : { href | a, id, picto | avant, titre, detail, fin (HTML sûr), plus (HTML sûr, sous le détail), choisi, attr } */
   BV.ligne = o => {
-    const dedans = `${o.avant || (o.picto ? `<span class="bv-case">${P(o.picto)}</span>` : '')}<span class="ligne__textes"><span class="ligne__titre">${esc(o.titre)}</span>${o.detail ? `<span class="ligne__detail">${esc(o.detail)}</span>` : ''}</span>${o.fin || ''}${(o.href || o.a) && o.chevron !== false ? P('droite', 'ligne__chevron') : ''}`,
+    const dedans = `${o.avant || (o.picto ? `<span class="bv-case">${P(o.picto)}</span>` : '')}<span class="ligne__textes"><span class="ligne__titre">${esc(o.titre)}</span>${o.detail ? `<span class="ligne__detail">${esc(o.detail)}</span>` : ''}${o.plus || ''}</span>${o.fin || ''}${(o.href || o.a) && o.chevron !== false ? P('droite', 'ligne__chevron') : ''}`,
       attr = (o.choisi ? ' aria-selected="true"' : '') + (o.attr || '');
     if (o.href)
       return `<a class="ligne" href="${esc(o.href)}"${/^https?:/.test(o.href) ? ' target="_blank" rel="noopener"' : ''}${attr}>${dedans}</a>`;

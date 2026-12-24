@@ -1,0 +1,67 @@
+/* Nouvelle /Buvette — etiquettes.css : étiquettes des adhérents et cadres de photo. */
+
+/* ---------- étiquettes : huit couleurs, chacune en fond clair le jour et foncé la nuit (contraste 7 au moins) ---------- */
+[data-coul="bleu"] { --tag: #cee3ff; --sur-tag: #0a3c75; --vif: #3686e7; }
+[data-coul="vert"] { --tag: #bdf0c9; --sur-tag: #044a22; --vif: #299f56; }
+[data-coul="jaune"] { --tag: #f2e1a8; --sur-tag: #4a3c01; --vif: #e2ba08; }
+[data-coul="orange"] { --tag: #ffd9c0; --sur-tag: #602d00; --vif: #f28a2e; }
+[data-coul="rouge"] { --tag: #ffd7d0; --sur-tag: #6b1f18; --vif: #e64438; }
+[data-coul="rose"] { --tag: #fed4e5; --sur-tag: #651e43; --vif: #d74793; }
+[data-coul="violet"] { --tag: #e2dcff; --sur-tag: #422e70; --vif: #9065f0; }
+[data-coul="gris"] { --tag: #d9e2ee; --sur-tag: #333e4c; --vif: #7f8791; }
+:root[data-mode="nuit"] [data-coul="bleu"] { --tag: #1e3b61; --sur-tag: #cfe3fe; }
+:root[data-mode="nuit"] [data-coul="vert"] { --tag: #164526; --sur-tag: #c0efca; }
+:root[data-mode="nuit"] [data-coul="jaune"] { --tag: #473900; --sur-tag: #f1e1ad; }
+:root[data-mode="nuit"] [data-coul="orange"] { --tag: #582e0e; --sur-tag: #fed9c1; }
+:root[data-mode="nuit"] [data-coul="rouge"] { --tag: #5b2923; --sur-tag: #ffd6d0; }
+:root[data-mode="nuit"] [data-coul="rose"] { --tag: #57283f; --sur-tag: #fed4e5; }
+:root[data-mode="nuit"] [data-coul="violet"] { --tag: #3d325d; --sur-tag: #e2dcfe; }
+:root[data-mode="nuit"] [data-coul="gris"] { --tag: #343b44; --sur-tag: #dae2ed; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode]) [data-coul="bleu"] { --tag: #1e3b61; --sur-tag: #cfe3fe; }
+  :root:not([data-mode]) [data-coul="vert"] { --tag: #164526; --sur-tag: #c0efca; }
+  :root:not([data-mode]) [data-coul="jaune"] { --tag: #473900; --sur-tag: #f1e1ad; }
+  :root:not([data-mode]) [data-coul="orange"] { --tag: #582e0e; --sur-tag: #fed9c1; }
+  :root:not([data-mode]) [data-coul="rouge"] { --tag: #5b2923; --sur-tag: #ffd6d0; }
+  :root:not([data-mode]) [data-coul="rose"] { --tag: #57283f; --sur-tag: #fed4e5; }
+  :root:not([data-mode]) [data-coul="violet"] { --tag: #3d325d; --sur-tag: #e2dcfe; }
+  :root:not([data-mode]) [data-coul="gris"] { --tag: #343b44; --sur-tag: #dae2ed; }
+}
+.bv-tags { display: flex; flex-wrap: wrap; gap: 0.375rem; min-width: 0; }
+.bv-tag { display: inline-flex; align-items: center; gap: 0.3125rem; max-width: 100%; min-height: 1.75rem; padding: 0 0.625rem 0 0.5rem; border: 0; border-radius: 0.625rem; background: var(--tag); color: var(--sur-tag); font: var(--t-petit-fort); text-align: left; }
+.bv-tag > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bv-tag .picto { flex: none; width: 1rem; height: 1rem; }
+.bv-tags--choix { gap: var(--space-2); }
+.bv-tags--choix .bv-tag { min-height: var(--size-tap); padding-inline: 0.75rem; border-radius: var(--r-dedans, 0.875rem); cursor: pointer; }
+.bv-tag__oui { display: none; }
+[aria-pressed="true"] > .bv-tag__oui { display: block; }
+.bv-tag[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--sur-tag); }
+.bv-fonce > .bv-tags .bv-tag { box-shadow: inset 0 0 0 1px var(--sur-tag); }
+/* répertoire : sous le nom, sur leur propre ligne */
+.ligne__textes > .bv-tags { margin-top: 0.25rem; }
+.ligne .bv-tag { min-height: 1.5rem; padding: 0 0.5rem 0 0.375rem; border-radius: 0.5rem; font-size: 0.75rem; }
+.bv-portrait .bv-tags { justify-content: center; }
+.bv-tag-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-2); }
+.bv-tag-carte .bv-bloc__tete { justify-content: space-between; }
+.bv-tag-apercu { display: grid; place-items: center; min-height: 5rem; border-radius: var(--r-dedans, 0.875rem); background: var(--c-sunken); }
+.bv-un-de { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--size-tap), 1fr)); gap: var(--space-2); }
+.bv-un-de > button { display: grid; place-items: center; height: var(--size-tap); padding: 0; border: 0; border-radius: 0.75rem; background: var(--c-sunken); color: var(--c-text); cursor: pointer; }
+.bv-un-de > button[data-coul] { background: var(--vif); color: #0b0f16; }
+.bv-un-de > button[data-coul] .picto { visibility: hidden; }
+.bv-un-de > button[data-coul][aria-checked="true"] .picto { visibility: visible; }
+.bv-un-de > button[aria-checked="true"] { box-shadow: 0 0 0 2px var(--c-surface-elevated), 0 0 0 4px var(--c-text); }
+
+/* ---------- cadres : dessinés dans cadres.js, ils débordent de la photo sans prendre de place ---------- */
+.avatar.cadre { position: relative; overflow: visible; }
+.avatar.cadre::before { content: ''; position: absolute; inset: -16.67%; background: var(--cadre) center / 100% 100% no-repeat; pointer-events: none; }
+.avatar.cadre img { border-radius: 50%; }
+.bv-fonce__moi > .cadre.avatar--72, .bv-identite > .cadre.avatar--72 { margin: 0.5rem; }
+.bv-portrait > .cadre { margin: 0.75rem; }
+.bv-cadres { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: var(--space-2); }
+.bv-cadre { display: grid; justify-items: center; align-content: start; gap: 0.25rem; padding: 1.25rem 0.5rem 0.75rem; border: 0; border-radius: var(--radius-card); background: var(--c-surface); color: var(--c-text); cursor: pointer; }
+.bv-cadre .avatar { margin-bottom: 0.75rem; }
+.bv-cadre__nom { display: inline-flex; align-items: center; gap: 0.25rem; font: var(--t-corps-fort); }
+.bv-cadre__nom .picto { width: 1rem; height: 1rem; }
+.bv-cadre[data-ferme] .avatar { opacity: 0.8; }
+.bv-cadre[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--c-text); }
+.bv-feuille .ligne[hidden] { display: none; }

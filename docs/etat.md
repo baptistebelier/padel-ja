@@ -17,7 +17,11 @@ Dernière mise à jour : 24/12/2026.
   plus un parcours à deux comptes. Reste à vérifier : vraies données, vraie notification. Retrait de l'ancienne vers le 08/01/2027, avec son accord.
 - **Accent orange de /Buvette (24/12)** : `--c-primary` et `--c-structure-accent` = orange (#ff8c1a, nuit #ff9b33), texte foncé dessus. Le bleu reste l’appli :
   liens et textes de couleur en `--c-info` (l’orange est illisible en texte sur fond clair), logo en `--c-logo`, Kō et motif bleus, grandes dates en blanc.
-- **Dix fiches de détail /Buvette, trois maquettes chacune (24/12)** : Figma, page 144:2 ; choix de Baptiste attendu, rien de codé.
+- **Éditeur de couleurs, commun aux trois applis (24/12)** : Réglages, Apparence. Sept harmonies ou trois couleurs à soi (boutons, menu, fonds), jour et nuit ; « D’origine » remet tout. Choix gardé sur l’appareil (`<appli>-couleurs`).
+  `socle/teintes.js` = calcul pur (texte à 4,5 de contraste au moins, vérifié par `test/couleurs.test.js`) ; `socle/couleurs.js` = l’écran. Sans choix, rien n’est ajouté : `jetons.css` reste seul maître. Version `2026-12-26-couleurs-etiquettes`.
+- **Étiquettes des adhérents, /Buvette (24/12)** : Gérer le club, Étiquettes (nom, huit couleurs, dix pictos). Liste dans `conf.main.tags`, attribution dans `member.tags` ; le serveur ne l’accepte que du bureau (`lib/ramclub.js`, `test/etiquettes.test.js`), huit par adhérent. Visibles de tout le club : répertoire, profil, filtre, recherche, export.
+- **Cadres de photo, /Buvette (24/12)** : six cadres dessinés (`buvette/cadres.js`), autour du visage partout sauf dans les petites piles. Galerie dans Moi, Trophées ; `member.cadre` = cadre choisi parmi les gagnés, sinon le plus haut. Un cadre pas gagné ne s’affiche jamais.
+- **Dix fiches de détail /Buvette, en ligne (24/12)** : Figma 144:2, A par défaut, B et C par « Affichage ». `buvette/fiches*.js`, `fiches.css`.
 - **Quatorze pages /Buvette, trois affichages chacune (24/12)**, Figma 133:2 : A par défaut, B et C par le bouton « Affichage » de l’en-tête, retenu page par page
   sur l’appareil (`buvette-affichages`). `affichages.js` : choix, volet, filtres de la page (`BV.affichagePlus`), briques communes (`BV.B`) et `M.attentes()` (ce qui
   attend ma réponse). `vues-jour.js` (Accueil, Agenda, Messages), `vues-cours.js`, `vues-club.js` (Club, Bar, Vie), `vues-jouer.js`, `vues-equipes.js`, `vues-gens.js`

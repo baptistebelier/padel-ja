@@ -16,29 +16,38 @@
         (R.indexOf(moi.r) > 0 && R.indexOf(m.r) > 0 && Math.abs(R.indexOf(moi.r) - R.indexOf(m.r)) <= 2))
     );
   };
-  const FILTRES = [
+  const FILTRES = () => [
     ['tous', 'Tous'],
     ['niveau', 'Mon niveau'],
     ['equipes', 'Équipes'],
-    ['suivis', 'Suivis']
+    ['suivis', 'Suivis'],
+    ...BV.filtresEtiquettes()
   ];
-  BV.affichagePlus.adherents = () => BV.filtreVolet('adherents', 'Qui afficher', FILTRES);
+  BV.affichagePlus.adherents = () => BV.filtreVolet('adherents', 'Qui afficher', FILTRES());
   const li = m =>
     BV.ligne({
       href: '#/adherent/' + m.id,
       avant: BV.visage(m.id),
       titre: m.id === D.moi ? M.nom(m.id) + ' (toi)' : M.nom(m.id),
       detail: M.niveau(m.id) || { coach: 'Enseignant', bureau: 'Bureau' }[M.roleDe(m.id)] || '',
+      plus: BV.etiquettesDe(m.id, 2),
       chevron: false,
       choisi: BV.grand() && m.id === choisi
     });
   const liste = () => {
-    const f = BV.F.adherents || 'tous',
+    const f = FILTRES().some(x => x[0] === BV.F.adherents) ? BV.F.adherents : 'tous',
       q = BV.plat(BV.F.chercherAdh),
       l = M.adherents().filter(
         m =>
-          (!q || BV.plat(M.nom(m.id) + ' ' + M.niveau(m.id)).includes(q)) &&
-          (f === 'niveau' ? memeNiveau(m) : f === 'suivis' ? (D.prefs().follow || []).includes(m.id) : true)
+          (!q ||
+            BV.plat([M.nom(m.id), M.niveau(m.id), ...M.etiquettesDe(m.id).map(x => x.nom)].join(' ')).includes(q)) &&
+          (f === 'niveau'
+            ? memeNiveau(m)
+            : f === 'suivis'
+              ? (D.prefs().follow || []).includes(m.id)
+              : f.startsWith('tag:')
+                ? BV.porteEtiquette(m, f)
+                : true)
       ),
       corps =
         f === 'equipes'
@@ -48,7 +57,7 @@
           : l.length
             ? BV.vue('adherents', { l, li, choisi })
             : '';
-    return `<div class="bv-aff__col">${BV.recherche('chercherAdh', 'Un nom, un niveau')}${BV.filtreActif('adherents', FILTRES)}${corps || BV.etat('recherche', 'Rien trouvé', q ? 'Essaie un autre nom.' : f === 'niveau' ? 'Indique ton niveau dans Moi, Mon jeu.' : 'La liste est vide.')}</div>`;
+    return `<div class="bv-aff__col">${BV.recherche('chercherAdh', 'Un nom, un niveau, une étiquette')}${BV.filtreActif('adherents', FILTRES())}${corps || BV.etat('recherche', 'Rien trouvé', q ? 'Essaie un autre nom.' : f === 'niveau' ? 'Indique ton niveau dans Moi, Mon jeu.' : 'La liste est vide.')}</div>`;
   };
   const contacts = m => {
     const c = m.ct || {};

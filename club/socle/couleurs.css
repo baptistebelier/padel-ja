@@ -1,0 +1,29 @@
+/* Socle /RAM — couleurs.css : l'éditeur de couleurs (Réglages, Apparence). Les aperçus portent leurs propres jetons. */
+.couleurs__vues { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.couleurs__vue { display: flex; min-width: 0; height: 9.5rem; border-radius: var(--r-dedans); overflow: hidden; background: var(--c-background); color: var(--c-text); font: var(--t-petit-fort); box-shadow: inset 0 0 0 1px var(--c-border); }
+.couleurs__menu { flex: 0 0 1.75rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding-top: 0.75rem; background: var(--c-structure); }
+.couleurs__menu i { width: 0.75rem; height: 0.75rem; border-radius: 0.25rem; background: var(--c-on-structure-secondary); }
+.couleurs__menu i[data-ici] { background: var(--c-structure-accent); }
+.couleurs__page { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.375rem; padding: 0.5rem; }
+.couleurs__carte, .couleurs__fonce { flex: 1; display: grid; align-content: center; gap: 0.3125rem; padding: 0 0.5rem; border-radius: 0.5rem; background: var(--c-surface); }
+.couleurs__fonce { background: var(--c-structure); }
+.couleurs__carte b, .couleurs__carte u, .couleurs__fonce b, .couleurs__fonce u { height: 0.25rem; border-radius: 1rem; background: var(--c-text); }
+.couleurs__carte b, .couleurs__fonce b { width: 60%; }
+.couleurs__carte u { background: var(--c-text-secondary); }
+.couleurs__fonce b { background: var(--c-on-structure); }
+.couleurs__fonce u { background: var(--c-structure-accent); width: 35%; }
+.couleurs__page em { align-self: start; padding: 0.125rem 0.625rem; border-radius: 0.5rem; background: var(--c-primary); color: var(--c-on-primary); font-style: normal; }
+.couleurs__harmonies { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.25rem), 1fr)); gap: var(--space-2); }
+.couleurs__harmonie { display: flex; align-items: center; gap: var(--space-2); min-height: var(--size-tap); padding: 0.375rem 0.625rem; border: 0; border-radius: var(--r-dedans); background: var(--c-sunken); color: var(--c-text); font: var(--t-petit); text-align: left; cursor: pointer; }
+.couleurs__harmonie > span { flex: none; display: flex; border-radius: 50%; overflow: hidden; width: 1.5rem; height: 1.5rem; }
+.couleurs__harmonie i { flex: 1; }
+.couleurs__harmonie .picto { display: none; flex: none; width: 1rem; height: 1rem; margin-left: auto; }
+.couleurs__harmonie[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--c-text); font: var(--t-petit-fort); }
+.couleurs__harmonie[aria-checked="true"] .picto { display: block; }
+.couleurs__trois { display: grid; }
+.couleurs__choix { display: flex; align-items: center; gap: var(--space-3, 0.75rem); min-height: 3.5rem; padding-block: var(--space-2); cursor: pointer; }
+.couleurs__choix + .couleurs__choix { box-shadow: inset 0 1px 0 var(--c-border); }
+.couleurs__choix input { flex: none; appearance: none; width: 3.5rem; height: 2.5rem; padding: 0; border: 2px solid var(--c-text); border-radius: var(--r-dedans); background: none; cursor: pointer; overflow: hidden; }
+.couleurs__choix input::-webkit-color-swatch-wrapper { padding: 0; }
+.couleurs__choix input::-webkit-color-swatch { border: 0; border-radius: 0; }
+.couleurs__choix input::-moz-color-swatch { border: 0; border-radius: 0; }

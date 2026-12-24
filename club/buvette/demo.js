@@ -17,11 +17,11 @@
       hugo: ['Hugo Blanc', { g: 'H', r: '15/3', pl: 6 }],
       ines: ['Inès Faure', { g: 'F', r: '30', pl: 5 }],
       lea: ['Léa Martin', { g: 'F', r: '15/5', pl: 5 }],
-      nathan: ['Nathan Colin', { g: 'H', pl: 7 }],
-      thomas: ['Thomas Lopez', { g: 'H', r: '30/1', pl: 4 }],
-      emma: ['Emma Petit', { g: 'F', pl: 3 }],
+      nathan: ['Nathan Colin', { g: 'H', pl: 7, tags: ['capitaine'] }],
+      thomas: ['Thomas Lopez', { g: 'H', r: '30/1', pl: 4, tags: ['benevole', 'capitaine'] }],
+      emma: ['Emma Petit', { g: 'F', pl: 3, tags: ['nouveau'] }],
       paul: ['Paul Girard', { g: 'H', r: '15/2' }],
-      zoe: ['Zoé Perrin', { g: 'F', pl: 4 }],
+      zoe: ['Zoé Perrin', { g: 'F', pl: 4, tags: ['benevole'] }],
       julie: ['Julie Morel', { g: 'F', r: '30/2' }],
       karim: ['Karim Aziz', { g: 'H', pl: 6 }],
       olga: ['Olga Weber', { g: 'F', pl: 5 }],
@@ -38,6 +38,11 @@
     add('conf', 'main', {
       name: 'Tennis Club des Pins',
       season: 'demo',
+      tags: [
+        { id: 'benevole', nom: 'Bénévole', coul: 'vert', picto: 'coeur' },
+        { id: 'capitaine', nom: 'Capitaine', coul: 'bleu', picto: 'trophee' },
+        { id: 'nouveau', nom: 'Nouveau', coul: 'jaune', picto: 'etoile' }
+      ],
       info: {
         courts: '6 terrains de tennis',
         pistes: '3 pistes de padel',
@@ -451,7 +456,7 @@
         role: 'mem',
         roles,
         rev: 1,
-        scores: { camille: 185, hugo: 240, lea: 210, sarah: 320, nathan: 160, ines: 95, marc: 280 },
+        scores: { camille: 610, hugo: 1340, lea: 640, sarah: 2900, nathan: 160, ines: 95, marc: 10400, thomas: 5200 },
         comptes: { camille: { like: 34, com: 8, evt: 3, train: 27, team: 2, pres: 21, poll: 4 } },
         solde: { earned: 48, rules: { rate: 1 } },
         achats: {

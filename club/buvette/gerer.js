@@ -47,6 +47,7 @@
               avant: BV.visage(m.id),
               titre: M.nom(m.id),
               detail: NOMS[M.roleDe(m.id)] || '',
+              plus: BV.etiquettesDe(m.id, 2),
               chevron: false,
               fin: m.valid !== saison() && M.roleDe(m.id) === 'mem' ? BV.etiquette('attention', 'À valider') : ''
             })
@@ -97,7 +98,7 @@
       sous: NOMS[M.roleDe(d.id)],
       autres:
         d.id === D.moi ? '' : BV.bouton('Retirer du club', 'retirerAdh', { id: d.id, genre: 'danger', plein: true }),
-      corps: `${BV.inter('valid', 'Adhésion validée pour la saison', ok, 'cocher')}${d.id === D.moi ? '' : BV.choix('role', 'Rôle', [['', 'Garder : ' + (NOMS[M.roleDe(d.id)] || 'Adhérent')], ...ROLES], '')}${BV.champsNiveau(m)}`
+      corps: `${BV.inter('valid', 'Adhésion validée pour la saison', ok, 'cocher')}${d.id === D.moi ? '' : BV.choix('role', 'Rôle', [['', 'Garder : ' + (NOMS[M.roleDe(d.id)] || 'Adhérent')], ...ROLES], '')}${BV.champsNiveau(m)}${BV.choixEtiquettes(d.id)}`
     });
   };
   BV.envoi('gererAdh', async (v, f) => {
@@ -108,6 +109,7 @@
       m.r = v.r;
       if (v.pl) m.pl = +v.pl;
       else delete m.pl;
+      if (v.tags) BV.poserEtiquettes(m, v.tags);
     });
     if (v.role && D.mode === 'live') {
       await D.duClub('role', { key: k, role: v.role });
@@ -137,10 +139,13 @@
   };
   BV.A.exporterAdh = () =>
     BV.csv('adherents', [
-      ['Nom', 'Rôle', 'Padel', 'Tennis', 'Licence', 'Adhésion'],
+      ['Nom', 'Rôle', 'Étiquettes', 'Padel', 'Tennis', 'Licence', 'Adhésion'],
       ...M.adherents().map(m => [
         M.nom(m.id),
         NOMS[M.roleDe(m.id)] || '',
+        M.etiquettesDe(m.id)
+          .map(x => x.nom)
+          .join(', '),
         m.pl || '',
         m.r || '',
         BV.net(m.lic),
@@ -527,6 +532,7 @@
     adherents: ['Adhérents', adherents],
     publications: ['Publications', publications],
     bar: ['Bar', bar],
+    etiquettes: ['Étiquettes', BV.pageEtiquettes],
     commissions: ['Commissions', commissions],
     formulaires: ['Formulaires', formulaires],
     partenaires: ['Partenaires', partenaires],
@@ -543,6 +549,11 @@
       signales().length ? BV.pluriel(signales().length, 'signalement') : 'Annonces et événements'
     ],
     bar: () => ['bar', 'Bar', commandes().length ? BV.pluriel(commandes().length, 'repas', 'repas') : 'Carte et repas'],
+    etiquettes: () => [
+      'etoile',
+      'Étiquettes',
+      M.etiquettes().length ? BV.pluriel(M.etiquettes().length, 'étiquette') : 'Bénévole, capitaine…'
+    ],
     commissions: () => ['groupe', 'Commissions', 'Membres et responsables'],
     formulaires: () => ['document', 'Formulaires', 'Questions et réponses'],
     partenaires: () => ['etoile', 'Partenaires', BV.pluriel(D.liste('partner').length, 'partenaire')],
