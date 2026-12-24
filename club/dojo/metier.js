@@ -20,7 +20,11 @@
   M.mesGroupes = () => M.groupes().filter(g => g.coach === D.moi);
   M.eleves = g => (g.mem || []).concat(g.ext || []);
   /* terminé : sa dernière date est passée (ou l'enseignant l'a terminé) */
-  M.termine = g => !!g.fini || (!!g.to && g.to < DJ.auj()) || (!!g.once && g.once < DJ.auj());
+  // un groupe dont la période est passée continue s'il a encore des séances posées à la main
+  M.termine = g =>
+    !!g.fini ||
+    (!!g.to && g.to < DJ.auj() && !(g.extra || []).some(d => d >= DJ.auj() && !(g.cancel || []).includes(d))) ||
+    (!!g.once && g.once < DJ.auj());
   /* « Mardi 19 h · 1 h 30 » */
   M.creneau = g =>
     g.once

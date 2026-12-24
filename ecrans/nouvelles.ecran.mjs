@@ -1739,3 +1739,51 @@ test('/Pista : l’affichage choisi est retenu page par page ; la saison ouvre u
   await page.waitForFunction(() => /^#\/(tournoi\/|terrains)/.test(location.hash));
   assert.deepEqual(errs, []);
 });
+
+for (const width of [360, 1280])
+  test('/Dojo : poser les séances de la formule d’un groupe, puis en changer le nombre, à ' + width + ' px', async () => {
+    const { page, errs } = await ouvrir('dojo', 'DJ', width, 'groupes');
+    // un groupe dont la période est finie : cinq séances posées sur dix, le pack d'un élève lié à la formule
+    const avant = await page.evaluate(() => {
+      const D = DJ.D, auj = DJ.auj(), dates = [];
+      for (let d = DJ.plus(auj, -1); dates.length < 5; d = DJ.plus(d, -1)) if (DJ.date(d).getDay() === 2) dates.unshift(d);
+      D.modifier('group', 'compet', g => Object.assign(g, { from: dates[0], to: dates[4], cycles: [{ id: 'c1', nom: 'Cycle duo', n: 10, dates }] }));
+      D.modifier('eleve', 'camille', e => { e.achats = (e.achats || []).concat({ id: 'lie', t: 'pack', nom: 'Cycle duo', n: 10, prix: 200, d: dates[0], cycle: 'compet:c1' }); });
+      const fini = DJ.M.termine(DJ.M.groupe('compet'));
+      DJ.ouvrirGroupe('compet');
+      return { fini, der: dates[4] };
+    });
+    assert.ok(avant.fini);
+    await page.click('[data-a="poserGroupe"]');
+    await page.waitForSelector('[data-form="poser"] [type="submit"]');
+    const l = await page.evaluate(() => ({ n: DJ.S.poser.liste.length, mardi: DJ.S.poser.liste.every(x => DJ.date(x.d).getDay() === 2), large: document.documentElement.scrollWidth > innerWidth, titre: document.querySelector('h1').innerText }));
+    assert.equal(l.n, 5); assert.ok(l.mardi); assert.ok(!l.large);
+    // une séance oubliée, déjà faite : refusée ici, la formule serait dépassée ; puis on en retire une et on l'ajoute
+    await page.evaluate(() => DJ.A.poserRetirer({ i: '4' }));
+    await page.click('[data-a="poserDate"][data-i=""]');
+    await page.fill('#dj-panneau [name="d"]', await page.evaluate(d => DJ.plus(d, -5), avant.der));
+    await page.click('#dj-panneau [type="submit"]');
+    await page.waitForFunction(() => DJ.S.poser.liste.length === 5);
+    await page.click('[data-form="poser"] [type="submit"]');
+    await page.waitForSelector('.dj-cycle');
+    const apres = await page.evaluate(() => {
+      const g = DJ.M.groupe('compet'), c = g.cycles[0], auj = DJ.auj();
+      return { n: c.dates.length, venir: DJ.M.seances(auj, DJ.plus(auj, 90), 'tous').filter(x => x.g.id === 'compet').length, fini: DJ.M.termine(g), reste: DJ.M.sansDate(g, c), bouton: !!document.querySelector('[data-a="poserGroupe"]'), texte: document.querySelector('.dj-cycle').innerText };
+    });
+    // la période du groupe n'a pas bougé : seules les dates posées sont au planning
+    assert.equal(apres.n, 10); assert.equal(apres.venir, 4); assert.equal(apres.fini, false); assert.equal(apres.reste, 0); assert.equal(apres.bouton, false);
+    assert.ok(!/undefined|NaN/.test(apres.texte), apres.texte);
+    await page.waitForTimeout(300);
+    await page.click('[data-a="formuleGroupe"]');
+    await page.fill('#dj-panneau [name="n"]', '8');
+    await page.click('#dj-panneau [type="submit"]');
+    await page.waitForTimeout(900); // passé ce délai, ce n’est plus un double appui
+    assert.equal(await page.evaluate(() => DJ.M.groupe('compet').cycles[0].n), 10, 'pas moins que les séances posées');
+    await page.fill('#dj-panneau [name="n"]', '12');
+    await page.click('#dj-panneau [type="submit"]');
+    await page.waitForFunction(() => DJ.M.groupe('compet').cycles[0].n === 12);
+    const fin = await page.evaluate(() => ({ pack: DJ.D.get('eleve', 'camille').achats.find(a => a.id === 'lie').n, large: document.documentElement.scrollWidth > innerWidth }));
+    assert.deepEqual(fin, { pack: 12, large: false });
+    if (process.env.PHOTO) { await page.waitForTimeout(700); await page.screenshot({ path: process.env.PHOTO + width + '.png' }); await page.click('[data-a="poserGroupe"]'); await page.waitForTimeout(600); await page.screenshot({ path: process.env.PHOTO + width + '-poser.png' }); }
+    assert.deepEqual(errs, []);
+  });

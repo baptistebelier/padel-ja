@@ -27,6 +27,10 @@ Dernière mise à jour : 24/12/2026.
   personnes, ou triée par autre chose que le nom : un seul bloc sans lettres. Élèves (/Dojo) et Joueurs (/Pista, tri par nom
   d'office). La ligne ne dit que ce qui est à faire (« 60 € à encaisser », classement périmé d'un inscrit). À reprendre dans /Buvette.
   L'alphabet est fixe : il ne bouge ni au défilement ni au lâcher, et prend le toucher dès `touchstart` (sinon l'iPhone fait défiler la page).
+- **Six pages /Dojo (24/12)** : trois versions A, B, C dans Figma (page 124:2), en attente du choix de Baptiste ; rien n’est codé.
+- **Formule d’un groupe, /Dojo (24/12)** : la carte de la fiche groupe permet de poser les séances sans date (écran `poserGroupe`, le même que pour un élève)
+  et de changer le nom ou le nombre de séances (le pack lié de chaque élève suit, pas son prix). Une date posée entre dans `g.cycles[].dates` et dans
+  `g.extra` ; la période du groupe ne bouge pas. Un groupe dont la période est finie reste « en cours » tant qu’il a une date posée à venir.
 - **Cinq pages /Pista (24/12) : trois affichages par page, codés** (Figma page 117:2). Version `2026-12-24-affichages`. Choix de Baptiste : la A
   par défaut, la B et la C en option par le bouton « Affichage » de l'en-tête, choix retenu page par page sur l'appareil (`pista-affichages`).
   Accueil, Tournois, Calendrier, Statistiques, Administration. Liste des affichages, bouton et briques communes (`PI.B`) dans

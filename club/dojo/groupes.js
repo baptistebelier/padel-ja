@@ -70,6 +70,88 @@
     </div>`;
   }
 
+  /* ---------- la formule d'un groupe : ses séances comptées, et celles à poser ---------- */
+  M.sansDate = (g, c) => R.cycleEtat(g, c, d => M.seance(g, d), DJ.auj()).sansDate;
+  M.formuleAPoser = g => {
+    const c = R.cycleCourant(g, DJ.auj());
+    return c && M.sansDate(g, c) > 0 ? c : null;
+  };
+  /* pose des séances [{ d, h }] : la date entre dans la formule, avec son heure, sa durée et son lieu s'ils changent */
+  M.poserAuGroupe = (g0, c0, liste, { dur, lieu }) =>
+    D.modifier(M.coll(g0), g0.id, g => {
+      const c = c0 && (g.cycles || []).find(x => x.id === c0.id),
+        jours = liste.map(x => x.d);
+      if (c) c.dates = [...new Set((c.dates || []).concat(jours))].sort();
+      ['hr', 'du', 'loc'].forEach(k => (g[k] = Object.assign({}, g[k])));
+      liste.forEach(({ d, h }) => {
+        g.skip = (g.skip || []).filter(x => x !== d);
+        if (!R.trainOn(g, d)) g.extra = (g.extra || []).concat(d).sort();
+        if (h === g.h) delete g.hr[d];
+        else g.hr[d] = h;
+        if (dur === ((c && c.dur) || g.dur)) delete g.du[d];
+        else g.du[d] = dur;
+        if (lieu === g.defLoc) delete g.loc[d];
+        else g.loc[d] = lieu;
+      });
+      ['hr', 'du', 'loc'].forEach(k => Object.keys(g[k]).length || delete g[k]);
+      ['skip', 'extra'].forEach(k => g[k] && !g[k].length && delete g[k]);
+      // un groupe terminé qui reprend des séances n'est plus terminé
+      if (g.fini && jours.some(d => d >= DJ.auj())) delete g.fini;
+    });
+  DJ.ouvrirGroupe = id => {
+    S.choisi = id;
+    if (grand()) S.filtre = M.termine(M.groupe(id)) ? 'termines' : 'encours';
+    DJ.aller(grand() ? 'groupes' : 'groupe', grand() ? '' : id);
+  };
+  DJ.A.formuleGroupe = d => {
+    const g = M.groupe(d.id),
+      c = g && (g.cycles || []).find(x => x.id === d.cycle);
+    if (!c) return;
+    DJ.panneau(
+      'Modifier la formule',
+      `<form class="dj-feuille" data-form="formuleGroupe" data-id="${esc(g.id)}" data-cycle="${esc(c.id)}">
+        ${DJ.champ('nom', 'Nom', c.nom || '', { requis: true, max: 60 })}
+        ${DJ.champ('n', 'Nombre de séances', String(R.cycleEtat(g, c, x => M.seance(g, x), DJ.auj()).prevues || ''), { type: 'number', mode: 'numeric', requis: true })}
+        <p class="t-petit t-second">Le pack de chaque élève suit ce nombre. Les prix ne changent pas.</p>
+        <button class="bouton bouton--principal bouton--plein" type="submit">${P('cocher')}<span class="bouton__nom">Enregistrer</span></button>
+      </form>`,
+      '',
+      g.name
+    );
+  };
+  document.addEventListener('submit', ev => {
+    const f = ev.target.closest('[data-form="formuleGroupe"]');
+    if (!f) return;
+    ev.preventDefault();
+    const v = DJ.lire(f),
+      n = parseInt(v.n, 10),
+      g = M.groupe(f.dataset.id),
+      c = (g.cycles || []).find(x => x.id === f.dataset.cycle),
+      e = R.cycleEtat(g, c, d => M.seance(g, d), DJ.auj()),
+      refus = (titre, detail) => window.Socle.message({ etat: 'erreur', titre, detail });
+    if (!v.nom) return refus('Donne un nom à la formule');
+    if (!(n >= 1 && n <= 200)) return refus('Nombre de séances à vérifier');
+    if (n < e.posees)
+      return refus(
+        'Trop peu de séances',
+        `${DJ.pluriel(e.posees, 'séance est déjà posée', 'séances sont déjà posées')}.`
+      );
+    if (n !== e.prevues)
+      M.eleves(g).forEach(k => {
+        const lie = a => a.t === 'pack' && a.cycle === g.id + ':' + c.id && !a.clos && +a.n === e.prevues;
+        if (((D.get('eleve', k) || {}).achats || []).some(lie))
+          D.modifier('eleve', k, x => x.achats.filter(lie).forEach(a => (a.n = n)));
+      });
+    D.modifier(M.coll(g), g.id, x =>
+      Object.assign(
+        x.cycles.find(y => y.id === c.id),
+        { nom: v.nom.slice(0, 60), n }
+      )
+    );
+    DJ.fermerPanneau();
+    window.Socle.message({ etat: 'reussi', titre: 'Formule modifiée', detail: v.nom });
+  });
+
   /* ---------- la page d'un groupe ---------- */
   function carteCycle(g) {
     const c = R.cycleCourant(g, DJ.auj());
@@ -77,8 +159,25 @@
     const e = R.cycleEtat(g, c, d => M.seance(g, d), DJ.auj()),
       total = Math.max(e.prevues, 1);
     const cases = Array.from({ length: total }, (_, i) => `<span${i < e.faites ? ' data-faite' : ''}></span>`).join('');
-    return `<div class="dj-cycle"><div class="dj-cycle__tete"><span class="t-carte">${esc(c.nom || 'Cycle')}</span><span class="t-petit-fort">${e.faites} séance${e.faites > 1 ? 's' : ''} sur ${e.prevues}</span></div><div class="dj-cycle__barre" role="img" aria-label="${e.faites} séances faites sur ${e.prevues}">${cases}</div></div>`;
+    return `<div class="dj-cycle"><div class="dj-cycle__tete"><span class="t-carte">${esc(c.nom || 'Cycle')}</span><span class="t-petit-fort">${e.faites} séance${e.faites > 1 ? 's' : ''} sur ${e.prevues}</span></div><div class="dj-cycle__barre" role="img" aria-label="${e.faites} séances faites sur ${e.prevues}">${cases}</div><p class="t-petit">${esc(
+      [
+        e.aVenir ? `${e.aVenir} à venir` : '',
+        e.aVerifier ? `${DJ.pluriel(e.aVerifier, 'appel', 'appels')} à faire` : '',
+        e.sansDate ? `${e.sansDate} sans date` : e.aVenir || e.aVerifier ? '' : 'Toutes les séances sont posées'
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    )}</p><div class="dj-cycle__pied">${
+      e.sansDate
+        ? `<button class="bouton bouton--surface bouton--petit" type="button" data-a="poserGroupe" data-id="${esc(g.id)}">${P('agenda')}<span class="bouton__nom">${e.sansDate > 1 ? `Poser ${e.sansDate} séances` : 'Poser la séance'}</span></button>`
+        : ''
+    }<button class="bouton bouton--surface bouton--petit" type="button" data-a="formuleGroupe" data-id="${esc(g.id)}" data-cycle="${esc(c.id)}">${P('crayon')}<span class="bouton__nom">Modifier</span></button></div></div>`;
   }
+  /* sans formule en cours : une séance de plus s'ajoute quand même au groupe */
+  const ajouter = g =>
+    R.cycleCourant(g, DJ.auj())
+      ? ''
+      : `<div class="dj-pied" style="margin-top:var(--space-4)"><button class="bouton bouton--surface" type="button" data-a="poserGroupe" data-id="${esc(g.id)}">${P('plus')}<span class="bouton__nom">Ajouter des séances</span></button></div>`;
   function ongletSeances(g) {
     const auj = DJ.auj(),
       l = M.seances(DJ.plus(auj, -90), DJ.plus(auj, 60), 'tous').filter(x => x.g.id === g.id);
@@ -99,14 +198,17 @@
       return `<a class="ligne${x.annulee ? ' dj-ligne-annulee' : ''}" href="#/seance/${encodeURIComponent(x.id)}"><span class="dj-heure">${esc(x.h.replace(/\s*h\s*00$/, ' h'))}</span><span class="ligne__textes"><span class="ligne__titre">${esc(DJ.jourLong(x.d))}</span><span class="ligne__detail">${esc((x.s && x.s.theme) || (passe ? 'Sans thème' : 'Thème à choisir'))}</span>${etiq ? `<span>${etiq}</span>` : ''}</span>${P('droite', 'ligne__chevron')}</a>`;
     };
     if (!l.length)
-      return DJ.etat('agenda', 'Pas de séance', 'Ce groupe n’a pas de séance dans les semaines qui viennent.');
+      return (
+        DJ.etat('agenda', 'Pas de séance', 'Ce groupe n’a pas de séance dans les semaines qui viennent.') + ajouter(g)
+      );
     return (
       (avenir.length
         ? `<h3 class="dj-sous-titre">À venir</h3><div class="liste">${avenir.map(ligne).join('')}</div>`
         : '') +
       (faites.length
         ? `<h3 class="dj-sous-titre">Faites</h3><div class="liste">${faites.map(ligne).join('')}</div>`
-        : '')
+        : '') +
+      ajouter(g)
     );
   }
   function ongletEleves(g) {
@@ -330,6 +432,7 @@
     D.modifier(M.coll(M.groupe(id)), id, g => {
       g.to = g.from && g.from > hier ? g.from : hier;
       g.fini = 1;
+      if (g.extra) g.extra = g.extra.filter(d => d <= hier);
     });
     setTimeout(() => {
       DJ.fermerPanneau();
