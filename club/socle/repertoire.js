@@ -73,6 +73,24 @@
       height: Math.round(h) + 'px'
     });
     a.toggleAttribute('data-attend', rail.top > y + 0.5 * u);
+    // dans une page qui glisse, « fixe » se compte depuis la page et non depuis l'écran
+    const r = a.getBoundingClientRect();
+    if (Math.abs(r.left - rail.left) > 1) {
+      a.style.left = 2 * rail.left - r.left + 'px';
+      a.style.top = Math.round(2 * y - r.top) + 'px';
+    }
+    apresGlisse(a);
+  }
+  /* la page arrive en glissant : mesuré pendant ce mouvement, l'alphabet se recale dès qu'il est fini */
+  const suivies = new WeakSet();
+  function apresGlisse(a) {
+    if (!doc.getAnimations) return;
+    doc.getAnimations().forEach(x => {
+      const e = x.effect && x.effect.target;
+      if (!e || suivies.has(x) || x.playState !== 'running' || !e.contains(a)) return;
+      suivies.add(x);
+      x.finished.then(bientot, bientot);
+    });
   }
   function montrer(a, k) {
     const l = [...a.children],
@@ -112,7 +130,8 @@
   addEventListener('resize', bientot);
   // une liste redessinée retrouve son alphabet et sa lettre avant d'être affichée, même doigt posé
   new MutationObserver(l => {
-    if (!l.some(m => [...m.addedNodes].some(n => n.querySelector && n.querySelector('.repertoire--lettres')))) return;
+    const LISTE = '.repertoire--lettres';
+    if (!l.some(m => [...m.addedNodes].some(n => n.matches && (n.matches(LISTE) || n.querySelector(LISTE))))) return;
     situer();
     if (tire && !tire.a.isConnected) {
       tire.a = doc.querySelector('.repertoire__alphabet');

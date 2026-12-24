@@ -9,7 +9,7 @@
     doc = document,
     VIF = 'cubic-bezier(0.22, 1, 0.36, 1)',
     DOUX = 'cubic-bezier(0.32, 1.25, 0.5, 1)',
-    PAGE = '.dj-page, .pi-page';
+    PAGE = '.dj-page, .pi-page, .bv-page';
   const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $$ = (sel, el) => Array.from(el.querySelectorAll(sel));
   const anime = (el, etapes, duree, o = {}) =>
@@ -261,13 +261,13 @@
 
   /* ---------- 2, 3, 8, 10. l'arrivée d'un écran ----------
      L'arrivée continue si l'écran est redessiné pendant ce temps (une réponse du serveur) : elle reprend où elle en est. */
-  const FIXES = '.dj-flottant, .dj-composer';
+  const FIXES = '.dj-flottant, .dj-composer, .bv-flottant, .bv-composer';
   const visites = new Set();
   let arrivee = null; // { vue, t, jouer(zone, écoulé), duree }
   const blocs = zone =>
     [...zone.children].filter(e => !e.matches(FIXES + ', script, dialog') && !e.querySelector(FIXES));
   const CASCADE =
-    '.dj-seance, .liste > *, .pi-paires > *, .pi-terrains > *, .carte-chiffre, .carte, .bandeau, .pi-poule';
+    '.dj-seance, .bv-fonce, .bv-pub, .liste > *, .pi-paires > *, .pi-terrains > *, .carte-chiffre, .carte, .bandeau, .pi-poule';
   const ENTREES = {
     fondu: {
       duree: 160,

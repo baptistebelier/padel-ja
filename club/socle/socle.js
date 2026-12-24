@@ -305,9 +305,9 @@
   function volet(d) {
     const corps = d.querySelector('.panneau__corps'),
       pied = corps.querySelector(':scope > .panneau__pied'),
-      CHAMP = '.champ, .dj-champs-2, .pi-deux, .pi-trois',
+      CHAMP = '.champ, .dj-champs-2, .bv-champs-2, .pi-deux, .pi-trois',
       champ = x => x.matches(CHAMP) && (x.matches('.champ') || !!x.querySelector(':scope > .champ'));
-    $$('form, .dj-feuille, .pi-form, [data-si], [data-unite]', corps).forEach(z => {
+    $$('form, .dj-feuille, .bv-feuille, .pi-form, [data-si], [data-unite]', corps).forEach(z => {
       let bloc = null;
       [...z.children].forEach(x => {
         if (!champ(x)) return (bloc = null);
@@ -827,6 +827,7 @@
     ['.etapes', '.etape', '[aria-current="step"]'],
     ['.filtres', '.filtre', '[aria-pressed="true"], [aria-checked="true"]'],
     ['.dj-jours', '.jour-sem', '[aria-pressed="true"]'],
+    ['.bv-jours', '.jour-sem', '[aria-pressed="true"]'],
     // un répertoire a un bloc par lettre : la pastille passe de l'un à l'autre
     ['.repertoire__liste, .liste:not(.repertoire__bloc)', '.ligne', '[aria-selected="true"]']
   ];
@@ -946,7 +947,7 @@
       return noterGeste(null, 'detail');
     }
     const etape = t.closest('.etape'),
-      jour = t.closest('.dj-jours .jour-sem');
+      jour = t.closest('.dj-jours .jour-sem, .bv-jours .jour-sem');
     if (etape?.closest('.etapes')) choisir(etape.closest('.etapes'), '.etape', 'aria-current', etape, 'step');
     else if (jour && choisisDe(jour.parentElement, '.jour-sem', '[aria-pressed="true"]').length === 1)
       choisir(jour.parentElement, '.jour-sem', 'aria-pressed', jour);

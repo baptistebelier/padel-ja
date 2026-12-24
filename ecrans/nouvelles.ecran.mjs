@@ -1,5 +1,5 @@
 /* =========================================================================
-   Tests d'écran des applis réécrites (/club/dojo.html et /club/pista.html), en démonstration :
+   Tests d'écran des applis réécrites (/club/dojo.html, /club/pista.html et /club/buvette.html), en démonstration :
    chaque écran s'ouvre sans erreur, sans déborder et sans « undefined », à 360 px et sur ordinateur.
    Lancement : npm run test:ecrans (Playwright requis, voir CLAUDE.md)
    ========================================================================= */
@@ -35,7 +35,7 @@ after(async () => {
   try { rmSync(dataDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch (e) { /* temporaire */ }
 });
 
-for (const [appli, objet] of [['dojo', 'DJ'], ['pista', 'PI']])
+for (const [appli, objet] of [['dojo', 'DJ'], ['pista', 'PI'], ['buvette', 'BV']])
   for (const [width, height] of [[360, 740], [1440, 900]])
     test(`nouvelle /${appli} : tous les écrans à ${width} px`, async () => {
       const page = await (await browser.newContext({ viewport: { width, height } })).newPage(), errs = [];
@@ -337,7 +337,7 @@ test('nouvelle /Dojo : la fiche montre toutes les séances passées, même ancie
   assert.deepEqual(errs, []);
 });
 
-for (const [appli, objet, nom, id] of [['dojo', 'DJ', 'reglage', 'apparence'], ['pista', 'PI', 'reglage', 'apparence']])
+for (const [appli, objet, nom, id] of [['dojo', 'DJ', 'reglage', 'apparence'], ['pista', 'PI', 'reglage', 'apparence'], ['buvette', 'BV', 'reglage', 'apparence']])
   test(`nouvelle /${appli} : arrière-plan et effets se règlent, restent, et laissent le texte lisible`, async () => {
     const { page, errs } = await ouvrir(appli, objet, 360, nom);
     const r = await page.evaluate(async ([o, nom, id, appli]) => {
@@ -383,9 +383,10 @@ for (const [appli, objet, nom, id] of [['dojo', 'DJ', 'reglage', 'apparence'], [
 /* ---------- Réglages : la même structure dans les deux applis ---------- */
 const PAGES_REGLAGES = {
   dojo: ['profil', 'clubs', 'reservation', 'horaires', 'agendas', 'google', 'abonnement', 'occupe', 'calendly', 'notifications', 'apparence', 'compte'],
-  pista: ['profil', 'club', 'durees', 'logos', 'tv', 'modeles', 'notifications', 'apparence', 'compte']
+  pista: ['profil', 'club', 'durees', 'logos', 'tv', 'modeles', 'notifications', 'apparence', 'compte'],
+  buvette: ['trophees', 'jeu', 'famille', 'infos', 'favoris', 'cotisation', 'notifications', 'apparence', 'compte']
 };
-for (const [appli, objet] of [['dojo', 'DJ'], ['pista', 'PI']])
+for (const [appli, objet] of [['dojo', 'DJ'], ['pista', 'PI'], ['buvette', 'BV']])
   test(`nouvelle /${appli} : chaque réglage s'ouvre au téléphone et à côté de la liste sur ordinateur`, async () => {
     for (const [l, h] of [[360, 780], [1280, 900]]) {
       const { page, errs } = await ouvrir(appli, objet, l, 'reglages');
@@ -402,7 +403,7 @@ for (const [appli, objet] of [['dojo', 'DJ'], ['pista', 'PI']])
         }
         return { titres, rates };
       }, [objet, PAGES_REGLAGES[appli], l > 1000]);
-      assert.deepEqual(r, { titres: ['Moi', appli === 'dojo' ? 'Mes cours' : 'Mes tournois', 'Cette appli'], rates: [] });
+      assert.deepEqual(r, { titres: appli === 'buvette' ? ['Moi', 'Le club', 'L’appli', 'Raccourcis'] : ['Moi', appli === 'dojo' ? 'Mes cours' : 'Mes tournois', 'Cette appli'], rates: [] });
       assert.deepEqual(errs, []);
     }
   });
@@ -711,7 +712,7 @@ test('/Dojo sur téléphone : une carte de séance aux noms longs ne dépasse ja
 });
 
 test('menu d’ordinateur : logo toujours visible, flèche dans l’en-tête qui se retourne', async () => {
-  for (const [app, ns] of [['dojo', 'DJ'], ['pista', 'PI']]) for (const w of [820, 1280]) {
+  for (const [app, ns] of [['dojo', 'DJ'], ['pista', 'PI'], ['buvette', 'BV']]) for (const w of [820, 1280]) {
     const { page, errs } = await ouvrir(app, ns, w, '');
     const lire = () => page.evaluate(() => {
       const c = s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.x, d: r.right, m: r.x + r.width / 2, l: r.width }; };
@@ -1104,7 +1105,7 @@ test('nouvelle /Dojo : une discussion s’ouvre en bas, sur les derniers message
 });
 
 test('nouvelles applis : les interrupteurs ont des bouts en demi-cercle, jamais en squircle', async () => {
-  for (const [a, o] of [['dojo', 'DJ'], ['pista', 'PI']]) {
+  for (const [a, o] of [['dojo', 'DJ'], ['pista', 'PI'], ['buvette', 'BV']]) {
     const { page } = await ouvrir(a, o, 1180, 'reglage/apparence');
     const l = await page.evaluate(() => [...document.querySelectorAll('.interrupteur__piste')].map(e => { const s = getComputedStyle(e); return [s.cornerTopLeftShape || 'round', parseFloat(s.borderTopLeftRadius) >= e.offsetHeight / 2]; }));
     assert.ok(l.length > 0, a);
@@ -1113,7 +1114,7 @@ test('nouvelles applis : les interrupteurs ont des bouts en demi-cercle, jamais 
 });
 
 test('nouvelles applis : l’en-tête reste en haut avec son voile, et montre le compte connecté (au téléphone, la photo seule)', async () => {
-  for (const [a, o, v] of [['dojo', 'DJ', 'statistiques'], ['pista', 'PI', 'statistiques']])
+  for (const [a, o, v] of [['dojo', 'DJ', 'statistiques'], ['pista', 'PI', 'statistiques'], ['buvette', 'BV', 'club']])
     for (const l of [360, 820, 1280]) {
       const { page, errs } = await ouvrir(a, o, l, v);
       await page.setViewportSize({ width: l, height: 700 });
@@ -1127,7 +1128,7 @@ test('nouvelles applis : l’en-tête reste en haut avec son voile, et montre le
       await page.evaluate(o => { const D = window[o].D; D.mode = 'live'; D.horsLigne = false; if (o === 'PI') D.moi = { first: 'Jo', last: '<b>Essai</b>', avatar: '' }; else D.modifier('member', D.moi, m => (m.n = m.name = 'Jo <b>Essai</b>')); window[o].redessiner(); }, o);
       await page.waitForTimeout(400);
       const c = await page.evaluate(() => { const c = document.querySelector('.entete__compte'), p = c.querySelector('.avatar').getBoundingClientRect(), n = c.querySelector('.entete__compte-nom').getBoundingClientRect(); return { nom: c.title, balise: !!c.querySelector('b'), cote: n.left >= p.right && n.top < p.bottom && n.bottom > p.top, seule: !n.width && [...document.querySelectorAll('.entete .bouton-picto')].filter(x => x.offsetWidth).every(x => x.offsetWidth === p.width && x.offsetHeight === p.height), vers: c.getAttribute('href'), large: document.documentElement.scrollWidth <= innerWidth }; });
-      assert.deepEqual([c.balise, l < 768 ? c.seule : c.cote, c.vers, c.large], [false, true, '#/reglage/compte', true], a + ' ' + l);
+      assert.deepEqual([c.balise, l < 768 ? c.seule : c.cote, c.vers, c.large], [false, true, o === 'BV' ? '#/reglages' : '#/reglage/compte', true], a + ' ' + l);
       assert.match(c.nom, /\S/);
       if (o === 'PI') assert.equal(c.nom, 'Jo <b>Essai</b>');
       assert.deepEqual(errs, []);
@@ -1392,8 +1393,8 @@ test('/Pista : Joueurs en démonstration — chaque onglet, filtres, comparaison
   }
 });
 
-for (const [app, ns] of [['dojo', 'DJ'], ['pista', 'PI']]) {
-  test('/' + (app === 'dojo' ? 'Dojo' : 'Pista') + ' attentes : rien sous une seconde, puis le squelette, sans rien affirmer de faux', async () => {
+for (const [app, ns] of [['dojo', 'DJ'], ['pista', 'PI'], ['buvette', 'BV']]) {
+  test('/' + { dojo: 'Dojo', pista: 'Pista', buvette: 'Buvette' }[app] + ' attentes : rien sous une seconde, puis le squelette, sans rien affirmer de faux', async () => {
     const { page, errs } = await ouvrir(app, ns, 390, 'reglages');
     let lent = true;
     await page.route('**/api/**', async r => { if (lent) await new Promise(ok => setTimeout(ok, 2500)); r.continue().catch(() => {}); });
@@ -1413,7 +1414,7 @@ for (const [app, ns] of [['dojo', 'DJ'], ['pista', 'PI']]) {
     assert.deepEqual(b, { court: ['Envoyer', null], long: ['En cours…', 'true'], n: 1 });
     assert.deepEqual(errs.filter(e => !/401|Failed to load/.test(e)), []);
   });
-  test('/' + (app === 'dojo' ? 'Dojo' : 'Pista') + ' coins imbriqués : dehors moins la marge, jamais moins de la moitié', async () => {
+  test('/' + { dojo: 'Dojo', pista: 'Pista', buvette: 'Buvette' }[app] + ' coins imbriqués : dehors moins la marge, jamais moins de la moitié', async () => {
     const faux = new Set();
     for (const l of [390, 1280]) {
       const { page } = await ouvrir(app, ns, l);
@@ -1454,8 +1455,8 @@ for (const [a, o, vue, n] of [['dojo', 'DJ', 'groupes', 5], ['pista', 'PI', 'jou
     assert.deepEqual(errs, []);
   });
 
-for (const [a, o, vue] of [['dojo', 'DJ', 'groupes'], ['pista', 'PI', 'joueurs']])
-  test(`nouvelle ${a === 'dojo' ? '/Dojo' : '/Pista'} : panneau ouvert, l’appli derrière ne bouge plus ; fermé, elle défile de nouveau`, async () => {
+for (const [a, o, vue] of [['dojo', 'DJ', 'groupes'], ['pista', 'PI', 'joueurs'], ['buvette', 'BV', 'club']])
+  test(`nouvelle ${{ dojo: '/Dojo', pista: '/Pista', buvette: '/Buvette' }[a]} : panneau ouvert, l’appli derrière ne bouge plus ; fermé, elle défile de nouveau`, async () => {
     const { page, errs } = await ouvrir(a, o, 390, vue);
     await page.setViewportSize({ width: 390, height: 420 });
     // une page plus haute que l'écran, et un panneau plus haut que sa place
@@ -1474,14 +1475,14 @@ for (const [a, o, vue] of [['dojo', 'DJ', 'groupes'], ['pista', 'PI', 'joueurs']
     await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.querySelector('dialog[open]'));
     await roue(200, 200); assert.ok(await y() > y0, 'fermé, la page défile');
     // le geste « retour » ferme le panneau
-    await page.evaluate(() => { location.hash = '#/statistiques'; }); await page.waitForTimeout(500);
+    await page.evaluate(() => { location.hash = document.getElementById('bv') ? '#/cours' : '#/statistiques'; }); await page.waitForTimeout(500);
     await page.evaluate(o => { window[o].panneau('Essai', '<p>Court</p>'); }, o); await page.waitForTimeout(600);
     await page.goBack(); await page.waitForFunction(() => !document.querySelector('dialog[open]'));
     assert.deepEqual(errs, []);
   });
 
-for (const [a, o, vue] of [['dojo', 'DJ', 'groupes'], ['pista', 'PI', 'tournois']])
-  test(`nouvelle ${a === 'dojo' ? '/Dojo' : '/Pista'} : notifications rangées par jour, lisibles en entier, marquées lues une par une ou d’un coup`, async () => {
+for (const [a, o, vue] of [['dojo', 'DJ', 'groupes'], ['pista', 'PI', 'tournois'], ['buvette', 'BV', 'agenda']])
+  test(`nouvelle ${{ dojo: '/Dojo', pista: '/Pista', buvette: '/Buvette' }[a]} : notifications rangées par jour, lisibles en entier, marquées lues une par une ou d’un coup`, async () => {
     const { page, errs } = await ouvrir(a, o, 360, vue);
     const cloche = () => page.evaluate(() => { const n = document.querySelector('.entete [data-a="notifications"] .nombre'); return n ? +n.textContent : 0; });
     const n0 = await cloche(); assert.ok(n0 > 0, 'du neuf au départ');
@@ -1492,7 +1493,7 @@ for (const [a, o, vue] of [['dojo', 'DJ', 'groupes'], ['pista', 'PI', 'tournois'
     assert.equal(new Set(m.jours).size, m.jours.length, 'un seul bloc par jour');
     // toucher une nouvelle la marque lue, elle seule
     await page.click('.avis__ligne[data-neuve]'); await page.waitForTimeout(700);
-    await page.evaluate(o => { window[o].fermerPanneau(); location.hash = '#/statistiques'; }, o); await page.waitForTimeout(600);
+    await page.evaluate(o => { window[o].fermerPanneau(); location.hash = o === 'BV' ? '#/club' : '#/statistiques'; }, o); await page.waitForTimeout(600);
     assert.equal(await cloche(), n0 - 1);
     await page.evaluate(o => window[o].A.notifications(), o); await page.waitForTimeout(500);
     if (n0 > 1) await page.click('dialog[open] [data-a="toutLu"]');
@@ -1839,4 +1840,125 @@ test('/Dojo : l’affichage choisi est retenu page par page ; le dossier s’ouv
   await page.waitForFunction(() => /^#\/eleve\/camille/.test(location.hash));
   await page.waitForSelector('[data-a="affichage"][data-page="eleve"]');
   assert.deepEqual(errs, []);
+});
+
+/* ---------- /Buvette avec de vrais comptes : le bureau crée le club, une adhérente le rejoint ;
+   tout ce que chacun fait est accepté par le serveur et se voit chez l'autre ---------- */
+async function membreBuvette(nom, first, last) {
+  const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage(), soucis = [];
+  page.setDefaultTimeout(12000);
+  page.on('pageerror', e => soucis.push('erreur : ' + e.message));
+  page.on('response', async r => {
+    if (!/\/api\//.test(r.url())) return;
+    if (r.status() >= 400) soucis.push(`${r.status()} ${r.url().slice(B.length)} ${(await r.text().catch(() => '')).slice(0, 200)}`);
+    else if (/\/ops$/.test(r.url())) ((await r.json().catch(() => ({}))).rejected || []).forEach(x => soucis.push('refus : ' + JSON.stringify(x)));
+  });
+  const r = await page.context().request.post(B + '/api/auth/signup', { data: { email: nom + '@exemple.test', password: 'essai-' + Date.now(), first, last } });
+  assert.equal(r.status(), 200);
+  await page.goto(B + '/club/buvette.html');
+  await page.waitForFunction(() => window.BV && ['live', 'sans-club'].includes(BV.D.mode) && document.querySelector('h1'));
+  return { page, soucis };
+}
+const remplirBV = (page, nom, champs = {}) => page.evaluate(async ([nom, champs]) => {
+  const f = document.querySelector(nom.startsWith('garde:') ? `form[data-garde="${nom.slice(6)}"]` : `form[data-form="${nom}"]`);
+  if (!f) throw new Error('pas de formulaire ' + nom);
+  for (const [k, v] of Object.entries(champs)) {
+    let i = f.querySelector(`[name="${k}"]`);
+    if (!i) { const o = f.querySelector('[data-choix-nom="' + k + '"]'); if (!o) throw new Error(nom + ' : pas de champ ' + k); [...o.querySelectorAll('.option')].find(x => x.dataset.v === v).click(); continue; }
+    if (i.type === 'radio') i = [...f.querySelectorAll(`[name="${k}"]`)].find(x => x.value === v);
+    if (/checkbox|radio/.test(i.type)) i.checked = v !== false; else i.value = v;
+    i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  f.requestSubmit();
+  await new Promise(ok => setTimeout(ok, 900));
+}, [nom, champs]);
+const gesteBV = (page, a, d = {}) => page.evaluate(async ([a, d]) => { BV.A[a](d); await new Promise(ok => setTimeout(ok, 350)); }, [a, d]);
+const ouiBV = async page => { await page.waitForSelector('#bv-fenetre [data-choix="1"]'); await page.evaluate(() => document.querySelector('#bv-fenetre [data-choix="1"]').click()); };
+
+test('/Buvette : du club créé à la vie du club, à deux comptes', async () => {
+  const a = await membreBuvette('buvette-bureau', 'Marc', 'Lemoine'), b = await membreBuvette('buvette-adherente', 'Camille', 'Roux');
+  assert.equal(await a.page.evaluate(() => BV.D.mode), 'sans-club');
+  await remplirBV(a.page, 'creerClub', { name: 'Club Essai', short: 'CE' });
+  await ouiBV(a.page);
+  await a.page.waitForFunction(() => BV.D.mode === 'live' && BV.D.code);
+  assert.equal(await a.page.evaluate(() => BV.D.role), 'bureau');
+  await remplirBV(b.page, 'rejoindre', { code: await a.page.evaluate(() => BV.D.code) });
+  await b.page.waitForFunction(() => BV.D.mode === 'live' && BV.D.moi);
+  const kb = await b.page.evaluate(() => BV.D.moi);
+  assert.equal(await b.page.evaluate(() => BV.D.valide), false);
+  assert.match(await b.page.evaluate(() => document.body.innerText), /demande est envoyée|Adhésion à valider/);
+  await b.page.evaluate(() => document.querySelector('[data-a="demanderAcces"]') && BV.A.demanderAcces());
+  await a.page.waitForFunction(() => BV.aGerer() === 1);
+  await gesteBV(a.page, 'adhOui', { id: kb });
+  await b.page.waitForFunction(() => BV.D.valide === true);
+
+  // chacun publie, l'autre aime, commente, répond
+  await gesteBV(a.page, 'nouvellePub', { v: 'annonce' });
+  await remplirBV(a.page, 'annonce', { title: 'La piste 3 rouvre', body: 'Dès ce soir.' });
+  await b.page.waitForFunction(() => BV.D.liste('post').some(p => p.title === 'La piste 3 rouvre'));
+  const pub = await b.page.evaluate(() => BV.D.liste('post').find(p => p.title === 'La piste 3 rouvre').id);
+  await gesteBV(b.page, 'aimer', { id: pub });
+  await b.page.evaluate(id => BV.aller('publication', id), pub); await b.page.waitForSelector('.bv-composer .bv-saisie');
+  await b.page.evaluate(async () => { const i = document.querySelector('.bv-composer .bv-saisie'); i.value = 'Super !'; i.dispatchEvent(new Event('input', { bubbles: true })); i.form.requestSubmit(); await new Promise(ok => setTimeout(ok, 500)); });
+  await a.page.waitForFunction(id => (BV.D.get('post', id).likers || []).length === 1 && BV.M.commentaires(id).length === 1, pub);
+  await gesteBV(b.page, 'nouvellePub', { v: 'partie' }); await remplirBV(b.page, 'partie');
+  await a.page.waitForFunction(() => BV.M.parties().length === 1);
+  await gesteBV(b.page, 'nouvelleIdee'); await remplirBV(b.page, 'idee', { title: 'Un mur', body: 'Pour jouer seul' });
+  await a.page.waitForFunction(() => BV.M.idees().length === 1);
+  await gesteBV(a.page, 'repondreIdee', { id: await a.page.evaluate(() => BV.M.idees()[0].id) }); await remplirBV(a.page, 'repIdee', { st: 'etude', rep: 'On regarde' });
+  await b.page.waitForFunction(() => BV.M.idees()[0].st === 'etude');
+
+  // le bureau remplit le club
+  await gesteBV(a.page, 'produit'); await remplirBV(a.page, 'produit', { name: 'Croque', price: '6', pts: '20' });
+  await gesteBV(a.page, 'partenaire'); await remplirBV(a.page, 'partenaire', { name: 'Boulangerie', desc: 'Dix pour cent' });
+  await gesteBV(a.page, 'commission'); await remplirBV(a.page, 'commission', { name: 'Animations', desc: 'Les fêtes' });
+  await gesteBV(a.page, 'creerForm'); await remplirBV(a.page, 'formNeuf', { title: 'Tes envies', q0: 'Quand joues-tu ?', t0: 'unique', o0: 'Matin\nSoir', r0: true });
+  await gesteBV(a.page, 'tarif'); await remplirBV(a.page, 'tarif', { n: 'Adulte', d: 'Accès libre', p: '240' });
+  await gesteBV(a.page, 'ecrireActu'); await remplirBV(a.page, 'actu', { title: 'Nouvel éclairage', body: 'Un.\n\nDeux.' });
+  await a.page.evaluate(() => BV.aller('gestion', 'infos')); await a.page.waitForTimeout(300);
+  await remplirBV(a.page, 'garde:infosClub', { addr: '12 allée des Pins' });
+  await b.page.waitForFunction(() => ['bar', 'partner', 'comm', 'form', 'art'].every(c => BV.D.liste(c).length === 1) && (BV.M.conf().form || []).length === 1 && BV.M.info().addr === '12 allée des Pins');
+
+  // l'adhérente : commission, formulaire, repas, enfant, son jeu, ses notifications, l'événement
+  const ids = await b.page.evaluate(() => ({ c: BV.D.liste('comm')[0].id, f: BV.D.liste('form')[0].id }));
+  await gesteBV(b.page, 'rejoindreComm', { id: ids.c });
+  await b.page.evaluate(id => BV.aller('formulaire', id), ids.f); await b.page.waitForTimeout(300);
+  await gesteBV(b.page, 'repQ', { v: 'Soir' }); await remplirBV(b.page, 'question');
+  await a.page.waitForFunction(() => BV.D.liste('rep').length === 1 && (BV.D.liste('comm')[0].req || []).length === 1);
+  await gesteBV(a.page, 'commOui', { id: ids.c, k: kb });
+  await b.page.waitForFunction(() => BV.D.liste('comm')[0].mem.includes(BV.D.moi));
+  await gesteBV(b.page, 'enfant'); await remplirBV(b.page, 'enfant', { n: 'Léo Roux', bd: '2016-09-03', photoOk: true });
+  assert.equal(await b.page.evaluate(() => BV.M.enfants().length), 1);
+  await b.page.evaluate(() => BV.aller('reglage', 'jeu')); await b.page.waitForTimeout(300);
+  await remplirBV(b.page, 'garde:jeu', { lic: '1234567A' });
+  await a.page.waitForFunction(k => BV.D.get('member', k).lic === '1234567A', kb);
+  await b.page.evaluate(() => BV.aller('reglage', 'notifications')); await b.page.waitForTimeout(400);
+  await b.page.evaluate(() => document.querySelector('[data-type-notif="play"]').click());
+  await gesteBV(a.page, 'nouvellePub', { v: 'annonce' });
+  await a.page.evaluate(() => [...document.querySelectorAll('#bv-panneau .segments *')].find(x => x.textContent.trim() === 'Événement').click()); await a.page.waitForTimeout(300);
+  await remplirBV(a.page, 'annonce', { title: 'Galette', d: new Date(Date.now() + 12 * 864e5).toISOString().slice(0, 10) });
+  await b.page.waitForFunction(() => BV.M.evenements().length === 1);
+  await gesteBV(b.page, 'repondreEvent', { id: await b.page.evaluate(() => BV.M.evenements()[0].id), k: kb, v: 'yes' });
+  await a.page.waitForFunction(() => BV.M.inscrits(BV.M.evenements()[0]).length === 1);
+
+  await gesteBV(a.page, 'mettreEnAvant');
+  await a.page.evaluate(() => { document.querySelector('#bv-f-enAvant input[type="checkbox"]').checked = true; });
+  await remplirBV(a.page, 'enAvant', { titre: 'Ce mois-ci au club' });
+  await b.page.waitForFunction(() => { const p = BV.D.liste('post').find(x => x.kind === 'promo'); return p && /#\/evenement\//.test(BV.evenementsPromus(p)); });
+  await a.page.evaluate(() => BV.aller('gestion', 'saison')); await a.page.waitForFunction(() => /Offre du club/i.test(document.body.innerText));
+
+  // on rouvre : tout est enregistré, chaque écran s'ouvre, le serveur n'a rien refusé
+  for (const { page, soucis } of [a, b]) {
+    await page.waitForTimeout(600); await page.reload();
+    await page.waitForFunction(() => window.BV && BV.D.mode === 'live' && BV.D.liste('post').length > 3);
+    assert.deepEqual(await page.evaluate(async () => {
+      const r = [];
+      for (const v of Object.keys(BV.ECRANS)) { BV.aller(v); await new Promise(ok => setTimeout(ok, 90)); if (/ne s’affiche pas|undefined|NaN|\[object/.test(document.body.innerText)) r.push(v); if (document.documentElement.scrollWidth > innerWidth) r.push(v + ' déborde'); }
+      return r;
+    }), []);
+    assert.deepEqual(soucis, []);
+  }
+  await b.page.evaluate(() => { BV.A.seDeconnecter(); });
+  await ouiBV(b.page);
+  await b.page.waitForFunction(() => window.BV && BV.D.mode === 'demo');
 });

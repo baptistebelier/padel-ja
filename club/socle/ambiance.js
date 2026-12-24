@@ -110,7 +110,7 @@
     if (!page) doc.body.prepend((page = fond()));
     peindre(page);
     // l'effaceur de l'en-tête : le même arrière-plan, au même endroit. Ce qui passe dessous disparaît, sans fond ajouté
-    const appli = doc.querySelector('.dj, .pi');
+    const appli = doc.querySelector('.dj, .pi, .bv');
     if (!appli) return;
     let copie = appli.querySelector(':scope > .effaceur > .ambiance');
     if (!copie) {

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr" data-app="buvette">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>/Buvette</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="/Buvette">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<!-- Nouvelle /Buvette, écrite de zéro (24/12/2026). Elle ne charge AUCUN fichier de l'ancienne appli (ui/, app/, data.js,
+     ram-sync.js, anciennes feuilles) : seulement le socle commun, les règles de calcul partagées avec le serveur (regles.js)
+     et son propre code (buvette/). Les données sont celles du serveur : /api/ram/c/:club/sync et /ops. -->
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="socle/jetons.css">
+<link rel="stylesheet" href="socle/base.css">
+<link rel="stylesheet" href="socle/composants.css">
+<link rel="stylesheet" href="socle/ambiance.css">
+<link rel="stylesheet" href="buvette/buvette.css">
+<script src="socle/pictos.js"></script>
+<script src="socle/logos.js"></script>
+<script src="socle/socle.js"></script>
+<script src="socle/colonnes.js"></script>
+<script src="socle/mouvement.js"></script>
+<script src="socle/ambiance.js"></script>
+<script src="socle/appareil.js"></script>
+<script src="socle/reglages.js"></script>
+<script src="socle/avis.js"></script>
+<script src="socle/repertoire.js"></script>
+<script src="socle/tris.js"></script>
+<script src="regles.js"></script>
+</head>
+<body>
+<div class="bv" id="bv">
+  <aside class="laterale bv-laterale" id="bv-laterale" aria-label="Menu"></aside>
+  <div class="bv-zone">
+    <header class="entete bv-entete" id="bv-entete"></header>
+    <main class="bv-page" id="bv-page" tabindex="-1"></main>
+  </div>
+  <nav class="barre-bas bv-bas" id="bv-bas" aria-label="Menu principal"></nav>
+</div>
+<dialog class="panneau" id="bv-panneau" aria-labelledby="bv-panneau-titre"></dialog>
+<dialog class="fenetre" id="bv-fenetre" aria-labelledby="bv-fenetre-titre"></dialog>
+<script src="buvette/outils.js"></script>
+<script src="buvette/demo.js"></script>
+<script src="buvette/donnees.js"></script>
+<script src="buvette/metier.js"></script>
+<script src="buvette/coque.js"></script>
+<script src="buvette/formulaires.js"></script>
+<script src="buvette/fil.js"></script>
+<script src="buvette/publier.js"></script>
+<script src="buvette/agenda.js"></script>
+<script src="buvette/cours.js"></script>
+<script src="buvette/reserver.js"></script>
+<script src="buvette/messages.js"></script>
+<script src="buvette/club.js"></script>
+<script src="buvette/jouer.js"></script>
+<script src="buvette/tournois.js"></script>
+<script src="buvette/bar.js"></script>
+<script src="buvette/vie.js"></script>
+<script src="buvette/adherents.js"></script>
+<script src="buvette/moi.js"></script>
+<script src="buvette/gerer.js"></script>
+<script src="buvette/liens.js"></script>
+<script src="buvette/avis.js"></script>
+<script src="buvette/demarrage.js"></script>
+</body>
+</html>

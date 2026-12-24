@@ -44,7 +44,7 @@
   /* ce qui a défilé porte data-defile : le voile de l'en-tête, ou l'effacement en haut de la colonne */
   const marquer = el => {
     const page = el === doc || el === doc.scrollingElement,
-      cible = page ? doc.querySelector('.dj, .pi') : el;
+      cible = page ? doc.querySelector('.dj, .pi, .bv') : el;
     if (cible && (page || cible.matches('.colonnes > *, .discussion__fil')))
       cible.toggleAttribute('data-defile', (page ? scrollY : el.scrollTop) > 4);
   };

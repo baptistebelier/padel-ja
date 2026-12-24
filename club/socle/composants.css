@@ -513,7 +513,7 @@ textarea.champ__saisie { resize: vertical; min-height: 4.5rem; }
 }
 /* un voile léger derrière la barre : la page s'estompe en approchant du bas, la barre ressort */
 @media (max-width: 767px) {
-  :is(.dj, .pi):not(.dj--sous-page, .pi--sous-page, .pi--sans-barre):has(> .barre-bas)::after {
+  :is(.dj, .pi, .bv):not(.dj--sous-page, .pi--sous-page, .pi--sans-barre, .bv--sous-page):has(> .barre-bas)::after {
     content: '';
     position: fixed;
     z-index: 29;
@@ -523,7 +523,7 @@ textarea.champ__saisie { resize: vertical; min-height: 4.5rem; }
     pointer-events: none;
   }
 }
-@media print { :is(.dj, .pi)::after { display: none; } }
+@media print { :is(.dj, .pi, .bv)::after { display: none; } }
 .barre-bas--statique { position: relative; left: auto; right: auto; bottom: auto; }
 .barre-bas__curseur {
   position: absolute;
@@ -552,6 +552,10 @@ textarea.champ__saisie { resize: vertical; min-height: 4.5rem; }
   text-decoration: none;
   flex: 1 1 0;
 }
+/* la pastille se pose sur le picto de sa rubrique, pas au coin de la barre */
+.onglet-bas { position: relative; }
+.onglet-bas .nombre { top: 0; right: auto; left: calc(50% + 0.125rem); }
+.onglet-bas[aria-current="page"] .nombre { left: 1.25rem; }
 .onglet-bas__nom { display: none; color: var(--c-on-structure); white-space: nowrap; }
 .onglet-bas[aria-current="page"] { flex: 0 0 auto; padding: 0 var(--space-4) 0 var(--space-2); color: var(--c-structure-accent); }
 .onglet-bas[aria-current="page"] .onglet-bas__nom { display: inline; }
@@ -715,12 +719,12 @@ button.lien-menu { width: 100%; border: 0; background: none; cursor: pointer; te
 }
 /* appli installée sur iPhone : iOS estompe ce qui touche la barre d'état, le titre descend un peu plus bas */
 @media (max-width: 767px) { .entete { padding-top: calc(var(--space-2) + var(--safe-haut) + min(var(--safe-haut), 1.5rem)); } }
-@media (min-height: 480px) { :is(.dj-zone, .pi-zone) > .entete { position: sticky; top: 0; z-index: 10; } }
-@media (min-height: 480px) and (min-width: 768px) { :is(.dj-zone, .pi-zone) > .entete { top: var(--space-4); } }
+@media (min-height: 480px) { :is(.dj-zone, .pi-zone, .bv-zone) > .entete { position: sticky; top: 0; z-index: 10; } }
+@media (min-height: 480px) and (min-width: 768px) { :is(.dj-zone, .pi-zone, .bv-zone) > .entete { top: var(--space-4); } }
 /* l'effaceur (posé par ambiance.js) : ce qui passe sous l'en-tête devient invisible, sans fond ajouté. Il redessine l'arrière-plan
    de la page exactement au même endroit, et fond son bord bas ; il n'apparaît que si du contenu a défilé (data-defile) */
 .effaceur { --bas: calc(var(--entete, 5rem) - var(--space-4)); position: fixed; z-index: 9; inset: 0 0 auto; height: calc(var(--bas) + 1.25rem); overflow: hidden; background: var(--c-background); opacity: 0; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent); }
-@media (min-width: 768px) { .effaceur { --bas: var(--entete, 5rem); } :is(.dj, .pi) > .laterale { z-index: 11; } }
+@media (min-width: 768px) { .effaceur { --bas: var(--entete, 5rem); } :is(.dj, .pi, .bv) > .laterale { z-index: 11; } }
 @media (min-height: 480px) { [data-defile] > .effaceur { opacity: 1; } }
 .effaceur > .ambiance { position: absolute; z-index: 0; inset: 0 0 auto; }
 @media print { .effaceur { display: none; } }
@@ -1197,7 +1201,7 @@ dialog[data-sortie]::backdrop { animation: socle-fondu 200ms var(--ease-sortie) 
 .panneau__pied { position: sticky; bottom: 0; z-index: 3; display: flex; flex-direction: column; gap: var(--space-2); margin: 0 calc(-1 * var(--space-4)); padding: var(--space-4) var(--space-4) calc(var(--space-6) + var(--safe-bas)); background: var(--c-background); box-shadow: inset 0 1px 0 var(--c-border); }
 .panneau__corps:has(> .panneau__pied) { padding-bottom: 0; }
 /* titre d'un bloc */
-.volet__titre, .panneau .dj-sous-titre { margin: 0 0 -0.625rem; padding-left: var(--space-2); font: var(--t-petit-fort); color: var(--c-text-secondary); }
+.volet__titre, .panneau :is(.dj-sous-titre, .bv-sous-titre) { margin: 0 0 -0.625rem; padding-left: var(--space-2); font: var(--t-petit-fort); color: var(--c-text-secondary); }
 /* listes, actions et champs : un bloc par sujet, un filet entre les lignes */
 .panneau .liste, .panneau__actions, .champs, .panneau .action-panneau { gap: 0; border-radius: var(--radius-card); background: var(--c-surface); box-shadow: var(--elevation-1); }
 .panneau .liste, .panneau__actions { overflow: hidden; }
@@ -1222,7 +1226,7 @@ dialog[data-sortie]::backdrop { animation: socle-fondu 200ms var(--ease-sortie) 
 .panneau .liste > .ligne:is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"]) > .picto:last-child { color: var(--c-structure-accent); }
 /* les champs d'un même sujet : le nom à gauche, la valeur à droite */
 .champs { display: flex; flex-direction: column; }
-.champs > :is(.dj-champs-2, .pi-deux, .pi-trois) { display: contents; }
+.champs > :is(.dj-champs-2, .bv-champs-2, .pi-deux, .pi-trois) { display: contents; }
 .champs .champ:not([data-premier]) { box-shadow: inset 0 1px 0 var(--c-border); }
 .champs .champ__boite { min-height: 3.5rem; border-radius: var(--radius-card); background: none; box-shadow: none; }
 .champs .champ__aide { padding: 0 var(--space-4) 0.75rem; }
@@ -1583,36 +1587,36 @@ dialog[data-sortie]::backdrop { animation: socle-fondu 200ms var(--ease-sortie) 
 .appareil__detail { display: block; }
 
 /* la hauteur du cadre change d'un coup : une transition, même infime, fausserait la place mesurée pour le défilement */
-:is(.dj-zone, .pi-zone, .dj-page, .pi-page, .colonnes, .colonnes > *, .discussion, .discussion__fil) { transition-property: none; }
+:is(.dj-zone, .pi-zone, .bv-zone, .dj-page, .pi-page, .bv-page, .colonnes, .colonnes > *, .discussion, .discussion__fil) { transition-property: none; }
 /* ---------- colonnes.js : deux colonnes qui défilent chacune de leur côté (iPad couché, ordinateur) ---------- */
 @media (min-width: 1100px) and (min-height: 560px) {
-  .cadre :is(.dj-zone, .pi-zone) { display: flex; flex-direction: column; height: calc(var(--ecran, 100dvh) - 2 * var(--space-4)); min-height: 0; padding-bottom: 0; }
-  .cadre :is(.dj-page, .pi-page) { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 0; }
-  .cadre :is(.dj-page, .pi-page) > :not(.colonnes) { flex: none; }
-  .cadre :is(.dj-page, .pi-page) > .colonnes { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; column-gap: var(--space-4); margin: 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-4)); }
+  .cadre :is(.dj-zone, .pi-zone, .bv-zone) { display: flex; flex-direction: column; height: calc(var(--ecran, 100dvh) - 2 * var(--space-4)); min-height: 0; padding-bottom: 0; }
+  .cadre :is(.dj-page, .pi-page, .bv-page) { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 0; }
+  .cadre :is(.dj-page, .pi-page, .bv-page) > :not(.colonnes) { flex: none; }
+  .cadre :is(.dj-page, .pi-page, .bv-page) > .colonnes { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; column-gap: var(--space-4); margin: 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-4)); }
   /* la marge de chaque colonne laisse la place aux ombres et au contour de l'élément choisi */
-  .cadre :is(.dj-page, .pi-page) > .colonnes > * { min-width: 0; min-height: 0; overflow: hidden auto; scrollbar-gutter: stable; overscroll-behavior: contain; padding: var(--space-1) var(--space-2) var(--space-6); align-content: start; scrollbar-width: thin; scrollbar-color: var(--c-border) transparent; }
+  .cadre :is(.dj-page, .pi-page, .bv-page) > .colonnes > * { min-width: 0; min-height: 0; overflow: hidden auto; scrollbar-gutter: stable; overscroll-behavior: contain; padding: var(--space-1) var(--space-2) var(--space-6); align-content: start; scrollbar-width: thin; scrollbar-color: var(--c-border) transparent; }
   .cadre .colonnes > .pile > * { flex-shrink: 0; }
   /* une discussion à côté de sa liste : seuls les messages défilent */
-  .cadre .colonnes > .dj-conversation { display: flex; flex-direction: column; overflow: visible; padding-bottom: var(--space-4); }
-  .cadre .dj-conversation > .discussion { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .cadre .dj-conversation .discussion__fil { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--c-border) transparent; }
+  .cadre .colonnes > :is(.dj-conversation, .bv-conversation) { display: flex; flex-direction: column; overflow: visible; padding-bottom: var(--space-4); }
+  .cadre :is(.dj-conversation, .bv-conversation) > .discussion { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .cadre :is(.dj-conversation, .bv-conversation) .discussion__fil { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--c-border) transparent; }
 }
 
 /* ---------- les discussions : on écrit toujours en bas de l'écran ---------- */
 .discussion { min-width: 0; }
-.discussion__fil > .dj-echanges { margin-bottom: 0; padding-block: var(--space-2); }
+.discussion__fil > :is(.dj-echanges, .bv-echanges) { margin-bottom: 0; padding-block: var(--space-2); }
 .discussion__neufs { align-self: center; margin: var(--space-2) 0; padding: var(--space-1) var(--space-4); border-radius: var(--radius-pill); background: var(--c-structure); color: var(--c-on-structure); font: var(--t-petit-fort); }
 .discussion > form { position: sticky; bottom: 0; z-index: 3; padding-block: var(--space-2) calc(var(--space-2) + var(--safe-bas)); background: var(--c-background); }
 .dossier__panneau .discussion > form { margin-bottom: calc(-1 * var(--space-4)); background: var(--fond-dossier); border-radius: var(--r); }
 @media (min-height: 320px) {
-  .cadre--fil :is(.dj-zone, .pi-zone) { display: flex; flex-direction: column; height: var(--ecran, 100dvh); min-height: 0; padding-bottom: 0; }
-  .cadre--fil :is(.dj-page, .pi-page) { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 0; }
-  .cadre--fil :is(.dj-page, .pi-page) > .discussion { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .cadre--fil :is(.dj-zone, .pi-zone, .bv-zone) { display: flex; flex-direction: column; height: var(--ecran, 100dvh); min-height: 0; padding-bottom: 0; }
+  .cadre--fil :is(.dj-page, .pi-page, .bv-page) { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 0; }
+  .cadre--fil :is(.dj-page, .pi-page, .bv-page) > .discussion { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .cadre--fil .discussion__fil { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 }
-@media (min-height: 320px) and (min-width: 768px) { .cadre--fil :is(.dj-zone, .pi-zone) { height: calc(var(--ecran, 100dvh) - 2 * var(--space-4)); } }
+@media (min-height: 320px) and (min-width: 768px) { .cadre--fil :is(.dj-zone, .pi-zone, .bv-zone) { height: calc(var(--ecran, 100dvh) - 2 * var(--space-4)); } }
 /* peu de messages : ils se posent en bas, contre la zone d'écriture */
 .discussion__fil { display: flex; flex-direction: column; }
-.discussion__fil > .dj-echanges { margin-top: auto; }
+.discussion__fil > :is(.dj-echanges, .bv-echanges) { margin-top: auto; }
 .discussion__fil > .etat { margin-block: auto; }

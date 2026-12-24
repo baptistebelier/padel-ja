@@ -6,6 +6,12 @@ Dernière mise à jour : 24/12/2026.
 
 ## Où on en est (19/12) — à lire en premier
 
+- **Nouvelle /Buvette codée (24/12), à une adresse d'essai** : `/club/buvette.html` (`?demo` : club de démonstration). Version `2026-12-24-nouvelle-buvette`.
+  Code neuf dans `club/buvette/` (aucun ancien fichier chargé), mêmes données et mêmes routes que l'ancienne, qui reste l'appli officielle.
+  Données : `donnees.js` (`BV.D`) ; calculs : `metier.js` (`BV.M`) ; coque : `coque.js` (écrans `BV.ECRANS`, gestes `BV.A`, formulaires `BV.envoi`) ;
+  un fichier par sujet ensuite (fil, publier, agenda, cours, reserver, messages, club, jouer, tournois, bar, vie, adherents, moi, gerer, liens, avis).
+  Textes stockés échappés : `BV.net` à la lecture, `BV.sur` à l'écriture. Tests : les contrôles communs de `ecrans/nouvelles.ecran.mjs`,
+  plus un parcours à deux comptes. Reste avant la bascule : copie hors ligne (`sw.js`), vraies données, vraie notification.
 - **Finition de /Dojo et /Pista avant /Buvette (23/12)** (« Avant /Buvette on peaufine les deux autres »). Codé : statistiques sans
   débordement (`rangee-chiffres`, `nbCourt`), noms coupés, pointage, calendrier, barre du bas, états « introuvable » ; réservation :
   adresse personnalisée et choix du club (le serveur ne garde qu'UN club ouvert, `offres.page`).

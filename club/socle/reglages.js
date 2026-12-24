@@ -44,7 +44,7 @@
 
   /* le même compte, en haut du menu « Plus » : photo, nom entier et une précision (le club, le rôle) */
   const compteMenu = o =>
-    `<a class="menu-tel__compte" href="#/reglage/compte" data-fermer>${
+    `<a class="menu-tel__compte" href="${o.href || '#/reglage/compte'}" data-fermer>${
       o.absent ? `<span class="avatar">${P('joueur', 'picto--petit')}</span>` : visage(o.nom, o.photo)
     }<span class="menu-tel__qui"><span class="menu-tel__nom">${esc(o.absent ? 'Non connecté' : o.nom)}</span>${o.detail ? `<span class="menu-tel__info">${esc(o.detail)}</span>` : ''}</span></a>`;
 
@@ -55,7 +55,7 @@
       // sur tablette, le prénom seul ; au téléphone, la photo seule (tout le nom est dans la page Compte)
       i = nom.indexOf(' '),
       [court, suite] = i > 0 && !o.absent ? [esc(nom.slice(0, i)), esc(nom.slice(i))] : [esc(nom), ''];
-    return `<a class="entete__compte" href="#/reglage/compte" title="${esc(nom)}" aria-label="${o.absent ? 'Non connecté, ouvrir la page Compte' : 'Compte connecté : ' + esc(nom)}">${
+    return `<a class="entete__compte" href="${o.href || '#/reglage/compte'}" title="${esc(nom)}" aria-label="${o.absent ? 'Non connecté, ouvrir la page Compte' : 'Compte connecté : ' + esc(nom)}">${
       o.absent
         ? `<span class="avatar avatar--32 entete__absent">${P('joueur', 'picto--petit')}</span>`
         : visage(nom, o.photo, 32)
@@ -65,7 +65,7 @@
   /* ---------- l'index : { nom, sous, photo, groupes: [[titre, [[id, picto, nom, valeur]]]] } ----------
      valeur : un texte, ou { reussi: 'Publiée' } pour une étiquette */
   const index = (o, choisi) =>
-    `<nav class="reglages reglages__index" aria-label="Réglages"><div class="reglages__moi">${visage(o.nom, o.photo)}<span class="ligne__textes"><span class="ligne__titre">${esc(o.nom)}</span>${o.sous ? `<span class="ligne__detail">${esc(o.sous)}</span>` : ''}</span></div>${o.groupes
+    `<nav class="reglages reglages__index" aria-label="Réglages"><div class="reglages__moi">${o.avant || visage(o.nom, o.photo)}<span class="ligne__textes"><span class="ligne__titre">${esc(o.nom)}</span>${o.sous ? `<span class="ligne__detail">${esc(o.sous)}</span>` : ''}</span></div>${o.groupes
       .map(([titre, l]) =>
         bloc(
           titre,
@@ -76,7 +76,7 @@
               return rang({
                 picto,
                 titre: nom,
-                href: '#/reglage/' + id,
+                href: `#/${o.vers || 'reglage'}/${id}`,
                 choisi: id === choisi,
                 valeur: genre ? '' : v,
                 plus: genre ? etiquette(genre, v[genre]) : ''
@@ -85,7 +85,7 @@
           )
         )
       )
-      .join('')}</nav>`;
+      .join('')}${o.apres || ''}</nav>`;
   /* sur ordinateur : l'index et la page ouverte, côte à côte */
   const deux = (o, choisi, titre, page) =>
     `<div class="colonnes reglages-deux">${index(o, choisi)}<div class="reglages reglages__page"><h2 class="reglages__titre">${esc(titre)}</h2>${page}</div></div>`;
