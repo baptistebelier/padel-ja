@@ -6,32 +6,51 @@
     D = PI.D,
     P = PI.P,
     esc = PI.esc;
-  const S = { vue: 'comptes', q: '', offre: '', d: {}, erreur: '' };
+  const B = PI.B,
+    Tris = window.Tris;
+  // porte : la rubrique ouverte depuis le sommaire (affichage B)
+  const S = { vue: 'comptes', porte: '', q: '', d: {}, erreurs: {} };
   const VUES = [
     ['comptes', 'Comptes'],
     ['clubs', 'Clubs'],
     ['sauvegardes', 'Sauvegardes']
   ];
   const ADRESSES = { comptes: '/api/admin/users', clubs: '/api/admin/clubs', sauvegardes: '/api/admin/backups' };
-  const jour = ms => (ms ? PI.jourCourt(PI.iso(new Date(ms))) + ' ' + new Date(ms).getFullYear() : '');
+  const jour = ms => {
+    const d = new Date(ms);
+    return ms ? `${d.getDate()} ${B.COURTS[d.getMonth()]} ${d.getFullYear()}` : '';
+  };
   const lire = async v => {
-    S.erreur = '';
+    delete S.erreurs[v];
     try {
       S.d[v] = await PI.appel(ADRESSES[v]);
     } catch (e) {
-      S.erreur = e.message;
+      S.erreurs[v] = e.message;
       S.d[v] = {};
     }
     PI.redessiner();
   };
+  const demander = v => {
+    if (S.d[v]) return;
+    S.d[v] = { attente: true };
+    lire(v);
+  };
+  const lu = v => S.d[v] && !S.d[v].attente && !S.erreurs[v];
   document.addEventListener('choix', ev => {
     if (!ev.target.closest('[data-seg-nom="vueAdmin"]')) return;
     S.vue = ev.detail.valeur;
     PI.redessiner();
   });
+  const sommaire = () => PI.affichage('admin') === 'b' && !S.porte;
   PI.ECRANS.admin = {
     menu: 'admin',
-    titre: () => ['Administration', ''],
+    titre: () => [
+      'Administration',
+      lu('comptes') && D.moi && D.moi.admin
+        ? `${PI.pluriel(S.d.comptes.users.length, 'compte')}, ${PI.pluriel(S.d.comptes.tournaments, 'tournoi')}`
+        : ''
+    ],
+    outils: () => (D.moi && D.moi.admin ? PI.boutonAffichage('admin') : ''),
     corps: () => {
       if (!D.moi || !D.moi.admin)
         return PI.etat(
@@ -39,21 +58,97 @@
           'Réservé aux administrateurs',
           D.mode === 'live' ? '' : 'Connecte-toi avec ton compte.'
         );
-      if (!S.d[S.vue]) {
-        S.d[S.vue] = { attente: true };
-        lire(S.vue);
-      }
-      const d = S.d[S.vue];
+      if (sommaire()) return accueil();
+      const b = PI.affichage('admin') === 'b',
+        vue = b ? S.porte : S.vue;
+      demander(vue);
+      const d = S.d[vue];
       return (
-        PI.segments('vueAdmin', VUES, S.vue, 'Vue') +
+        (b
+          ? `<button class="bouton bouton--surface pi-vues" type="button" data-a="porteAdmin" data-v="">${P('gauche')}<span class="bouton__nom">Sommaire</span></button>`
+          : PI.segments('vueAdmin', VUES, S.vue, 'Vue')) +
         (d.attente
           ? window.Socle.squelette('liste')
-          : S.erreur
-            ? PI.etat('attention', 'Rien n’a pu être lu', S.erreur, '', 'erreur')
-            : { comptes, clubs, sauvegardes }[S.vue](d))
+          : S.erreurs[vue]
+            ? PI.etat('attention', 'Rien n’a pu être lu', S.erreurs[vue], '', 'erreur')
+            : { comptes, clubs, sauvegardes }[vue](d))
       );
     }
   };
+  PI.A.porteAdmin = d => {
+    S.porte = d.v;
+    scrollTo(0, 0);
+    PI.redessiner();
+  };
+
+  /* ---------- le sommaire : trois portes qui disent si tout va bien ---------- */
+  function accueil() {
+    VUES.forEach(([v]) => demander(v));
+    const { comptes: c, clubs: k, sauvegardes: b } = S.d,
+      attend = v => (S.erreurs[v] ? 'Rien n’a pu être lu' : 'Lecture…');
+    let doubles = 0,
+      derniere = 0;
+    if (lu('clubs')) {
+      const noms = k.clubs.map(x => PI.plat(x.name).trim());
+      doubles = noms.length - new Set(noms).size;
+    }
+    if (lu('sauvegardes')) derniere = Math.max(0, ...b.backups.map(x => +new Date(x.at) || 0));
+    const vieille = lu('sauvegardes') && Date.now() - derniere > 8 * 864e5,
+      parOffre = lu('comptes') ? grouper(c.users) : [];
+    const porte = (v, picto, nom, detail, n, alerte) =>
+      `<button class="ligne" type="button" data-a="porteAdmin" data-v="${v}">${B.picto(picto, alerte)}<span class="ligne__textes"><span class="ligne__titre">${nom}</span><span class="ligne__detail"${alerte ? ' data-alerte' : ''}>${esc(detail)}</span></span><span class="tri-fin"><b>${n}</b></span>${P('droite', 'ligne__chevron')}</button>`;
+    const fins = lu('comptes') ? c.users.filter(finit) : [];
+    return B.page(
+      `<div class="pi-aff__col"><div class="liste repertoire__bloc">${
+        porte(
+          'comptes',
+          'joueur',
+          'Comptes',
+          lu('comptes') ? parOffre.map(([o, l]) => `${l.length} ${o.toLowerCase()}`).join(', ') : attend('comptes'),
+          lu('comptes') ? c.users.length : '–'
+        ) +
+        porte(
+          'clubs',
+          'club',
+          'Clubs',
+          !lu('clubs')
+            ? attend('clubs')
+            : doubles
+              ? `${PI.pluriel(doubles, 'club')} en double à réunir`
+              : 'Aucun club en double',
+          lu('clubs') ? k.clubs.length : '–',
+          doubles > 0
+        ) +
+        porte(
+          'sauvegardes',
+          'telecharger',
+          'Sauvegardes',
+          !lu('sauvegardes')
+            ? attend('sauvegardes')
+            : derniere
+              ? `La dernière : ${jour(derniere)}, ${PI.heure(derniere)}`
+              : 'Aucune copie gardée',
+          lu('sauvegardes') ? b.backups.length : '–',
+          vieille
+        )
+      }</div></div><div class="pi-aff__col">${
+        lu('comptes')
+          ? (fins.length ? B.bloc('Offre qui se termine', '', fins.map(u => ligneCompte(u)).join(''), true) : '') +
+            B.bloc(
+              'Derniers inscrits',
+              '',
+              c.users
+                .slice()
+                .sort((x, y) => new Date(y.created_at || 0) - new Date(x.created_at || 0))
+                .slice(0, 5)
+                .map(u => ligneCompte(u, u.created_at ? 'Inscrit le ' + jour(u.created_at) : ''))
+                .join('')
+            )
+          : ''
+      }</div>`,
+      'pi-aff--2'
+    );
+  }
 
   /* ---------- comptes ---------- */
   const offre = u =>
@@ -63,57 +158,83 @@
         ? 'Accès offert'
         : { trial: 'Gratuit', paid: 'Pro', pass: 'Pass tournoi', expired: 'Terminé' }[(u.access || {}).state] ||
           'Sans offre';
+  /* offre terminée, ou payée jusqu'à moins de trente jours */
+  const finit = u => {
+    const fin = u.billing && +new Date(u.billing.until);
+    return !u.admin && !u.free && (offre(u) === 'Terminé' || (fin > Date.now() && fin - Date.now() < 30 * 864e5));
+  };
+  const ORDRE = ['Terminé', 'Pro', 'Pass tournoi', 'Gratuit', 'Accès offert', 'Sans offre', 'Administrateur'];
+  const TEINTES = {
+    Terminé: 'warning',
+    Pro: 'success',
+    'Pass tournoi': 'info',
+    Gratuit: 'primary',
+    'Accès offert': 'structure',
+    'Sans offre': 'structure-raised',
+    Administrateur: 'text-secondary'
+  };
+  const grouper = l => ORDRE.map(o => [o, l.filter(u => offre(u) === o)]).filter(x => x[1].length);
+  const parActivite = (x, y) =>
+    (y.tournaments || 0) - (x.tournaments || 0) || PI.plat(x.name || x.email).localeCompare(PI.plat(y.name || y.email));
+  const ouvreCompte = u => `type="button" data-a="ficheCompte" data-id="${esc(u.id)}"`;
+  const nbTournois = u =>
+    `<span class="tri-fin"${u.tournaments ? '' : ' data-vide'}><b>${u.tournaments || 0}</b>${u.tournaments > 1 ? 'tournois' : 'tournoi'}</span>`;
+  const ligneCompte = (u, plus) => {
+    const fin = u.billing && u.billing.until,
+      alerte = finit(u)
+        ? fin
+          ? (new Date(fin) < Date.now() ? 'Terminé le ' : 'Payé jusqu’au ') + jour(fin)
+          : 'Offre terminée'
+        : '';
+    return `<button class="ligne" ${ouvreCompte(u)}>${PI.avatar(u.name || u.email)}<span class="ligne__textes"><span class="ligne__titre">${esc(u.name || u.email)}</span><span class="ligne__detail">${esc([u.name ? u.email : '', u.club].filter(Boolean).join(' · '))}</span>${alerte ? `<span class="ligne__detail" data-alerte>${esc(alerte)}</span>` : plus ? `<span class="ligne__detail">${esc(plus)}</span>` : ''}</span>${nbTournois(u)}</button>`;
+  };
   const listeComptes = d => {
     const q = PI.plat(S.q),
-      l = d.users.filter(
-        u => (!S.offre || offre(u) === S.offre) && (!q || PI.plat([u.name, u.email, u.club].join(' ')).includes(q))
-      );
-    return l.length
-      ? `<div class="liste">${l
-          .slice(0, 100)
-          .map(
-            u =>
-              `<button class="ligne" type="button" data-a="ficheCompte" data-id="${esc(u.id)}">${PI.avatar(u.name || u.email)}<span class="ligne__textes"><span class="ligne__titre">${esc(u.name || u.email)}</span><span class="ligne__detail">${esc([u.email, u.club].filter(Boolean).join(' · '))}</span></span><span class="etiquette etiquette--neutre">${esc(offre(u))}</span></button>`
+      l = d.users
+        .filter(u => !q || PI.plat([u.name, u.email, u.club, offre(u)].join(' ')).includes(q))
+        .sort(parActivite),
+      vus = l.slice(0, 100),
+      max = Math.max(1, ...l.map(u => u.tournaments || 0));
+    if (!l.length) return PI.etat('recherche', 'Aucun compte ici', '');
+    const html =
+      PI.affichage('admin') === 'c'
+        ? B.bloc(
+            'Les plus actifs',
+            'Tournois créés',
+            vus
+              .map(
+                u =>
+                  `<button class="ligne" ${ouvreCompte(u)}>${PI.avatar(u.name || u.email)}<span class="ligne__textes"><span class="ligne__titre">${esc(u.name || u.email)}</span>${Tris.barre((100 * (u.tournaments || 0)) / max)}<span class="ligne__detail"${finit(u) ? ' data-alerte' : ''}>${esc(offre(u) === 'Terminé' ? 'Offre terminée' : offre(u))}</span></span><span class="tri-fin"${u.tournaments ? '' : ' data-vide'}><b>${u.tournaments || 0}</b></span></button>`
+              )
+              .join('')
           )
-          .join(
-            ''
-          )}</div>${l.length > 100 ? `<p class="pi-fin">100 comptes montrés sur ${l.length} : précise la recherche.</p>` : ''}`
-      : PI.etat('recherche', 'Aucun compte ici', '');
+        : grouper(vus)
+            .map(([o, x]) =>
+              B.bloc(
+                o === 'Terminé' ? 'À relancer' : o,
+                PI.pluriel(x.length, 'compte'),
+                x.map(u => ligneCompte(u)).join(''),
+                o === 'Terminé'
+              )
+            )
+            .join('');
+    return `${html}${l.length > 100 ? `<p class="pi-fin">100 comptes montrés sur ${l.length} : précise la recherche.</p>` : ''}`;
   };
   function comptes(d) {
-    const n = {};
-    d.users.forEach(u => (n[offre(u)] = (n[offre(u)] || 0) + 1));
-    return `<div class="rangee-chiffres pi-chiffres pi-chiffres--4">${[
-      ['Comptes', d.users.length],
-      ['Tournois', d.tournaments],
-      ['Pro', n.Pro || 0],
-      ['Démonstrations', d.guests]
-    ]
-      .map(
-        ([a, b]) =>
-          `<div class="carte-chiffre"><span class="carte-chiffre__nom">${a}</span><span class="carte-chiffre__valeur">${b}</span></div>`
-      )
-      .join(
-        ''
-      )}</div><h2 class="pi-section">Comptes</h2><label class="recherche pi-recherche"><span class="lecteur">Rechercher un compte</span>${P('recherche')}<input type="search" placeholder="Nom, e-mail ou club" value="${esc(S.q)}" data-recherche-comptes autocomplete="off"></label><div class="filtres pi-filtres" role="radiogroup" aria-label="Offre">${[
-      ['', 'Toutes'],
-      ...Object.keys(n).map(k => [k, `${k} · ${n[k]}`])
-    ]
-      .map(
-        ([v, t]) =>
-          `<button class="filtre" type="button" role="radio" aria-checked="${S.offre === v}" data-a="filtreOffre" data-v="${esc(v)}">${esc(t)}</button>`
-      )
-      .join('')}</div><div data-comptes>${listeComptes(d)}</div>`;
+    const g = grouper(d.users);
+    return B.page(
+      `${
+        PI.affichage('admin') === 'c'
+          ? ''
+          : `<section class="pi-offres" aria-label="Comptes par offre"><div class="pi-offres__barre" aria-hidden="true">${g.map(([o, l]) => `<i style="flex:${l.length};--teinte:var(--c-${TEINTES[o]})"></i>`).join('')}</div><div class="pi-offres__noms">${g.map(([o, l]) => `<span style="--teinte:var(--c-${TEINTES[o]})"><i></i>${l.length} ${esc(o.toLowerCase())}</span>`).join('')}</div></section>`
+      }<label class="recherche"><span class="lecteur">Rechercher un compte</span>${P('recherche')}<input type="search" placeholder="Nom, e-mail, club ou offre" value="${esc(S.q)}" data-recherche-comptes autocomplete="off"></label><div data-comptes>${listeComptes(d)}</div>${d.guests ? `<p class="pi-fin">${PI.pluriel(d.guests, 'démonstration')} sans compte.</p>` : ''}`
+    );
   }
   document.addEventListener('input', ev => {
     if (!ev.target.matches('[data-recherche-comptes]')) return;
     S.q = ev.target.value;
     document.querySelector('[data-comptes]').innerHTML = listeComptes(S.d.comptes);
   });
-  PI.A.filtreOffre = d => {
-    S.offre = d.v;
-    PI.redessiner();
-  };
   const compte = id => S.d.comptes.users.find(u => u.id === id);
   PI.A.ficheCompte = d => {
     const u = compte(d.id),

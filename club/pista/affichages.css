@@ -1,0 +1,151 @@
+/* Nouvelle /Pista — pista/affichages.css : les trois affichages d'Accueil, Tournois, Calendrier, Statistiques et
+   Administration (Figma 117:2, 24/12/2026). Les listes et les barres viennent du socle (tri-*). */
+.pi-aff { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; align-items: start; }
+.pi-aff__col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+.pi-aff__col:empty { display: none; }
+:root[data-mode="nuit"] .pi-aff .tri-barre > i, :root[data-mode="nuit"] .pi-places > i[data-prise] { background: var(--c-structure-accent); }
+.pi-encours + .pi-aff, .pi-tournoi-ouvert { margin-top: var(--space-4); }
+.pi-tournoi-ouvert { margin: 0 0 var(--space-4); }
+.pi-aff [data-alerte].ligne__detail { color: var(--c-warning); }
+.pi-aff [data-vide] > b { color: var(--c-text-secondary); }
+.pi-aff .tri-date { background: var(--c-sunken); border-radius: calc(var(--radius-card) - 0.5rem); }
+.pi-aff .pi-vignette { border-radius: calc(var(--radius-card) - 0.625rem); }
+@media (hover: hover) { .pi-aff button.ligne:hover :is(.tri-date, .pi-vignette:not([data-fort])), .pi-aff button.ligne:hover .tri-barre { background: var(--c-surface); } }
+@media (min-width: 900px) {
+  .pi-aff--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  .pi-aff > .pi-large { grid-column: 1 / -1; }
+}
+
+/* fond foncé : l'accent ressort, les barres suivent */
+.pi-fonce { background: var(--c-structure); color: var(--c-on-structure); }
+.pi-fonce .tri-barre { background: var(--c-structure-raised); }
+.pi-fonce .tri-barre > i { background: var(--c-structure-accent); }
+.pi-grand { display: grid; gap: var(--space-4); padding: 1.125rem 1.125rem 1.375rem; border-radius: var(--radius-card); box-shadow: var(--elevation-1); }
+.pi-grand__quand { font: var(--t-affiche); line-height: 1.1; text-transform: uppercase; color: var(--c-structure-accent); }
+.pi-grand__nom { font: var(--t-corps-fort); overflow-wrap: anywhere; }
+.pi-grand__detail { font: var(--t-petit); color: var(--c-on-structure-secondary); }
+.pi-grand .tri-barre { margin: 0 0 var(--space-2); }
+.pi-grand .bouton { margin-right: 4px; width: calc(100% - 4px); }
+.pi-vignette { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--radius-inner); background: var(--c-sunken); }
+.pi-vignette > .picto { width: 1.25rem; height: 1.25rem; }
+.pi-vignette[data-fort] { background: var(--c-structure-raised); color: var(--c-structure-accent); }
+
+/* tuiles */
+.pi-tuiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.pi-tuiles:empty { display: none; }
+.pi-tuile { display: flex; flex-direction: column; min-width: 0; min-height: 8rem; padding: 0.875rem var(--space-4); border-radius: var(--radius-card); background: var(--c-surface); box-shadow: var(--elevation-1); container-type: inline-size; }
+.pi-tuile.pi-fonce { background: var(--c-structure); }
+.pi-tuile > b { margin-top: auto; font: var(--t-affiche); font-size: clamp(1.75rem, 30cqi, 3rem); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.pi-tuile.pi-fonce > b { color: var(--c-structure-accent); }
+.pi-tuile > span { font: var(--t-petit); color: var(--c-text-secondary); overflow-wrap: anywhere; }
+.pi-tuile.pi-fonce > span { color: var(--c-on-structure-secondary); }
+
+/* la semaine du prochain tournoi */
+.pi-sem { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding: var(--space-2); border-radius: var(--radius-card); background: var(--c-surface); box-shadow: var(--elevation-1); }
+.pi-sem__jour { display: grid; justify-items: center; gap: 0.125rem; min-width: 0; padding: var(--space-2) 0; border: 0; border-radius: var(--radius-control); background: none; color: inherit; font: var(--t-petit); }
+.pi-sem__jour > span { color: var(--c-text-secondary); }
+.pi-sem__jour > b { font: var(--t-corps-fort); }
+.pi-sem__jour > i { font: var(--t-petit-fort); font-size: 0.75rem; color: var(--c-text-secondary); }
+.pi-sem__jour[data-plein] { background: var(--c-structure-raised); color: var(--c-on-structure); }
+.pi-sem__jour[data-plein] > span { color: var(--c-on-structure-secondary); }
+.pi-sem__jour[data-plein] > i { color: var(--c-structure-accent); }
+
+/* tournois par catégorie */
+.pi-cat { padding: 0.875rem 0.75rem 0.75rem; border-radius: var(--radius-card); background: var(--c-surface); box-shadow: var(--elevation-1); }
+.pi-cat .repertoire__titre { padding-left: 0.25rem; }
+.pi-cat__cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr)); gap: 0.375rem; margin-top: 0.375rem; }
+.pi-cat__case { display: grid; place-content: center; justify-items: center; min-height: 4rem; padding: 0.25rem; border: 0; border-radius: var(--radius-inner); background: var(--c-sunken); color: var(--c-text); font: var(--t-petit); font-variant-numeric: tabular-nums; }
+.pi-cat__case > b { font: var(--t-petit-fort); white-space: nowrap; }
+.pi-cat__case > span { color: var(--c-text-secondary); }
+.pi-cat__case[data-proche] { background: var(--c-structure-raised); color: var(--c-on-structure); }
+.pi-cat__case[data-proche] > span { color: var(--c-structure-accent); }
+
+/* le prochain, en tête de « À remplir d'abord » */
+.pi-prochain { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem var(--space-4); width: 100%; padding: var(--space-4); border: 0; border-radius: var(--radius-card); box-shadow: var(--elevation-1); text-align: left; }
+.pi-prochain .ligne__detail { color: var(--c-on-structure-secondary); }
+.pi-prochain__date { display: grid; justify-items: center; min-width: 4rem; font: var(--t-petit-fort); }
+.pi-prochain__date > b { font: var(--t-affiche); line-height: 1.1; color: var(--c-structure-accent); }
+.pi-prochain > .tri-barre { flex: 1 0 100%; margin: 0; }
+
+/* calendrier : le mois */
+.pi-cal { padding: var(--space-2) 0.625rem 0.75rem; border-radius: var(--radius-card); background: var(--c-surface); box-shadow: var(--elevation-1); }
+.pi-cal__tete { display: flex; align-items: center; padding-left: var(--space-2); font: var(--t-corps-fort); }
+.pi-cal__tete > span { flex: 1; }
+.pi-cal__tete .bouton-picto, .pi-saison--fin .bouton-picto { background: none; box-shadow: none; }
+.pi-cal__jours { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.25rem; }
+.pi-cal__jours > span { padding-block: 0.25rem; font: var(--t-petit); color: var(--c-text-secondary); text-align: center; }
+.pi-cal__jour { display: grid; place-content: center; justify-items: center; min-width: 0; min-height: 3.25rem; padding: 0; border: 0; border-radius: var(--radius-inner); background: none; color: var(--c-text); font: var(--t-corps); font-variant-numeric: tabular-nums; }
+.pi-cal__jour > b { font: var(--t-petit-fort); font-size: 0.75rem; }
+.pi-cal__jour > em { display: none; }
+.pi-cal__jour[data-plein] { background: var(--c-structure-raised); color: var(--c-on-structure); font: var(--t-corps-fort); }
+.pi-cal__jour[data-plein] > b { color: var(--c-structure-accent); }
+.pi-cal__jour[data-auj] { box-shadow: inset 0 0 0 2px var(--c-text); font: var(--t-corps-fort); }
+@media (min-width: 768px) {
+  .pi-cal__jour { min-height: 4.75rem; align-content: center; }
+  .pi-cal__jour > em { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding-inline: 0.25rem; font: var(--t-petit); font-size: 0.75rem; line-height: 1.2; color: var(--c-structure-accent); overflow: hidden; }
+}
+@media (min-width: 1100px) { .pi-aff--cal { grid-template-columns: minmax(0, 1.6fr) minmax(18rem, 1fr); gap: var(--space-4); } }
+
+/* calendrier : semaine par semaine */
+.pi-bande { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.375rem; }
+.pi-bande > button { display: grid; place-content: center; justify-items: center; min-height: 3.75rem; padding: 0; border: 0; border-radius: var(--radius-control); background: var(--c-sunken); color: var(--c-text); font: var(--t-petit-fort); }
+.pi-bande > button > span { color: var(--c-text-secondary); }
+.pi-bande > [aria-current] { background: var(--c-structure-raised); color: var(--c-on-structure); }
+.pi-bande > [aria-current] > span { color: var(--c-structure-accent); }
+.pi-libre { padding: 0.75rem 0.875rem; border-radius: var(--radius-control); background: var(--c-sunken); font: var(--t-petit); color: var(--c-text-secondary); }
+
+/* calendrier : toute la saison */
+.pi-saison--fin { margin: 0; padding-left: 0.625rem; }
+.pi-annee { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.pi-annee > button { display: grid; gap: var(--space-2); min-width: 0; padding: 0.625rem 0.625rem 0.5rem 0.75rem; border: 0; border-radius: 1.25rem; background: var(--c-surface); box-shadow: var(--elevation-1); color: var(--c-text); font: var(--t-petit-fort); text-align: left; }
+.pi-annee > button > span { display: flex; justify-content: space-between; }
+.pi-annee svg { display: block; width: 100%; max-width: 9rem; height: auto; margin-inline: auto; }
+.pi-annee circle { fill: var(--c-border); }
+.pi-annee circle[data-plein] { fill: var(--c-structure-raised); }
+.pi-annee > [aria-current] { background: var(--c-structure); color: var(--c-on-structure); }
+.pi-annee > [aria-current] b { color: var(--c-structure-accent); }
+.pi-annee > [aria-current] circle { fill: var(--c-on-structure-secondary); opacity: 0.5; }
+.pi-annee > [aria-current] circle[data-plein] { fill: var(--c-structure-accent); opacity: 1; }
+:root[data-mode="nuit"] .pi-annee > :not([aria-current]) circle[data-plein] { fill: var(--c-structure-accent); }
+@media (min-width: 768px) { .pi-annee { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; } }
+@media (min-width: 1300px) { .pi-annee { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+/* statistiques : un chiffre à la fois */
+.pi-chiffre { display: grid; gap: var(--space-4); padding: 0.875rem 1.125rem var(--space-4); border-radius: var(--radius-card); box-shadow: var(--elevation-1); }
+.pi-chiffre > .graphe { padding: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; }
+.pi-chiffre .graphe__tete { flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 0 0.75rem; }
+.pi-chiffre .graphe__tete > h3 { font: var(--t-corps-fort); }
+.pi-chiffre .graphe__total { font: var(--t-affiche); line-height: 1.15; color: var(--c-structure-accent); }
+.pi-chiffre :is(.t-second, .courbe__max, .courbe__reperes, .courbe__legende, .histo__une span) { color: var(--c-on-structure-secondary); }
+.pi-chiffre .courbe__sol { stroke: var(--c-structure-raised); }
+.pi-chiffre .courbe .courbe__aire { fill: var(--c-structure-accent); }
+.pi-chiffre .courbe__ici { stroke: var(--c-structure-accent); }
+.pi-chiffre .courbe__avant { stroke: var(--c-on-structure-secondary); }
+.pi-chiffre .courbe__point { background: var(--c-structure-accent); box-shadow: none; }
+.pi-chiffre .courbe__legende i { border-color: var(--c-structure-accent); }
+.pi-chiffre .courbe__legende .courbe__trait-avant { border-color: var(--c-on-structure-secondary); }
+.pi-chiffre .histo__une i, .pi-chiffre .histo__une[data-max] i { background: var(--c-structure-accent); box-shadow: none; }
+.pi-chiffre .segments { background: var(--c-structure-raised); margin: 0; }
+.pi-chiffre .segments::before { background: var(--c-structure-accent); box-shadow: none; }
+.pi-chiffre .segment { color: var(--c-on-structure); }
+.pi-chiffre .segment[aria-checked="true"] { color: var(--c-structure); }
+.pi-aff + .pi-section { margin-top: var(--space-6); }
+
+/* statistiques : le bilan en images */
+.pi-image-chiffre { display: grid; gap: 0.75rem; padding: 0.875rem 1.125rem 1.125rem; border-radius: var(--radius-card); background: var(--c-surface); box-shadow: var(--elevation-1); }
+.pi-image-chiffre__tete { display: flex; align-items: center; gap: var(--space-2); }
+.pi-image-chiffre__tete > b { flex: none; font: var(--t-ecran); }
+.pi-image-chiffre .tri-barre { height: 0.625rem; margin: 0; }
+.pi-places { display: grid; grid-template-columns: repeat(auto-fill, minmax(0.8125rem, 1fr)); gap: 0.25rem; }
+.pi-places > i { aspect-ratio: 1; border-radius: 0.25rem; background: var(--c-sunken); }
+.pi-places > i[data-prise] { background: var(--c-structure-raised); }
+.pi-formats { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.625rem 0.75rem; font: var(--t-petit-fort); font-variant-numeric: tabular-nums; }
+
+/* administration */
+.pi-offres { display: grid; gap: 0.75rem; padding: var(--space-4); border-radius: var(--radius-card); background: var(--c-surface); box-shadow: var(--elevation-1); }
+.pi-offres__barre { display: flex; gap: 3px; height: 0.875rem; border-radius: var(--radius-pill); overflow: hidden; }
+.pi-offres__barre > i { min-width: 0.5rem; border-radius: 0.25rem; background: var(--teinte); }
+.pi-offres__noms { display: flex; flex-wrap: wrap; gap: 0.25rem var(--space-4); font: var(--t-petit); }
+.pi-offres__noms > span { display: inline-flex; align-items: center; gap: 0.375rem; }
+.pi-offres__noms i { flex: none; width: 0.625rem; height: 0.625rem; border-radius: 50%; corner-shape: round; background: var(--teinte); }
+.pi-page [data-comptes] { display: grid; gap: 0.75rem; }

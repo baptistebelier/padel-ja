@@ -9,7 +9,19 @@
     P = PI.P,
     G = window.GRAPHES,
     esc = PI.esc;
-  const S = (PI.S.stats = { vue: 'compte', top: 'byPoints', periode: 'saison', saison: 0, d: null, erreur: '', lu: 0 });
+  const B = PI.B,
+    Tris = window.Tris;
+  const S = (PI.S.stats = {
+    vue: 'compte',
+    mesure: 'equipes',
+    top: 'byPoints',
+    periode: 'saison',
+    saison: 0,
+    max: 20,
+    d: null,
+    erreur: '',
+    lu: 0
+  });
   const TOPS = [
     ['byPoints', 'Points', 'points', 'point'],
     ['byTournaments', 'Tournois', 'tournaments', 'tournoi'],
@@ -184,42 +196,119 @@
         return isNaN(h) ? '' : MOMENTS.find(m => h >= m[1] && h < m[2])[0];
       },
       TYPES = { tournoi: 'Tournois', animation: 'Animations', interne: 'Tournois internes' };
-    return `${tete}
-      <div class="rangee-chiffres pi-chiffres">
-        ${chiffre('Tournois réalisés', l.length, avenir ? PI.pluriel(avenir, 'autre') + ' à venir' : '')}
-        ${chiffre('Équipes engagées', equipes, ffT.length ? `${G.nb(somme(ffT, t => t.pairs) / ffT.length)} par tournoi` : '')}
-        ${chiffre('Joueurs engagés', somme(l, engages), 'Un joueur compte à chaque tournoi')}
-        ${chiffre('Matchs joués', joues, `${G.nb(joues / l.length)} par tournoi`)}
-        ${chiffre('Remplissage', places.length ? Math.round((100 * somme(places, t => t.pairs)) / somme(places, t => +t.maxPairs)) + ' %' : '—', places.length ? `${somme(places, t => t.pairs)} places sur ${somme(places, t => +t.maxPairs)}` : 'Aucun tournoi à places')}
-        ${chiffre('Durée d’un match', nM ? minutes(somme(du, x => x.min) / nM) : '—', nM ? `Mesurée sur ${PI.pluriel(nM, 'match', 'matchs')}` : 'Pas encore mesurée')}
-        ${chiffre('Joueurs différents', d.players, 'Depuis le début')}
-      </div>
-      ${
-        tout
-          ? ''
-          : `<div class="pi-graphes pi-graphes--3">${G.courbeSaison(
-              'Tournois',
-              '',
-              a,
-              points(l, () => 1),
-              points(avant, () => 1),
-              PI.auj()
-            )}${G.courbeSaison(
-              'Équipes',
-              '',
-              a,
-              points(l, t => t.pairs || 0),
-              points(avant, t => t.pairs || 0),
-              PI.auj()
-            )}${G.courbeSaison(
-              'Matchs',
-              '',
-              a,
-              points(l, t => t.done || 0),
-              points(avant, t => t.done || 0),
-              PI.auj()
-            )}</div>`
-      }
+    const aff = PI.affichage('statistiques'),
+      pris = somme(places, t => Math.min(t.pairs || 0, +t.maxPairs)),
+      total = somme(places, t => +t.maxPairs),
+      plein = total ? Math.round((100 * pris) / total) : 0,
+      moyenne = nM ? minutes(somme(du, x => x.min) / nM) : '—',
+      suite = avenir ? PI.pluriel(avenir, 'autre') + ' à venir' : 'Aucun autre prévu',
+      ligne = (p, nom, detail, val) =>
+        `<div class="ligne">${B.picto(p)}<span class="ligne__textes"><span class="ligne__titre">${nom}</span><span class="ligne__detail">${esc(detail)}</span></span><span class="tri-fin"><b>${esc(val)}</b></span></div>`;
+    const MESURES = {
+      tournois: ['Tournois', 'tournois joués', () => 1],
+      equipes: ['Équipes', 'équipes engagées', t => t.pairs || 0],
+      matchs: ['Matchs', 'matchs joués', t => t.done || 0]
+    };
+    const VUES = {
+      a: () => {
+        const [, nom, v] = MESURES[S.mesure],
+          saisons = uniques(l, t => G.saisonDe(t.dateStart)).sort();
+        return B.page(
+          `<section class="pi-fonce pi-chiffre">${segments(
+            'mesureStats',
+            'Chiffre à montrer',
+            Object.entries(MESURES).map(([k, x]) => [k, x[0]]),
+            S.mesure
+          )}${
+            tout
+              ? `<p class="pi-chiffre__seul"><b class="graphe__total">${G.nb(somme(l, v))}</b> ${nom}</p>${
+                  saisons.length > 1
+                    ? G.colonnes(
+                        'Par saison',
+                        saisons.map(x => [
+                          `${x}-${String(x + 1).slice(2)}`,
+                          somme(
+                            l.filter(t => G.saisonDe(t.dateStart) === x),
+                            v
+                          )
+                        ])
+                      )
+                    : ''
+                }`
+              : G.courbeSaison(nom, '', a, points(l, v), points(avant, v), PI.auj())
+          }</section><div class="liste repertoire__bloc">${
+            ligne(
+              'pointage',
+              'Remplissage',
+              total ? `${pris} places sur ${total}` : 'Aucun tournoi à places',
+              total ? plein + ' %' : '—'
+            ) +
+            ligne(
+              'horloge',
+              'Durée d’un match',
+              nM ? `Mesurée sur ${PI.pluriel(nM, 'match', 'matchs')}` : 'Pas encore mesurée',
+              moyenne
+            ) +
+            ligne('trophee', 'Tournois joués', suite, l.length) +
+            ligne(
+              'tableau',
+              'Matchs par tournoi',
+              `${PI.pluriel(joues, 'match', 'matchs')} en ${PI.pluriel(l.length, 'tournoi')}`,
+              G.nb(joues / l.length)
+            ) +
+            ligne('groupe', 'Joueurs engagés', 'Comptés à chaque tournoi', somme(l, engages)) +
+            ligne('joueur', 'Joueurs différents', 'Depuis le début', d.players)
+          }</div>`,
+          'pi-aff--2'
+        );
+      },
+      b: () => {
+        // une case par place ; au-delà de 152, cent cases valent cent pour cent
+        const cases = total <= 152 ? total : 100,
+          prises = total <= 152 ? pris : plein,
+          max = Math.max(1, ...parFormat.map(x => x.moy));
+        return B.page(
+          `<div class="pi-tuiles">${B.tuile('Tournois joués', l.length, suite, true)}${B.tuile('Joueurs différents', d.players, 'Depuis le début')}</div><div class="pi-tuiles">${B.tuile('Équipes engagées', equipes, ffT.length ? `${G.nb(somme(ffT, t => t.pairs) / ffT.length)} par tournoi` : '')}${B.tuile('Matchs joués', joues, `${G.nb(joues / l.length)} par tournoi`)}</div><section class="pi-image-chiffre"><div class="pi-image-chiffre__tete"><span class="ligne__textes"><span class="ligne__titre">Remplissage</span><span class="ligne__detail">${total ? `${pris} places prises sur ${total}` : 'Aucun tournoi à places'}</span></span><b>${total ? plein + ' %' : '—'}</b></div>${total ? `<div class="pi-places" aria-hidden="true">${Array.from({ length: cases }, (_, i) => `<i${i < prises ? ' data-prise' : ''}></i>`).join('')}</div>` : ''}</section><section class="pi-image-chiffre"><div class="pi-image-chiffre__tete"><span class="ligne__textes"><span class="ligne__titre">Durée d’un match</span><span class="ligne__detail">${nM ? `Mesurée sur ${PI.pluriel(nM, 'match', 'matchs')}` : 'Pas encore mesurée'}</span></span><b>${moyenne}</b></div>${parFormat.length ? `<div class="pi-formats">${parFormat.map(x => `<span>${esc(x.k)}</span>${Tris.barre((100 * x.moy) / max)}<span>${minutes(x.moy)}</span>`).join('')}</div>` : ''}</section>`,
+          'pi-aff--2'
+        );
+      },
+      c: () =>
+        B.page(
+          Tris.resume([
+            [equipes, 'équipes'],
+            [joues, 'matchs'],
+            [total ? plein + ' %' : '—', 'remplis']
+          ]) +
+            B.bloc(
+              'Tournoi par tournoi',
+              PI.pluriel(l.length, 'joué'),
+              l
+                .slice()
+                .sort((x, y) => y.dateStart.localeCompare(x.dateStart))
+                .slice(0, S.max)
+                .map(t => {
+                  // la durée se lit par jour et par catégorie : deux tournois pareils le même jour ne se séparent pas
+                  const z = du.filter(x => x.d === t.dateStart && x.c === t.category),
+                    seul = l.filter(x => x.dateStart === t.dateStart && x.category === t.category).length === 1,
+                    n = somme(z, x => x.n);
+                  return B.ligneBarre(
+                    t,
+                    [
+                      PI.pluriel(t.done || 0, 'match', 'matchs'),
+                      n && seul ? minutes(somme(z, x => x.min) / n) + ' par match' : ''
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')
+                  );
+                })
+                .join('')
+            ) +
+            (l.length > S.max
+              ? `<button class="bouton bouton--surface bouton--plein" type="button" data-a="plusStats"><span class="bouton__nom">Voir plus de tournois</span></button>`
+              : '')
+        )
+    };
+    return `${tete}${VUES[aff]()}
       <h2 class="pi-section">Tes tournois</h2>
       <div class="pi-graphes">
         ${G.colonnes(
@@ -301,6 +390,7 @@
   const ouvert = () => !!D.T && PI.vueDe(D.T) === 'tournoi';
   PI.ECRANS.statistiques = {
     menu: 'statistiques',
+    outils: () => (S.vue === 'tournoi' && ouvert() ? '' : PI.boutonAffichage('statistiques')),
     titre: () => ['Statistiques', S.vue === 'tournoi' && ouvert() ? D.T.tournament.name : 'Tous mes tournois'],
     corps: () => {
       const vue = ouvert() ? S.vue : 'compte';
@@ -321,11 +411,15 @@
   };
   document.addEventListener('choix', ev => {
     const s = ev.target.closest('[data-seg-nom]'),
-      k = s && { vueStats: 'vue', topStats: 'top', periodeStats: 'periode' }[s.dataset.segNom];
+      k = s && { vueStats: 'vue', topStats: 'top', periodeStats: 'periode', mesureStats: 'mesure' }[s.dataset.segNom];
     if (!k) return;
     S[k] = ev.detail.valeur;
     PI.redessiner();
   });
+  PI.A.plusStats = () => {
+    S.max += 20;
+    PI.redessiner();
+  };
   PI.A.saisonStats = d => {
     S.saison = Math.min(G.saisonDe(PI.auj()), an() + +d.n);
     PI.redessiner();

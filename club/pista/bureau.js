@@ -1,5 +1,5 @@
-/* Nouvelle /Pista — pista/bureau.js : le bureau du juge-arbitre (maquettes Figma 23:1653 Accueil, 42:4904 Tournois,
-   23:1400 Piloter et les étapes du tournoi 23:1980, 43:9719, 44:12917, 44:13317) et les écrans du menu.
+/* Nouvelle /Pista — pista/bureau.js : le bureau du juge-arbitre (Accueil et Tournois sont dans accueil.js ; maquettes
+   Figma 23:1400 Piloter et les étapes du tournoi 23:1980, 43:9719, 44:12917, 44:13317) et les écrans du menu.
    Un tournoi avance en 5 étapes (Préparer, Convocations, Jour J, Tableaux, Diffusion), chacune avec une action
    principale. L'étape « Jour J » est l'écran de pilotage : terrains en haut, programmation au milieu, à suivre à droite. */
 (function () {
@@ -16,94 +16,7 @@
     const v = total ? Math.round((faits / total) * 100) : 0;
     return `<div class="progression"><div class="progression__tete"><span>${PI.pluriel(faits, 'match joué', 'matchs joués')} sur ${total}</span><span>${v} %</span></div><div class="progression__piste" role="progressbar" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"><span style="--v: ${v}%"></span></div></div>`;
   };
-  const ligneTournoi = t =>
-    `<button class="ligne" type="button" data-a="ouvrirTournoi" data-id="${esc(t.id)}">${PI.sigle(t)}<span class="ligne__textes"><span class="ligne__titre">${esc(t.name || 'Tournoi')}</span><span class="ligne__detail">${esc(M.resume(t))}</span></span>${
-      t.closed ? '<span class="etiquette etiquette--neutre">Clôturé</span>' : ''
-    }${P('droite', 'ligne__chevron')}</button>`;
-
-  PI.ligneTournoi = ligneTournoi;
-
-  /* ---------- Accueil (ordinateur et iPad ; au téléphone, on arrive sur Terrains) ---------- */
-  PI.ECRANS.accueil = {
-    menu: 'accueil',
-    titre: () => {
-      const n = M.enCours() ? 1 : 0;
-      return [(PI.large() ? PI.jourLong : PI.jourCourt)(PI.auj()), n ? '1 tournoi en cours' : 'Aucun tournoi en cours'];
-    },
-    corps: () => {
-      const t = M.enCours(),
-        av = M.aVenir()
-          .filter(x => !t || x.id !== t.id) // déjà en grand au-dessus
-          .slice(0, 5),
-        an = new Date().getMonth() >= 8 ? new Date().getFullYear() : new Date().getFullYear() - 1,
-        saison = D.tournois.filter(x => (x.dateStart || '') >= an + '-09-01');
-      let haut = PI.etat(
-        'trophee',
-        'Pas de tournoi aujourd’hui',
-        'Prépare le prochain ou crée-en un nouveau.',
-        `<button class="bouton bouton--principal" type="button" data-a="nouveauTournoi">${P('plus')}<span class="bouton__nom">Nouveau tournoi</span></button>`
-      );
-      if (t) {
-        const ouvert = D.T && D.tid === t.id,
-          c = ouvert ? M.compte() : { faits: t.done || 0, total: t.matches || 0 },
-          fin = ouvert ? M.finEstimee() : 0;
-        haut = `<h2 class="pi-section">En cours</h2><div class="pi-encours"><div class="pi-encours__tete"><div><p class="pi-encours__nom">${esc(t.name)}</p><p class="pi-encours__detail">${esc(
-          [t.category, PI.pluriel(t.pairs || 0, 'paire'), fin ? 'fin estimée ' + PI.heure(fin) : '']
-            .filter(Boolean)
-            .join(' · ')
-        )}</p></div><a class="bouton bouton--principal" href="#/${PI.vueDe(t)}/${encodeURIComponent(t.id)}">${P('jouer')}<span class="bouton__nom">Piloter</span></a></div>${progression(c.faits, c.total)}${ouvert && PI.vueDe(t) === 'tournoi' ? PI.terrains() : ''}</div>`;
-      }
-      return `<div class="colonnes pi-bureau"><div class="pi-bureau__principal">${haut}</div><aside class="pi-bureau__cote">
-        <h2 class="pi-section">À venir</h2>${av.length ? `<div class="liste">${av.map(ligneTournoi).join('')}</div>` : `<p class="t-petit t-second">Rien de prévu pour l’instant.</p>`}
-        <h2 class="pi-section">Cette saison</h2><div class="rangee-chiffres pi-chiffres">${chiffre('Tournois', saison.length)}${chiffre(
-          'Paires',
-          saison.reduce((n, x) => n + (x.pairs || 0), 0)
-        )}</div></aside></div>`;
-    }
-  };
-
-  /* ---------- Tournois ---------- */
-  const ST = (PI.S.tournois = { filtre: 'avenir' });
-  PI.ECRANS.tournois = {
-    menu: 'tournois',
-    titre: () => ['Tournois', PI.pluriel(D.tournois.length, 'tournoi')],
-    info: () => (M.enCours() ? '1 en cours' : M.aVenir().length ? `${M.aVenir().length} à venir` : ''),
-    outils: () =>
-      PI.large()
-        ? `<button class="bouton bouton--principal" type="button" data-a="nouveauTournoi">${P('plus')}<span class="bouton__nom">Nouveau tournoi</span></button>`
-        : `<button class="bouton-picto" type="button" data-a="nouveauTournoi" aria-label="Nouveau tournoi">${P('plus')}</button>`,
-    corps: () => {
-      const enCours = M.enCours(),
-        l = ({ avenir: M.aVenir(), passes: M.passes(), tous: D.tournois }[ST.filtre] || []).filter(
-          x => ST.filtre === 'tous' || x !== enCours
-        );
-      const F = [
-        ['avenir', 'À venir'],
-        ['passes', 'Passés'],
-        ['tous', 'Tous']
-      ];
-      return `${enCours ? `<h2 class="pi-section">En cours</h2><div class="liste">${ligneTournoi(enCours)}</div>` : ''}
-        <div class="filtres pi-filtres" role="radiogroup" aria-label="Tournois à montrer">${F.map(([v, n]) => `<button class="filtre" type="button" role="radio" aria-checked="${ST.filtre === v}" data-a="filtreTournois" data-v="${v}">${n}</button>`).join('')}</div>
-        ${
-          l.length
-            ? `<div class="liste">${l.map(ligneTournoi).join('')}</div>`
-            : D.tournois.length
-              ? PI.etat('trophee', 'Aucun tournoi ici', '')
-              : PI.etat(
-                  'trophee',
-                  'Aucun tournoi',
-                  D.compte
-                    ? `Le compte ${D.compte} n’a pas encore de tournoi. Si tu en attends, vérifie que c’est le bon compte dans Réglages.`
-                    : 'Crée ton premier tournoi.',
-                  `<button class="bouton bouton--principal" type="button" data-a="nouveauTournoi">${P('plus')}<span class="bouton__nom">Nouveau tournoi</span></button>`
-                )
-        }`;
-    }
-  };
-  PI.A.filtreTournois = d => {
-    ST.filtre = d.v;
-    PI.redessiner();
-  };
+  PI.progression = progression;
 
   /* ---------- Nouveau tournoi ---------- */
   PI.A.nouveauTournoi = () =>
@@ -459,7 +372,7 @@
           D.T && /^m?\d+$/.test(q) ? D.T.matches.filter(m => String(m.num) === q.replace('m', '') && M.reel(m)) : [];
         res =
           (ts.length
-            ? `<h2 class="pi-section">Tournois</h2><div class="liste">${ts.map(ligneTournoi).join('')}</div>`
+            ? `<h2 class="pi-section">Tournois</h2><div class="liste">${ts.map(t => PI.B.ligne(t, PI.B.places(t))).join('')}</div>`
             : '') +
             (ps.length
               ? `<h2 class="pi-section">Paires</h2><div class="liste">${ps.map(p => `<button class="ligne" type="button" data-a="fichePaire" data-id="${esc(p.id)}">${PI.avatar(M.nomPaire(p.id))}<span class="ligne__textes"><span class="ligne__titre">${esc(M.nomPaire(p.id))}</span></span>${P('droite', 'ligne__chevron')}</button>`).join('')}</div>`

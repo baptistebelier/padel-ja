@@ -37,53 +37,159 @@
   };
 
   /* ---------- le calendrier ---------- */
-  const SC = (PI.S.calendrier = { mois: '' });
+  const SC = (PI.S.calendrier = { mois: '', saison: 0, ouvert: false }),
+    B = PI.B,
+    G = window.GRAPHES;
   const decaler = (m, n) => {
     const [a, b] = m.split('-').map(Number),
       d = new Date(a, b - 1 + n, 1, 12);
     return PI.iso(d).slice(0, 7);
   };
+  const ceMois = () => PI.auj().slice(0, 7);
+  const moisVu = () => SC.mois || ceMois();
+  const jourDe = (m, j) => m + '-' + String(j).padStart(2, '0');
+  const nbJours = m => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate();
+  /* cases vides avant le 1er : la semaine commence le lundi */
+  const decalage = m => (PI.date(m + '-01').getDay() + 6) % 7;
+  const entreDates = (du, au) =>
+    D.tournois
+      .filter(t => t.dateStart && t.dateStart <= au && (t.dateEnd || t.dateStart) >= du)
+      .sort((x, y) => x.dateStart.localeCompare(y.dateStart));
+  const duMois = m => entreDates(m + '-01', jourDe(m, nbJours(m)));
+  /* un tournoi interne dure des semaines : il reste dans la liste, pas dans les cases */
+  const enCases = l => l.filter(t => PI.vueDe(t) !== 'interne');
+  const laSaison = () => G.saisonDe(PI.auj()) + SC.saison;
+  const detail = t => [PI.hm(t.startTime), B.places(t), B.etat(t).toLowerCase()].filter(Boolean).join(' · ');
+  const fleches = (action, avant, apres) =>
+    `<button class="bouton-picto" type="button" data-a="${action}" data-n="-1" aria-label="${avant}">${P('gauche')}</button><button class="bouton-picto" type="button" data-a="${action}" data-n="1" aria-label="${apres}">${P('droite')}</button>`;
+  const CAL = {
+    a() {
+      const m = moisVu(),
+        l = duMois(m),
+        c = enCases(l),
+        jours = Array.from({ length: nbJours(m) }, (_, i) => {
+          const d = jourDe(m, i + 1),
+            x = c.filter(t => t.dateStart <= d && (t.dateEnd || t.dateStart) >= d);
+          return B.jour(
+            d,
+            x,
+            `<span>${i + 1}</span>${x.length ? `<b>${esc(M.sigle(x[0]))}${x.length > 1 ? '+' : ''}</b><em>${esc(PI.hm(x[0].startTime) || x[0].name)}</em>` : ''}`,
+            'pi-cal__jour'
+          );
+        });
+      return B.page(
+        `<section class="pi-cal"><div class="pi-cal__tete"><span aria-live="polite">${esc(PI.maj(PI.MOIS[+m.slice(5) - 1]))} ${m.slice(0, 4)}</span>${fleches('moisCal', 'Mois précédent', 'Mois suivant')}</div><div class="pi-cal__jours">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(j => `<span aria-hidden="true">${j}</span>`).join('')}${'<div></div>'.repeat(decalage(m))}${jours.join('')}</div></section>${
+          l.length
+            ? B.bloc(
+                m === ceMois() ? 'Ce mois-ci' : B.mois(m),
+                PI.pluriel(
+                  l.reduce((n, t) => n + (t.pairs || 0), 0),
+                  'paire'
+                ),
+                l.map(t => B.ligne(t, detail(t), { jour: true })).join('')
+              )
+            : '<p class="pi-libre">Aucun tournoi ce mois-ci.</p>'
+        }`,
+        'pi-aff--cal'
+      );
+    },
+    b() {
+      const m = moisVu(),
+        fin = nbJours(m),
+        semaines = [];
+      for (let j = 1; j <= fin;) {
+        const au = Math.min(fin, j + 6 - ((decalage(m) + j - 1) % 7));
+        semaines.push([j, au]);
+        j = au + 1;
+      }
+      const nom = PI.MOIS[+m.slice(5) - 1];
+      return (
+        `<div class="pi-bande pi-vues" role="group" aria-label="Mois">${Array.from(
+          { length: PI.large() ? 9 : 5 },
+          (_, i) => decaler(m, i - 1)
+        )
+          .map(x => {
+            const n = enCases(duMois(x)).length;
+            return `<button type="button" data-a="moisCal" data-m="${x}"${x === m ? ' aria-current="true"' : ''} aria-label="${esc(PI.MOIS[+x.slice(5) - 1] + ' ' + x.slice(0, 4) + ', ' + PI.pluriel(n, 'tournoi'))}">${PI.maj(B.COURTS[+x.slice(5) - 1])}<span>${n || '–'}</span></button>`;
+          })
+          .join('')}</div>` +
+        B.page(
+          semaines
+            .map(([du, au]) => {
+              const l = entreDates(jourDe(m, du), jourDe(m, au)),
+                titre = `${du === 1 ? '1er' : du}${au > du ? ' au ' + au : ''} ${nom}`;
+              return l.length
+                ? B.bloc(
+                    titre,
+                    '',
+                    l.map(t => B.ligne(t, B.places(t), { jour: true, fin: PI.hm(t.startTime) })).join('')
+                  )
+                : `<section class="tri-bloc"><div class="tri-bloc__tete"><h2 class="repertoire__titre">${esc(titre)}</h2></div><p class="pi-libre">Semaine libre</p></section>`;
+            })
+            .join(''),
+          'pi-aff--2'
+        )
+      );
+    },
+    c() {
+      if (SC.ouvert)
+        return `<button class="bouton bouton--surface pi-vues" type="button" data-a="saisonCal" data-n="0">${P('gauche')}<span class="bouton__nom">Toute la saison</span></button>${CAL.a()}`;
+      const s = G.saison(laSaison()),
+        un = M.aVenir().find(t => t.dateStart && t !== M.enCours());
+      return B.page(
+        `<div class="pi-saison pi-saison--fin"><h2 class="pi-section">${s.nom}</h2>${fleches('saisonCal', 'Saison précédente', 'Saison suivante')}</div><div class="pi-annee">${Array.from(
+          { length: 12 },
+          (_, i) => decaler(s.du.slice(0, 7), i)
+        )
+          .map(m => {
+            const l = enCases(duMois(m)),
+              points = Array.from({ length: nbJours(m) }, (_, i) => {
+                const d = jourDe(m, i + 1),
+                  k = decalage(m) + i,
+                  plein = l.some(t => t.dateStart <= d && (t.dateEnd || t.dateStart) >= d);
+                return `<circle cx="${(k % 7) * 13 + 6}" cy="${Math.floor(k / 7) * 13 + 6}" r="${plein ? 5.5 : 2}"${plein ? ' data-plein' : ''}/>`;
+              });
+            return `<button type="button" data-a="moisCal" data-m="${m}" data-ouvre="1"${m === ceMois() ? ' aria-current="date"' : ''} aria-label="${esc(PI.MOIS[+m.slice(5) - 1] + ' ' + m.slice(0, 4) + ', ' + PI.pluriel(l.length, 'tournoi'))}"><span>${PI.maj(B.COURTS[+m.slice(5) - 1])}<b>${l.length || ''}</b></span><svg viewBox="0 0 90 77" aria-hidden="true">${points.join('')}</svg></button>`;
+          })
+          .join(
+            ''
+          )}</div>${un ? B.bloc('Prochain', B.quand(un.dateStart), B.ligne(un, [PI.hm(un.startTime), B.places(un)].filter(Boolean).join(' · '))) : ''}`
+      );
+    }
+  };
   PI.ECRANS.calendrier = {
     info: () => PI.maj(PI.MOIS[+PI.auj().slice(5, 7) - 1]),
     menu: 'calendrier',
     titre: () => {
-      const m = SC.mois || PI.auj().slice(0, 7);
-      return [PI.maj(PI.MOIS[+m.slice(5) - 1]) + ' ' + m.slice(0, 4), ''];
+      if (PI.affichage('calendrier') === 'c' && !SC.ouvert) {
+        const s = G.saison(laSaison());
+        return ['Calendrier', PI.pluriel(enCases(entreDates(s.du, s.au)).length, 'tournoi')];
+      }
+      const m = moisVu();
+      return [
+        'Calendrier',
+        `${PI.maj(PI.MOIS[+m.slice(5) - 1])}${PI.large() ? ' ' + m.slice(0, 4) : ''}, ${PI.pluriel(duMois(m).length, 'tournoi')}`
+      ];
     },
-    outils: () =>
-      `<button class="bouton-picto" type="button" data-a="moisCal" data-n="-1" aria-label="Mois précédent">${P('gauche')}</button><button class="bouton-picto" type="button" data-a="moisCal" data-n="1" aria-label="Mois suivant">${P('droite')}</button>`,
-    corps: () => {
-      const m = SC.mois || PI.auj().slice(0, 7),
-        [a, b] = m.split('-').map(Number),
-        debut = new Date(a, b - 1, 1, 12),
-        vide = (debut.getDay() + 6) % 7,
-        nb = new Date(a, b, 0).getDate(),
-        duMois = D.tournois
-          .filter(t => t.dateStart && t.dateStart.slice(0, 7) <= m && (t.dateEnd || t.dateStart).slice(0, 7) >= m)
-          .sort((x, y) => x.dateStart.localeCompare(y.dateStart)),
-        court = duMois.filter(t => t.type !== 'interne');
-      const cases = Array.from({ length: vide }, () => '<div class="pi-jour pi-jour--vide"></div>').concat(
-        Array.from({ length: nb }, (_, i) => {
-          const d = m + '-' + String(i + 1).padStart(2, '0'),
-            l = court.filter(t => t.dateStart <= d && (t.dateEnd || t.dateStart) >= d);
-          return `<div class="pi-jour"${d === PI.auj() ? ' data-auj' : ''}><span class="pi-jour__num">${i + 1}</span>${l
-            .map(
-              t =>
-                `<button class="pi-jour__tournoi" type="button" data-a="ouvrirTournoi" data-id="${esc(t.id)}" title="${esc(t.name)}"><b>${esc(M.sigle(t))}</b><span>${esc(t.name)}</span></button>`
-            )
-            .join('')}</div>`;
-        })
-      );
-      return `<div class="pi-mois"><div class="pi-mois__tete">${['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map(j => `<span>${j}</span>`).join('')}</div><div class="pi-mois__jours">${cases.join('')}</div></div>
-        <h2 class="pi-section">Ce mois-ci</h2>${
-          duMois.length
-            ? `<div class="liste">${duMois.map(PI.ligneTournoi).join('')}</div>`
-            : `<p class="t-corps t-second">Aucun tournoi ce mois-ci.</p>`
-        }${D.mode === 'live' ? `<button class="bouton bouton--surface bouton--plein" type="button" data-a="agendaGoogle">${P('agenda')}<span class="bouton__nom">Envoyer vers Google Agenda</span></button>` : ''}`;
-    }
+    outils: () => PI.boutonAffichage('calendrier'),
+    corps: () =>
+      CAL[PI.affichage('calendrier')]() +
+      (D.mode === 'live'
+        ? `<button class="bouton bouton--surface bouton--plein pi-agenda" type="button" data-a="agendaGoogle">${P('agenda')}<span class="bouton__nom">Envoyer vers Google Agenda</span></button>`
+        : '')
   };
   PI.A.moisCal = d => {
-    SC.mois = decaler(SC.mois || PI.auj().slice(0, 7), +d.n);
+    SC.mois = d.m || decaler(moisVu(), +d.n);
+    if (d.ouvre) {
+      SC.ouvert = true;
+      scrollTo(0, 0);
+    }
+    PI.redessiner();
+  };
+  /* n = 0 : retour à la saison entière */
+  PI.A.saisonCal = d => {
+    SC.saison += +d.n;
+    SC.ouvert = false;
     PI.redessiner();
   };
   PI.A.agendaGoogle = async () => {

@@ -1678,3 +1678,64 @@ test('/Pista : un e-mail long ne passe pas sous son étiquette, la saison garde 
   assert.deepEqual(r, { ecart: true, email: true, pastille: true });
   assert.deepEqual(errs, []);
 });
+
+for (const width of [360, 1280])
+  test('/Pista : cinq pages, trois affichages chacune, sans débordement, à ' + width + ' px', async () => {
+    const { page, errs } = await ouvrir('pista', 'PI', width, 'accueil');
+    await page.evaluate(() => {
+      PI.D.moi = { admin: true, name: 'Marc Lemoine' };
+      const reponses = {
+        users: { tournaments: 3, guests: 1, users: ['Camille Roux', 'Hugo Blanc'].map((name, i) => ({ id: 'u' + i, name, email: 'adresse', club: 'Club du Lac', tournaments: 3 * i, access: { state: i ? 'expired' : '' }, billing: {} })) },
+        clubs: { clubs: [{ id: 'c1', name: 'Club du Lac', users: 1, tournaments: 1, spaces: [] }, { id: 'c2', name: 'club du lac', users: 1, tournaments: 1, spaces: [] }] },
+        backups: { keep: 30, backups: [{ name: 'x', at: Date.now(), size: 1e6 }] }
+      };
+      PI.appel = async u => reponses[Object.keys(reponses).find(k => u.includes(k))] || reponses.backups;
+    });
+    const soucis = [];
+    for (const p of ['accueil', 'tournois', 'calendrier', 'statistiques', 'admin']) {
+      await page.evaluate(p => { location.hash = '#/' + p; }, p);
+      await page.waitForSelector('[data-a="affichage"][data-page="' + p + '"]');
+      const vus = new Set();
+      for (const v of ['a', 'b', 'c']) {
+        await page.click('[data-a="affichage"]');
+        if (v === 'a') assert.equal(await page.locator('#pi-panneau [aria-pressed="true"]').getAttribute('data-v'), 'a', p + ' s’ouvre sur le premier affichage');
+        await page.click('#pi-panneau [data-v="' + v + '"]');
+        await page.waitForTimeout(350);
+        const r = await page.evaluate(() => {
+          const z = document.querySelector('.pi-page');
+          return {
+            texte: z.innerText,
+            large: document.documentElement.scrollWidth > innerWidth,
+            sort: [...z.querySelectorAll('*')].filter(e => e.offsetWidth && !e.closest('.filtres') && e.getBoundingClientRect().right > innerWidth + 1).map(e => e.className)
+          };
+        });
+        vus.add(r.texte);
+        if (r.large || r.sort.length || /undefined|NaN|\[object/.test(r.texte)) soucis.push([p, v, r.sort.slice(0, 3)]);
+      }
+      assert.equal(vus.size, 3, p + ' : trois affichages différents');
+    }
+    assert.deepEqual(soucis, []);
+    assert.deepEqual(errs, []);
+  });
+
+test('/Pista : l’affichage choisi est retenu page par page ; la saison ouvre un mois, le sommaire ouvre une rubrique', async () => {
+  const { page, errs } = await ouvrir('pista', 'PI', 390, 'calendrier');
+  await page.click('[data-a="affichage"]');
+  await page.click('#pi-panneau [data-v="c"]');
+  await page.waitForSelector('.pi-annee');
+  await page.reload();
+  await page.waitForSelector('.pi-annee');
+  assert.equal(await page.locator('.pi-annee > button').count(), 12);
+  await page.click('.pi-annee > [aria-current]');
+  await page.waitForSelector('.pi-cal');
+  // le jour plein ouvre son tournoi, ou la liste du jour
+  assert.ok(await page.locator('.pi-cal__jour[data-plein]').count());
+  await page.click('[data-a="saisonCal"][data-n="0"]');
+  await page.waitForSelector('.pi-annee');
+  await page.evaluate(() => { location.hash = '#/tournois'; });
+  await page.waitForSelector('[data-a="affichage"][data-page="tournois"]');
+  assert.equal(await page.evaluate(() => PI.affichage('tournois')), 'a');
+  await page.click('.pi-aff .ligne');
+  await page.waitForFunction(() => /^#\/(tournoi\/|terrains)/.test(location.hash));
+  assert.deepEqual(errs, []);
+});

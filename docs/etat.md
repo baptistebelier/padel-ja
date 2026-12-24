@@ -27,8 +27,11 @@ Dernière mise à jour : 24/12/2026.
   personnes, ou triée par autre chose que le nom : un seul bloc sans lettres. Élèves (/Dojo) et Joueurs (/Pista, tri par nom
   d'office). La ligne ne dit que ce qui est à faire (« 60 € à encaisser », classement périmé d'un inscrit). À reprendre dans /Buvette.
   L'alphabet est fixe : il ne bouge ni au défilement ni au lâcher, et prend le toucher dès `touchstart` (sinon l'iPhone fait défiler la page).
-- **Cinq pages /Pista (24/12) : maquettes EN ATTENTE du choix de Baptiste** (Figma page 117:2). Accueil, Tournois, Calendrier, Statistiques,
-  Administration : trois versions A, B, C chacune, téléphone, jour et nuit. Rien à coder avant son choix.
+- **Cinq pages /Pista (24/12) : trois affichages par page, codés** (Figma page 117:2). Version `2026-12-24-affichages`. Choix de Baptiste : la A
+  par défaut, la B et la C en option par le bouton « Affichage » de l'en-tête, choix retenu page par page sur l'appareil (`pista-affichages`).
+  Accueil, Tournois, Calendrier, Statistiques, Administration. Liste des affichages, bouton et briques communes (`PI.B`) dans
+  `pista/affichages.js` et `.css` ; Accueil et Tournois dans `pista/accueil.js`. Un tournoi en cours reste toujours en tête de l'accueil.
+  « À remplir » = moins d'un tiers des places, dans les 30 jours. Un nouvel affichage s'ajoute dans `PAGES`.
 - **Défauts vus sur ses captures (24/12)**, version `2026-12-24-volets-2` : le titre descend un peu plus bas sur iPhone (iOS estompe sous la
   barre d'état), un e-mail long se coupe avant son étiquette, écart sous les flèches de saison, pastille du tri accrochée à son bouton.
 - **Volets et tris (24/12) : validés et codés dans /Dojo et /Pista** (Figma page 111:2). Version `2026-12-24-volets`.
