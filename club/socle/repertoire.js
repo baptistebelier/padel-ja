@@ -39,13 +39,41 @@
       .join('')}</div></div></div>`;
   }
 
-  /* ---------- la lettre en haut de l'écran ---------- */
-  const haut = el => {
-    // une colonne qui défile seule commence à son bord ; la page, sous l'en-tête fixe
+  /* ---------- la place de l'alphabet et la lettre en haut de l'écran ---------- */
+  const rem = () => parseFloat(getComputedStyle(doc.documentElement).fontSize);
+  // une colonne qui défile seule a ses propres bords ; la page va de l'en-tête fixe à la barre du bas
+  function cadre(el) {
     for (let x = el.parentElement; x && x !== doc.body; x = x.parentElement)
-      if (/auto|scroll/.test(getComputedStyle(x).overflowY)) return x.getBoundingClientRect().top;
-    return parseFloat(getComputedStyle(doc.documentElement).getPropertyValue('--entete')) || 0;
-  };
+      if (/auto|scroll/.test(getComputedStyle(x).overflowY)) {
+        const r = x.getBoundingClientRect();
+        return { haut: r.top, bas: Math.min(r.bottom, innerHeight), y: x.scrollTop };
+      }
+    const barre = doc.querySelector('.barre-bas');
+    return {
+      haut: parseFloat(getComputedStyle(doc.documentElement).getPropertyValue('--entete')) || 0,
+      bas: barre && barre.offsetHeight ? barre.getBoundingClientRect().top : innerHeight,
+      y: scrollY
+    };
+  }
+  /* L'alphabet ne bouge jamais : ni quand la liste défile, ni sous le doigt. Il se pose là où la liste commence quand on
+     est tout en haut. S'il n'y a pas assez de place, il se cale en bas et attend que la liste arrive à sa hauteur. */
+  function placer(a, c) {
+    const rail = a.parentElement.getBoundingClientRect(),
+      n = a.children.length,
+      u = rem(),
+      haut = c.haut + 0.25 * u,
+      bas = c.bas - 0.75 * u,
+      debut = Math.max(haut, rail.top + c.y),
+      h = Math.min(bas - haut, Math.max(n * 0.72 * u, Math.min(n * 1.25 * u, bas - debut))),
+      y = Math.max(haut, Math.min(debut, bas - h));
+    Object.assign(a.style, {
+      top: Math.round(y) + 'px',
+      left: rail.left + 'px',
+      width: rail.width + 'px',
+      height: Math.round(h) + 'px'
+    });
+    a.toggleAttribute('data-attend', rail.top > y + 0.5 * u);
+  }
   function montrer(a, k) {
     const l = [...a.children],
       i = l.findIndex(x => x.dataset.l === k);
@@ -56,82 +84,130 @@
   }
   function situer() {
     doc.querySelectorAll('.repertoire--lettres').forEach(r => {
-      const y = haut(r) + 48;
+      const a = r.querySelector('.repertoire__alphabet'),
+        c = cadre(r);
+      placer(a, c);
+      // la lettre choisie reste la bonne tant que la page est là où ce choix l'a menée
+      if (choix && Math.abs(choix.y - c.y) < 2) return montrer(a, choix.k);
+      choix = null;
       let ici = null;
       for (const s of r.querySelectorAll('.repertoire__lettre')) {
-        if (ici && s.getBoundingClientRect().top > y) break;
+        if (ici && s.getBoundingClientRect().top > c.haut + 48) break;
         ici = s;
       }
-      const a = r.querySelector('.repertoire__alphabet');
       if (ici) montrer(a, ici.dataset.lettre);
-      // l'alphabet tient entre le début de la liste et la barre du bas, sans descendre sous une taille lisible
-      const barre = doc.querySelector('.barre-bas'),
-        bas = barre && barre.offsetHeight ? barre.getBoundingClientRect().top : innerHeight,
-        rem = parseFloat(getComputedStyle(doc.documentElement).fontSize),
-        n = a.children.length,
-        h = Math.max(n * 0.72 * rem, Math.min(n * 1.25 * rem, bas - a.getBoundingClientRect().top - 0.75 * rem));
-      a.style.height = Math.round(h) + 'px';
     });
   }
-  let prevu = 0;
+  let prevu = 0,
+    choix = null,
+    tire = null;
   const bientot = () => {
     if (prevu || tire) return;
     prevu = requestAnimationFrame(() => {
       prevu = 0;
-      situer();
+      if (!tire) situer();
     });
   };
   addEventListener('scroll', bientot, { capture: true, passive: true });
   addEventListener('resize', bientot);
-  // une liste redessinée retrouve sa lettre
+  // une liste redessinée retrouve son alphabet et sa lettre avant d'être affichée, même doigt posé
   new MutationObserver(l => {
-    if (l.some(m => [...m.addedNodes].some(n => n.querySelector && n.querySelector('.repertoire--lettres')))) bientot();
+    if (!l.some(m => [...m.addedNodes].some(n => n.querySelector && n.querySelector('.repertoire--lettres')))) return;
+    situer();
+    if (tire && !tire.a.isConnected) {
+      tire.a = doc.querySelector('.repertoire__alphabet');
+      if (tire.a) tire.a.setAttribute('data-tire', '');
+      else tire = null;
+    }
+    bientot();
   }).observe(doc.documentElement, { childList: true, subtree: true });
 
   /* ---------- sauter ---------- */
   function sauter(a, k) {
     const s = a.closest('.repertoire').querySelector(`[data-lettre="${k}"]`);
     if (!s) return;
-    s.scrollIntoView({ block: 'start', behavior: 'instant' });
+    const aller = () => s.scrollIntoView({ block: 'start', behavior: 'instant' });
+    aller();
+    // une lettre dessinée seulement en arrivant change la hauteur de la page : on s'y replace
+    if (a.closest('[data-longue]')) {
+      s.getBoundingClientRect();
+      aller();
+    }
+    choix = { k, y: cadre(a.closest('.repertoire')).y };
     montrer(a, k); // en bas de liste, la dernière lettre ne peut pas monter jusqu'en haut : c'est elle qu'on a choisie
   }
-  let tire = null;
-  const suivre = e => {
-    const l = [...tire.children],
-      r = tire.getBoundingClientRect(),
-      i = Math.min(l.length - 1, Math.max(0, Math.floor(((e.clientY - r.top) / r.height) * l.length))),
-      k = l[i].dataset.l;
-    if (tire.dataset.vers === k) return;
-    tire.dataset.vers = k;
-    sauter(tire, k);
-  };
-  doc.addEventListener('pointerdown', e => {
-    const a = e.target.closest && e.target.closest('.repertoire__alphabet');
-    if (!a || e.button) return;
-    tire = a;
-    a.setPointerCapture?.(e.pointerId);
-    // la page défile sous le doigt, l'alphabet non : il garde sa place jusqu'au lâcher
-    const r = a.getBoundingClientRect();
-    Object.assign(a.style, {
-      position: 'fixed',
-      top: r.top + 'px',
-      left: r.left + 'px',
-      width: r.width + 'px',
-      height: r.height + 'px'
+  /* Un seul saut par image, vers la dernière lettre touchée */
+  function suivre(y) {
+    if (!tire) return;
+    tire.y = y;
+    if (tire.prevu) return;
+    const t = tire;
+    t.prevu = requestAnimationFrame(() => {
+      t.prevu = 0;
+      if (t.a && t.a.isConnected) viser(t);
     });
+  }
+  function viser(t) {
+    const l = [...t.a.children],
+      r = t.a.getBoundingClientRect(),
+      k = l[Math.min(l.length - 1, Math.max(0, Math.floor(((t.y - r.top) / r.height) * l.length)))].dataset.l;
+    if (t.k === k) return;
+    t.k = k;
+    sauter(t.a, k);
+  }
+  function prendre(a, y) {
+    tire = { a, y, k: '', prevu: 0 };
     a.setAttribute('data-tire', '');
-    suivre(e);
-  });
-  doc.addEventListener('pointermove', e => tire && suivre(e));
-  ['pointerup', 'pointercancel'].forEach(ev =>
-    doc.addEventListener(ev, () => {
-      if (!tire) return;
-      tire.removeAttribute('data-tire');
-      delete tire.dataset.vers;
-      Object.assign(tire.style, { position: '', top: '', left: '', width: '' });
-      tire = null;
-    })
+    viser(tire);
+  }
+  function lacher() {
+    if (!tire) return;
+    if (tire.prevu) {
+      cancelAnimationFrame(tire.prevu);
+      if (tire.a.isConnected) viser(tire);
+    }
+    tire.a.removeAttribute('data-tire');
+    tire = null;
+    bientot();
+  }
+  const alphabet = e => e.target.closest && e.target.closest('.repertoire__alphabet');
+  /* Au doigt : le toucher est pris dès le départ, sinon l'iPhone s'en sert pour faire défiler la page. Les écoutes sont
+     posées sur l'élément touché : il reçoit la suite du geste même si la liste est redessinée entre-temps. */
+  doc.addEventListener(
+    'touchstart',
+    e => {
+      const a = alphabet(e);
+      if (!a || tire) return;
+      if (e.cancelable) e.preventDefault();
+      const cible = e.target,
+        doigt = e.changedTouches[0].identifier,
+        sien = ev => [...ev.changedTouches].find(t => t.identifier === doigt),
+        bouge = ev => {
+          if (ev.cancelable) ev.preventDefault();
+          const t = sien(ev);
+          if (t) suivre(t.clientY);
+        },
+        fin = ev => {
+          if (!sien(ev)) return;
+          cible.removeEventListener('touchmove', bouge);
+          cible.removeEventListener('touchend', fin);
+          cible.removeEventListener('touchcancel', fin);
+          lacher();
+        };
+      cible.addEventListener('touchmove', bouge, { passive: false });
+      cible.addEventListener('touchend', fin);
+      cible.addEventListener('touchcancel', fin);
+      prendre(a, e.changedTouches[0].clientY);
+    },
+    { passive: false }
   );
+  /* À la souris et au stylet */
+  doc.addEventListener('pointerdown', e => {
+    const a = e.pointerType !== 'touch' && !e.button && alphabet(e);
+    if (a) prendre(a, e.clientY);
+  });
+  doc.addEventListener('pointermove', e => e.pointerType !== 'touch' && suivre(e.clientY));
+  ['pointerup', 'pointercancel'].forEach(ev => doc.addEventListener(ev, e => e.pointerType !== 'touch' && lacher()));
   doc.addEventListener('keydown', e => {
     const a = e.target.closest && e.target.closest('.repertoire__alphabet');
     if (!a) return;

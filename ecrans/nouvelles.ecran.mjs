@@ -1554,3 +1554,25 @@ test('longues listes : la ligne ne dit que ce qui est utile, un autre tri enlèv
   await page.click('[data-a="trier"]'); await page.click('[data-a="trierPar"][data-c="niveau"]'); await page.waitForFunction(() => !document.querySelector('.repertoire--lettres') && document.querySelector('.repertoire .ligne'));
   assert.deepEqual(errs, []);
 });
+
+for (const [a, o, vue] of [['dojo', 'DJ', 'eleves'], ['pista', 'PI', 'joueurs']])
+  test(`nouvelle ${a === 'dojo' ? '/Dojo' : '/Pista'} : le doigt glisse sur l’alphabet, qui ne bouge jamais, même si la liste est redessinée`, async () => {
+    const c = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), page = await c.newPage(), errs = [];
+    page.on('pageerror', e => errs.push(e.message));
+    await page.goto(B + '/club/' + a + '.html#/' + vue); await page.waitForFunction(o => window[o] && document.querySelector('.recherche'), o); await page.waitForTimeout(500);
+    await remplir(page, a); await page.waitForSelector('.repertoire--lettres'); await page.waitForTimeout(300);
+    await page.evaluate(() => { document.querySelector('[data-lettre="C"]').scrollIntoView({ block: 'start', behavior: 'instant' }); window.__annule = 0; document.addEventListener('pointercancel', () => __annule++); }); await page.waitForTimeout(300);
+    const cdp = await c.newCDPSession(page), etat = () => page.evaluate(() => { const a = document.querySelector('.repertoire__alphabet'), r = a.getBoundingClientRect(); return { rail: [Math.round(r.top), Math.round(r.height)], ici: a.querySelector('[data-ici]').dataset.l, vu: getComputedStyle(a).visibility }; });
+    const centre = k => page.evaluate(k => { const r = document.querySelector(`.repertoire__alphabet [data-l="${k}"]`).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, k);
+    const doigt = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [p] : [] });
+    const depart = await etat(); assert.equal(depart.vu, 'visible');
+    await doigt('touchStart', await centre('E'));
+    for (const k of ['F', 'H', 'M', 'R', 'V', 'Q', 'J']) {
+      await doigt('touchMove', await centre(k)); await page.waitForTimeout(80);
+      if (k === 'M') { await page.evaluate(o => window[o].redessiner(), o); await page.waitForTimeout(80); }
+      const e = await etat(); assert.equal(e.ici, k, a + ' sous le doigt'); assert.deepEqual(e.rail, depart.rail, 'immobile à ' + k);
+    }
+    await doigt('touchEnd'); await page.waitForTimeout(400);
+    const e = await etat(); assert.deepEqual([e.ici, e.rail], ['J', depart.rail], 'au lâcher'); assert.equal(await page.locator('[data-tire]').count(), 0);
+    assert.equal(await page.evaluate(() => __annule), 0, 'le navigateur ne reprend pas le geste'); assert.deepEqual(errs, []); await c.close();
+  });

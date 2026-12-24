@@ -26,6 +26,7 @@ Dernière mise à jour : 23/12/2026.
   (`Repertoire.html`) : un bloc par lettre, lignes de 52 px, alphabet à droite (toucher, glisser, flèches du clavier). Sous 12
   personnes, ou triée par autre chose que le nom : un seul bloc sans lettres. Élèves (/Dojo) et Joueurs (/Pista, tri par nom
   d'office). La ligne ne dit que ce qui est à faire (« 60 € à encaisser », classement périmé d'un inscrit). À reprendre dans /Buvette.
+  L'alphabet est fixe : il ne bouge ni au défilement ni au lâcher, et prend le toucher dès `touchstart` (sinon l'iPhone fait défiler la page).
 - **Notifications jour par jour (24/12), version A choisie par Baptiste** (Figma 106:2). Brique commune `socle/avis.js` (`Avis.creer`) :
   blocs par jour, picto du sujet, point des nouvelles, « Tout lu » ; toucher une ligne la marque lue. Les phrases du serveur deviennent
   titre + détail par `DJ.sujetAvis` (`dojo/recherche.js`) et `PI.sujetAvis` (`pista/avis.js`) : nouvelle phrase = l'y ajouter.
