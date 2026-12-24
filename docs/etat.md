@@ -17,6 +17,7 @@ Dernière mise à jour : 24/12/2026.
   plus un parcours à deux comptes. Reste à vérifier : vraies données, vraie notification. Retrait de l'ancienne vers le 08/01/2027, avec son accord.
 - **Accent orange de /Buvette (24/12)** : `--c-primary` et `--c-structure-accent` = orange (#ff8c1a, nuit #ff9b33), texte foncé dessus. Le bleu reste l’appli :
   liens et textes de couleur en `--c-info` (l’orange est illisible en texte sur fond clair), logo en `--c-logo`, Kō et motif bleus, grandes dates en blanc.
+- **Dix fiches de détail /Buvette, trois maquettes chacune (24/12)** : Figma, page 144:2 ; choix de Baptiste attendu, rien de codé.
 - **Quatorze pages /Buvette, trois affichages chacune (24/12)**, Figma 133:2 : A par défaut, B et C par le bouton « Affichage » de l’en-tête, retenu page par page
   sur l’appareil (`buvette-affichages`). `affichages.js` : choix, volet, filtres de la page (`BV.affichagePlus`), briques communes (`BV.B`) et `M.attentes()` (ce qui
   attend ma réponse). `vues-jour.js` (Accueil, Agenda, Messages), `vues-cours.js`, `vues-club.js` (Club, Bar, Vie), `vues-jouer.js`, `vues-equipes.js`, `vues-gens.js`
