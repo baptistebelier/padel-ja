@@ -13,7 +13,7 @@ body {
 }
 .pi-zone {
   min-width: 0;
-  padding-bottom: calc(var(--size-bottom-bar) + var(--space-8) + var(--safe-bas));
+  padding-bottom: calc(var(--size-bottom-bar) + 4rem + var(--safe-bas));
 }
 .pi--sans-barre .pi-zone,
 .pi--sous-page .pi-zone {

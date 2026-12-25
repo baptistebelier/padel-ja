@@ -13,8 +13,10 @@
 <!-- Nouvelle /Buvette, écrite de zéro (24/12/2026). Elle ne charge AUCUN fichier de l'ancienne appli (ui/, app/, data.js,
      ram-sync.js, anciennes feuilles) : seulement le socle commun, les règles de calcul partagées avec le serveur (regles.js)
      et son propre code (buvette/). Les données sont celles du serveur : /api/ram/c/:club/sync et /ops. -->
+<link rel="preload" href="fonts/Anton-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="socle/jetons.css">
+<link rel="stylesheet" href="socle/lancement.css">
 <link rel="stylesheet" href="socle/base.css">
 <link rel="stylesheet" href="socle/composants.css">
 <link rel="stylesheet" href="socle/programme.css">
@@ -27,6 +29,20 @@
 <link rel="stylesheet" href="buvette/discussions.css">
 <link rel="stylesheet" href="buvette/enseignant.css">
 <link rel="stylesheet" href="buvette/etiquettes.css">
+<script src="socle/lancement.js"></script>
+</head>
+<body>
+<div class="lancement" id="lancement" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M11.15 30.53C6.41 24.9 8.35 14.81 10.29 11.28C12.36 7.53 18.34 3.46 25.6 6.14C35.23 9.69 32.26 18.94 28.61 21.69C28.61 21.69 32.24 25.82 29.93 30.26C27.73 34.51 18.88 36.69 12.91 32.18C9.6 33.9 7.87 33.53 7.87 33.53C9.27 32.68 10.45 31.4 11.15 30.54L11.15 30.53ZM17.54 19.82C17.18 20.1 16.75 20.48 16.24 20.98C14.01 23.17 14.31 24.14 14.31 24.14L22.81 31.23L26.23 27.96L20.65 20.84L24.43 20.92L25.72 9.58C25.72 9.58 25.35 8.92 22.22 8.89C19.1 8.87 18.63 9.78 18.63 9.78L19.41 17.73C19.31 18.06 19.2 18.19 19.2 18.19L18.99 17C18.44 15.23 17.67 15.17 17.6 15.4C17.53 15.64 17.55 15.95 18 16.57C18.46 17.2 18.19 18.54 18.19 18.54L17.68 17.2C15.95 14.14 14.71 14.7 14.42 15.51C14.12 16.33 15.64 17.23 16.61 17.81C17.58 18.39 17.54 19.82 17.54 19.82L17.54 19.82V19.82ZM17.09 14.53C17.13 14.55 17.18 14.54 17.22 14.52C17.25 14.5 17.28 14.47 17.29 14.43C17.37 14.35 17.42 14.25 17.42 14.21C17.46 13.86 17.29 13.59 17.05 13.38C16.72 13.1 16.28 12.96 16.2 12.94C16.15 12.92 16.1 12.93 16.07 12.96C16.03 13 16.01 13.05 16.02 13.09L16.09 13.48C16.09 13.5 16.1 13.52 16.11 13.53C16.34 14.05 16.55 14.31 16.71 14.43C16.86 14.53 16.99 14.55 17.09 14.53L17.09 14.53Z"/></svg><span class="lancement__nom">/Buvette</span></div>
+<div class="bv" id="bv">
+  <aside class="laterale bv-laterale" id="bv-laterale" aria-label="Menu"></aside>
+  <div class="bv-zone">
+    <header class="entete bv-entete" id="bv-entete"></header>
+    <main class="bv-page" id="bv-page" tabindex="-1"></main>
+  </div>
+  <nav class="barre-bas bv-bas" id="bv-bas" aria-label="Menu principal"></nav>
+</div>
+<dialog class="panneau" id="bv-panneau" aria-labelledby="bv-panneau-titre"></dialog>
+<dialog class="fenetre" id="bv-fenetre" aria-labelledby="bv-fenetre-titre"></dialog>
 <script src="socle/pictos.js"></script>
 <script src="socle/logos.js"></script>
 <script src="socle/socle.js"></script>
@@ -43,18 +59,6 @@
 <script src="socle/repertoire.js"></script>
 <script src="socle/tris.js"></script>
 <script src="regles.js"></script>
-</head>
-<body>
-<div class="bv" id="bv">
-  <aside class="laterale bv-laterale" id="bv-laterale" aria-label="Menu"></aside>
-  <div class="bv-zone">
-    <header class="entete bv-entete" id="bv-entete"></header>
-    <main class="bv-page" id="bv-page" tabindex="-1"></main>
-  </div>
-  <nav class="barre-bas bv-bas" id="bv-bas" aria-label="Menu principal"></nav>
-</div>
-<dialog class="panneau" id="bv-panneau" aria-labelledby="bv-panneau-titre"></dialog>
-<dialog class="fenetre" id="bv-fenetre" aria-labelledby="bv-fenetre-titre"></dialog>
 <script src="buvette/outils.js"></script>
 <script src="buvette/demo.js"></script>
 <script src="buvette/donnees.js"></script>

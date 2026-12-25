@@ -53,7 +53,7 @@
 
   const TITLES = { bracket: 'Tableau final', classif: 'Tableau de classement', month: 'Tournois du mois', poules: 'Poules', schedule: 'Programmation', live: 'En direct', standings: 'Classement live', info: 'Le tournoi', stats: 'Stats du club', draw: 'Tirage au sort' };
 
-  A.connect(st => { S = st; R = A.R; $('#waiting').hidden = true; update(); }, ok => { if (!ok) $('#waiting').hidden = false; });
+  A.connect(st => { S = st; R = A.R; $('#waiting').hidden = true; update(); }, ok => { if (!ok) { $('#waiting').hidden = false; $('#waitMsg').hidden = false; } });
   setInterval(() => { $('#clock').textContent = A.hhmm(Date.now()); }, 1000);
 
   // tirage au sort : clavier (pavé numérique) aussi depuis la fenêtre TV

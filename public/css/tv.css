@@ -189,8 +189,13 @@ body.pointer { cursor: default; }
 .ti-sp img { height: 46px; max-width: 220px; object-fit: contain; }
 .ti-sep { font-style: normal; opacity: .6; display: inline-flex; align-items: center; vertical-align: middle; }
 @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.waiting { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; background: var(--ink); font-family: var(--label); font-weight: 700; text-transform: uppercase; letter-spacing: .14em; font-size: 2rem; color: var(--mut); z-index: 9; }
-.waiting img { height: 200px; }
+/* lancement de la TV : bordeaux plein cadre, logo au centre, nom en bas (même écran que l'appli) ; le message ne vient que si la connexion manque */
+.waiting { position: absolute; inset: 0; background: #74102A; color: #F6DDE3; z-index: 9; }
+.waiting svg { position: absolute; left: 50%; top: 50%; width: 400px; height: 400px; transform: translate(-50%, -50%); fill: currentColor; }
+.waiting .accent { fill: #FF3D6B; }
+.waiting-nom { position: absolute; left: 0; right: 0; bottom: 81px; text-align: center; font: 400 64px/1.1 var(--display); }
+.waiting-msg { position: absolute; left: 0; right: 0; bottom: 190px; text-align: center; font: 600 32px/1.3 'Work Sans', system-ui, sans-serif; }
+.waiting-msg[hidden] { display: none; }
 .waiting[hidden] { display: none; }
 
 /* ---------- classement en temps réel ---------- */
@@ -360,7 +365,6 @@ body.pointer { cursor: default; }
    (lu de loin : rien sous 18 px sur la scène de 1920 × 1080, l'espace libre réduit)
    ========================================================================= */
 .ja-mark { height: 62px; }
-.waiting img { height: 150px; }
 .look-style-pista .tvh::before { display: none; }
 .look-style-pista .ja-mark { display: block; grid-column: 1; grid-row: 1 / 3; height: 58px; }
 

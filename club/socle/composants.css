@@ -522,6 +522,9 @@ textarea.champ__saisie { resize: vertical; min-height: 4.5rem; }
     background: linear-gradient(to top, var(--c-background) 25%, color-mix(in srgb, var(--c-background) 75%, transparent) 60%, transparent);
     pointer-events: none;
   }
+  /* ce qui se touche passe au-dessus du voile (29) ; la fin de page s'arrête plus haut que lui (4rem, dans la feuille de chaque appli) */
+  :is(.dj, .pi, .bv):not(.dj--sous-page, .pi--sous-page, .pi--sans-barre, .bv--sous-page):has(> .barre-bas) :is(.bv-flottant, .reglages__barre, .squelette__long) { z-index: 30; }
+  :is(.dj, .pi, .bv):not(.dj--sous-page, .pi--sous-page, .pi--sans-barre, .bv--sous-page):has(> .barre-bas) .reglages__barre { bottom: calc(var(--size-bottom-bar) + var(--space-6) + var(--safe-bas)); }
 }
 @media print { :is(.dj, .pi, .bv)::after { display: none; } }
 .barre-bas--statique { position: relative; left: auto; right: auto; bottom: auto; }

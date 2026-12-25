@@ -1,0 +1,43 @@
+/* Écran de lancement (proposition A du 25/12/2026) : la couleur de l'icône plein cadre, le logo au centre, le nom en bas.
+   Il est écrit dans la page, avant les scripts : c'est la première chose affichée. Il part dès que l'appli est prête
+   (socle/lancement.js), sans rien retarder ; il laisse passer les touchers, et s'efface seul si un script échoue. */
+:root { --l-fond: #74102a; --l-logo: #f6dde3; --l-accent: #ff3d6b; }
+/* la place de la barre de défilement prend la même couleur, sinon une bande claire reste au bord */
+:root[data-app]:has(.lancement:not([data-parti])) { background: var(--l-fond); }
+.lancement {
+  --l-cote: min(66vmin, 400px);
+  --l-nom: 2.25rem;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--l-fond);
+  color: var(--l-logo);
+  animation: lancement-parti 160ms 8s forwards;
+}
+.lancement svg { position: absolute; left: 50%; top: 48%; width: var(--l-cote); height: var(--l-cote); transform: translate(-50%, -50%); fill: currentColor; }
+.lancement .accent { fill: var(--l-accent); }
+.lancement__nom { position: absolute; inset: auto 0 calc(5.5% + var(--safe-bas, 0px)); text-align: center; font: 400 var(--l-nom)/1.1 var(--font-titre, 'Anton', sans-serif); }
+.lancement[data-parti] { animation: lancement-parti 160ms forwards; }
+@keyframes lancement-parti { to { opacity: 0; visibility: hidden; } }
+
+:root[data-app='dojo'] { --l-fond: #e0f50a; --l-logo: #1b2206; }
+:root[data-app='buvette'] { --l-fond: #2467d6; --l-logo: #f3f5fa; }
+
+/* tablette et ordinateur : le logo prend moins de place, le nom grandit */
+@media (min-width: 600px) and (min-height: 600px) {
+  .lancement { --l-cote: min(46vmin, 400px); --l-nom: min(7.5vmin, 4rem); }
+  .lancement svg { top: 50%; }
+}
+
+/* nuit : la même famille de couleur, assourdie */
+:root[data-app='pista'][data-mode='nuit'] { --l-fond: #4a1625; --l-logo: #f3e6e9; --l-accent: #e07b92; }
+:root[data-app='dojo'][data-mode='nuit'] { --l-fond: #332a4a; --l-logo: #bedb75; }
+:root[data-app='buvette'][data-mode='nuit'] { --l-fond: #1c3357; --l-logo: #86a4d5; }
+@media (prefers-color-scheme: dark) {
+  :root[data-app='pista']:not([data-mode]) { --l-fond: #4a1625; --l-logo: #f3e6e9; --l-accent: #e07b92; }
+  :root[data-app='dojo']:not([data-mode]) { --l-fond: #332a4a; --l-logo: #bedb75; }
+  :root[data-app='buvette']:not([data-mode]) { --l-fond: #1c3357; --l-logo: #86a4d5; }
+}
+@media print { .lancement { display: none; } }

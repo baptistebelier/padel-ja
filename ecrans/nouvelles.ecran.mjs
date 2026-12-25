@@ -2447,3 +2447,71 @@ test('nouvelle /Buvette : l’album des trophées, la page d’un trophée et le
   assert.deepEqual(errs, []);
   await page.close();
 });
+
+/* l'écran de lancement (socle/lancement.*) : affiché avant les scripts, dans le mode choisi, puis retiré sans gêner ; l'image d'iOS à la taille exacte */
+const LANCEMENT = { dojo: ['rgb(224, 245, 10)', 'rgb(51, 42, 74)', 'DJ'], pista: ['rgb(116, 16, 42)', 'rgb(74, 22, 37)', 'PI'], buvette: ['rgb(36, 103, 214)', 'rgb(28, 51, 87)', 'BV'] };
+for (const [appli, [jour, nuit, objet]] of Object.entries(LANCEMENT))
+  test(`nouvelle /${appli} : écran de lancement, avant les scripts, à tous les formats, jour et nuit`, async () => {
+    await Promise.all([[360, 640], [393, 852], [820, 1180], [1180, 820], [1440, 900]].flatMap(([width, height]) => ['light', 'dark'].map(async colorScheme => {
+      const ctx = await browser.newContext({ viewport: { width, height }, colorScheme }), page = await ctx.newPage(), errs = [], ou = `${width} px ${colorScheme}`;
+      page.on('pageerror', e => errs.push(e.message));
+      let lacher; const retenu = new Promise(ok => (lacher = ok));
+      await page.route(/\/b-[0-9a-f]{16}\.js/, async r => { await retenu; await r.continue(); });
+      const allee = page.goto(`${B}/club/${appli}.html`);
+      await page.waitForSelector('#lancement .lancement__nom');
+      const v = await page.evaluate(() => { const e = document.getElementById('lancement'), r = x => x.getBoundingClientRect(), s = r(e.querySelector('svg')), n = r(e.querySelector('span')); return { fond: getComputedStyle(e).backgroundColor, page: getComputedStyle(document.documentElement).backgroundColor, manque: document.documentElement.clientWidth - r(e).width, h: r(e).height, cx: s.x + s.width / 2, bas: s.bottom, haut: n.top, fin: n.bottom, nom: e.textContent }; });
+      assert.equal(v.fond, colorScheme === 'dark' ? nuit : jour, ou);
+      assert.equal(v.page, v.fond, `${ou} : bande claire au bord`);
+      assert.ok(v.manque <= 17 && v.h === height, `${ou} : plein cadre`); // 17 : la place de la barre de défilement, à la même couleur
+      assert.ok(Math.abs(v.cx - width / 2) < 9 && v.bas < v.haut && v.fin < height, `${ou} : logo et nom à leur place ${JSON.stringify(v)}`);
+      assert.equal(v.nom.toLowerCase(), '/' + appli);
+      lacher(); await allee;
+      await page.waitForFunction(o => window[o].D.mode === 'demo' && !document.getElementById('lancement'), objet);
+      assert.deepEqual(errs, [], ou);
+      await ctx.close();
+    })));
+    // nuit choisie dans l'appli sur un appareil de jour ; image de lancement d'un iPhone ouvert dans Safari
+    const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, screen: { width: 393, height: 852 }, deviceScaleFactor: 3, colorScheme: 'light' }), page = await ctx.newPage();
+    await page.addInitScript(a => { localStorage.setItem(a + '-mode', 'nuit'); Object.defineProperty(navigator, 'standalone', { value: false }); }, appli);
+    await page.route(/\/b-[0-9a-f]{16}\.js/, async r => { await new Promise(ok => setTimeout(ok, 400)); await r.continue(); });
+    const allee = page.goto(`${B}/club/${appli}.html`);
+    await page.waitForSelector('#lancement');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('lancement')).backgroundColor), nuit);
+    await allee;
+    await page.waitForFunction(() => document.querySelectorAll('link[rel=apple-touch-startup-image]').length === 4);
+    const tailles = await page.evaluate(() => Promise.all([...document.querySelectorAll('link[rel=apple-touch-startup-image]')].map(async l => { const i = new Image(); i.src = l.href; await i.decode(); return `${i.width}x${i.height} ${l.media.includes('portrait') ? 'debout' : 'couché'}`; })));
+    assert.deepEqual(tailles, ['1179x2556 debout', '1179x2556 debout', '2556x1179 couché', '2556x1179 couché']);
+    await ctx.close();
+  });
+
+/* le voile de la barre du bas (téléphone) : jamais sur un bouton d'action, ni flottant, ni en bout de page */
+for (const [appli, { 2: objet }] of Object.entries(LANCEMENT))
+  test(`nouvelle /${appli} : les boutons au-dessus du voile de la barre du bas, au téléphone`, async () => {
+    await Promise.all([[360, 740], [393, 852]].map(async ([width, height]) => {
+      const page = await (await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' })).newPage();
+      await page.goto(`${B}/club/${appli}.html`);
+      await page.waitForFunction(o => window[o].D.mode === 'demo' && !document.getElementById('lancement'), objet);
+      const r = await page.evaluate(async o => {
+        const A = window[o], racine = document.querySelector('.dj, .pi, .bv'), sous = [], vues = [];
+        for (const [nom, e] of Object.entries(A.ECRANS)) {
+          if (e.parent) continue;
+          A.aller(nom, e.tournoi || nom === 'tournoi' ? A.D.tid : ''); await new Promise(ok => setTimeout(ok, 150));
+          const v = getComputedStyle(racine, '::after');
+          if (v.content === 'none' || v.position !== 'fixed') continue;
+          vues.push(nom);
+          document.querySelectorAll('[data-barre]').forEach(b => (b.hidden = false)); // un réglage attend d'être enregistré
+          scrollTo(0, 0); await new Promise(ok => requestAnimationFrame(ok));
+          const haut = innerHeight - parseFloat(v.height), voir = quand => document.querySelectorAll('main button, main a.bouton').forEach(b => {
+            const c = b.getBoundingClientRect(); if (!c.width || c.bottom <= haut + 1 || c.top >= innerHeight) return;
+            let fixe = null; for (let p = b; p !== racine; p = p.parentElement) if (/fixed|sticky/.test(getComputedStyle(p).position)) fixe = p;
+            if (quand === 'haut' && !fixe) return; // le contenu qui défile s'estompe : c'est le rôle du voile
+            if (!fixe || +getComputedStyle(fixe).zIndex < 30 || c.bottom > document.querySelector('.barre-bas').getBoundingClientRect().top) sous.push(`${nom}, ${quand} : ${b.textContent.trim().slice(0, 30)} (${Math.round(c.bottom - haut)} px)`);
+          });
+          voir('haut'); scrollTo(0, document.documentElement.scrollHeight); await new Promise(ok => setTimeout(ok, 60)); voir('bas');
+        }
+        return { sous, vues };
+      }, objet);
+      assert.ok(r.vues.length >= 3, `écrans avec barre : ${r.vues}`);
+      assert.deepEqual(r.sous, [], `${width} px`);
+    }));
+  });

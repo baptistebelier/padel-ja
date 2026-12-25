@@ -13,8 +13,10 @@
 <!-- Nouvelle /Dojo, écrite de zéro (21/12/2026). Elle ne charge AUCUN fichier de l'ancienne appli (coach/, ui/, app/,
      ram-sync.js, anciennes feuilles) : seulement le socle commun, les règles de calcul partagées avec le serveur
      (regles.js) et son propre code (dojo/). Les données sont celles du serveur : /api/ram/c/:club/sync et /ops. -->
+<link rel="preload" href="fonts/Anton-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="socle/jetons.css">
+<link rel="stylesheet" href="socle/lancement.css">
 <link rel="stylesheet" href="socle/base.css">
 <link rel="stylesheet" href="socle/composants.css">
 <link rel="stylesheet" href="socle/programme.css">
@@ -24,6 +26,20 @@
 <link rel="stylesheet" href="dojo/affichages.css">
 <link rel="stylesheet" href="dojo/discussions.css">
 <link rel="stylesheet" href="dojo/profil.css">
+<script src="socle/lancement.js"></script>
+</head>
+<body>
+<div class="lancement" id="lancement" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M6.82 24.55C6.82 24.55 6.98 22.9 7.16 22.23C7.33 21.55 8.44 17.57 8.22 17.57C8 17.56 7.56 19.07 7.56 19.07C7.56 19.07 7.62 15.37 8 14.23C8.38 13.08 9.53 8.9 12.01 7.28C14.48 5.66 18.56 4.42 22.9 6.02C27.23 7.62 34.59 12.29 32.87 21.85C31.16 31.41 23.69 32.84 18.34 33.9C18.34 33.9 16.55 34.07 15.63 34.22C14.72 34.37 12.27 34.6 10.24 34.66C8.22 34.73 6.94 34.56 6.94 34.56C6.94 34.56 10.39 33.47 11.97 33.25C13.55 33.03 16.19 32.35 16.14 32.13C16.09 31.91 13 32.32 13 32.32L14.92 31.54C14.92 31.54 16.21 31.49 16.78 31.32C17.34 31.15 18.2 30.7 20.2 30.12C22.19 29.53 25.85 27.62 27.6 24.66C27.6 24.66 27.59 25.26 27.78 25.21C27.98 25.15 29.09 23.28 29.03 22.71C28.96 22.15 28.4 22.81 28.4 22.81C28.4 22.81 29.23 21.09 29.06 19.75L29.06 19.2C29.06 19.2 29.11 18.71 28.86 18.46C28.61 18.2 28.6 19 28.6 19C28.6 19 27.85 14.71 23.12 12.92C18.39 11.14 15.61 12.6 14.55 17.22C14.55 17.22 14.25 16.67 14.07 17.13C13.89 17.59 13.39 20.45 13.78 20.87C14.17 21.28 14.09 20.25 14.09 20.25L14.53 25.43L12.67 25.98C12.67 25.98 11.68 25.35 9.89 25C8.1 24.64 6.82 24.55 6.82 24.55ZM8.58 16.75C8.95 16.94 9.01 15.68 9.43 14.31C9.73 13.33 10.33 11.9 10.34 11.59C10.34 11.27 9.73 12.07 9.73 12.07C9.73 12.07 10.74 9.79 10.73 9.58C10.72 9.38 9.83 10.42 9.04 12.18C8.47 13.46 8.05 15.09 8.07 15.75C8.09 16.46 8.27 16.59 8.58 16.75Z"/></svg><span class="lancement__nom">/Dojo</span></div>
+<div class="dj" id="dj">
+  <aside class="laterale dj-laterale" id="dj-laterale" aria-label="Menu"></aside>
+  <div class="dj-zone">
+    <header class="entete dj-entete" id="dj-entete"></header>
+    <main class="dj-page" id="dj-page" tabindex="-1"></main>
+  </div>
+  <nav class="barre-bas dj-bas" id="dj-bas" aria-label="Menu principal"></nav>
+</div>
+<dialog class="panneau" id="dj-panneau" aria-labelledby="dj-panneau-titre"></dialog>
+<dialog class="fenetre" id="dj-fenetre" aria-labelledby="dj-fenetre-titre"></dialog>
 <script src="socle/pictos.js"></script>
 <script src="socle/logos.js"></script>
 <script src="socle/socle.js"></script>
@@ -42,18 +58,6 @@
 <script src="socle/tris.js"></script>
 <script src="regles.js"></script>
 <script src="fusion.js"></script>
-</head>
-<body>
-<div class="dj" id="dj">
-  <aside class="laterale dj-laterale" id="dj-laterale" aria-label="Menu"></aside>
-  <div class="dj-zone">
-    <header class="entete dj-entete" id="dj-entete"></header>
-    <main class="dj-page" id="dj-page" tabindex="-1"></main>
-  </div>
-  <nav class="barre-bas dj-bas" id="dj-bas" aria-label="Menu principal"></nav>
-</div>
-<dialog class="panneau" id="dj-panneau" aria-labelledby="dj-panneau-titre"></dialog>
-<dialog class="fenetre" id="dj-fenetre" aria-labelledby="dj-fenetre-titre"></dialog>
 <script src="dojo/outils.js"></script>
 <script src="dojo/demo.js"></script>
 <script src="dojo/donnees.js"></script>

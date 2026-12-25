@@ -13,8 +13,10 @@
 <!-- Nouvelle /Pista, écrite de zéro (21/12/2026). Elle ne charge AUCUN fichier de l'ancienne appli (public/*.html,
      editor.js, client.js, anciennes feuilles) : seulement le socle commun, le moteur de tournoi partagé avec le serveur
      (/js/engine.js, celui que server.js charge lui-même) et son propre code (pista/). Données : /api/tournaments et /api/t/:id. -->
+<link rel="preload" href="fonts/Anton-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="socle/jetons.css">
+<link rel="stylesheet" href="socle/lancement.css">
 <link rel="stylesheet" href="socle/base.css">
 <link rel="stylesheet" href="socle/composants.css">
 <link rel="stylesheet" href="socle/ambiance.css">
@@ -22,6 +24,20 @@
 <link rel="stylesheet" href="pista/pista.css">
 <link rel="stylesheet" href="pista/joueurs.css">
 <link rel="stylesheet" href="pista/affichages.css">
+<script src="socle/lancement.js"></script>
+</head>
+<body>
+<div class="lancement" id="lancement" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M15.05 22.06L11.74 23.97L6.21 14.41L9.53 12.5L15.05 22.06Z"/><path d="M18.05 7.58L20.64 12.07L13 16.48L10.41 11.99L18.05 7.58Z"/><path class="accent" d="M23.57 17.14L18.3 20.19L21.38 25.52L19.01 26.89L13.51 17.36L21.15 12.95L23.57 17.14H23.57Z"/><path d="M21.23 32.77L17.92 34.68L12.24 24.85L15.56 22.94L21.23 32.77Z"/><path d="M19.52 27.76L27.16 23.35L29.75 27.85L22.11 32.26L19.52 27.76Z"/><path d="M26.65 22.47L22.25 25.01L19.68 20.56L24.08 18.02L26.65 22.47Z"/><path d="M24.96 17.51L28.07 15.72L33.74 25.54L30.63 27.34L24.96 17.51Z"/><path d="M27.56 14.84L24.45 16.63L18.93 7.07L22.04 5.27L27.56 14.84Z"/></svg><span class="lancement__nom">/Pista</span></div>
+<div class="pi" id="pi">
+  <aside class="laterale pi-laterale" id="pi-laterale" aria-label="Menu"></aside>
+  <div class="pi-zone">
+    <header class="entete pi-entete" id="pi-entete"></header>
+    <main class="pi-page" id="pi-page" tabindex="-1"></main>
+  </div>
+  <nav class="barre-bas pi-bas" id="pi-bas" aria-label="Jour J"></nav>
+</div>
+<dialog class="panneau" id="pi-panneau" aria-labelledby="pi-panneau-titre"></dialog>
+<dialog class="fenetre" id="pi-fenetre" aria-labelledby="pi-fenetre-titre"></dialog>
 <script src="socle/pictos.js"></script>
 <script src="socle/logos.js"></script>
 <script src="socle/socle.js"></script>
@@ -37,18 +53,6 @@
 <script src="socle/repertoire.js"></script>
 <script src="socle/tris.js"></script>
 <script src="/js/engine.js"></script>
-</head>
-<body>
-<div class="pi" id="pi">
-  <aside class="laterale pi-laterale" id="pi-laterale" aria-label="Menu"></aside>
-  <div class="pi-zone">
-    <header class="entete pi-entete" id="pi-entete"></header>
-    <main class="pi-page" id="pi-page" tabindex="-1"></main>
-  </div>
-  <nav class="barre-bas pi-bas" id="pi-bas" aria-label="Jour J"></nav>
-</div>
-<dialog class="panneau" id="pi-panneau" aria-labelledby="pi-panneau-titre"></dialog>
-<dialog class="fenetre" id="pi-fenetre" aria-labelledby="pi-fenetre-titre"></dialog>
 <script src="/js/animation.js"></script>
 <script src="/js/interne.js"></script>
 <script src="pista/outils.js"></script>
