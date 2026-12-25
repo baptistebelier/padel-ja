@@ -1758,7 +1758,9 @@ const server = http.createServer(async (req, res) => {
         if (id.licence) { const pl = await store.findPlayer(id.licence, '\u0000').catch(() => null); if (pl && pl.licence === id.licence) found.set(pl.id, pl); }
         if (nm.last && nm.first) (await store.searchPlayers(`${nm.last} ${nm.first}`, 10).catch(() => [])).filter(pl => pl.name_key === key).forEach(pl => found.set(pl.id, pl));
         const cands = [...found.values()].filter(pl => pl.id !== (mine && mine.id) && !pl.user_id && !(id.dismissed || []).includes(pl.id)).slice(0, 4);
-        return json(res, 200, { linked: mine ? (await histOf([mine]))[0] : null, licence: id.licence || '', candidates: await histOf(cands) });
+        return json(res, 200, { linked: mine ? (await histOf([mine]))[0] : null, licence: id.licence || '',
+          // peut-être un homonyme : de quoi reconnaître la fiche, jamais la licence entière ni l'année de naissance
+          candidates: (await histOf(cands)).map((c, i) => Object.assign(c, { licence: c.licence ? '… ' + String(c.licence).slice(-3) : '', birthYear: undefined, since: cands[i].created_at || undefined })) });
       } catch (e) { return json(res, 200, { linked: null, licence: id.licence || '', candidates: [] }); }
     }
     /* annuaire des clubs commun aux deux applis : le référentiel des clubs, avec pour chacun

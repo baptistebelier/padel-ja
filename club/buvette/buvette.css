@@ -159,6 +159,10 @@ button.ligne { width: 100%; text-align: left; }
 .bv-infos dt { font: var(--t-petit-fort); color: var(--c-text-secondary); }
 .bv-infos dd { margin: 0; font: var(--t-corps); overflow-wrap: anywhere; }
 .bv-infos a { color: var(--c-info); }
+.bv-toi__qui { display: flex; align-items: center; gap: var(--space-2); }
+.bv-toi__qui p { margin: 0; overflow-wrap: anywhere; }
+.bv-toi .liste { box-shadow: none; }
+.bv-toi .liste > .ligne { padding-inline: 0; }
 
 /* ---------- cours ---------- */
 .bv-pack { display: grid; gap: var(--space-2); }

@@ -2555,3 +2555,22 @@ test('nouvelle /buvette : barre du bas à pictos, curseur glissé au doigt', asy
     await ctx.close();
   }
 });
+
+/* « Est-ce toi ? » : la fiche /Pista proposée se reconnaît (nom, club, licence, classement, tournois), à 360 px aussi */
+test('/Buvette : « Est-ce toi ? » montre de quelle fiche il s’agit', async () => {
+  const { page } = await membreBuvette('buvette-toi', 'Hugo', 'Blanc');
+  await remplirBV(page, 'creerClub', { name: 'Club des Pins', short: 'CP' });
+  await ouiBV(page);
+  await page.waitForFunction(() => BV.D.mode === 'live' && BV.D.code);
+  const f = { id: 'j1', first: 'Hugo', last: 'BLANC', club: 'Tennis Club des Pins', licence: '… 45K', rank: '1250', since: 1764590400000, history: [1, 2, 3, 4].map(i => ({ tournament: 'P' + i + '00 des Pins', club: 'Tennis Club des Pins', date: '2026-0' + i + '-14', place: i, partner: 'Léa Martin' })) };
+  await page.route('**/api/me/player', r => r.fulfill({ json: r.request().method() === 'POST' ? { linked: null, candidates: [{ id: 'j2', first: 'Hugo', last: 'BLANC', licence: '', rank: '', history: [] }] } : { linked: null, candidates: [f, { id: 'j2' }] } }));
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.evaluate(() => { BV.aller('accueil', ''); BV.lireLiens(); });
+  await page.waitForSelector('.bv-toi');
+  const t = await page.evaluate(() => document.querySelector('.bv-toi').innerText);
+  for (const x of ['1 sur 2', 'Hugo BLANC', 'Tennis Club des Pins', 'Se termine par 45K', 'Classement 1250', '1 déc. 2025', '4 tournois terminés, les 3 derniers', '14 janv. 2026', 'avec Léa Martin', 'Oui, c’est moi']) assert.ok(t.includes(x), `${x} : absent de ${t}`);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  if (process.env.CAPTURE) await page.locator('.bv-toi').screenshot({ path: process.env.CAPTURE });
+  await gesteBV(page, 'pasMaFiche', { id: 'j1' });
+  await page.waitForFunction(() => /Aucun tournoi terminé/.test(document.querySelector('.bv-toi')?.innerText) && !/1 sur/.test(document.querySelector('.bv-toi').innerText));
+});

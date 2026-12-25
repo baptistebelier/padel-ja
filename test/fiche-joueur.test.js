@@ -8,7 +8,7 @@ const { spawn } = require('child_process');
 test('compte /RAM : une fiche joueur par compte, qui suit le profil', async () => {
   const PORT = await freePort(), DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'fiche-joueur-'));
   // une fiche saisie par un juge-arbitre, avec une licence, à personne
-  fs.writeFileSync(path.join(DATA, 'joueurs.json'), JSON.stringify([{ id: 'jref', licence: 'A123456', last: 'MARTIN', first: 'Paul', rank: '', name_key: 'martin|paul', search: 'martin paul a123456', created_by: 'ja', user_id: null }]));
+  fs.writeFileSync(path.join(DATA, 'joueurs.json'), JSON.stringify([{ id: 'jref', licence: 'A123456', birth_year: 1990, created_at: 1764590400000, last: 'MARTIN', first: 'Paul', rank: '300', name_key: 'martin|paul', search: 'martin paul a123456', created_by: 'ja', user_id: null }]));
   // les fusions automatiques (lancées après chaque inscription) sont testées ailleurs : ici, la fiche telle que l'inscription la crée
   const env = Object.assign({}, process.env, { PORT: String(PORT), DATA_DIR: DATA, FUSIONS_INSCRIPTION_MS: '3600000' });
   ['SUPABASE_URL', 'SUPABASE_SERVICE_KEY', 'BREVO_API_KEY', 'RESEND_API_KEY'].forEach(k => delete env[k]);
@@ -29,6 +29,9 @@ test('compte /RAM : une fiche joueur par compte, qui suit le profil', async () =
     const fa = (await a('/api/me/player')).linked, fb = (await b('/api/me/player')).linked;
     assert.ok(fa && fb && fa.id !== fb.id && fa.id !== 'jref');
     assert.deepEqual((await a('/api/me/player')).candidates.map(p => p.id), ['jref']);
+    // de quoi se reconnaître, sans donner la licence entière ni l'année de naissance d'un homonyme
+    const [c] = (await a('/api/me/player')).candidates;
+    assert.deepEqual([c.first, c.last, c.licence, c.rank, c.birthYear, c.since, c.history], ['Paul', 'MARTIN', '… 456', '300', undefined, 1764590400000, []]);
     // changer son nom puis son classement met la fiche à jour
     await a('/api/me', { first: 'Paulo', last: 'Martini' });
     await a('/api/me/player', { rank: '152' });
