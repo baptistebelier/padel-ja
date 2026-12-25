@@ -2515,3 +2515,43 @@ for (const [appli, { 2: objet }] of Object.entries(LANCEMENT))
       assert.deepEqual(r.sous, [], `${width} px`);
     }));
   });
+
+/* la barre du bas de /Buvette : des pictos seuls, et un curseur qui suit le doigt */
+test('nouvelle /buvette : barre du bas à pictos, curseur glissé au doigt', async () => {
+  for (const width of [360, 393]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 800 }, hasTouch: true, isMobile: true }), page = await ctx.newPage(), errs = [];
+    page.on('pageerror', e => errs.push(e.message));
+    await page.goto(`${B}/club/buvette.html`);
+    await page.waitForFunction(() => window.BV.D.mode === 'demo' && !document.getElementById('lancement'));
+    await page.waitForTimeout(400);
+    const etat = () => page.evaluate(() => {
+      const b = document.getElementById('bv-bas'), l = [...b.querySelectorAll('.onglet-bas')], c = b.querySelector('.barre-bas__curseur').getBoundingClientRect(), a = b.querySelector('[aria-current="page"]').getBoundingClientRect();
+      return { vue: window.BV.S.vue, texte: l.map(e => [...e.childNodes].filter(n => !n.classList?.contains('nombre')).map(n => n.textContent.trim()).join('')).join(''), noms: l.every(e => e.getAttribute('aria-label')), larg: l.map(e => Math.round(e.getBoundingClientRect().width)), x: l.map(e => { const r = e.getBoundingClientRect(); return r.x + r.width / 2; }), y: a.y + a.height / 2, curseur: c.x + c.width / 2, vise: b.querySelector('[data-vise]')?.getAttribute('href') || '', glisse: 'glisse' in b.dataset };
+    });
+    const d = await etat(), doigt = await ctx.newCDPSession(page), touche = (type, x, y = d.y) => doigt.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' || type === 'touchCancel' ? [] : [{ x, y }] });
+    assert.equal(d.texte, '', 'aucun nom, même sur l’onglet ouvert');
+    assert.ok(d.noms && Math.max(...d.larg) - Math.min(...d.larg) <= 1 && d.larg[0] >= 44, `cases égales : ${d.larg}`);
+    // on glisse de l'accueil au quatrième picto : le curseur suit, rien ne s'ouvre avant de lâcher
+    await touche('touchStart', d.x[0]);
+    for (let i = 1; i <= 8; i++) await touche('touchMove', d.x[0] + ((d.x[3] + 9 - d.x[0]) * i) / 8);
+    await page.waitForTimeout(220);
+    let v = await etat();
+    assert.ok(Math.abs(v.curseur - d.x[3] - 9) < 3, `le curseur est sous le doigt : ${v.curseur} pour ${d.x[3] + 9}`);
+    assert.deepEqual([v.vue, v.vise, v.glisse], ['accueil', '#/messages', true]);
+    await page.evaluate(() => window.BV.dessiner()); // un message arrive pendant le geste
+    await touche('touchMove', d.x[3] + 4, d.y - 90); // le doigt sort de la barre
+    await touche('touchEnd');
+    await page.waitForFunction(() => window.BV.S.vue === 'messages');
+    await page.waitForTimeout(500);
+    v = await etat();
+    assert.ok(Math.abs(v.curseur - v.x[3]) < 2 && !v.glisse && !v.vise, `le curseur se pose sur le picto : ${JSON.stringify(v)}`);
+    // geste interrompu : tout revient ; simple toucher : comme avant
+    await touche('touchStart', d.x[3]); await touche('touchMove', d.x[1]); await touche('touchCancel');
+    await page.waitForTimeout(500); v = await etat();
+    assert.ok(v.vue === 'messages' && Math.abs(v.curseur - v.x[3]) < 2 && !v.glisse, 'geste interrompu');
+    await page.touchscreen.tap(d.x[1], d.y);
+    await page.waitForFunction(() => window.BV.S.vue === 'agenda');
+    assert.deepEqual(errs, []);
+    await ctx.close();
+  }
+});

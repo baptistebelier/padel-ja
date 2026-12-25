@@ -209,7 +209,7 @@
     '<span class="barre-bas__curseur"></span>' +
     MENU.map(
       ([v, p, n]) =>
-        `<a class="onglet-bas" href="#/${v}" aria-label="${n}"${actif() === v ? ' aria-current="page"' : ''}>${P(p)}<span class="onglet-bas__nom">${n.replace('Mes cours', 'Cours')}</span>${badge(v)}</a>`
+        `<a class="onglet-bas" href="#/${v}" aria-label="${n}"${actif() === v ? ' aria-current="page"' : ''}>${P(p)}${badge(v)}</a>`
     ).join('');
   const compte = () => {
     const o = { href: '#/reglages' };

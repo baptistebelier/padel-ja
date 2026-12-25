@@ -568,6 +568,17 @@ textarea.champ__saisie { resize: vertical; min-height: 4.5rem; }
 }
 .barre-bas:not(:has(.barre-bas__curseur)) .onglet-bas[aria-current="page"] { background: var(--c-structure-raised); }
 
+/* Barre à pictos seuls, cases égales (/Buvette) : le curseur se glisse au doigt (socle/barre-glissee.js) */
+.barre-bas--pictos { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.barre-bas--pictos .onglet-bas { padding: 0; -webkit-touch-callout: none; transition: color var(--duree-courte) var(--ease-vif); }
+.barre-bas--pictos .onglet-bas[aria-current="page"] { flex: 1 1 0; padding: 0; }
+.barre-bas--pictos .onglet-bas[aria-current="page"] .nombre { left: calc(50% + 0.125rem); }
+.barre-bas--pictos .barre-bas__curseur { transition: transform var(--duree-entree) var(--ease-doux), width var(--duree-entree) var(--ease-doux), box-shadow var(--duree-courte) var(--ease-vif); }
+.barre-bas--pictos[data-glisse] { cursor: grabbing; }
+.barre-bas--pictos[data-glisse] .barre-bas__curseur { transition: box-shadow var(--duree-courte) var(--ease-vif); box-shadow: 0 0 0 3px var(--c-structure-raised); }
+.barre-bas--pictos[data-glisse] .onglet-bas { color: var(--c-on-structure-secondary); }
+.barre-bas--pictos[data-glisse] .onglet-bas[data-vise] { color: var(--c-structure-accent); }
+
 /* Barre latérale (ordinateur et iPad) : le logo en haut ; le bouton qui la réduit est à côté, dans l'en-tête */
 .laterale {
   --larg: var(--size-sidebar);

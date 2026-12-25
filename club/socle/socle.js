@@ -1206,6 +1206,7 @@
   doc.fonts?.ready.then(() => $$('.barre-bas').forEach(b => majBarre(b, false)));
 
   window.Socle = {
+    majBarre,
     picto,
     pictos,
     mode,
