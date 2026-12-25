@@ -106,7 +106,9 @@
 .bv-portrait { display: grid; justify-items: center; gap: var(--space-2); text-align: center; }
 .bv-portrait .avatar { --taille: 6rem; font: var(--t-ecran); }
 .bv-duel { display: grid; gap: var(--space-2); margin: 0; }
-.bv-duel__tete { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.bv-duel__tete { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: end; }
+.bv-duel__tete:has(.cadre) { padding-top: 0.5rem; }
+.bv-duel__tete:has(.cadre--6) { padding-top: 1rem; }
 .bv-duel__tete > span { display: grid; justify-items: center; gap: var(--space-2); min-width: 0; font: var(--t-carte); text-align: center; overflow-wrap: anywhere; }
 .bv-duel__rang { display: grid; grid-template-columns: minmax(0, 1fr) 4rem minmax(0, 1fr); gap: var(--space-2); align-items: center; text-align: center; }
 .bv-duel__rang > span { font: var(--t-petit); color: var(--c-text-secondary); }

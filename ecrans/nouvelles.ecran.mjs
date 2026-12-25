@@ -2423,3 +2423,27 @@ test('nouvelle /Buvette : un cadre gagné se porte, un cadre pas gagné ne s’a
   assert.deepEqual(errs, []);
   await page.close();
 });
+
+test('nouvelle /Buvette : l’album des trophées, la page d’un trophée et les trois autocollants de la fiche', async () => {
+  const { page, errs } = await ouvrir('buvette', 'BV', 360, 'reglage/trophees');
+  assert.equal(await page.locator('.bv-ecu').count(), 19);
+  assert.equal(await page.locator('.bv-ecu .bv-autocollant').count(), 19);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'rien ne déborde');
+  await page.click('.bv-ecu[href="#/trophee/like"]');
+  await page.waitForSelector('.bv-page-trophee');
+  assert.match(await page.locator('.bv-page-trophee').innerText(), /Supporter en Bronze[\s\S]*Encore 66 pour Argent/i);
+  const vitrine = () => page.evaluate(() => BV.M.vitrine(BV.D.moi).map(x => x.id));
+  const avant = await vitrine();
+  assert.equal(avant.length, 3);
+  await page.click('[data-a="montrerTrophee"]');
+  await page.waitForFunction(() => BV.M.vitrine(BV.D.moi).some(x => x.id === 'like'));
+  assert.deepEqual(await vitrine(), [avant[0], avant[1], 'like'], 'trois au plus');
+  await page.getByRole('button', { name: 'Retirer de ma fiche' }).click();
+  await page.waitForFunction(() => BV.M.vitrine(BV.D.moi).length === 2);
+  assert.equal(await page.evaluate(() => { BV.D.get('member', 'ines').vitrine = ['like', 'inconnu']; return BV.vitrine('ines'); }), '', 'un trophée pas gagné ne s’affiche jamais');
+  await page.evaluate(() => BV.aller('adherent', 'hugo'));
+  await page.waitForSelector('.bv-trois');
+  assert.equal(await page.locator('.bv-trois > a').count(), 3);
+  assert.deepEqual(errs, []);
+  await page.close();
+});

@@ -132,7 +132,7 @@
                 .slice(0, 9)
                 .map(
                   x =>
-                    `<a href="#/reglage/trophees"><span class="avatar">${P('trophee')}</span><span>${esc(x.nom)}</span><span>${o.paliers[x.n - 1]}</span></a>`
+                    `<a href="#/trophee/${x.id}">${BV.autocollant(x, x.n, 64)}<span>${esc(x.nom)}</span><span>${o.paliers[x.n - 1]}</span></a>`
                 )
                 .join('')}</div>`,
               `<span>${g.length} sur ${o.trophees.length}</span>`
@@ -145,7 +145,7 @@
         'Presque',
         presque.map(x => {
           const but = x.s[Math.min(x.n, 3)];
-          return `<a class="ligne" href="#/reglage/trophees"><span class="bv-case">${P('trophee')}</span><span class="ligne__textes"><span class="ligne__titre">${esc(x.nom)}</span><span class="ligne__detail">${x.v} sur ${but} pour ${o.paliers[x.n]}</span>${window.Tris.barre(100 * avance(x))}</span></a>`;
+          return `<a class="ligne" href="#/trophee/${x.id}">${BV.autocollant(x, x.n, 48)}<span class="ligne__textes"><span class="ligne__titre">${esc(x.nom)}</span><span class="ligne__detail">${x.v} sur ${but} pour ${o.paliers[x.n]}</span>${window.Tris.barre(100 * avance(x))}</span></a>`;
         })
       )}${B.bloc('Réglages', lignes(o, ['trophees', 'jeu', 'famille', 'cotisation', 'favoris', 'infos', 'notifications', 'apparence', 'compte']).concat(o.raccourcis))}</div>`;
     },

@@ -9,59 +9,18 @@
     esc = BV.esc,
     t = BV.t;
 
-  /* ---------- trophées : mêmes seuils que le serveur, les compteurs viennent de lui ---------- */
-  const PALIERS = ['Bronze', 'Argent', 'Or', 'Platine'],
-    TROPHEES = [
-      ['like', 'Supporter', 'Aimer les publications du club', [10, 100, 400, 1000]],
-      ['com', 'Commentateur', 'Commenter les publications', [5, 50, 200, 500]],
-      ['msg', 'Pilier des groupes', 'Écrire dans les discussions', [20, 250, 1000, 3000]],
-      ['react', 'Expressif', 'Réagir aux messages', [10, 100, 400, 1000]],
-      ['evt', 'Toujours partant', 'S’inscrire aux événements du club', [1, 5, 15, 30]],
-      ['volu', 'Coup de main', 'Aider à organiser un événement', [1, 3, 8, 15]],
-      ['stage', 'Stagiaire', 'S’inscrire à des stages', [1, 3, 6, 10]],
-      ['train', 'Assidu', 'Confirmer sa présence aux cours', [5, 25, 60, 120]],
-      ['streak', 'Sur sa lancée', 'Des cours d’affilée sans absence', [4, 10, 20, 40]],
-      ['team', 'Esprit d’équipe', 'Répondre présent à son équipe', [1, 5, 15, 40]],
-      ['live', 'Tribune', 'Encourager son équipe', [5, 50, 200, 500]],
-      ['palm', 'Palmarès', 'Ajouter ses résultats', [1, 10, 30, 75]],
-      ['rank', 'Classement à jour', 'Mettre à jour son classement', [1, 3, 6, 10]],
-      ['poll', 'Citoyen', 'Voter aux sondages', [1, 10, 25, 50]],
-      ['follow', 'Réseau', 'Suivre d’autres adhérents', [3, 15, 40, 100]],
-      ['fidele', 'Fidèle', 'Ancienneté au club, décernée par le bureau', [1, 3, 5, 10]],
-      ['pres', 'Toujours sur le court', 'Être pointé présent aux cours', [5, 20, 50, 100]],
-      ['match', 'Compétiteur', 'Jouer des rencontres par équipe', [1, 5, 15, 30]],
-      ['tourn', 'Habitué des tournois', 'Finir des tournois du club', [1, 3, 8, 15]]
-    ],
+  /* ---------- trophées (trophees.js) et cadres de photo (cadres.js) ---------- */
+  const PALIERS = BV.PALIERS,
     CADRES = BV.CADRES,
-    rang = BV.rang;
-  const jauge = (nom, v, max) =>
-    `<div class="progression__piste" role="progressbar" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${Math.min(v, max)}" aria-label="${esc(nom)}"><span style="--v:${Math.min(100, Math.round((100 * v) / max))}%"></span></div>`;
-  const mesTrophees = () => {
-    const c = (D.comptes || {})[D.moi] || {};
-    return TROPHEES.map(([id, nom, d, s]) => ({ nom, d, s, v: +c[id] || 0 }))
-      .map(x => ({ ...x, n: x.s.filter(y => x.v >= y).length }))
-      .sort((a, b) => b.n - a.n || b.v / b.s[0] - a.v / a.s[0]);
-  };
+    rang = BV.rang,
+    mesTrophees = () => M.trophees(D.moi);
   const trophees = () => {
-    const pts = M.points(D.moi),
-      i = rang(pts),
-      suite = CADRES[i + 1],
-      l = mesTrophees();
     const top = Object.entries(D.scores || {})
-      .filter(([k, v]) => v > 0 && D.get('member', k))
+      .filter(([k, v]) => v > 0 && D.get('member', k) && !D.get('member', k).noRank)
       .sort((a, b) => b[1] - a[1])
       .slice(0, 10);
-    return `<div class="bv-fonce bv-solde"><span class="bv-fonce__sur">${i ? 'Cadre ' + CADRES[i][0] : 'Tes points'}</span><span class="bv-solde__n">${BV.nombre(pts)}</span>${suite ? `${jauge('Prochain cadre', pts - CADRES[i][1], suite[1] - CADRES[i][1])}<span class="bv-fonce__detail">Encore ${BV.nombre(suite[1] - pts)} points pour ${suite[0]}</span>` : '<span class="bv-fonce__detail">Tu as tous les cadres.</span>'}</div>
+    return `${BV.pageTrophees()}
       ${R.bloc('Cadre de ta photo', BV.galerieCadres())}
-      ${R.bloc(
-        'Trophées',
-        `<div class="bv-trophees">${l
-          .map(x => {
-            const but = x.s[Math.min(x.n, 3)];
-            return `<article class="carte bv-trophee" data-palier="${x.n}"><div class="bv-bloc__tete"><span class="avatar">${P(x.n ? 'trophee' : 'cadenas')}</span><span class="ligne__textes"><span class="ligne__titre">${esc(x.nom)}</span><span class="ligne__detail">${esc(x.d)}</span></span></div>${jauge(x.nom, x.v, but)}<span class="t-petit t-second">${x.n === 4 ? 'Platine obtenu' : `${x.v} sur ${but} pour ${PALIERS[x.n]}`}</span></article>`;
-          })
-          .join('')}</div>`
-      )}
       ${top.length > 2 ? R.bloc('Les plus actifs du club', BV.liste(top.map(([k, v], j) => BV.ligne({ href: '#/adherent/' + k, avant: `<span class="bv-rang">${j + 1}</span>`, titre: M.nom(k), choisi: k === D.moi, fin: `<b>${BV.nombre(v)}</b>` })))) : ''}`;
   };
 

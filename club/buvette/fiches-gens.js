@@ -80,7 +80,7 @@
   V.adherent = {
     a: o =>
       B.fiche({
-        gauche: `<article class="bv-fonce"><div class="bv-fonce__moi">${photo(o, 72)}<span class="ligne__textes"><h2>${esc(M.nom(o.k))}</h2><span class="ligne__detail">${esc(sous(o))}</span></span></div>${BV.etiquettesDe(o.k)}${tuiles(o, ([n, v]) => `<div><span>${n}</span><b>${esc(v)}</b></div>`)}${o.moi ? '' : B.actions(B.surFonce(o.suivi ? 'Suivi' : 'Suivre', 'suivre', `data-id="${esc(o.k)}"`, { oui: !o.suivi, picto: o.suivi ? 'cocher' : 'plus', presse: o.suivi }) + contacts(o, true))}</article>${o.moi ? monJeu : ''}${palmares(o)}`,
+        gauche: `<article class="bv-fonce"><div class="bv-fonce__moi">${photo(o, 72)}<span class="ligne__textes"><h2>${esc(M.nom(o.k))}</h2><span class="ligne__detail">${esc(sous(o))}</span></span></div>${BV.etiquettesDe(o.k)}${tuiles(o, ([n, v]) => `<div><span>${n}</span><b>${esc(v)}</b></div>`)}${BV.vitrine(o.k)}${o.moi ? '' : B.actions(B.surFonce(o.suivi ? 'Suivi' : 'Suivre', 'suivre', `data-id="${esc(o.k)}"`, { oui: !o.suivi, picto: o.suivi ? 'cocher' : 'plus', presse: o.suivi }) + contacts(o, true))}</article>${o.moi ? monJeu : ''}${palmares(o)}`,
         droite: equipes(o)
       }),
     b: o => {
@@ -105,7 +105,7 @@
                 .join(
                   ''
                 )}</div>${sous(o) ? `<p class="t-petit t-second">${esc(sous(o))}</p>` : ''}${BV.etiquettesDe(o.k)}`
-        }${palmares(o)}`,
+        }${BV.vitrine(o.k)}${palmares(o)}`,
         droite: equipes(o),
         bas: boutons(o, 'principal'),
         ou: 'gauche'
@@ -114,7 +114,7 @@
     c: o => {
       const forme = o.res.slice(0, 6).reverse();
       return B.fiche({
-        gauche: `<div class="bv-portrait">${photo(o, 96)}<h2 class="bv-grand-titre">${esc(M.nom(o.k))}</h2>${sous(o) ? `<span class="t-petit t-second">${esc(sous(o))}</span>` : ''}${BV.etiquettesDe(o.k)}</div>${boutons(o)}${B.tuiles(
+        gauche: `<div class="bv-portrait">${photo(o, 96)}<h2 class="bv-grand-titre">${esc(M.nom(o.k))}</h2>${sous(o) ? `<span class="t-petit t-second">${esc(sous(o))}</span>` : ''}${BV.etiquettesDe(o.k)}${BV.vitrine(o.k)}</div>${boutons(o)}${B.tuiles(
           chiffres(o).map(([n, v], i) => B.tuile({ sur: n, valeur: v, fonce: !i })),
           ' bv-tuiles--trois bv-tuiles--egales'
         )}${

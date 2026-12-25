@@ -522,7 +522,13 @@
         roles,
         rev: 1,
         scores: { camille: 610, hugo: 1340, lea: 640, sarah: 2900, nathan: 160, ines: 95, marc: 10400, thomas: 5200 },
-        comptes: { camille: { like: 34, com: 8, evt: 3, train: 27, team: 2, pres: 21, poll: 4 } },
+        comptes: {
+          hugo: { like: 120, train: 62, match: 16, tourn: 3, evt: 6 },
+          sarah: { com: 210, volu: 9, train: 30, msg: 300 },
+          marc: { like: 1100, volu: 16, fidele: 10, msg: 1200 },
+          lea: { train: 26, evt: 2, stage: 3 },
+          camille: { like: 34, com: 8, evt: 3, train: 27, team: 2, pres: 21, poll: 4 }
+        },
         solde: { earned: 48, rules: { rate: 1 } },
         achats: {
           eleves: [

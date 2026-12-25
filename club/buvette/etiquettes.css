@@ -53,15 +53,40 @@
 
 /* ---------- cadres : dessinés dans cadres.js, ils débordent de la photo sans prendre de place ---------- */
 .avatar.cadre { position: relative; overflow: visible; }
-.avatar.cadre::before { content: ''; position: absolute; inset: -16.67%; background: var(--cadre) center / 100% 100% no-repeat; pointer-events: none; }
+.avatar.cadre::before { content: ''; position: absolute; inset: -30% -16.67% -16.67%; background: var(--cadre) center / 100% 100% no-repeat; pointer-events: none; }
 .avatar.cadre img { border-radius: 50%; }
 .bv-fonce__moi > .cadre.avatar--72, .bv-identite > .cadre.avatar--72 { margin: 0.5rem; }
 .bv-portrait > .cadre { margin: 0.75rem; }
-.bv-cadres { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: var(--space-2); }
-.bv-cadre { display: grid; justify-items: center; align-content: start; gap: 0.25rem; padding: 1.25rem 0.5rem 0.75rem; border: 0; border-radius: var(--radius-card); background: var(--c-surface); color: var(--c-text); cursor: pointer; }
-.bv-cadre .avatar { margin-bottom: 0.75rem; }
-.bv-cadre__nom { display: inline-flex; align-items: center; gap: 0.25rem; font: var(--t-corps-fort); }
-.bv-cadre__nom .picto { width: 1rem; height: 1rem; }
-.bv-cadre[data-ferme] .avatar { opacity: 0.8; }
-.bv-cadre[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--c-text); }
+.bv-cadre-porte { justify-items: center; gap: var(--space-2); text-align: center; }
+.bv-cadre-porte > .avatar { margin: 1rem; }
+.avatar.cadre--6:is(.bv-fonce > *, .bv-fonce__moi > *, .bv-portrait > *, .bv-identite > *) { margin-top: 1.375rem; }
+.bv-cadre-porte > .progression__piste { width: 100%; background: var(--c-structure-raised); }
+.bv-cadre-porte > .progression__piste > span { background: var(--c-structure-accent); }
+.bv-cadres > .bv-cadre { gap: 1rem; padding-inline: 1rem; }
+.bv-cadres > .bv-cadre + .bv-cadre { min-height: 4.75rem; }
+.bv-cadre__etat { flex: none; display: grid; place-items: center; min-width: 4.5rem; min-height: 2.25rem; padding: 0 0.75rem; border-radius: 0.75rem; background: var(--c-sunken); font: var(--t-petit-fort); }
+.bv-cadre[data-ferme] > .bv-cadre__etat { background: none; color: var(--c-text-secondary); }
+.bv-cadre[aria-checked="true"] > .bv-cadre__etat { background: var(--c-text); color: var(--c-surface); }
+
+/* ---------- trophées en autocollants (trophees.js) ---------- */
+.bv-autocollant { flex: none; overflow: visible; }
+.bv-solde > .bv-bloc__tete { justify-content: space-between; align-items: baseline; }
+.bv-solde__fin { color: var(--c-on-structure-secondary); }
+.bv-ecus { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr)); gap: var(--space-2) 0.25rem; padding: 0.75rem 0.5rem; }
+.bv-ecu { display: grid; justify-items: center; align-content: start; gap: 0.125rem; padding: 0.75rem 0.125rem 0.5rem; border-radius: var(--r-dedans, 0.875rem); color: inherit; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+.bv-ecu > .bv-autocollant { margin-bottom: 0.375rem; }
+.bv-ecu > b { font: var(--t-petit-fort); font-size: 0.8125rem; hyphens: auto; }
+.bv-ecu:hover { background: var(--c-sunken); }
+.bv-ecu:focus-visible, .bv-trois > a:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.bv-trois { display: flex; gap: var(--space-2); }
+.bv-trois > a { display: grid; padding: 0.25rem; border-radius: 0.75rem; }
+.bv-portrait .bv-trois { justify-content: center; }
+.bv-page-trophee { max-width: 46rem; }
+.bv-page-trophee__tete { justify-items: center; gap: var(--space-2); padding-top: 1.75rem; text-align: center; }
+.bv-page-trophee__tete > p { margin: 0; color: var(--c-on-structure-secondary); }
+:is(.bv-page-trophee__tete, .bv-cadre-porte) > h2 { margin: 0; font: var(--t-affiche); font-size: 1.75rem; line-height: 1.25; text-transform: uppercase; }
+.bv-paliers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding-inline: 0.5rem; list-style: none; }
+.bv-paliers > li { display: grid; justify-items: center; gap: 0.125rem; }
+.bv-paliers > li > b { margin-top: 0.375rem; font: var(--t-petit-fort); }
+.bv-page-trophee__suite { --gap: 0.625rem; }
 .bv-feuille .ligne[hidden] { display: none; }
