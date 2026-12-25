@@ -420,3 +420,5 @@ p.dj-adresse:has(.picto) { display: flex; align-items: center; gap: var(--space-
 .dj-heures__aussi { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-1); margin-bottom: var(--space-2); }
 .dj-heures__copie { min-height: 2.75rem; padding: 0; border: 0; border-radius: var(--radius-small); background: var(--c-sunken); color: var(--c-text); font: var(--t-petit-fort); cursor: pointer; }
 .dj-heures__copie[aria-pressed="true"] { background: var(--c-text); color: var(--c-surface); }
+/* page d'un cours collectif : les boutons ne se touchent pas */
+.dj-pied + .dj-pied, .dj-offres__tete ~ .t-petit + .dj-pied { margin-top: var(--space-2); }

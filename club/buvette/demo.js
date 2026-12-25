@@ -258,6 +258,19 @@
       body: 'Trois matinées pour travailler la volée et la défense. Tous niveaux à partir de 3.',
       cap: 8,
       price: '90 €',
+      prog: {
+        [j(9)]: [
+          { h: '10 h', f: '10 h 20', t: 'Échauffement', x: 'Déplacements et gammes', p: 'jouer' },
+          { h: '10 h 20', f: '11 h', t: 'Volées et placement', x: 'Se repérer à deux', p: 'balle' },
+          { h: '11 h', f: '11 h 15', t: 'Pause', x: 'Eau et fruits au club-house', p: 'bar' },
+          { h: '11 h 15', f: '12 h', t: 'Points à thème', x: 'On finit au filet', p: 'trophee' }
+        ],
+        [j(10)]: [
+          { h: '10 h', f: '10 h 20', t: 'Échauffement', x: 'Déplacements et gammes', p: 'jouer' },
+          { h: '10 h 20', f: '11 h 15', t: 'Sorties de vitre', x: '', p: 'balle' },
+          { h: '11 h 15', f: '12 h', t: 'Matchs à deux', x: '', p: 'trophee' }
+        ]
+      },
       myBy: { ines: 'yes', emma: 'yes' }
     });
     add('post', 'p-niveaux', {

@@ -2066,6 +2066,100 @@ test('/Dojo : les filtres de la liste des messages', async () => {
   assert.deepEqual(errs, []);
 });
 
+test('/Buvette : un stage et son programme, du formulaire à la lecture', async () => {
+  const { page, errs } = await ouvrir('buvette', 'BV', 360, 'accueil');
+  const noms = () => page.evaluate(() => [...document.querySelectorAll('.prog-etape')].map(x => x.innerText.replace(/\s+/g, ' ').trim()));
+  const ajouter = async (titre, faire = async () => {}) => {
+    const n = (await noms()).length;
+    await page.click('.prog > [data-a="progEtape"]');
+    await page.fill('#prog-f [name="t"]', titre);
+    await faire();
+    await page.click('button[form="prog-f"]');
+    await page.waitForFunction(x => document.querySelectorAll('.prog-etape').length === x && !document.getElementById('bv-panneau').open, n + 1);
+  };
+  await page.evaluate(() => BV.annonce());
+  await page.click('[data-seg-nom="sorte"] [data-valeur="stage"]');
+  await page.fill('#bv-panneau [name="title"]', 'Stage de février');
+  await page.fill('#bv-panneau [name="d"]', '2027-02-15');
+  await page.fill('#bv-panneau [name="d2"]', '2027-02-17');
+  await page.fill('#bv-panneau [name="h1"]', '10:00');
+  await page.click('[data-a="progDuForm"]');
+  await page.waitForSelector('.prog');
+  await page.waitForFunction(() => !document.getElementById('bv-panneau').open);
+  await ajouter('Échauffement <b>', async () => { await page.click('[data-prog-duree="15"]'); await page.click('[data-prog-aussi="2027-02-17"]'); });
+  await ajouter('Volées');
+  assert.deepEqual(await noms(), ['10 h Échauffement <b>', '10 h 15 Volées']);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('.prog').getBoundingClientRect().right <= innerWidth - 8), true);
+  // glisser à la souris, puis au clavier : les heures suivent
+  const p = await page.locator('.prog-poignee').first().boundingBox();
+  await page.mouse.move(p.x + 10, p.y + 20); await page.mouse.down();
+  await page.mouse.move(p.x + 10, p.y + 100, { steps: 5 }); await page.mouse.up();
+  await page.waitForFunction(() => /Volées/.test(document.querySelector('.prog-etape').textContent));
+  assert.deepEqual(await noms(), ['10 h Volées', '10 h 30 Échauffement <b>']);
+  await page.locator('.prog-poignee').first().focus(); await page.keyboard.press('ArrowDown');
+  await page.waitForFunction(() => /Échauffement/.test(document.querySelector('.prog-etape').textContent));
+  // retour au formulaire : rien n'est perdu ; les dates bougent, le programme suit
+  await page.click('[data-a="progGarder"]');
+  await page.waitForSelector('#bv-panneau[open] [name="title"]');
+  assert.equal(await page.inputValue('#bv-panneau [name="title"]'), 'Stage de février');
+  assert.match(await page.textContent('[data-si-stage]'), /3 étapes, 1 jour à remplir/);
+  await page.fill('#bv-panneau [name="d"]', '2027-02-22');
+  await page.fill('#bv-panneau [name="d2"]', '2027-02-24');
+  await page.click('#bv-panneau [type="submit"]');
+  await page.waitForFunction(() => BV.D.liste('post').some(x => x.title === 'Stage de février'));
+  const id = await page.evaluate(() => BV.D.liste('post').find(x => x.title === 'Stage de février').id);
+  assert.deepEqual(await page.evaluate(i => Object.keys(BV.D.get('post', i).prog).sort(), id), ['2027-02-22', '2027-02-24']);
+  // la lecture, jour par jour ; un adhérent qui n'organise pas ne règle rien
+  await page.waitForFunction(() => !document.getElementById('bv-panneau').open);
+  await versFiche(page, 'evenement/' + id);
+  await page.waitForSelector('.prog-fil');
+  assert.equal(await page.locator('.prog-fil > li').count(), 2);
+  await page.click('.prog-bande [data-d="2027-02-24"]');
+  await page.waitForFunction(() => document.querySelectorAll('.prog-fil > li').length === 1);
+  await page.click('.prog-bande [data-d="2027-02-23"]');
+  await page.waitForSelector('.prog-vide');
+  await versFiche(page, 'evenement/p-stage');
+  await page.waitForSelector('.prog-fil');
+  await page.waitForFunction(() => /vacances/i.test(document.querySelector('#bv-page').innerText) && !document.querySelector('#bv-page .prog-ligne'));
+  // l'éditeur quitté sans enregistrer : on propose de reprendre
+  await page.evaluate(i => BV.aller('programme', i), id);
+  await page.waitForSelector('.prog-etape');
+  await page.locator('.prog-etape').first().click();
+  await page.click('[data-a="progSupprimer"]');
+  await page.waitForFunction(() => document.querySelectorAll('.prog-etape').length === 1);
+  await page.evaluate(() => BV.aller('accueil'));
+  await page.waitForSelector('.message:has-text("Programme pas enregistré")');
+  assert.equal(await page.evaluate(i => BV.D.get('post', i).prog['2027-02-22'].length, id), 2);
+  assert.deepEqual(errs, []);
+});
+
+test('/Dojo : le programme d’un stage ouvert aux inscriptions', async () => {
+  const { page, errs } = await ouvrir('dojo', 'DJ', 360, 'groupes');
+  const id = await page.evaluate(() => {
+    const j = [3, 4, 5].map(n => DJ.plus(DJ.auj(), n)), id = DJ.nouvelId('p');
+    DJ.D.modifier('post', id, p => Object.assign(p, { by: DJ.D.moi, at: Date.now(), kind: 'niveaux', nv: { mode: 'cours', stage: true, sport: 'Padel', theme: 'Stage volée', time: '10 h', dur: '2 h', dates: j, tiers: [{ id: 't1', lo: '3', hi: '5', places: 3, max: 6 }], ins: {}, at: {} } }));
+    DJ.aller('collectif', id);
+    return id;
+  });
+  await page.click('.prog-ligne');
+  await page.click('.prog > [data-a="progEtape"]');
+  await page.fill('#prog-f [name="t"]', 'Échauffement');
+  await page.click('button[form="prog-f"]');
+  await page.waitForSelector('.prog-etape');
+  await page.waitForFunction(() => !document.getElementById('dj-panneau').open);
+  await page.click('[data-a="progCopier"]');
+  await page.click('[data-a="progColler"]');
+  await page.waitForFunction(() => !document.getElementById('dj-panneau').open);
+  await page.click('[data-a="progApercu"]');
+  await page.waitForSelector('#dj-panneau .prog-fil');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.getElementById('dj-panneau').open);
+  await page.click('[data-a="progGarder"]');
+  await page.waitForSelector('.prog-ligne:has-text("3 étapes, tous les jours remplis")');
+  assert.equal(await page.evaluate(i => Object.values(DJ.D.get('post', i).prog).every(l => l[0].h === '10 h' && l[0].f === '10 h 30'), id), true);
+  assert.deepEqual(errs, []);
+});
+
 test('/Buvette : la présentation publique se lit partout', async () => {
   for (const width of [360, 820, 1280]) {
     const page = await (await browser.newContext({ viewport: { width, height: 800 } })).newPage(), errs = [];

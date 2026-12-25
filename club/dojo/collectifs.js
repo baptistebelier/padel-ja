@@ -46,6 +46,41 @@
         );
   };
 
+  /* un stage : marqué comme tel, ou (avant le 25/12/2026) trois à cinq dates en sept jours */
+  const joursDe = p => (p.nv.dates || []).slice().sort();
+  const estStage = p => {
+    const l = joursDe(p);
+    return (
+      !!p.nv.stage || (p.nv.mode === 'cours' && l.length > 2 && l.length < 6 && DJ.plus(l[0], 6) >= l[l.length - 1])
+    );
+  };
+  window.Programme.installer({
+    A: DJ.A,
+    ECRANS: DJ.ECRANS,
+    parent: 'collectif',
+    menu: 'groupes',
+    retour: id => ['collectif', id],
+    auj: DJ.auj,
+    etat: (...a) => DJ.etat(...a),
+    champ: (...a) => DJ.champ(...a),
+    panneau: (...a) => DJ.panneau(...a),
+    fermer: () => DJ.fermerPanneau(),
+    dire,
+    aller: (...a) => DJ.aller(...a),
+    redessiner: () => DJ.redessiner(),
+    source: id => {
+      const p = D.get('post', id);
+      return p && p.nv && estStage(p)
+        ? { titre: nomDe(p), jours: joursDe(p), debut: p.nv.time, prog: p.prog, droit: true }
+        : null;
+    },
+    ecrire: (id, prog) => {
+      D.modifier('post', id, p => (p.prog = prog));
+      dire('reussi', 'Programme enregistré', 'Tes élèves le voient dans /Buvette.');
+    },
+    fini: () => DJ.retour()
+  });
+
   DJ.ECRANS.collectif = {
     parent: 'groupes',
     menu: 'groupes',
@@ -60,7 +95,7 @@
       if (!p || !p.nv) return DJ.etat('cours', 'Cours introuvable', 'Il a peut-être été retiré.');
       const nv = p.nv,
         dates = (nv.dates || []).filter(d => d >= DJ.auj()).sort();
-      return `<div class="pile">${dates
+      return `<div class="pile">${estStage(p) ? window.Programme.ligne(id, p.prog, joursDe(p)) : ''}${dates
         .map(
           d =>
             `<section class="carte"><h2 class="t-carte">${esc(DJ.jourLong(d))}</h2>${(nv.tiers || [])
@@ -276,6 +311,7 @@
       at: {}
     };
     if (v.mode === 'partie') nv.fmt = 'Double';
+    if (v.mode === 'stage') nv.stage = true;
     D.modifier('post', id, p =>
       Object.assign(p, {
         by: D.moi,

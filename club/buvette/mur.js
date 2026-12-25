@@ -143,7 +143,8 @@
     );
   };
 
-  /* ---------- stage : une case par jour ---------- */
+  /* ---------- stage : une case par jour ; en grand, le programme du jour choisi ---------- */
+  const PR = window.Programme;
   const joursDe = p => {
     const l = [];
     for (let d = p.d; d && d <= M.finDe(p) && l.length < 14; d = BV.plus(d, 1)) l.push(d);
@@ -152,21 +153,26 @@
   const stage = (p, grand) => {
     const ins = M.inscrits(p),
       cap = +p.cap || 0;
-    return boite(
+    const carte = boite(
       'stage',
       grand,
       `<div class="bv-d__tete"><strong class="bv-d__quand">${esc(M.titre(p))}</strong><span class="bv-d__detail">${esc([heures(p), BV.net(p.place)].filter(Boolean).join(' · '))}</span></div>
-      <ol class="bv-d__jours">${joursDe(p)
-        .map(
-          d =>
-            `<li${d < BV.auj() ? ' data-passe' : ''}><span>${esc(jourDe(d).slice(0, 3))}.</span><b>${BV.date(d).getDate()}</b>${P('jouer')}</li>`
-        )
-        .join('')}</ol>${compte(ins.length, cap)}${jauge(ins.length, cap)}${
+      ${
+        grand && PR.existe(p.prog, joursDe(p))
+          ? PR.bandeVue(p.id, p.prog, joursDe(p))
+          : `<ol class="bv-d__jours">${joursDe(p)
+              .map(
+                d =>
+                  `<li${d < BV.auj() ? ' data-passe' : ''}><span>${esc(jourDe(d).slice(0, 3))}.</span><b>${BV.date(d).getDate()}</b>${P('jouer')}</li>`
+              )
+              .join('')}</ol>`
+      }${compte(ins.length, cap)}${jauge(ins.length, cap)}${
         M.finDe(p) < BV.auj()
           ? marque('Terminé')
           : `<div class="bv-d__fin">${p.price ? `<b class="bv-d__prix">${esc(BV.net(p.price))}</b>` : ''}${grand ? '' : p.reg === 'ext' ? '<span class="bv-d__detail">Inscription auprès du club</span>' : bouton(geste(p))}</div>`
       }`
     );
+    return grand ? carte + PR.duJour(p.id, p.prog, joursDe(p)) : carte;
   };
 
   /* ---------- cours collectif par niveaux ---------- */

@@ -143,7 +143,7 @@
       : p.kind === 'poll'
         ? votants(p)
         : p.nv
-          ? seances(p) + enseignant(p.nv.k || p.by)
+          ? seances(p) + window.Programme.lecture(p.id, p.prog, p.nv.dates || []) + enseignant(p.nv.k || p.by)
           : '';
   V.publication = {
     a: p =>
@@ -261,13 +261,17 @@
     `${BV.pluriel(o.ins.length, 'inscrit')}${+o.p.cap ? ` sur ${+o.p.cap}` : ''}${o.att.length ? `, ${o.att.length} en attente` : ''}`;
   /* un stage : ses jours, à toute heure ; un événement : son billet */
   const autresChezMoi = o => B.bloc('Chez toi', o.qui.filter(k => k !== D.moi).map(reponse(o)));
+  const programme = p => (p.stage ? window.Programme.lecture(p.id, p.prog, MUR.joursDe(p)) : '');
+  /* l'organisateur règle le programme depuis la page */
+  const regler = o =>
+    o.p.stage && !o.fini && BV.peutProgrammer(o.p) ? window.Programme.ligne(o.p.id, o.p.prog, MUR.joursDe(o.p)) : '';
   V.evenement = {
     a: o => {
       const p = o.p,
         n = p.stage ? MUR.joursDe(p).length : 0;
       return avecReponse(
         p,
-        `${B.image(p.img)}${MUR.dessin(p, true)}${B.tuiles([
+        `${B.image(p.img)}${MUR.dessin(p, true)}${regler(o)}${B.tuiles([
           p.h1 && B.tuile({ sur: 'Horaires', valeur: B.heure(p.h1), detail: p.h2 ? 'à ' + B.heure(p.h2) : '' }),
           n > 1
             ? B.tuile({ sur: 'Durée', valeur: BV.pluriel(n, 'jour'), detail: prevu(p) || '' })
@@ -282,7 +286,7 @@
         moi = o.qui.includes(D.moi) && !dejaLa(o, D.moi),
         plein = M.complet(p);
       return B.fiche({
-        gauche: `<article class="bv-fonce bv-affichette${img ? ' bv-affichette--photo' : ''}">${img ? `<img src="${esc(img)}" alt="">` : ''}<div class="bv-affichette__haut"><span class="bv-affichette__date"><b>${BV.date(p.d).getDate()}</b>${esc(BV.moisCourt(BV.date(p.d).getMonth()))}</span>${o.fini ? B.puce('Terminé') : libres(o) != null ? B.puce(libres(o) ? BV.pluriel(libres(o), 'place') : 'Complet') : ''}</div><div><h2>${esc(M.titre(p))}</h2><p>${esc([heures(p), BV.net(p.place)].filter(Boolean).join(' · '))}</p></div></article>${B.texte(p.body)}${B.bloc(
+        gauche: `<article class="bv-fonce bv-affichette${img ? ' bv-affichette--photo' : ''}">${img ? `<img src="${esc(img)}" alt="">` : ''}<div class="bv-affichette__haut"><span class="bv-affichette__date"><b>${BV.date(p.d).getDate()}</b>${esc(BV.moisCourt(BV.date(p.d).getMonth()))}</span>${o.fini ? B.puce('Terminé') : libres(o) != null ? B.puce(libres(o) ? BV.pluriel(libres(o), 'place') : 'Complet') : ''}</div><div><h2>${esc(M.titre(p))}</h2><p>${esc([heures(p), BV.net(p.place)].filter(Boolean).join(' · '))}</p></div></article>${programme(p)}${regler(o)}${B.texte(p.body)}${B.bloc(
           'À savoir',
           o.qui
             .filter(k => k !== D.moi || dejaLa(o, k))
@@ -337,7 +341,7 @@
                 })
               : ''
         }${B.bloc('Déjà inscrits chez toi', o.qui.filter(k => dejaLa(o, k)).map(reponse(o)))}${attendent(o)}${infos(o)}`,
-        droite: `${B.image(p.img)}${B.texte(p.body)}${coup(o)}${B.mots(ref(p), { style: 'rapide' })}`,
+        droite: `${B.image(p.img)}${programme(p)}${regler(o)}${B.texte(p.body)}${coup(o)}${B.mots(ref(p), { style: 'rapide' })}`,
         bas: ecrire(p)
       });
     }

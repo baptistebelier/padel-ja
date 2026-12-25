@@ -277,7 +277,17 @@
   });
 
   /* ---------- annonce ou événement (équipe) ---------- */
+  /* le formulaire ouvert et son programme : { base: date de début au moment où il a été réglé, prog } */
+  let FORM = null;
+  const PR = window.Programme,
+    joursDu = f => BV.MUR.joursDe({ d: f.elements.d.value, d2: f.elements.d2.value }),
+    aJour = f => {
+      const d = f.elements.d.value;
+      if (d) Object.assign(FORM, { prog: PR.decaler(FORM.prog, FORM.base, d), base: d });
+    };
+  BV.peutProgrammer = p => p.by === D.moi || p.wr === D.moi || M.equipe();
   function annonce(p) {
+    FORM = { id: p ? p.id : 'nouveau', base: (p && p.d) || '', prog: (p && p.prog) || {} };
     const e = p || {},
       ev = e.kind === 'event';
     BV.feuille(p ? 'Modifier la publication' : 'Annonce ou événement', {
@@ -297,7 +307,7 @@
               ],
               'annonce'
             )
-      }${BV.champ('title', 'Titre', BV.net(e.title), { max: 120, requis: ev })}${BV.champ('body', 'Texte', BV.net(e.body), { long: true, lignes: 4 })}<div class="bv-si" data-si-event${ev ? '' : ' hidden'}><div class="bv-champs-2">${BV.champ('d', 'Date', e.d, { type: 'date' })}${BV.champ('d2', 'Jusqu’au', e.d2, { type: 'date' })}</div><div class="bv-champs-2">${BV.champ('h1', 'De', BV.versChamp(e.h1), { type: 'time' })}${BV.champ('h2', 'À', BV.versChamp(e.h2), { type: 'time' })}</div>${BV.champ('place', 'Lieu', BV.net(e.place), { max: 120 })}<div class="bv-champs-2">${BV.champ('cap', 'Places', e.cap || '', { mode: 'numeric', max: 4 })}${BV.champ('price', 'Prix', BV.net(e.price), { max: 30 })}</div>${BV.inter('reg', 'Inscription dans l’appli', e.reg !== 'ext', 'cocher')}</div>${BV.fichier('photo', e.img ? 'Changer la photo' : 'Ajouter une photo')}${p ? '' : qui()}`
+      }${BV.champ('title', 'Titre', BV.net(e.title), { max: 120, requis: ev })}${BV.champ('body', 'Texte', BV.net(e.body), { long: true, lignes: 4 })}<div class="bv-si" data-si-event${ev ? '' : ' hidden'}><div class="bv-champs-2">${BV.champ('d', 'Date', e.d, { type: 'date' })}${BV.champ('d2', 'Jusqu’au', e.d2, { type: 'date' })}</div><div class="bv-champs-2">${BV.champ('h1', 'De', BV.versChamp(e.h1), { type: 'time' })}${BV.champ('h2', 'À', BV.versChamp(e.h2), { type: 'time' })}</div>${BV.champ('place', 'Lieu', BV.net(e.place), { max: 120 })}<div class="bv-champs-2">${BV.champ('cap', 'Places', e.cap || '', { mode: 'numeric', max: 4 })}${BV.champ('price', 'Prix', BV.net(e.price), { max: 30 })}</div>${BV.inter('reg', 'Inscription dans l’appli', e.reg !== 'ext', 'cocher')}<div data-si-stage${e.stage ? '' : ' hidden'}>${PR.ligne('', FORM.prog, e.d ? BV.MUR.joursDe(e) : [], 'data-a="progDuForm"')}</div></div>${BV.fichier('photo', e.img ? 'Changer la photo' : 'Ajouter une photo')}${p ? '' : qui()}`
     });
   }
   document.addEventListener('click', ev => {
@@ -306,8 +316,70 @@
     if (s) {
       const z = s.closest('form').querySelector('[data-si-event]');
       z.hidden = s.dataset.valeur === 'annonce';
+      z.querySelector('[data-si-stage]').hidden = s.dataset.valeur !== 'stage';
     }
     if (sp) sp.closest('form').querySelector('[data-niveaux]').innerHTML = niveauxPartie(sp.dataset.valeur);
+  });
+  /* du formulaire au programme, puis retour : le formulaire est mis de côté tel quel (photo comprise) */
+  BV.A.progDuForm = (_, b) => {
+    const f = b.closest('form'),
+      v = f.elements;
+    if (!v.d.value) return BV.dire('Choisis d’abord les dates', 'Le programme se règle jour par jour.', 'erreur');
+    if (v.d2.value && v.d2.value < v.d.value)
+      return BV.dire('Dates à vérifier', 'La date de fin est avant le début.', 'erreur');
+    aJour(f);
+    const d = f.closest('dialog'),
+      noeuds = [...d.childNodes];
+    Object.assign(FORM, { titre: v.title.value || 'Stage', jours: joursDu(f), debut: BV.deChamp(v.h1.value) });
+    // le panneau se ferme sur une copie : l'original garde la saisie
+    d.replaceChildren(...noeuds.map(n => n.cloneNode(true)));
+    FORM.noeuds = noeuds;
+    BV.fermerPanneau();
+    BV.aller('programme', FORM.id);
+  };
+  PR.installer({
+    A: BV.A,
+    ECRANS: BV.ECRANS,
+    parent: 'evenement',
+    menu: 'agenda',
+    retour: id => (id === 'nouveau' ? ['accueil'] : ['evenement', id]),
+    auj: BV.auj,
+    etat: (...a) => BV.etat(...a),
+    champ: (...a) => BV.champ(...a),
+    panneau: (...a) => BV.panneau(...a),
+    fermer: () => BV.fermerPanneau(),
+    dire: (etat, titre, detail) => BV.dire(titre, detail, etat),
+    aller: (...a) => BV.aller(...a),
+    redessiner: () => BV.redessiner(),
+    source: id => {
+      if (FORM && FORM.noeuds && FORM.id === id) return { ...FORM, droit: true };
+      const p = D.get('post', id);
+      return p && p.stage && p.d
+        ? { titre: p.title, jours: BV.MUR.joursDe(p), debut: p.h1, prog: p.prog, droit: BV.peutProgrammer(p) }
+        : null;
+    },
+    ecrire: (id, prog) => {
+      if (FORM && FORM.noeuds && FORM.id === id) return (FORM.prog = prog);
+      D.modifier('post', id, p => (p.prog = prog));
+      BV.dire('Programme enregistré', 'Les adhérents le voient dans le stage.');
+    },
+    fini: () => BV.retour(),
+    // en quittant l'éditeur, on retrouve le formulaire avec son programme
+    quitte: (id, prog) => {
+      if (!FORM || !FORM.noeuds || FORM.id !== id) return false;
+      const d = document.getElementById('bv-panneau'),
+        n = FORM.noeuds;
+      if (prog) FORM.prog = prog;
+      delete FORM.noeuds;
+      if (d.open) d.close();
+      delete d.dataset.sortie;
+      d.replaceChildren(...n);
+      window.Socle.volet(d);
+      window.Socle.ouvrir(d);
+      const f = d.querySelector('form');
+      f.querySelector('[data-si-stage] .ligne__detail').textContent = PR.resume(FORM.prog, joursDu(f));
+      return true;
+    }
   });
   BV.A.modifierPub = d => {
     const p = D.get('post', d.id);
@@ -337,6 +409,10 @@
         price: BV.sur(v.price),
         reg: v.reg ? 'int' : 'ext'
       });
+      if ((e ? e.stage : v.sorte === 'stage') && FORM) {
+        aJour(f);
+        if (Object.keys(FORM.prog).length || (e && e.prog)) o.prog = PR.propre(FORM.prog);
+      }
     }
     if (e) D.modifier('post', id, p => Object.assign(p, o));
     else
