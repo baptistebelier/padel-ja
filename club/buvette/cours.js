@@ -235,7 +235,8 @@
   BV.ECRANS.enseignant = {
     parent: 'cours',
     menu: 'cours',
-    titre: k => [M.nom(k), 'Enseignant'],
+    titre: k =>
+      BV.affichage('enseignant') === 'b' ? [M.nom(k), M.niveau(k) || 'Enseignant'] : ['Enseignant', M.nomClub()],
     outilsTel: true,
     outils: k => (D.get('member', k) ? BV.boutonAffichage('enseignant') : ''),
     corps: k => {
@@ -258,6 +259,8 @@
       return BV.vue('enseignant', {
         k,
         m: M.fiche(k),
+        // seulement ce qu'il a choisi de publier depuis /Dojo
+        pro: window.FicheProf.publiee(M.fiche(k).pro) ? M.fiche(k).pro : {},
         tarifs: Array.isArray(o) ? o : (o.formules || []).concat(o.packs || [], o.abos || []),
         attente: !!tarifs[k].attente,
         groupes: M.groupes().filter(g => !g.once && g.coach === k && (M.membres(g).some(M.estMien) || M.equipe())),

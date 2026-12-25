@@ -354,8 +354,8 @@
   BV.annonce = annonce;
 
   /* ---------- écrire : le champ du bas d'une discussion ou de commentaires ---------- */
-  BV.composer = (ref, invite) =>
-    `<form class="bv-composer" data-form="ecrire" data-id="${esc(ref)}" data-brouillon="${esc(ref)}" autocomplete="off"><label class="bouton-picto bouton-picto--creux bv-joindre" aria-label="Joindre une photo">${P('photo')}<input type="file" name="photo" accept="image/*"></label><textarea class="bv-saisie" name="x" rows="1" placeholder="${esc(invite)}" aria-label="${esc(invite)}"></textarea><button class="bouton-picto bv-envoyer" type="submit" aria-label="Envoyer">${P('envoyer')}</button></form>`;
+  BV.composer = (ref, invite, partage) =>
+    `<form class="bv-composer" data-form="ecrire" data-id="${esc(ref)}" data-brouillon="${esc(ref)}" autocomplete="off">${partage ? `<button class="bouton-picto bouton-picto--plat" type="button" data-a="partagerDans" data-id="${esc(ref)}" aria-label="Partager une partie ou un événement">${P('plus')}</button>` : ''}<span class="bv-champ-msg"><textarea class="bv-saisie" name="x" rows="1" placeholder="${esc(invite)}" aria-label="${esc(invite)}"></textarea><label class="bouton-picto bouton-picto--plat bv-joindre" aria-label="Joindre une photo">${P('photo')}<input type="file" name="photo" accept="image/*"></label></span><button class="bouton-picto bv-envoyer" type="submit" aria-label="Envoyer">${P('envoyer')}</button></form>`;
   BV.envoi('ecrire', async (v, f) => {
     const m = fichierDe(f, 'photo');
     if (!v.x && !m) return false;

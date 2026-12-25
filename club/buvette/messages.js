@@ -20,24 +20,35 @@
     c.prive ? BV.visage(c.qui) : `<span class="avatar">${P(SORTES[c.sorte])}</span>`);
   const FILTRES = [
     ['tout', 'Tout'],
+    ['nonlus', 'Non lus'],
     ['cours', 'Cours'],
     ['equipe', 'Équipes'],
     ['club', 'Club']
   ];
-  BV.affichagePlus.messages = () => BV.filtreVolet('messages', 'Quelles discussions', FILTRES);
   const liste = () => {
     const f = BV.F.messages || 'tout',
       q = BV.plat(BV.F.chercherMsg),
       l = M.conversations().filter(
-        c => (f === 'tout' || c.sorte === f) && (!q || BV.plat(c.nom + ' ' + c.txt).includes(q))
-      );
-    return `<div class="bv-aff__col">${BV.recherche('chercherMsg', 'Personne ou groupe')}${BV.filtreActif('messages', FILTRES)}${
+        c =>
+          (f === 'tout' || (f === 'nonlus' ? c.neufs || c.cid === choisi : c.sorte === f)) &&
+          (!q || BV.plat(c.nom + ' ' + c.txt).includes(q))
+      ),
+      n = M.conversations().filter(c => c.neufs).length;
+    return `<div class="bv-aff__col bv-discussions">${BV.recherche('chercherMsg', 'Personne ou groupe')}${BV.filtres(
+      'messages',
+      FILTRES.map(([v, nom]) => [v, v === 'nonlus' && n ? `${nom} ${n}` : nom]),
+      f
+    )}${
       l.length
-        ? BV.vue('messages', l, choisi, q)
+        ? BV.vue('messages', l, choisi)
         : BV.etat(
             q ? 'recherche' : 'message',
-            q ? 'Rien trouvé' : 'Pas encore de discussion',
-            q ? 'Essaie un autre mot.' : 'Les discussions du club, de tes cours et de ton équipe s’afficheront ici.'
+            q ? 'Rien trouvé' : f === 'nonlus' ? 'Tout est lu' : 'Pas encore de discussion',
+            q
+              ? 'Essaie un autre mot.'
+              : f === 'nonlus'
+                ? ''
+                : 'Les discussions du club, de tes cours et de ton équipe s’afficheront ici.'
           )
     }</div>`;
   };
@@ -56,6 +67,7 @@
             ? 'Lu'
             : 'Envoyé'
           : 'Envoyé';
+  BV.statutDe = (cid, m) => statut(cid[0] === 's' ? 'suivi' : 'msg', m, true);
   const reactions = m => {
     const l = Object.values(m.reBy || {}).filter(Boolean),
       u = [...new Set(l)];
@@ -72,6 +84,8 @@
       rep = m.rep && D.get('msg', m.rep),
       sorte = suivi && m.k === 'video' ? (m.re ? 'Analyse vidéo' : 'Vidéo') : suivi ? TITRES[m.k] : '',
       img = photoDe(cid, m),
+      carte = BV.cartePartagee(txt),
+      dit = carte ? carte.reste : txt,
       d = new Date(m.at || 0);
     return {
       mien,
@@ -80,7 +94,7 @@
       statut: statut(suivi ? 'suivi' : 'msg', m, mien),
       options: !suivi,
       reactions: suivi ? '' : reactions(m),
-      corps: `${rep ? `<span class="bv-citation">${esc(BV.prenom(M.nom(rep.by)))} : ${esc(BV.net(rep.x).slice(0, 80) || 'Photo')}</span>` : ''}${sorte ? `<span class="t-petit-fort">${sorte}</span>` : ''}${img ? `<button class="bv-photo" type="button" data-a="voirPhoto" data-src="${esc(img)}" aria-label="Agrandir la photo"><img src="${esc(img)}" alt="" loading="lazy"></button>` : ''}${txt ? `<p>${BV.texte(txt)}</p>` : ''}${suivi && m.url && !img ? BV.video(m.url) : ''}`
+      corps: `${rep ? `<span class="bv-citation"><b>${esc(rep.by === D.moi ? 'Toi' : BV.prenom(M.nom(rep.by)))}</b><span>${esc(BV.net(rep.x).slice(0, 80) || 'Photo')}</span></span>` : ''}${sorte ? `<span class="t-petit-fort">${sorte}</span>` : ''}${img ? `<button class="bv-photo" type="button" data-a="voirPhoto" data-src="${esc(img)}" aria-label="Agrandir la photo"><img src="${esc(img)}" alt="" loading="lazy"></button>` : ''}${carte ? carte.html : ''}${dit ? `<p>${BV.texte(dit)}</p>` : ''}${suivi && m.url && !img ? BV.video(m.url) : ''}`
     };
   };
   const photoDe = (cid, m) =>
@@ -106,41 +120,40 @@
         'Tu n’y as peut-être plus accès.',
         `<a class="bouton bouton--surface" href="#/messages">Mes messages</a>`
       );
-    const l = suivi ? M.suivi(id) : M.fil(cid);
+    const tout = suivi ? M.suivi(id) : M.fil(cid),
+      cherche = BV.F.dansConv === cid,
+      mot = cherche ? BV.plat(BV.F.motConv) : '',
+      l = mot ? tout.filter(m => BV.plat(suivi ? m.txt : m.x).includes(mot)) : tout;
     // le repère « nouveaux messages » reste où il était à l'ouverture
     if (vus.cid !== cid) Object.assign(vus, { cid, at: M.luAt(cid) });
     let vu = false;
-    if (l.length && document.visibilityState === 'visible') M.marquerLu(cid, l[l.length - 1].at);
+    if (tout.length && document.visibilityState === 'visible') M.marquerLu(cid, tout[tout.length - 1].at);
     const ferme = chan && chan.ro && !M.equipe(),
       e = ecrivent[cid] && ecrivent[cid].at > Date.now() - 5000 ? `${BV.prenom(M.nom(ecrivent[cid].k))} écrit…` : '',
       peut = !suivi || M.suivi(id).some(s => !M.estMien(s.by));
-    const bas = `${e ? `<p class="bv-ecrit t-petit t-second" role="status">${esc(e)}</p>` : ''}${BV.repondA && BV.repondA.ref === cid ? `<div class="bv-repond"><span class="t-petit">Réponse à ${esc(BV.prenom(M.nom(BV.repondA.by)))} : ${esc(BV.net(BV.repondA.x).slice(0, 60))}</span><button class="bouton-picto bouton-picto--plat" type="button" data-a="plusRepondre" aria-label="Ne plus répondre">${P('fermer')}</button></div>` : ''}${ferme ? '<p class="bv-ecrit t-petit t-second">Seule l’équipe du club écrit ici.</p>' : peut ? BV.composer(cid, 'Ton message') : '<p class="bv-ecrit t-petit t-second">Ton enseignant doit t’écrire en premier.</p>'}`,
-      g = suivi ? {} : M.groupe(id) || {};
+    const bas = `${e ? `<p class="bv-ecrit t-petit t-second" role="status">${esc(e)}</p>` : ''}${BV.reponseA(cid)}${ferme ? '<p class="bv-ecrit t-petit t-second">Seule l’équipe du club écrit ici.</p>' : peut ? BV.composer(cid, 'Ton message', true) : '<p class="bv-ecrit t-petit t-second">Ton enseignant doit t’écrire en premier.</p>'}`,
+      neuf = m => !!vus.at && m.at > vus.at && !M.estMien(m.by);
     return BV.vue('conversation', {
       cid,
       l,
       bas,
       lire: (m, avant) => lire(cid, m, avant),
       // vrai une seule fois : au premier message pas encore lu
-      neufs: m => !vu && !!vus.at && m.at > vus.at && !M.estMien(m.by) && (vu = true),
+      neufs: m => !vu && neuf(m) && (vu = true),
+      nNeufs: l.filter(neuf).length,
+      groupe: !suivi,
+      haut: cherche
+        ? `<div class="bv-chercher">${BV.recherche('motConv', 'Chercher dans la discussion')}<button class="bouton-picto" type="button" data-a="chercherDans" data-id="${esc(cid)}" aria-label="Fermer la recherche">${P('fermer')}</button></div>`
+        : '',
       anciens: D.plusAnciens[cid]
         ? BV.bouton('Messages plus anciens', 'messagesAnciens', { genre: 'discret', attr: ` data-ref="${esc(cid)}"` })
         : '',
-      rdv: BV.rendezVous({ cid, qui: infoDe(cid).qui }),
-      photos: l
-        .map(m => ({ by: m.by, src: photoDe(cid, m) }))
-        .filter(x => x.src)
-        .reverse(),
-      gens: suivi ? [] : gensDe(id),
-      role: k => (k === g.coach ? 'Enseignant' : k === g.cap ? 'Capitaine' : '')
+      rdv: BV.rendezVous({ cid, qui: infoDe(cid).qui })
     });
   };
   const infoDe = cid => M.conversations().find(c => c.cid === cid) || {};
   const outilsConv = cid =>
     BV.boutonAffichage('conversation', true) +
-    (cid[0] === 's'
-      ? `<button class="bouton-picto" type="button" data-a="envoyerVideo" data-id="${esc(cid.slice(2))}" aria-label="Envoyer une vidéo">${P('jouer')}</button>`
-      : '') +
     `<button class="bouton-picto" type="button" data-a="infosConv" data-id="${esc(cid)}" aria-label="Infos de la discussion">${P('info')}</button>`;
   BV.ECRANS.messages = {
     titre: () => ['Messages', BV.nonLus() ? `${BV.nonLus()} à lire` : M.nomClub()],
@@ -195,7 +208,7 @@
         BV.ligne({ a, id: m.id, picto, titre, chevron: false, attr: ' data-fermer' + attr });
     BV.panneau(
       'Message',
-      `<div class="bv-emojis" role="group" aria-label="Réagir">${REACTIONS.map(x => `<button type="button" data-a="reaction" data-fermer data-id="${esc(m.id)}" data-v="${x}" aria-pressed="${(m.reBy || {})[D.moi] === x}">${x}</button>`).join('')}</div>${BV.liste([l('repondre', 'gauche', 'Répondre'), m.x ? l('copierMsg', 'document', 'Copier le texte') : '', moi && D.mode === 'live' ? BV.ligne({ a: 'luPar', id: m.id, picto: 'oeil', titre: 'Qui l’a lu' }) : '', moi || M.equipe() ? l('oterMessage', 'corbeille', 'Supprimer', ' data-danger') : l('signalerMsg', 'attention', 'Signaler au bureau', ' data-danger')])}`
+      `<div class="bv-emojis" role="group" aria-label="Réagir">${REACTIONS.map(x => `<button type="button" data-a="reaction" data-fermer data-id="${esc(m.id)}" data-v="${x}" aria-pressed="${(m.reBy || {})[D.moi] === x}">${x}</button>`).join('')}</div>${BV.liste([l('repondre', 'gauche', 'Répondre'), BV.peutModifier(m) ? l('modifierMsg', 'crayon', 'Modifier') : '', m.x ? l('copierMsg', 'document', 'Copier le texte') : '', moi && D.mode === 'live' ? BV.ligne({ a: 'luPar', id: m.id, picto: 'oeil', titre: 'Qui l’a lu' }) : '', moi || M.equipe() ? l('oterMessage', 'corbeille', 'Supprimer', ' data-danger') : l('signalerMsg', 'attention', 'Signaler au bureau', ' data-danger')])}`
     );
   };
   BV.A.reagir = d => BV.A.optionsMsg(d);
@@ -208,8 +221,11 @@
   BV.A.repondre = d => {
     BV.repondA = D.get('msg', d.id);
     BV.dessiner();
-    const z = document.querySelector('.discussion .bv-saisie');
+    const z = document.querySelector('#bv-panneau[open] .bv-saisie, #bv-page .bv-composer .bv-saisie');
     if (z) z.focus();
+    // le panneau des commentaires s'est effacé devant les options : le rouvrir sur la réponse
+    else if (BV.repondA && BV.repondA.ref[0] === 'p')
+      setTimeout(() => BV.A.commenter({ id: BV.repondA.ref.slice(2) }), 300);
   };
   BV.A.plusRepondre = () => {
     BV.repondA = null;
@@ -256,6 +272,13 @@
         c.nom,
         BV.liste([
           BV.ligne({ href: '#/suivi/' + cid.slice(2), picto: 'cours', titre: 'Mon suivi', attr: ' data-fermer' }),
+          BV.ligne({
+            a: 'chercherDans',
+            id: cid,
+            picto: 'recherche',
+            titre: 'Chercher dans la discussion',
+            attr: ' data-fermer'
+          }),
           BV.ligne({ a: 'envoyerVideo', id: cid.slice(2), picto: 'jouer', titre: 'Envoyer une vidéo' })
         ])
       );
@@ -268,7 +291,7 @@
         .reverse();
     BV.panneau(
       c.nom,
-      `${chan.desc ? `<p class="t-corps t-second">${BV.t(chan.desc)}</p>` : ''}<label class="ligne-reglage carte">${P('cloche')}<span class="ligne-reglage__nom">Notifications</span><span class="interrupteur"><input type="checkbox" role="switch" data-muet="${esc(id)}"${M.muet(id) ? '' : ' checked'}><span class="interrupteur__piste"><span class="interrupteur__bouton"></span></span></span></label>${
+      `${chan.desc ? `<p class="t-corps t-second">${BV.t(chan.desc)}</p>` : ''}${BV.liste([BV.ligne({ a: 'chercherDans', id: cid, picto: 'recherche', titre: 'Chercher dans la discussion', attr: ' data-fermer' })])}<label class="ligne-reglage carte">${P('cloche')}<span class="ligne-reglage__nom">Notifications</span><span class="interrupteur"><input type="checkbox" role="switch" data-muet="${esc(id)}"${M.muet(id) ? '' : ' checked'}><span class="interrupteur__piste"><span class="interrupteur__bouton"></span></span></span></label>${
         photos.length
           ? BV.section(
               'Photos',

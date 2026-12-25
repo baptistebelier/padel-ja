@@ -339,8 +339,9 @@ const PLANS = { essai: 'Essai', actif: 'Abonné', offert: 'Accès offert', admin
 const freeAccess = u => isAdmin(u) || (u && u.plan === 'offert');
 const { splitName } = require('./lib/names');
 const AccesResa = require('./lib/acces-resa.js');
-/* fichiers de public/ servis aussi sur les adresses de /Buvette et /Dojo : styles, polices, et le script de connexion des pages publiques de réservation */
-const PARTAGES_PUBLICS = /^\/(css|fonts)\/|^\/js\/compte-public\.js$/;
+/* fichiers de public/ servis aussi sur les adresses de /Buvette et /Dojo : styles, polices, le script de connexion des pages publiques de réservation,
+   et le dessin du code à scanner (carte de l'enseignant) */
+const PARTAGES_PUBLICS = /^\/(css|fonts)\/|^\/js\/(compte-public|qr)\.js$/;
 /* titres de juge-arbitre reconnus, par sport */
 const JA_TITLES = { tennis: ['JAT1', 'JAT2', 'JAT3'], padel: ['JAP1', 'JAP2', 'JAP3'] };
 let refDir = null;   // juges-arbitres /Pista proposés dans les tournois, recalculés toutes les 2 minutes

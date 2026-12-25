@@ -314,26 +314,8 @@
   };
 
   /* ================= Messages ================= */
-  const lien = c => '#/conversation/' + encodeURIComponent(c.cid);
-  const pastille = c =>
-    c.neufs
-      ? `<span class="nombre"${c.muet ? ' data-muet' : ''}>${Math.min(c.neufs, 99)}</span>`
-      : c.muet
-        ? P('interdit')
-        : '';
-  const ligneConv = (c, choisi) =>
-    BV.ligne({
-      href: lien(c),
-      avant: BV.visageConv(c),
-      titre: c.nom,
-      detail: c.txt,
-      choisi: c.cid === choisi && BV.grand(),
-      chevron: false,
-      attr: c.neufs ? ' data-neuf' : '',
-      fin: `<span class="bv-ligne-fin"><span class="t-petit t-second">${esc(c.der ? BV.moment(c.at) : '')}</span>${pastille(c)}</span>`
-    });
   /* le prochain rendez-vous qui va avec une discussion : son cours ou sa rencontre */
-  const rendezVous = (BV.rendezVous = c => {
+  BV.rendezVous = c => {
     const id = c.cid.slice(2),
       a = BV.auj(),
       cours = x =>
@@ -345,7 +327,8 @@
           href: '#/seance/' + encodeURIComponent(x.id + '|' + x.k),
           a: x.g.coach === D.moi && x.k === D.moi ? '' : 'presence',
           donnees: `data-id="${esc(x.id)}" data-k="${esc(x.k)}"`,
-          reponse: M.reponse(x.g, x.d, x.k)
+          reponse: M.reponse(x.g, x.d, x.k),
+          oui: M.membres(x.g).filter(k => M.reponse(x.g, x.d, k) === 'ok').length
         };
     if (c.cid[0] === 's') return cours(M.prochaines(id).find(y => !c.qui || y.coach === c.qui));
     const r = M.rencontres().find(y => y.tid === id && y.d >= a && y.st !== 'done');
@@ -359,79 +342,10 @@
         href: '#/rencontre/' + r.id,
         a: m ? 'convocation' : '',
         donnees: m && `data-id="${esc(r.id)}" data-k="${esc(m.k)}"`,
-        reponse: m && (r.conv || {})[m.k]
+        reponse: m && (r.conv || {})[m.k],
+        oui: Object.values(r.conv || {}).filter(v => v === 'ok').length
       };
     }
     return cours(M.prochaines().find(y => y.g.id === id));
-  });
-  V.messages = {
-    a: (l, choisi) => {
-      const neufs = l.filter(c => c.neufs && !c.muet);
-      return `<div class="tri repertoire bv-aff__col bv-messages">${B.bloc(
-        'À lire',
-        neufs.map(c => ligneConv(c, choisi))
-      )}${B.bloc(
-        neufs.length ? 'Toutes' : 'Mes discussions',
-        l.filter(c => !neufs.includes(c)).map(c => ligneConv(c, choisi))
-      )}</div>`;
-    },
-    b: (l, choisi) => {
-      const g = l.filter(c => !c.prive);
-      return `<div class="tri repertoire bv-aff__col bv-messages">${B.groupe(
-        'Mes groupes',
-        g.length
-          ? `<div class="bv-ronds">${g
-              .map(
-                c =>
-                  `<a href="${esc(lien(c))}"${c.neufs ? ' data-neuf' : ''}${c.cid === choisi && BV.grand() ? ' aria-current="true"' : ''}><span class="bv-rond">${P({ club: 'club', cours: 'cours', equipe: 'groupe' }[c.sorte])}${c.neufs ? pastille(c) : ''}</span><span>${esc(c.nom)}</span></a>`
-              )
-              .join('')}</div>`
-          : ''
-      )}${B.bloc(
-        'Personnes',
-        l.filter(c => c.prive).map(c => ligneConv(c, choisi))
-      )}</div>`;
-    },
-    c: (l, choisi, cherche) => {
-      const g = new Map(),
-        reste = [];
-      l.forEach(c => {
-        const x = rendezVous(c);
-        if (!x) return reste.push(c);
-        const k = x.d + '|' + BV.versChamp(x.h) + '|' + x.nom;
-        g.set(k, { x, l: ((g.get(k) || {}).l || []).concat(ligneConv(c, choisi)) });
-      });
-      // une partie qui arrive : on en parle sous sa publication
-      if (!cherche && ['tout', undefined, ''].includes(BV.F.messages))
-        M.parties()
-          .filter(p => (p.play || {}).d >= BV.auj() && (p.by === D.moi || (p.play.in || []).some(M.estMien)))
-          .forEach(p => {
-            const der = M.commentaires(p.id).pop();
-            g.set(p.play.d + '|' + BV.versChamp(p.play.time) + '|partie' + p.id, {
-              x: { d: p.play.d, h: p.play.time, nom: 'partie' },
-              l: [
-                BV.ligne({
-                  href: '#/publication/' + p.id,
-                  avant: BV.visage(p.by),
-                  titre: [p.by, ...(p.play.in || [])]
-                    .map(k => (k === D.moi ? 'toi' : BV.prenom(M.nom(k))))
-                    .join(', ')
-                    .replace(/^toi/, 'Toi'),
-                  detail: der
-                    ? `${der.by === D.moi ? 'Toi' : BV.prenom(M.nom(der.by))} : ${BV.net(der.x)}`
-                    : 'En parler',
-                  chevron: false
-                })
-              ]
-            });
-          });
-      return `<div class="tri repertoire bv-aff__col bv-messages">${[...g]
-        .sort((a, b) => a[0].localeCompare(b[0]))
-        .map(([, y]) => B.bloc(B.jourHeure(y.x.d, y.x.h), y.l, { detail: BV.maj(y.x.nom) }))
-        .join('')}${B.bloc(
-        g.size ? 'Le reste' : 'Mes discussions',
-        reste.map(c => ligneConv(c, choisi))
-      )}</div>`;
-    }
   };
 })();

@@ -168,18 +168,34 @@
     BV.redessiner();
     if (d.suite) BV.A.resaSuite();
   };
-  /* les prochaines heures libres d'un enseignant (première formule), pour sa fiche */
-  BV.placesLibres = k => {
+  /* les prochaines heures libres d'un enseignant (première formule, ou celle demandée), pour sa fiche */
+  BV.placesLibres = (k, id) => {
     const o = k === D.moi ? {} : lire(k),
-      f = o.ouvert && toutes(o)[0];
+      formules = o.ouvert ? toutes(o) : [],
+      f = formules.find(x => x.id === id) || formules[0];
     return {
       attente: o.attente === true,
-      l: f ? (o.jours || []).flatMap(j => creneaux(j, +f.duree).map(m => ({ d: j.d, m }))) : []
+      formules,
+      f,
+      jours: f
+        ? (o.jours || []).map(j => ({
+            d: j.d,
+            l: creneaux(j, +f.duree),
+            libre: (j.libres || []).reduce((n, p) => n + p.au - p.du, 0)
+          }))
+        : []
     };
   };
   BV.A.resaAller = d => {
     Object.assign(E, { vu: d.k, k: d.k, f: '', d: d.d, jour: d.d, t: +d.t, page: 0 });
     BV.aller('reserver', d.k);
+  };
+  /* depuis la fiche d'un enseignant : tout est choisi, il reste à confirmer */
+  BV.A.resaDirect = d => {
+    const fo = BV.placesLibres(d.k, d.f).f;
+    if (!fo || d.t === '') return;
+    Object.assign(E, { vu: d.k, k: d.k, f: fo.id, fo, d: d.d, jour: d.d, t: +d.t, page: 0 });
+    BV.A.resaSuite();
   };
   BV.A.resaPage = d => {
     E.page = Math.max(0, E.page + +d.v);

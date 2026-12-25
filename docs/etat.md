@@ -17,7 +17,11 @@ Dernière mise à jour : 25/12/2026.
   plus un parcours à deux comptes. Reste à vérifier : vraies données, vraie notification. Retrait de l'ancienne vers le 08/01/2027, avec son accord.
 - **Accent orange de /Buvette (24/12)** : `--c-primary` et `--c-structure-accent` = orange (#ff8c1a, nuit #ff9b33), texte foncé dessus. Le bleu reste l’appli :
   liens et textes de couleur en `--c-info` (l’orange est illisible en texte sur fond clair), logo en `--c-logo`, Kō et motif bleus, grandes dates en blanc.
-- **Mur du club, commentaires, discussions, fiche enseignant (25/12)** : maquettes dans Figma, page 154:2, jour et nuit ; retour de Baptiste attendu, rien de codé.
+- **Mur du club, commentaires, discussions, fiche enseignant (25/12) : validés et codés** (Figma page 154:2), A par défaut, B et C par « Affichage ». Version `2026-12-27-mur-discussions`.
+  /Buvette : `mur.js` (publications en deux formats), `mots.js` (commentaires), `discussions.js` (listes, conversations, partage d’une publication en carte), `enseignant.js`. /Dojo : `messages.js` + `discussions.css`, `profil.js` + `profil.css`.
+  La fiche enseignant est commune (`socle/fiche-prof.js`, donnée `member.pro`) : ce que l’enseignant publie dans /Dojo, Réglages, Profil et fiche, se lit enfin dans /Buvette. Carte à partager : `/js/qr.js`, servi aussi sur les domaines /Dojo et /Buvette.
+  Lecture gardée : « résultat de rencontre » = le match d’un joueur ; « score équipes » = la rencontre entre clubs.
+- **Programme d’un stage en étapes (25/12)** : trois maquettes dans Figma, section 162:1530 (A recommandée). Choix de Baptiste attendu, rien de codé.
 - **Éditeur de couleurs, commun aux trois applis (24/12)** : Réglages, Apparence. Sept harmonies ou trois couleurs à soi (boutons, menu, fonds), jour et nuit ; « D’origine » remet tout. Choix gardé sur l’appareil (`<appli>-couleurs`).
   `socle/teintes.js` = calcul pur (texte à 4,5 de contraste au moins, vérifié par `test/couleurs.test.js`) ; `socle/couleurs.js` = l’écran. Sans choix, rien n’est ajouté : `jetons.css` reste seul maître. Version `2026-12-26-couleurs-etiquettes`.
 - **Étiquettes des adhérents, /Buvette (24/12)** : Gérer le club, Étiquettes (nom, huit couleurs, dix pictos). Liste dans `conf.main.tags`, attribution dans `member.tags` ; le serveur ne l’accepte que du bureau (`lib/ramclub.js`, `test/etiquettes.test.js`), huit par adhérent. Visibles de tout le club : répertoire, profil, filtre, recherche, export.

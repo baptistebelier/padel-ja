@@ -1,0 +1,50 @@
+/* Nouvelle /Dojo — dojo/profil.css : ma fiche d'enseignant (Figma 157:1526). */
+.dj-profil { display: grid; gap: var(--space-4); max-width: 46rem; }
+.dj-profil .carte { margin: 0; }
+.prof-affiche__photo > .bouton-fichier { position: absolute; right: 0.5rem; bottom: 0.5rem; flex: none; min-height: var(--size-tap); padding-inline: 0.75rem; border: 0; background: var(--c-structure-accent); color: var(--c-structure); font: var(--t-corps-fort); box-shadow: none; }
+.dj-bloc-prof > summary { display: flex; align-items: center; gap: var(--space-2); min-height: var(--size-tap); cursor: pointer; list-style: none; }
+.dj-bloc-prof > summary::-webkit-details-marker { display: none; }
+.dj-bloc-prof > summary > h3 { flex: 1; margin: 0; font: var(--t-section); text-transform: uppercase; }
+.dj-bloc-prof > summary > .bouton-picto { flex: none; }
+.dj-bloc-prof > summary:focus-visible { outline: 2px solid var(--c-text); outline-offset: 2px; border-radius: var(--radius-inner); }
+.dj-bloc-prof[open] > summary > .bouton-picto { background: var(--c-structure); color: var(--c-structure-accent); }
+.dj-bloc-prof__vue { display: grid; gap: var(--space-2); }
+.dj-bloc-prof > .reglages__champs { margin-top: var(--space-2); }
+.dj-bloc-prof__vue p { margin: 0; font: var(--t-corps); white-space: pre-line; overflow-wrap: anywhere; }
+.dj-profil .dj-tuiles > .dj-tuile { min-height: 0; }
+/* B : une ligne par bloc, qui s'ouvre sur ses champs */
+.dj-a-remplir { overflow: hidden; border-radius: var(--radius-card); background: var(--c-surface); box-shadow: var(--elevation-1); }
+.dj-a-remplir > details + details { border-top: 1px solid var(--c-border); }
+.dj-a-remplir summary { display: flex; align-items: center; gap: 0.75rem; min-height: 3.75rem; padding: 0.625rem var(--space-4) 0.625rem 0.625rem; cursor: pointer; list-style: none; }
+.dj-a-remplir summary::-webkit-details-marker { display: none; }
+.dj-a-remplir summary:focus-visible { outline: 2px solid var(--c-text); outline-offset: -2px; border-radius: var(--radius-inner); }
+.dj-a-remplir summary > .ligne__textes { flex: 1; min-width: 0; }
+.dj-a-remplir summary > .picto { flex: none; }
+.dj-a-remplir [open] > summary > .picto { transform: rotate(90deg); }
+.dj-a-remplir__case { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: max(var(--radius-card) - 0.625rem, var(--radius-card) / 2); background: var(--c-sunken); }
+.dj-a-remplir__case[data-ok] { color: var(--c-success); }
+.dj-ajouter { flex: none; padding: 0.375rem 0.875rem; border-radius: var(--radius-pill); corner-shape: round; background: var(--c-primary); color: var(--c-on-primary); font: var(--t-petit-fort); }
+.dj-a-remplir details > div { padding: 0 var(--space-4) var(--space-4); }
+.dj-rempli { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-card); background: var(--c-structure); color: var(--c-on-structure); box-shadow: var(--elevation-1); }
+.dj-rempli > div:first-child { display: flex; align-items: center; gap: var(--space-4); }
+.dj-rempli > div:first-child > div { flex: 1; min-width: 0; display: grid; gap: var(--space-2); }
+.dj-rempli h2 { margin: 0; font: var(--t-ecran); line-height: 1.2; text-transform: uppercase; }
+.dj-rempli p { margin: 0; font: var(--t-petit); color: var(--c-on-structure-secondary); }
+.dj-rempli .avatar { background: var(--c-structure-raised); color: var(--c-on-structure); overflow: hidden; }
+.dj-rempli .progression__piste { background: var(--c-structure-raised); }
+.dj-rempli .progression__piste > span { background: var(--c-structure-accent); }
+/* C : la carte */
+.dj-code { display: grid; justify-items: center; gap: var(--space-2); text-align: center; }
+/* un code se lit toujours sombre sur clair, même la nuit */
+.dj-code__cadre { display: grid; place-items: center; width: min(100%, 14rem); aspect-ratio: 1; padding: 0.75rem; border-radius: max(var(--radius-card) - var(--space-4), var(--radius-card) / 2); background: #fff; color: #14101f; box-shadow: inset 0 0 0 1px var(--c-border); }
+.dj-code__cadre svg { display: block; width: 100%; height: auto; }
+.dj-code h2 { margin: var(--space-2) 0 0; font: var(--t-ecran); text-transform: uppercase; }
+.dj-code p { margin: 0; font: var(--t-petit); color: var(--c-text-secondary); overflow-wrap: anywhere; }
+.dj-carte-gestes { display: flex; gap: var(--space-4); }
+.dj-carte-gestes > .bouton { flex: 1; }
+.dj-affiche-imprimee { display: none; }
+@media print {
+  body.imprime-carte > :not(.dj-affiche-imprimee) { display: none !important; }
+  body.imprime-carte > .dj-affiche-imprimee { display: block; width: 100%; max-height: 96vh; object-fit: contain; }
+}
+.dj-profil > .ligne-reglage.carte { background: var(--c-surface); }

@@ -89,55 +89,6 @@
         )
       : '';
 
-  /* ---------- les mots sous une fiche : en lignes, ou en bulles rangées par jour ---------- */
-  const oter = m =>
-    m.by === D.moi || M.equipe()
-      ? `<button class="bouton-picto bouton-picto--plat" type="button" data-a="oterMessage" data-id="${esc(m.id)}" aria-label="Supprimer ce commentaire">${P('corbeille')}</button>`
-      : '';
-  const contenu = m =>
-    `${m.x ? `<p>${BV.texte(m.x)}</p>` : ''}${m.img ? `<button class="bv-photo" type="button" data-a="voirPhoto" data-src="${esc(BV.image(m.img))}" aria-label="Agrandir la photo"><img src="${esc(BV.image(m.img))}" alt="" loading="lazy"></button>` : ''}`;
-  const enBulles = l => {
-    let jour = '';
-    return `<div class="bv-echanges">${l
-      .map(m => {
-        const j = BV.iso(new Date(m.at || 0)),
-          sep = j === jour ? '' : `<p class="bv-jour-fil">${esc(BV.quand(j))}</p>`,
-          moi = m.by === D.moi;
-        jour = j;
-        return `${sep}<div class="bv-message${moi ? ' bv-message--moi' : ''}">${moi ? '' : `<a class="bv-message__qui" href="#/adherent/${esc(m.by)}">${BV.visage(m.by, 32)}<span class="t-petit-fort">${esc(M.nom(m.by))}</span></a>`}<div class="bv-bulle${moi ? ' bv-bulle--moi' : ''}">${contenu(m)}</div><span class="bv-message__pied"><span class="t-petit t-second">${esc(BV.B.heure(BV.heure(new Date(m.at).getHours() * 60 + new Date(m.at).getMinutes())))}</span>${oter(m)}</span></div>`;
-      })
-      .join('')}</div>`;
-  };
-  const enLignes = l =>
-    `<div class="bv-mots">${l
-      .map(
-        m =>
-          `<div class="bv-mot"><a href="#/adherent/${esc(m.by)}" aria-label="${esc(M.nom(m.by))}">${BV.visage(m.by)}</a><div><span class="bv-mot__qui"><b>${esc(m.by === D.moi ? 'Toi' : M.nom(m.by))}</b><span>${esc(BV.moment(m.at))}</span></span>${contenu(m)}</div>${oter(m)}</div>`
-      )
-      .join('')}</div>`;
-  B.mots = (ref, { bulles, titre = 'Commentaires', vide = 'Sois le premier à commenter.' } = {}) => {
-    const l = M.fil(ref);
-    return B.groupe(
-      titre,
-      `${D.plusAnciens[ref] ? BV.bouton('Plus anciens', 'messagesAnciens', { attr: ` data-ref="${esc(ref)}"`, genre: 'discret' }) : ''}${l.length ? (bulles ? enBulles(l) : enLignes(l)) : `<p class="bv-libre">${esc(vide)}</p>`}`,
-      l.length ? `<span>${l.length}</span>` : ''
-    );
-  };
-  /* les mots repliés sur une ligne */
-  B.motsReplies = (ref, cle) => {
-    const l = M.fil(ref),
-      der = l[l.length - 1];
-    return B.deplier(
-      cle,
-      {
-        picto: 'message',
-        titre: l.length ? BV.pluriel(l.length, 'commentaire') : 'Commenter',
-        detail: der ? `${BV.prenom(M.nom(der.by))} : ${BV.net(der.x) || 'Photo'}`.slice(0, 60) : ''
-      },
-      `${l.length ? enLignes(l) : ''}${BV.composer(ref, 'Ton commentaire')}`
-    );
-  };
-
   /* ---------- une réponse par personne de la famille ---------- */
   B.famille = (cles, ligne) => B.bloc(cles.length > 1 ? 'Qui vient chez toi ?' : 'Ta réponse', cles.map(ligne));
   B.toi = k => (k === D.moi ? 'Toi' : BV.prenom(M.nom(k)));

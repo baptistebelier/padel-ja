@@ -7,6 +7,7 @@
     B = BV.B,
     V = BV.VUES,
     J = BV.jeuEquipe,
+    MUR = BV.MUR, // le dessin d'un tournoi, d'un podium, d'une rencontre : mur.js
     esc = BV.esc,
     t = BV.t;
 
@@ -23,22 +24,11 @@
     o.e === 'fini' ? 'Terminé' : o.e === 'direct' ? 'En ce moment' : o.ouvert ? 'Inscriptions ouvertes' : 'À venir';
   const donnees = (o, k) => `data-id="${esc(o.p.id)}" data-k="${esc(k)}"`;
   const inscrit = (o, k) => M.inscriptionJa(o.p, k);
-  const nomInscrire = o => (o.j.ani ? 'S’inscrire' : 'S’inscrire en paire');
   const lien = o =>
     o.j.reg === 'ext' && o.e === 'avenir' && BV.lienSur(o.j.where)
       ? `<a class="bouton bouton--principal bouton--plein" href="${esc(BV.lienSur(o.j.where))}" target="_blank" rel="noopener"><span class="bouton__nom">S’inscrire</span></a>`
       : '';
-  /* mon inscription en grand ; vide quand elle ne se fait pas ici */
-  const principal = o =>
-    lien(o) ||
-    (o.ouvert && !inscrit(o, D.moi)
-      ? BV.bouton(nomInscrire(o), 'inscrireJa', {
-          id: o.p.id,
-          genre: 'principal',
-          plein: true,
-          attr: ` data-k="${esc(D.moi)}"`
-        })
-      : '');
+  const principal = o => lien(o) || B.repondre(o.p);
   /* les autres : moi une fois inscrit, et mes enfants */
   const famille = o =>
     o.ouvert
@@ -90,11 +80,8 @@
         ? B.groupe(titre, `<p class="bv-libre">${esc(compte(o))}</p>`)
         : '';
   };
-  const resultats = o =>
-    B.bloc(
-      'Résultats',
-      o.res.map(r => BV.ligne({ avant: `<span class="bv-rang">${esc(r.place)}</span>`, titre: BV.net(r.n) }))
-    );
+  const rangRes = r => BV.ligne({ avant: `<span class="bv-rang">${esc(r.place)}</span>`, titre: BV.net(r.n) });
+  const resultats = o => B.bloc('Résultats', o.res.map(rangRes));
   const epreuve = o => [o.j.cat, o.j.gender].filter(Boolean).map(BV.net).join(' · ');
   const infos = o =>
     B.infos([
@@ -114,28 +101,25 @@
       : '';
   const interne = o => (o.p.kind === 'jaint' ? BV.tournoiInterne(o.p) : '');
   const ref = o => 'p:' + o.p.id;
-  const ecrire = o => BV.composer(ref(o), 'Ton commentaire');
+  const ecrire = o => B.ecrire(ref(o));
+  /* sans partenaire : le dire à tout le club, sous le tournoi */
+  const chercher = o =>
+    MUR.cherche(o.p)
+      ? BV.bouton('Je cherche un partenaire', 'chercheJa', { id: o.p.id, plein: true, picto: 'joueur' })
+      : '';
   const vainqueur = o => (o.res[0] && +o.res[0].place === 1 ? BV.net(o.res[0].n) : '');
   V.tournoi = {
     a: o => {
-      const n = libres(o),
-        moi = o.ouvert && !inscrit(o, D.moi);
+      const bas = principal(o),
+        suite = o.res.filter(r => +r.place > 3 || !+r.place);
       return B.fiche({
-        gauche: `${B.image(o.p.img)}${B.titre(M.titre(o.p))}${B.fonce({
-          sur: `${statut(o)}${o.e === 'avenir' && o.p.d ? ', ' + B.dans(o.p.d) : ''}`,
-          quand: vainqueur(o) || dates(o.p),
-          nom: vainqueur(o)
-            ? 'Vainqueur' + (/[/&]| et /.test(vainqueur(o)) ? 's' : '')
-            : o.ouvert && n != null
-              ? n
-                ? `Encore ${BV.pluriel(n, 'place')}`
-                : 'Complet'
-              : '',
-          detail: compte(o),
-          suite: `${+o.j.max && o.e === 'avenir' ? `<div class="bv-fonce__barre">${B.barre('Inscrits', +o.j.count || 0, +o.j.max)}</div>` : ''}${moi ? B.actions(B.surFonce(nomInscrire(o), 'inscrireJa', donnees(o, D.moi), { oui: true })) : ''}`
-        })}${lien(o)}${interne(o)}${resultats(o)}${famille(o)}${B.texte(o.p.body)}${infos(o)}${gerer()}`,
-        droite: `${liste(o)}${B.mots(ref(o))}`,
-        bas: ecrire(o)
+        gauche: `${B.image(o.p.img)}${MUR.dessin(o.p, true)}${B.tuiles([
+          epreuve(o) && B.tuile({ sur: 'Épreuve', nom: epreuve(o) }),
+          (o.j.formule || o.j.fmt) && B.tuile({ sur: 'Formule', nom: BV.net(o.j.formule || o.j.fmt) })
+        ])}${interne(o)}${suite.length ? B.bloc('Ensuite', suite.map(rangRes)) : ''}${famille(o)}${chercher(o)}${B.texte(o.p.body)}${infos(o)}${gerer()}`,
+        droite: `${liste(o)}${B.mots(ref(o))}${bas ? ecrire(o) : ''}`,
+        bas: bas || ecrire(o),
+        ou: bas ? 'gauche' : 'droite'
       });
     },
     b: o => {
@@ -188,7 +172,7 @@
             detail: n == null || o.e !== 'avenir' ? '' : n ? BV.pluriel(n, 'place libre', 'places libres') : 'Complet'
           })
         ])}${resultats(o)}${liste(o)}${famille(o)}${interne(o)}`,
-        droite: `${B.image(o.p.img)}${B.texte(o.p.body)}${infos(o)}${gerer()}${B.mots(ref(o), { bulles: true })}${bas ? ecrire(o) : ''}`,
+        droite: `${B.image(o.p.img)}${B.texte(o.p.body)}${infos(o)}${gerer()}${B.mots(ref(o), { style: 'rapide' })}${bas ? ecrire(o) : ''}`,
         bas: bas || ecrire(o),
         ou: bas ? 'gauche' : 'droite'
       });
@@ -254,11 +238,6 @@
       )
     );
   const moi = o => (o.miens.includes(D.moi) ? D.moi : '');
-  const sets = m =>
-    (m.sets || [])
-      .filter(s => s && (s[0] != null || s[1] != null))
-      .map(s => s.join('-'))
-      .join(' ');
   const adverse = m => (m.b || []).filter(Boolean).map(BV.net).join(' / ');
   const matchs = o =>
     B.bloc(
@@ -269,7 +248,7 @@
           avant: `<span class="bv-rang"${fini && +m.w === 0 ? ' data-gagne' : ''}>${fini ? (+m.w === 0 ? P('cocher') : i + 1) : i + 1}</span>`,
           titre: BV.net(m.an) || 'À composer',
           detail: [BV.net(m.l), adverse(m) ? 'contre ' + adverse(m) : 'adversaire à venir'].filter(Boolean).join(' · '),
-          fin: `<span class="tri-fin"><b>${esc(sets(m))}</b>${fini ? `<span>${+m.w === 0 ? 'Gagné' : 'Perdu'}</span>` : ''}</span>`
+          fin: `<span class="tri-fin"><b>${esc(MUR.setsMatch(m))}</b>${fini ? B.puce(+m.w === 0 ? 'Gagné' : 'Perdu', +m.w === 0 ? 'oui' : '') : ''}</span>`
         });
       })
     );
@@ -285,21 +264,28 @@
         B.bloc('Convoqués', role(o, '').map(joueur(o)))
       : B.groupe('La composition', '<p class="bv-libre">Pas encore de composition.</p>');
   const quand = o => `${o.r.d ? BV.quand(o.r.d) : BV.net(o.r.when)}${o.r.h && !o.e ? ', ' + B.heure(o.r.h) : ''}`;
-  const affiche = (o, suite = '') =>
-    `<article class="bv-fonce bv-affiche"><span class="bv-fonce__sur">${esc(quand(o))}</span><div class="bv-affiche__camps"><span>${BV.visages(role(o, 'T').length ? role(o, 'T') : o.cles, 3)}${esc(M.nomEquipe(o.r.tid))}</span><b>${esc(J.score(o.r) || B.heure(o.r.h) || 'contre')}</b><span><span class="avatar avatar--32">${P('club')}</span>${t(o.r.opp) || 'Adversaire'}</span></div>${o.e ? B.puce(o.e[1], o.e[1] === 'Gagné' ? 'repondre' : '') : ''}${suite}</article>`;
   const refR = o => 'r:' + o.r.id;
-  const encourager = (o, bulles) =>
-    B.mots(refR(o), { titre: 'Encourager', vide: 'Envoie le premier encouragement.', bulles });
-  const ecrireR = o => BV.composer(refR(o), 'Un mot pour l’équipe');
+  const encourager = (o, style = 'fil') =>
+    B.mots(refR(o), { titre: 'Encourager', vide: 'Envoie le premier encouragement', style });
+  const ecrireR = o => B.ecrire(refR(o), 'Un mot pour l’équipe');
+  /* après un résultat : la prochaine rencontre de l'équipe */
+  const ensuite = o => {
+    const r =
+      o.e &&
+      D.liste('rec')
+        .filter(x => x.tid === o.r.tid && x.d >= BV.auj() && !J.resultat(x))
+        .sort((a, b) => a.d.localeCompare(b.d))[0];
+    return r ? B.bloc('Ensuite', [J.ligne(r)]) : '';
+  };
   V.rencontre = {
     a: o => {
       const k = moi(o) || o.miens[0];
       return B.fiche({
-        gauche: `${affiche(o, k && !o.e ? `${k === D.moi ? '' : `<span class="bv-fonce__detail">Pour ${esc(B.toi(k))}</span>`}${deuxFonce(o, k)}` : '')}${autresMiens(
+        gauche: `${MUR.rencontre(o.r, true, k && !o.e ? `${k === D.moi ? '' : `<span class="bv-fonce__detail">Pour ${esc(B.toi(k))}</span>`}${deuxFonce(o, k)}` : '')}${autresMiens(
           o,
           o.miens.filter(x => x !== k)
         )}${o.e ? matchs(o) : equipeDe(o)}${capitaine(o)}`,
-        droite: `${o.e ? equipeDe(o) : matchs(o)}${encourager(o)}`,
+        droite: `${o.e ? equipeDe(o) : matchs(o)}${ensuite(o)}${encourager(o)}`,
         bas: ecrireR(o)
       });
     },
@@ -328,7 +314,7 @@
           o,
           o.miens.filter(x => x !== k)
         )}`,
-        droite: `${gens}${capitaine(o)}${encourager(o, true)}${bas ? ecrireR(o) : ''}`,
+        droite: `${gens}${capitaine(o)}${encourager(o, 'lignes')}${bas ? ecrireR(o) : ''}`,
         bas: bas || ecrireR(o),
         ou: bas ? 'gauche' : 'droite'
       });
@@ -354,7 +340,7 @@
           o,
           o.miens.filter(x => x !== k)
         )}${o.e ? matchs(o) + equipeDe(o) : o.cles.length ? bloc('En attente', 'wait') + bloc('Dispo', 'ok') + bloc('Pas dispo', 'no') : '<p class="bv-libre">Pas encore de composition.</p>'}${capitaine(o)}`,
-        droite: `${o.e ? '' : matchs(o)}${encourager(o)}`,
+        droite: `${o.e ? '' : matchs(o)}${encourager(o, 'rapide')}`,
         bas: ecrireR(o)
       });
     }

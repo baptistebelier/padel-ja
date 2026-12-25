@@ -217,11 +217,6 @@ body { background: var(--c-background); }
 .dj-sous-titre:first-child { margin-top: 0; }
 .dossier__panneau .ligne { background: var(--c-surface-elevated, var(--c-surface)); }
 .ligne__textes > span:last-child:has(.etiquette) { margin-top: 0.25rem; }
-.dj-echanges { display: flex; flex-direction: column; gap: var(--space-2); margin-bottom: var(--space-4); }
-.dj-bulle { max-width: 85%; padding: var(--space-2) var(--space-4); border-radius: var(--radius-control); background: var(--c-sunken); }
-.dj-bulle p { margin: 0.125rem 0; font: var(--t-corps); }
-.dj-bulle--moi { align-self: flex-end; background: var(--c-structure); color: var(--c-on-structure); }
-.dj-bulle--moi .t-second { color: var(--c-on-structure-secondary); }
 
 /* ---------- feuilles et formulaires ---------- */
 .dj-feuille { display: grid; gap: var(--space-4); }
@@ -247,12 +242,7 @@ body { background: var(--c-background); }
 
 /* ---------- Messages et conversation ---------- */
 .dj-non-lu .ligne__titre { font-weight: 700; }
-.dj-message { display: flex; flex-direction: column; gap: 0.25rem; align-items: flex-start; }
-.dj-message--moi { align-items: flex-end; }
-.dj-message .dj-bulle { max-width: min(85%, 34rem); }
 .dj-conversation { display: grid; gap: var(--space-4); }
-.dj-composer { display: flex; align-items: center; gap: var(--space-2); }
-.dj-composer .champ { flex: 1; min-width: 0; }
 
 /* ---------- Groupes ---------- */
 .dj-lien-plat { color: inherit; text-decoration: none; }

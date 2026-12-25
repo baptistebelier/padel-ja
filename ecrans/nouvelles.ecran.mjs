@@ -454,11 +454,14 @@ test('nouvelle /Dojo : la fiche garde la saisie si l’écran se redessine, annu
   const { page, errs } = await ouvrir('dojo', 'DJ', 360, 'aujourdhui');
   await page.evaluate(() => { DJ.D.modifier('member', DJ.D.moi, m => (m.pro = { autre: 'garde' })); DJ.aller('reglage', 'profil'); });
   const barre = page.locator('[data-barre="fichePro"]');
+  // chaque bloc s'ouvre par son crayon, et le reste quand l'écran se redessine
+  await page.click('[data-bloc-prof="qui"] > summary');
   await page.waitForSelector('[name="dip"]');
   assert.equal(await barre.isVisible(), false);
   await page.fill('[name="dip"]', 'Diplôme essai');
   await page.locator('[name="on"]').evaluate(i => i.click());
   assert.match(await barre.textContent(), /2 changements/);
+  await page.waitForFunction(() => (document.querySelector('.prof-affiche p') || {}).textContent === 'Diplôme essai');   // l'affiche suit la saisie
   await page.evaluate(() => DJ.redessiner());
   await page.waitForTimeout(300);
   assert.equal(await page.inputValue('[name="dip"]'), 'Diplôme essai');
@@ -1964,9 +1967,15 @@ test('/Buvette : dans une fiche, répondre, inscrire sa famille, écrire et ouvr
   await page.click('#bv-page [data-a="jouer"][data-v=""]');
   await page.waitForFunction(() => !BV.D.get('post', 'p-partie').play.in.includes(BV.D.moi));
   // un commentaire, puis sa ligne
-  await page.fill('.bv-fixe .bv-saisie', 'Je viens avec des balles');
-  await page.click('.bv-fixe .bv-envoyer');
+  await page.fill('#bv-page .bv-composer .bv-saisie', 'Je viens avec des balles');
+  await page.click('#bv-page .bv-envoyer');
   await page.waitForSelector('.bv-mot:has-text("Je viens avec des balles")');
+  // mon commentaire se corrige pendant un quart d'heure
+  const mot = await page.evaluate(() => BV.D.liste('msg').find(m => m.x === 'Je viens avec des balles').id);
+  await page.evaluate(id => BV.A.modifierMsg({ id }), mot);
+  await page.fill('#bv-panneau textarea', 'Je viens avec deux tubes');
+  await page.click('#bv-panneau [type="submit"]');
+  await page.waitForFunction(id => BV.D.get('msg', id).x === 'Je viens avec deux tubes' && BV.D.get('msg', id).mod, mot);
   // un événement : toute la famille d'un seul geste
   await vue('evenement', 'evenement/p-galette', 'c');
   await page.click('[data-a="venirTous"]');
@@ -1975,19 +1984,85 @@ test('/Buvette : dans une fiche, répondre, inscrire sa famille, écrire et ouvr
   await vue('seance', '', 'c');
   await page.click('.bv-fixe [data-a="presence"][data-v="ok"]');
   await page.waitForSelector('.bv-fixe [data-a="presence"][aria-pressed="true"]');
-  // une discussion : toucher un message ouvre ses options ; les membres sont dans leur onglet
+  // une discussion : toucher un message ouvre ses options ; les membres sont dans ses infos
   await vue('conversation', 'conversation/c%3Acompetition', 'a');
   await page.locator('[data-options] .bv-bulle').first().click();
   await page.waitForSelector('#bv-panneau h2');
   await page.keyboard.press('Escape');
-  await vue('conversation', 'conversation/c%3Acompetition', 'c');
-  await page.click('[data-a="filtrer"][data-de="conversation"][data-v="membres"]');
-  await page.waitForSelector('#bv-page a[href="#/adherent/hugo"]');
+  await page.click('[data-a="infosConv"]');
+  await page.waitForSelector('#bv-panneau a[href="#/adherent/hugo"]');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.getElementById('bv-panneau').open);
+  // une partie partagée devient une carte, avec son bouton
+  await page.waitForSelector('.bv-carte [data-a="jouer"]');
+  // chercher un mot ne garde que les messages qui le contiennent
+  await page.evaluate(() => BV.A.chercherDans({ id: 'c:competition' }));
+  await page.waitForSelector('[data-cherche="motConv"]:focus');
+  await page.fill('[data-cherche="motConv"]', 'bandeja');
+  await page.waitForFunction(() => document.querySelectorAll('.discussion .bv-bulle').length === 1);
+  await page.evaluate(() => BV.A.chercherDans({ id: 'c:competition' }));
   // un enseignant : une heure libre mène à la réservation, déjà choisie
   await vue('enseignant', 'enseignant/sarah', 'a');
   await page.locator('[data-a="resaAller"]').first().click();
   await page.waitForFunction(() => location.hash === '#/reserver/sarah');
   await page.waitForSelector('[data-a="resaCreneau"][aria-pressed="true"]');
+  assert.deepEqual(errs, []);
+});
+
+test('/Buvette : réserver depuis la fiche d’un enseignant, en trois gestes', async () => {
+  const { page, errs } = await ouvrir('buvette', 'BV', 360, 'accueil');
+  await versFiche(page, 'enseignant/sarah');
+  await page.evaluate(() => BV.A.choisirAffichage({ page: 'enseignant', v: 'b' }));
+  await page.waitForSelector('[data-a="resaDirect"][disabled]');
+  await page.locator('[data-a="profFormule"]').nth(1).click();
+  await page.waitForSelector('[data-a="profFormule"]:nth-child(2)[aria-pressed="true"]');
+  await page.locator('[data-a="profFormule"]').nth(0).click();
+  await page.locator('[data-a="profJour"]:not([disabled])').nth(1).click();
+  await page.locator('[data-a="profHeure"]').nth(1).click();
+  await page.waitForSelector('[data-a="resaDirect"]:not([disabled])');
+  assert.match(await page.textContent('[data-a="resaDirect"]'), /Réserver, .*9\sh\s30, 40\s€/);
+  await page.click('[data-a="resaDirect"]');
+  await page.waitForSelector('#bv-panneau [name="objectif"]');
+  assert.match(await page.textContent('#bv-panneau h2'), /Confirmer la réservation/);
+  assert.deepEqual(errs, []);
+});
+
+test('/Buvette : la fiche publiée depuis /Dojo se lit, une fiche masquée ne montre rien', async () => {
+  const { page, errs } = await ouvrir('buvette', 'BV', 390, 'accueil');
+  await versFiche(page, 'enseignant/sarah');
+  await page.evaluate(() => BV.D.modifier('member', 'sarah', m => Object.assign(m.pro, { tel: '01 02 03 04 05', web: 'javascript:alert(1)', book: 'exemple.fr/resa' })));
+  await page.waitForSelector('#bv-page a[href="tel:0102030405"]');
+  assert.equal(await page.locator('#bv-page a[href^="javascript"]').count(), 0);
+  assert.equal(await page.locator('#bv-page a[href="https://exemple.fr/resa"]').count(), 1);
+  assert.match(await page.textContent('.prof-affiche'), /Diplôme d’État, enseigne depuis 2014/);
+  await page.evaluate(() => BV.D.modifier('member', 'sarah', m => { m.pro.on = false; }));
+  await page.waitForFunction(() => !document.querySelector('#bv-page a[href^="tel:"]') && !/Diplôme/.test(document.querySelector('.prof-affiche').textContent));
+  assert.deepEqual(errs, []);
+});
+
+test('/Dojo : la fiche de l’enseignant, ses trois affichages, le code à scanner', async () => {
+  for (const largeur of [360, 1180]) {
+    const { page, errs } = await ouvrir('dojo', 'DJ', largeur, 'aujourdhui');
+    await page.evaluate(() => DJ.aller('reglage', 'profil'));
+    await page.waitForSelector('.prof-affiche');
+    for (const v of ['b', 'c', 'a']) {
+      await page.evaluate(x => DJ.A.choisirAffichage({ page: 'profil', v: x }), v);
+      await page.waitForSelector(v === 'b' ? '.dj-rempli' : v === 'c' ? '.dj-code__cadre svg:not(.picto)' : '[data-direct="affiche"]');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, v + ' à ' + largeur);
+    }
+    assert.deepEqual(errs, []);
+  }
+});
+
+test('/Dojo : les filtres de la liste des messages', async () => {
+  const { page, errs } = await ouvrir('dojo', 'DJ', 360, 'messages');
+  const noms = () => page.locator('.dj-conv').count();
+  const tout = await noms();
+  await page.click('[data-a="messagesFiltre"][data-id="groupes"]');
+  await page.waitForFunction(n => document.querySelectorAll('.dj-conv').length < n, tout);
+  const groupes = await noms();
+  await page.click('[data-a="messagesFiltre"][data-id="eleves"]');
+  await page.waitForFunction(n => document.querySelectorAll('.dj-conv').length === n, tout - groupes);
   assert.deepEqual(errs, []);
 });
 
@@ -2115,7 +2190,7 @@ test('/Buvette : du club créé à la vie du club, à deux comptes', async () =>
     await page.waitForFunction(() => window.BV && BV.D.mode === 'live' && BV.D.liste('post').length > 3);
     assert.deepEqual(await page.evaluate(async () => {
       const r = [];
-      for (const v of Object.keys(BV.ECRANS)) { BV.aller(v); await new Promise(ok => setTimeout(ok, 90)); if (/ne s’affiche pas|undefined|NaN|\[object/.test(document.body.innerText)) r.push(v); if (document.documentElement.scrollWidth > innerWidth) r.push(v + ' déborde'); }
+      for (const v of Object.keys(BV.ECRANS)) { BV.aller(v); await new Promise(ok => setTimeout(ok, 90)); if (/ne s’affiche pas|undefined|NaN|\[object/.test(document.body.innerText)) r.push(v); if (document.documentElement.scrollWidth > innerWidth) r.push(v + ' déborde ' + [...document.querySelectorAll('main *')].filter(x => x.getBoundingClientRect().right > innerWidth + 1).slice(0, 5).map(x => x.className).join(' | ')); }
       return r;
     }), []);
     assert.deepEqual(soucis, []);

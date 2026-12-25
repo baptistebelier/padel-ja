@@ -313,6 +313,8 @@
     }
   }
   let pret = false;
+  /* ce qui doit suivre chaque dessin de la page : un panneau ouvert qui montre les mêmes données */
+  BV.apresDessin = [];
   const dessiner = (BV.dessiner = nouvelEcran => D.pendantDessin(() => peindre(nouvelEcran)));
   function peindre(nouvelEcran) {
     if (!pret && D.mode !== 'chargement') {
@@ -353,6 +355,7 @@
     placer(nouvelEcran);
     finir(BV.S.vue, { nouvel: nouvelEcran, sens: Math.sign(rang(BV.S.vue) - rang(venu)) });
     if (nouvelEcran) page.focus({ preventScroll: true });
+    BV.apresDessin.forEach(f => f());
   }
   /* ce qu'on est en train d'écrire dans la page survit à une mise à jour venue du serveur (data-brouillon="nom") */
   function garderSaisies(page, nouvel) {

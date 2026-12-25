@@ -42,11 +42,7 @@
   };
   const saluer = () => 'Salut' + (D.moi ? ' ' + BV.prenom(M.nom(D.moi)) : '');
 
-  /* ---------- une publication dans le fil ---------- */
-  const photo = (u, ou, alt = '') =>
-    BV.image(u)
-      ? `<button class="bv-photo" type="button" data-a="voirPhoto" data-src="${esc(BV.image(u))}" aria-label="Agrandir la photo"><img src="${esc(BV.image(u))}" alt="${esc(alt)}" loading="lazy"></button>`
-      : '';
+  /* ---------- ce que contient une publication (son dessin est dans mur.js) ---------- */
   const video = u => {
     const x = BV.net(u);
     if (!x) return '';
@@ -58,147 +54,10 @@
   };
   BV.video = video;
   const images = p => [].concat(p.imgs || [], p.img || []).filter((x, i, l) => x && l.indexOf(x) === i);
-  const quand = (d, h) =>
-    d
-      ? `<span class="bv-pub__date">${BV.pastilleJour(d)}<span><b>${esc(BV.quand(d))}</b>${h ? `<span>${h}</span>` : ''}</span></span>`
-      : '';
-
-  /* la partie propre à chaque sorte de publication */
-  const partie = p => {
-    const y = p.play || {},
-      dans = (y.in || []).filter(M.estMien)[0],
-      attend = (y.wait || []).includes(D.moi),
-      reste = M.reste(p),
-      passee = y.d && y.d < BV.auj();
-    return `${quand(y.d, esc([y.time, y.dur].filter(Boolean).join(' · ')))}<p class="t-petit t-second">${esc([y.sport, y.fmt, M.niveauPartie(y)].filter(Boolean).join(' · '))}</p>
-      <div class="bv-pub__qui">${BV.B.places([p.by, ...(y.in || [])], passee ? 0 : reste)}<span class="t-petit-fort">${passee ? 'Partie passée' : reste ? `Il manque ${BV.pluriel(reste, 'joueur')}` : 'Partie complète'}</span></div>
-      ${passee || p.by === D.moi ? '' : dans ? BV.bouton('Tu joues · Me retirer', 'jouer', { id: p.id, picto: 'cocher', plein: true, attr: ' data-v=""' }) : reste ? BV.bouton('Je joue', 'jouer', { id: p.id, plein: true, attr: ' data-v="ok"' }) : BV.bouton(attend ? 'En attente · Me retirer' : 'Me mettre en attente', 'jouer', { id: p.id, plein: true, attr: ` data-v="${attend ? '' : 'wait'}"` })}`;
-  };
-  const evenement = p => {
-    const n = M.inscrits(p),
-      moi = (p.myBy || {})[D.moi],
-      fini = M.finDe(p) < BV.auj();
-    return `${quand(p.d, esc([p.d2 && p.d2 !== p.d ? 'jusqu’au ' + BV.jourCourt(p.d2).toLowerCase() : '', p.h1 ? p.h1 + (p.h2 ? ' – ' + p.h2 : '') : ''].filter(Boolean).join(' · ')))}
-      ${p.place ? `<p class="t-petit t-second">${t(p.place)}</p>` : ''}
-      ${n.length ? `<div class="bv-pub__qui">${BV.visages(n)}<span class="t-petit-fort">${BV.pluriel(n.length, 'inscrit')}${+p.cap ? ' sur ' + +p.cap : ''}</span></div>` : ''}
-      ${fini ? '' : p.reg === 'ext' ? '' : moi === 'yes' ? BV.etiquette('reussi', 'Tu viens', 'cocher') : BV.bouton(M.complet(p) ? 'Complet · Voir' : 'Je viens', M.complet(p) ? 'ouvrirPub' : 'venir', { id: p.id, plein: true })}`;
-  };
-  const sondage = p => {
-    const v = Object.values(p.myBy || {}),
-      moi = (p.myBy || {})[D.moi],
-      clos = p.close && p.close < BV.auj(),
-      vote = moi != null || clos,
-      total = v.length || 1;
-    return `<div class="bv-votes" role="group" aria-label="Réponses">${(p.opts || [])
-      .map((o, i) => {
-        const n = v.filter(x => +x === i).length;
-        return `<button class="bv-vote" type="button" data-a="voter" data-id="${esc(p.id)}" data-v="${i}" aria-pressed="${+moi === i && moi != null}"${clos ? ' disabled' : ''}>${vote ? `<i style="width:${Math.round((100 * n) / total)}%"></i>` : ''}<span>${t(Array.isArray(o) ? o[0] : o)}</span>${vote ? `<b>${Math.round((100 * n) / total)} %</b>` : ''}</button>`;
-      })
-      .join(
-        ''
-      )}</div><p class="t-petit t-second">${BV.pluriel(v.length, 'vote')}${clos ? ' · vote terminé' : p.close ? ' · jusqu’au ' + esc(BV.jourCourt(p.close).toLowerCase()) : ''}</p>`;
-  };
-  const resultat = p => {
-    const r = p.res || {};
-    return `<div class="bv-score"><span class="bv-score__sets">${t(r.sc)}</span>${r.perf ? BV.etiquette('reussi', 'Perf', 'etoile') : ''}</div><p class="t-petit t-second">${r.opp ? 'Contre ' + t(r.opp) + (r.or ? ` (${t(r.or)})` : '') : ''}${r.ctx ? ' · ' + t(r.ctx) : ''}</p>`;
-  };
-  const collectif = p => {
-    const nv = p.nv,
-      n = M.fiche(D.moi)[nv.sport === 'Tennis' ? 'r' : 'pl'],
-      rang = x => (nv.sport === 'Tennis' ? window.REGLES.RANKS.indexOf(x) : +x),
-      pourMoi = tr => rang(n) >= rang(tr.lo) && rang(n) <= rang(tr.hi),
-      tiers = nv.tiers.filter(tr => M.equipe() || p.by === D.moi || pourMoi(tr)),
-      dates = nv.dates.filter(d => d >= BV.auj());
-    return `<p class="t-petit t-second">${esc([nv.sport, nv.time, nv.dur, BV.net(nv.place)].filter(Boolean).join(' · '))}${nv.price ? ' · ' + t(nv.price) : ''}</p>${
-      tiers.length
-        ? dates
-            .map(d =>
-              tiers
-                .map(tr => {
-                  const cle = d + '|' + tr.id,
-                    ins = (nv.ins || {})[cle] || [],
-                    dedans = ins.includes(D.moi),
-                    max = Math.max(+tr.places || 0, +tr.max || 0);
-                  return `<div class="bv-tranche">${BV.pastilleJour(d)}<span class="ligne__textes"><span class="ligne__titre">${t(tr.nom) || `Niveau ${esc(tr.lo)} à ${esc(tr.hi)}`}</span><span class="ligne__detail">${ins.length >= tr.places ? 'Confirmé · ' : ''}${ins.length} sur ${max || '∞'}</span></span>${pourMoi(tr) || dedans ? BV.bouton(dedans ? 'Inscrit' : 'M’inscrire', 'tranche', { id: p.id, picto: dedans ? 'cocher' : '', attr: ` data-cle="${esc(cle)}"` }) : ''}</div>`;
-                })
-                .join('')
-            )
-            .join('')
-        : `<p class="t-petit">${n == null ? 'Indique ton niveau dans Moi, Mon jeu, pour voir ta place.' : 'Cette fois, ce n’est pas ton niveau.'}</p>`
-    }`;
-  };
-  const partenaires = p =>
-    BV.liste(
-      (p.partners || [])
-        .map(i => D.get('partner', i))
-        .filter(Boolean)
-        .map(x =>
-          BV.ligne({
-            avant: x.logo ? `<img class="bv-logo-partenaire" src="${esc(BV.image(x.logo))}" alt="">` : '',
-            picto: 'etoile',
-            titre: BV.net(x.name),
-            detail: BV.net(x.desc),
-            href: BV.lienSur(x.url)
-          })
-        )
-    );
-  const CORPS = {
-    play: partie,
-    event: p => (p.trn ? tournoi(p) : evenement(p)),
-    poll: sondage,
-    perf: resultat,
-    niveaux: collectif,
-    ad: partenaires,
-    jatour: p => tournoi(p),
-    jaint: p => tournoi(p),
-    promo: p => BV.evenementsPromus(p),
-    cta: p =>
-      BV.lienSur(p.url)
-        ? `<a class="bouton bouton--surface bouton--plein" href="${esc(BV.lienSur(p.url))}" target="_blank" rel="noopener">${P('lien')}<span class="bouton__nom">${t(p.label) || 'Ouvrir'}</span></a>`
-        : '',
-    journal: p =>
-      `<a class="bouton bouton--surface" href="#/actu/${esc(p.art)}"><span class="bouton__nom">Lire l’actu</span></a>`,
-    comm: p =>
-      `<a class="bouton bouton--surface" href="#/commission/${esc(p.comm)}"><span class="bouton__nom">Voir la commission</span></a>`,
-    match: p =>
-      `<a class="bouton bouton--surface" href="#/rencontre/${esc(p.rec || p.match)}"><span class="bouton__nom">Voir la rencontre</span></a>`,
-    result: p =>
-      `<a class="bouton bouton--surface" href="#/rencontre/${esc(p.rec || p.match)}"><span class="bouton__nom">Voir la rencontre</span></a>`
-  };
-  const tournoi = p =>
-    `${quand(p.d, esc((p.ja || {}).time || p.h1 || ''))}<a class="bouton bouton--surface bouton--plein" href="#/tournoi/${esc(p.id)}"><span class="bouton__nom">Voir le tournoi</span></a>`;
   const texteDe = p =>
     p.kind === 'niveaux' ? p.nv.body : p.kind === 'journal' ? (D.get('art', p.art) || {}).lead : p.body;
 
-  /* ce que les fiches (fiches-mur.js) reprennent d'une publication */
-  BV.pub = {
-    images,
-    video: p => video(p.video || p.vid),
-    texte: texteDe,
-    corps: p => (CORPS[p.kind] ? CORPS[p.kind](p) : ''),
-    votes: sondage
-  };
-  BV.publication = p => {
-    const k = M.auteur(p),
-      [picto, sorte] = M.sorte(p),
-      titre = M.titre(p),
-      n = M.commentaires(p.id).length,
-      aime = M.aime(p),
-      nl = (p.likers || []).length,
-      txt = texteDe(p),
-      membre = k !== 'club';
-    return `<article class="bv-pub carte" data-pub="${esc(p.id)}">
-      <header class="bv-pub__tete">${membre ? `<a class="bv-pub__auteur" href="#/adherent/${esc(k)}">` : '<span class="bv-pub__auteur">'}${BV.visage(k)}<span class="ligne__textes"><span class="ligne__titre">${esc(M.nom(k))}</span><span class="ligne__detail">${esc(BV.depuis(p.at))}${p.pin ? ' · Épinglé' : ''}</span></span>${membre ? '</a>' : '</span>'}<button class="bouton-picto bouton-picto--plat" type="button" data-a="optionsPub" data-id="${esc(p.id)}" aria-label="Options de la publication">${P('plusdoptions')}</button></header>
-      <div class="bv-pub__corps">${sorte === 'Message' || (p.kind === 'annonce' && !titre) ? '' : `<span class="bv-pub__sorte">${P(picto)}${esc(sorte)}</span>`}${titre ? `<h3 class="t-carte"><a href="${lienPub(p)}">${esc(titre)}</a></h3>` : ''}
-      ${txt ? `<p class="bv-pub__texte bv-pub__texte--court">${BV.texte(txt)}</p>` : ''}
-      ${images(p)
-        .slice(0, 1)
-        .map(u => photo(u, '', titre))
-        .join('')}${video(p.video || p.vid)}
-      ${CORPS[p.kind] ? CORPS[p.kind](p) : ''}</div>
-      <footer class="bv-pub__pied"><button class="bv-geste" type="button" data-a="aimer" data-id="${esc(p.id)}" aria-pressed="${aime}" aria-label="${aime ? 'Ne plus aimer' : 'Aimer'}">${P('coeur')}${nl || ''}</button><a class="bv-geste" href="#/publication/${esc(p.id)}" aria-label="${n ? BV.pluriel(n, 'commentaire') : 'Commenter'}">${P('message')}${n || ''}</a></footer>
-    </article>`;
-  };
+  BV.pub = { images, video: p => video(p.video || p.vid), texte: texteDe };
   const lienPub = p =>
     (M.estTournoi(p) ? '#/tournoi/' : p.kind === 'event' ? '#/evenement/' : '#/publication/') + esc(p.id);
 

@@ -1620,3 +1620,17 @@ dialog[data-sortie]::backdrop { animation: socle-fondu 200ms var(--ease-sortie) 
 .discussion__fil { display: flex; flex-direction: column; }
 .discussion__fil > :is(.dj-echanges, .bv-echanges) { margin-top: auto; }
 .discussion__fil > .etat { margin-block: auto; }
+
+/* ---------- fiche-prof.js : l'affiche d'un enseignant (Figma 157:1526) ---------- */
+.prof-affiche { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--space-2); min-height: 15rem; padding: var(--space-4); overflow: hidden; border-radius: var(--radius-card); background: linear-gradient(var(--c-structure-raised), var(--c-structure-raised)) 0 45% / 100% 2px no-repeat, linear-gradient(var(--c-structure-raised), var(--c-structure-raised)) 60% 0 / 2px 100% no-repeat, var(--c-structure); color: var(--c-on-structure); box-shadow: var(--elevation-1); }
+.prof-affiche__marque { position: absolute; top: var(--space-4); left: var(--space-4); padding: 0.25rem 0.75rem; border-radius: var(--radius-pill); corner-shape: round; background: var(--c-structure-accent); color: var(--c-structure); font: var(--t-petit-fort); }
+.prof-affiche__photo { position: absolute; top: var(--space-4); right: var(--space-4); display: grid; place-items: center; width: min(44%, 11rem); aspect-ratio: 1; overflow: hidden; border-radius: max(var(--radius-card) - var(--space-4), var(--radius-card) / 2); background: var(--c-structure-raised); font: var(--t-affiche); font-size: 2.75rem; }
+.prof-affiche__photo img { width: 100%; height: 100%; object-fit: cover; }
+.prof-affiche h2 { position: relative; margin: 0; max-width: 9ch; font: var(--t-affiche); font-size: clamp(2rem, 10vw, 3rem); line-height: 1.1; text-transform: uppercase; overflow-wrap: anywhere; text-shadow: 0 0 0.75rem var(--c-structure); }
+.prof-affiche p { position: relative; margin: 0; font: var(--t-petit); color: var(--c-on-structure-secondary); }
+.prof-affiche[data-centre] { align-items: center; min-height: 0; text-align: center; background: var(--c-structure); }
+.prof-affiche[data-centre] > .prof-affiche__marque { display: none; }
+.prof-affiche[data-centre] > .prof-affiche__photo { position: static; width: 7rem; border-radius: 50%; corner-shape: round; }
+.prof-affiche[data-centre] h2 { max-width: none; font-size: 1.75rem; }
+.prof-puces { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.prof-puces > span { padding: 0.25rem 0.75rem; border-radius: var(--radius-pill); corner-shape: round; background: var(--c-sunken); font: var(--t-petit-fort); }

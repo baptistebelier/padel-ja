@@ -1,0 +1,41 @@
+/* Nouvelle /Dojo — dojo/discussions.css : la liste, la discussion et le champ d'écriture (Figma 156:2223). */
+.dj-messages__liste .recherche { border-radius: var(--radius-pill); corner-shape: round; }
+.dj-messages__liste .filtre { flex: none; }
+.dj-conv > .avatar { --taille: 3rem; }
+.dj-conv > .ligne__textes { gap: 0.125rem; }
+.dj-conv__haut, .dj-conv__bas { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.dj-conv__haut > .ligne__titre { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dj-conv__haut > time { flex: none; color: var(--c-text-secondary); font: var(--t-petit); }
+.dj-conv__bas > .ligne__detail { flex: 1; min-width: 0; }
+.dj-conv__bas > .nombre { position: static; flex: none; }
+.dj-conv.dj-non-lu :is(time, .ligne__detail) { color: var(--c-text); font: var(--t-petit-fort); }
+.dj-conv[aria-selected="true"] :is(time, .ligne__detail) { color: inherit; }
+.dj-envoye { display: inline-flex; vertical-align: -0.1875rem; margin-right: 0.25rem; }
+.dj-envoye .picto { width: 1rem; height: 1rem; }
+
+/* le fond : les lignes d'un court, à peine visibles */
+.discussion__fil { background: linear-gradient(var(--ligne), var(--ligne)) 50% 0 / 2px 100% no-repeat, linear-gradient(var(--ligne), var(--ligne)) 0 28% / 100% 2px no-repeat, linear-gradient(var(--ligne), var(--ligne)) 0 72% / 100% 2px no-repeat; --ligne: color-mix(in srgb, var(--c-text) 6%, transparent); }
+.dj-echanges { display: flex; flex-direction: column; gap: 0.625rem; }
+.dj-message { display: flex; align-items: flex-end; gap: var(--space-2); }
+.dj-message--moi { justify-content: flex-end; }
+.dj-message--suite { margin-top: -0.375rem; }
+.dj-message__qui { flex: none; width: 2rem; }
+.dj-bulle { min-width: 5rem; max-width: min(82%, 34rem); padding: 0.5rem 0.75rem 0.375rem; border-radius: var(--radius-control); background: var(--c-surface); box-shadow: var(--elevation-1); overflow-wrap: anywhere; }
+.dossier__panneau .dj-bulle { background: var(--c-surface-elevated, var(--c-surface)); }
+.dj-bulle > b { display: block; font: var(--t-petit-fort); }
+.dj-bulle p { margin: 0; font: var(--t-corps); white-space: pre-line; }
+.dj-bulle__heure { display: flex; align-items: center; justify-content: flex-end; gap: 0.25rem; color: var(--c-text-secondary); font: var(--t-petit); }
+.dj-bulle__heure .dj-envoye { margin: 0; vertical-align: 0; color: var(--c-structure-accent); }
+.dj-bulle--fin { border-bottom-left-radius: 0.25rem; }
+.dj-bulle--moi { background: var(--c-structure-raised); color: var(--c-on-structure); }
+.dj-bulle--moi.dj-bulle--fin { border-bottom-left-radius: var(--radius-control); border-bottom-right-radius: 0.25rem; }
+.dj-bulle--moi .dj-bulle__heure { color: var(--c-on-structure-secondary); }
+.dj-jour-fil { align-self: center; margin-top: var(--space-2); padding: 0.25rem 0.875rem; border-radius: var(--radius-pill); corner-shape: round; background: var(--c-surface); box-shadow: var(--elevation-1); color: var(--c-text-secondary); font: var(--t-petit-fort); }
+.discussion .discussion__neufs { background: var(--c-primary); color: var(--c-on-primary); }
+
+.dj-composer { display: flex; align-items: center; gap: var(--space-2); }
+.dj-saisie { flex: 1; min-width: 0; }
+.dj-saisie > input { width: 100%; height: var(--size-button); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); corner-shape: round; background: var(--c-surface); box-shadow: var(--elevation-1); color: var(--c-text); font: var(--t-corps); font-size: max(1rem, 16px); }
+.dossier__panneau .dj-saisie > input { background: var(--c-surface-elevated, var(--c-surface)); }
+.dj-saisie > input:focus { outline: 2px solid var(--c-text); outline-offset: 0; }
+.dj-composer > .dj-envoyer { flex: none; width: var(--size-button); height: var(--size-button); border-radius: 50%; corner-shape: round; background: var(--c-primary); color: var(--c-on-primary); box-shadow: none; }

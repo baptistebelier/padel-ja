@@ -26,13 +26,13 @@
 
   /* ---------- ma page de réservation ---------- */
   /* l'adresse personnalisée si elle est choisie, sinon celle du club et de l'enseignant */
-  const adresseResa = () => {
+  const adresseResa = (DJ.adresseResa = () => {
     const nom = (D.offres || {}).nom,
       c = DJ.clubResa();
     return nom
       ? `${location.origin}/reservation/${encodeURIComponent(nom)}`
       : `${location.origin}/r/${encodeURIComponent(c.id || '')}/${encodeURIComponent(c.key || D.moi || '')}`;
-  };
+  });
   /* « Baptiste Bélier » → « baptiste-belier » : ce que le serveur gardera, montré pendant la saisie */
   const enAdresse = s =>
     String(s || '')
@@ -263,6 +263,7 @@
   DJ.ECRANS.reglages = {
     choisir: id => (S.choisi = id),
     titre: () => ['Réglages', ''],
+    outils: () => (R.cote.matches && (!PAGES[S.choisi] || S.choisi === 'profil') ? DJ.boutonAffichage('profil') : ''),
     corps: () => {
       if (!R.cote.matches) return `<div class="reglages">${R.index(index())}</div>`;
       const id = PAGES[S.choisi] ? S.choisi : 'profil',
@@ -282,6 +283,8 @@
     menu: 'reglages',
     retour: id => (mere(id) ? ['reglage', mere(id)] : ['reglages']),
     titre: id => [(PAGES[id] || ['Réglages'])[0], mere(id) ? PAGES[mere(id)][0] : 'Réglages'],
+    outilsTel: true,
+    outils: id => (id === 'profil' ? DJ.boutonAffichage('profil') : ''),
     corps: id => (PAGES[id] ? R.seul(PAGES[id][1]()) : DJ.etat('reglages', 'Réglage introuvable', ''))
   };
 

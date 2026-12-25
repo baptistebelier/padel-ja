@@ -20,7 +20,7 @@
       ['c', 'tableau', 'Trois jours à la fois', 'Des colonnes larges, à faire glisser']
     ],
     messages: [
-      ['a', 'message', 'À lire d’abord', 'Ce qui attend ta réponse est en haut'],
+      ['a', 'message', 'La liste', 'La plus récente en haut, avec des filtres'],
       ['b', 'groupe', 'Les groupes en haut', 'Tes groupes à portée de pouce'],
       ['c', 'agenda', 'Dans l’ordre de tes cours', 'D’abord ceux que tu vois bientôt']
     ],
@@ -33,6 +33,11 @@
       ['a', 'document', 'Tout sur une page', 'La formule, les dates, les élèves'],
       ['b', 'tableau', 'Le carnet', 'Une case par séance, avec sa date'],
       ['c', 'joueur', 'Élève par élève', 'Qui est venu, qui a payé']
+    ],
+    profil: [
+      ['a', 'oeil', 'Ta fiche, telle qu’on la voit', 'Touche un crayon pour changer un bloc'],
+      ['b', 'cocher', 'Ce qu’il reste à remplir', 'Ce qui manque en haut, ce qui est fait en bas'],
+      ['c', 'qr', 'Ta carte de visite', 'Un code à scanner, à montrer ou à envoyer']
     ],
     statistiques: [
       ['a', 'statistiques', 'Un grand chiffre', 'Le total, puis mois par mois'],

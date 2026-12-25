@@ -175,7 +175,7 @@
     padel: ['trophee', 'Résultat'],
     poll: ['statistiques', 'Sondage'],
     match: ['groupe', 'Rencontre'],
-    result: ['groupe', 'Résultat'],
+    result: ['groupe', 'Rencontre'],
     teamfinal: ['trophee', 'Fin de championnat'],
     journal: ['document', 'Actu'],
     comm: ['groupe', 'Commission'],

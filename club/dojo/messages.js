@@ -1,5 +1,5 @@
-/* Nouvelle /Dojo — dojo/messages.js : les Messages et une conversation (maquettes Figma 124:2 et 30:4896).
-   Trois affichages : à lire d'abord, les groupes en haut, ou dans l'ordre des prochains cours.
+/* Nouvelle /Dojo — dojo/messages.js : les Messages et une conversation (maquettes Figma 156:2223 et 124:2).
+   Trois affichages : la plus récente en haut avec ses filtres, les groupes en haut, ou dans l'ordre des prochains cours.
    Deux sortes de conversations, les mêmes que /Buvette :
    - avec un élève : le suivi (collection suivi, { to, by, k, txt, at }) ;
    - d'un groupe : sa discussion (collection chan, messages msg { ref: 'c:id', by, x, at }).
@@ -11,7 +11,7 @@
     P = DJ.P,
     B = DJ.B,
     esc = DJ.esc;
-  const S = (DJ.S.messages = { q: '' });
+  const S = (DJ.S.messages = { q: '', filtre: 'tout' });
 
   /* ---------- lu / non lu ---------- */
   const lus = () => {
@@ -85,6 +85,7 @@
       ? `<span class="nombre" aria-label="${DJ.pluriel(c.neufs, 'message à lire', 'messages à lire')}">${Math.min(c.neufs, 99)}</span>`
       : '';
   /* quand : le moment du dernier message, ou celui du prochain cours */
+  const envoye = () => `<span class="dj-envoye">${P('cocher')}<span class="lecteur">Envoyé</span></span>`;
   const ligne = (c, choisi, quand) =>
     B.ligne({
       href: lien(c),
@@ -98,12 +99,28 @@
     });
   const bloc = (titre, detail, l, choisi, quand) =>
     l.length ? B.bloc(titre, detail, l.map(c => ligne(c, choisi, quand && quand(c))).join('')) : '';
-  function aLire(l, choisi) {
-    const lire = l.filter(c => c.nonLu),
-      reste = l.filter(c => !c.nonLu);
+  /* la liste façon messagerie : la plus récente en haut, l'heure et le nombre à droite */
+  const rang = (c, choisi) =>
+    `<a class="ligne dj-conv${c.nonLu ? ' dj-non-lu' : ''}" href="${esc(lien(c))}"${c.cid === choisi && c.dans === D.club ? ' aria-selected="true"' : ''}>${c.sorte === 'eleve' ? DJ.avatar(c.nom) : `<span class="avatar">${P('groupe')}</span>`}<span class="ligne__textes"><span class="dj-conv__haut"><span class="ligne__titre">${esc(c.nom)}</span><time>${esc(c.der ? DJ.moment(c.der.at) : '')}</time></span><span class="dj-conv__bas"><span class="ligne__detail">${c.der ? (c.der.by === D.moi ? envoye() : '') + esc((c.der.by === D.moi ? 'Toi : ' : c.sorte === 'groupe' ? DJ.prenom(M.nom(c.der.by)) + ' : ' : '') + c.der.txt.slice(0, 90)) : 'Pas encore de message'}</span>${compte(c)}</span></span></a>`;
+  const FILTRES = [
+    ['tout', 'Tout', () => true],
+    ['nonlus', 'Non lus', c => c.nonLu],
+    ['groupes', 'Groupes', c => c.sorte === 'groupe'],
+    ['eleves', 'Élèves', c => c.sorte === 'eleve']
+  ];
+  const filtres = l =>
+    `<div class="filtres" role="group" aria-label="Quelles conversations">${FILTRES.map(([v, nom, garde]) => `<button class="filtre" type="button" aria-pressed="${S.filtre === v}" data-a="messagesFiltre" data-id="${v}">${nom} <span class="filtre__nombre">${l.filter(garde).length}</span></button>`).join('')}</div>`;
+  DJ.A.messagesFiltre = d => {
+    S.filtre = d.id;
+    DJ.redessiner();
+  };
+  function parDate(l, choisi) {
+    const f = l.filter(FILTRES.find(x => x[0] === S.filtre)[2]);
     return (
-      bloc('À lire', String(lire.length), lire, choisi) +
-      bloc(lire.length ? 'Les autres' : 'Toutes', String(reste.length), reste, choisi)
+      filtres(l) +
+      (f.length
+        ? `<div class="liste rangs">${f.map(c => rang(c, choisi)).join('')}</div>`
+        : DJ.etat('message', S.filtre === 'nonlus' ? 'Tout est lu' : 'Personne ici', ''))
     );
   }
   function groupesEnHaut(l, choisi) {
@@ -191,7 +208,7 @@
       <div class="dj-chercher"><label class="recherche">${P('recherche')}<input type="search" placeholder="Élève ou groupe" value="${esc(S.q)}" data-saisie="messagesQ" aria-label="Rechercher une conversation"></label>${DJ.boutonAffichage('messages', true)}</div>
       ${
         l.length
-          ? B.page((v === 'b' ? groupesEnHaut : v === 'c' ? parCours : aLire)(l, choisi))
+          ? B.page((v === 'b' ? groupesEnHaut : v === 'c' ? parCours : parDate)(l, choisi))
           : DJ.etat(
               'message',
               tous.length ? 'Aucune conversation trouvée' : 'Pas encore de message',
@@ -213,11 +230,20 @@
     if (reprise.cid !== cid || !document.querySelector('.discussion')) reprise = { cid, at: lus()[cid] || 0 };
     const neufs = reprise.at ? f.filter(m => m.at > reprise.at && m.by !== D.moi) : [];
     if (f.length) marquerLu(cid, f[f.length - 1].at);
+    const jour = m => DJ.iso(new Date(m.at || 0)),
+      suite = (a, b) => a && b && a.by === b.by && jour(a) === jour(b) && b.at - a.at < 6e5,
+      heure = m => {
+        const d = new Date(m.at || 0);
+        return `${d.getHours()} h${d.getMinutes() ? ' ' + String(d.getMinutes()).padStart(2, '0') : ''}`;
+      },
+      SORTES = { bilan: 'Bilan de séance', contenu: 'Contenu envoyé' };
     return f.length
       ? `<div class="dj-echanges">${f
-          .map(m => {
-            const moi = m.by === D.moi;
-            return `${m === neufs[0] ? `<p class="discussion__neufs">${esc(DJ.pluriel(neufs.length, 'nouveau message', 'nouveaux messages'))}</p>` : ''}<div class="dj-message${moi ? ' dj-message--moi' : ''}"><div class="dj-bulle${moi ? ' dj-bulle--moi' : ''}"><p>${esc(m.txt)}</p></div><span class="t-petit t-second">${esc([moi ? '' : groupe || cid[0] === 'e' ? DJ.prenom(M.nom(m.by)) : '', DJ.moment(m.at)].filter(Boolean).join(' · '))}</span></div>`;
+          .map((m, i) => {
+            const moi = m.by === D.moi,
+              avant = suite(f[i - 1], m),
+              apres = suite(m, f[i + 1]);
+            return `${i && jour(f[i - 1]) === jour(m) ? '' : `<span class="dj-jour-fil">${esc(jour(m) === DJ.auj() ? 'Aujourd’hui' : DJ.jourLong(jour(m)))}</span>`}${m === neufs[0] ? `<p class="discussion__neufs">${esc(DJ.pluriel(neufs.length, 'nouveau message', 'nouveaux messages'))}</p>` : ''}<div class="dj-message${moi ? ' dj-message--moi' : ''}${avant ? ' dj-message--suite' : ''}">${groupe && !moi ? (apres ? '<span class="dj-message__qui"></span>' : `<span class="dj-message__qui">${DJ.avatar(M.nom(m.by), '32')}</span>`) : ''}<div class="dj-bulle${moi ? ' dj-bulle--moi' : ''}${apres ? '' : ' dj-bulle--fin'}">${groupe && !moi && !avant ? `<b>${esc(M.nom(m.by))}</b>` : ''}${SORTES[m.k] ? `<b>${SORTES[m.k]}</b>` : ''}<p>${esc(m.txt)}</p><span class="dj-bulle__heure">${esc(heure(m))}${moi ? envoye() : ''}</span></div></div>`;
           })
           .join('')}</div>`
       : DJ.etat(
@@ -229,7 +255,7 @@
   DJ.discussion = (cid, fil) =>
     `<div class="discussion" data-fil="${esc(cid)}"><div class="discussion__fil">${fil || DJ.bulles(cid)}</div>${DJ.composer(cid)}</div>`;
   DJ.composer = cid =>
-    `<form class="dj-composer" data-form="message" data-id="${esc(cid)}"><label class="champ"><span class="champ__boite"><span class="champ__contenu"><input class="champ__saisie" name="txt" placeholder=" " autocomplete="off" maxlength="2000" required><span class="champ__nom">Message</span></span></span></label><button class="bouton-picto bouton-picto--creux" type="submit" aria-label="Envoyer">${P('envoyer')}</button></form>`;
+    `<form class="dj-composer" data-form="message" data-id="${esc(cid)}"><label class="dj-saisie"><span class="lecteur">Message</span><input name="txt" placeholder="Ton message" autocomplete="off" maxlength="2000" required></label><button class="bouton-picto dj-envoyer" type="submit" aria-label="Envoyer">${P('envoyer')}</button></form>`;
   function conversation(cid, enPage) {
     const tete = enPage
       ? ''

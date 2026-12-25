@@ -1,0 +1,26 @@
+/* Nouvelle /Buvette — buvette/enseignant.css : la fiche d'un enseignant (Figma 157:1526). */
+.bv-tuiles--prof > .bv-tuile { min-height: 0; }
+.bv-tuiles--prof { grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr)); }
+.bv-tuiles--tarifs > .bv-tuile { min-height: 0; }
+.bv-tuiles--tarifs > .bv-tuile[data-fonce] > .bv-tuile__valeur { color: var(--c-structure-accent); }
+.bv-jours-libres { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.25rem; }
+.bv-jours-libres > button { display: grid; justify-items: center; gap: 0.125rem; min-width: 0; min-height: var(--size-tap); padding: 0.5rem 0; border: 0; border-radius: max(var(--radius-card) - var(--space-4), var(--radius-card) / 2); background: var(--c-sunken); color: var(--c-text); font: var(--t-petit); font-size: 0.75rem; cursor: pointer; }
+.bv-jours-libres b { font: var(--t-score); line-height: 1.2; }
+.bv-jours-libres > button[aria-pressed="true"] { background: var(--c-primary); color: var(--c-on-primary); }
+.bv-jours-libres > button:disabled { background: none; color: var(--c-text-secondary); cursor: not-allowed; }
+.bv-heures { display: grid; grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr)); gap: var(--space-2); }
+.bv-heures > button { min-height: var(--size-tap); border: 0; border-radius: max(var(--radius-card) - var(--space-4), var(--radius-card) / 2); background: var(--c-sunken); color: var(--c-text); font: var(--t-corps-fort); cursor: pointer; }
+.bv-heures > button[aria-pressed="true"] { background: var(--c-structure-raised); color: var(--c-on-structure); }
+:is(.bv-jours-libres, .bv-heures) > button:focus-visible, .bv-prof-court:focus-visible { outline: 2px solid var(--c-text); outline-offset: 2px; }
+.bv-prof-court { display: flex; align-items: center; gap: 0.75rem; width: 100%; border: 0; color: var(--c-text); font: inherit; text-align: left; cursor: pointer; }
+.bv-prof-court > .ligne__textes { flex: 1; }
+.bv-etape { display: grid; gap: var(--space-2); }
+.bv-etape > h2 { display: flex; align-items: center; gap: var(--space-2); margin: 0; }
+.bv-etape > .carte { margin: 0; }
+.bv-etape__fait { display: grid; place-items: center; flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; corner-shape: round; background: var(--c-sunken); }
+.bv-etape__fait[data-ok] { background: var(--c-primary); color: var(--c-on-primary); }
+.bv-etape__fait .picto { width: 1rem; height: 1rem; }
+.bv-objectif { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); color: var(--c-text); text-decoration: none; }
+.bv-objectif > span { font: var(--t-petit); color: var(--c-text-secondary); }
+.bv-objectif > .progression__piste { grid-column: 1 / -1; }
+.bv-objectif > .progression__piste > span { background: var(--c-primary); }

@@ -30,9 +30,9 @@
         ['c', 'tableau', 'Trois jours', 'Les places de trois jours, côte à côte']
       ],
       messages: [
-        ['a', 'message', 'À lire d’abord', 'Les nouveaux messages en haut'],
-        ['b', 'groupe', 'Mes groupes', 'Les groupes en ronds, puis les personnes'],
-        ['c', 'agenda', 'Par rendez-vous', 'Chaque discussion sous sa prochaine date']
+        ['a', 'message', 'La liste', 'La plus récente en haut, avec tes non lus'],
+        ['b', 'joueur', 'Les gens d’abord', 'Qui t’a écrit, tes groupes, puis en privé'],
+        ['c', 'groupe', 'Mes groupes en tuiles', 'Foncée quand il y a du nouveau']
       ],
       club: [
         ['a', 'message', 'En liste', 'Jouer, puis la vie du club'],
@@ -81,12 +81,12 @@
       ],
       /* les fiches de détail (Figma 144:2) */
       publication: [
-        ['a', 'message', 'L’essentiel en haut', 'Quoi, quand, ta réponse, puis les commentaires'],
-        ['b', 'jouer', 'En grand', 'Le titre et les places d’abord'],
-        ['c', 'groupe', 'Comme une discussion', 'Les commentaires en bulles']
+        ['a', 'message', 'L’affiche', 'Le dessin en grand, puis l’échange'],
+        ['b', 'document', 'Les détails d’abord', 'Les commentaires en lignes'],
+        ['c', 'coeur', 'Réponse rapide', 'Six réactions à envoyer d’un toucher']
       ],
       evenement: [
-        ['a', 'cocher', 'Qui vient ?', 'La date, puis une réponse par personne'],
+        ['a', 'agenda', 'Le billet', 'La date, ta réponse, puis l’échange'],
         ['b', 'photo', 'L’affiche', 'L’événement en grand, le reste replié'],
         ['c', 'groupe', 'Les inscrits', 'Les visages, et vos places à prendre']
       ],
@@ -96,12 +96,12 @@
         ['c', 'terrain', 'Sur la piste', 'Les joueurs à leur place']
       ],
       conversation: [
-        ['a', 'message', 'En bulles', 'Le prochain rendez-vous reste en haut'],
-        ['b', 'document', 'En lignes', 'Plus de messages à l’écran'],
-        ['c', 'photo', 'Par onglets', 'Messages, photos, membres']
+        ['a', 'message', 'En bulles', 'L’heure et les coches dans la bulle'],
+        ['b', 'agenda', 'Avec le rendez-vous', 'Le prochain cours ou match reste en haut'],
+        ['c', 'coeur', 'Mes messages en couleur', 'Pour les retrouver d’un regard']
       ],
       tournoi: [
-        ['a', 'trophee', 'L’essentiel', 'Les places, l’inscription, les infos'],
+        ['a', 'trophee', 'L’affiche', 'La catégorie en grand, ou le podium'],
         ['b', 'statistiques', 'Étape par étape', 'De l’inscription au résultat'],
         ['c', 'groupe', 'Les inscrits d’abord', 'Qui joue, et combien de places']
       ],
@@ -121,9 +121,9 @@
         ['c', 'etoile', 'Sa forme', 'Ses derniers matchs en un coup d’œil']
       ],
       enseignant: [
-        ['a', 'horloge', 'Ses heures libres', 'Les prochaines places, puis les tarifs'],
-        ['b', 'joueur', 'Son portrait', 'Qui il est, ses tarifs, ses groupes'],
-        ['c', 'message', 'Entre vous', 'Votre prochain cours et ton suivi']
+        ['a', 'joueur', 'L’affiche', 'Son portrait, ses places, ses tarifs'],
+        ['b', 'agenda', 'Réserver en trois gestes', 'Le cours, le jour, l’heure'],
+        ['c', 'groupe', 'Vous deux', 'Votre prochain cours et ton suivi']
       ],
       suivi: [
         ['a', 'etoile', 'L’objectif', 'Ce que tu travailles, le dernier bilan'],

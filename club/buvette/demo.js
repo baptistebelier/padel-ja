@@ -11,7 +11,22 @@
       dow = n => BV.date(j(n)).getDay();
     const membres = {
       camille: ['Camille Roux', { g: 'F', r: '15/4', pl: 5, bd: '1991-04-12', kids: ['leo'] }],
-      sarah: ['Sarah Benali', { g: 'F', r: '4/6', pl: 9 }, 'coach'],
+      sarah: [
+        'Sarah Benali',
+        {
+          g: 'F',
+          r: '4/6',
+          pl: 8,
+          pro: {
+            on: true,
+            dip: 'Diplôme d’État',
+            since: '2014',
+            sports: 'Débutants, compétition, enfants',
+            bio: 'Padel et tennis, tous niveaux. J’aime les séances qui bougent et les objectifs clairs.'
+          }
+        },
+        'coach'
+      ],
       mehdi: ['Mehdi Lacroix', { g: 'H', r: '5/6', pl: 8 }, 'coach'],
       marc: ['Marc Lemoine', { g: 'H', pl: 4 }, 'bureau'],
       hugo: ['Hugo Blanc', { g: 'H', r: '15/3', pl: 6 }],
@@ -212,11 +227,26 @@
       likers: ['camille', 'paul', 'zoe', 'karim'],
       pin: true
     });
+    add('post', 'p-message', {
+      by: 'emma',
+      kind: 'annonce',
+      at: ilya(9),
+      body: 'Quelqu’un a trouvé un étui à lunettes noir piste 2, hier soir ?'
+    });
+    add('post', 'p-resultat', {
+      by: 'club',
+      wr: 'camille',
+      kind: 'result',
+      rec: 'r0',
+      tid: 'dames',
+      at: ilya(56),
+      body: 'Belle victoire à l’extérieur, bravo à toute l’équipe !',
+      likers: ['camille', 'lea', 'zoe']
+    });
     add('post', 'p-stage', {
       by: 'sarah',
       kind: 'event',
       stage: true,
-      mur: false,
       reg: 'int',
       at: ilya(70),
       title: 'Stage de vacances',
@@ -291,7 +321,9 @@
         list: [],
         results: [
           { place: 1, n: 'Blanc / Colin' },
-          { place: 2, n: 'Aziz / Simon' }
+          { place: 2, n: 'Aziz / Simon' },
+          { place: 3, n: 'Lopez / Moreau' },
+          { place: 4, n: 'Petit / Garnier' }
         ]
       }
     });
@@ -327,6 +359,16 @@
       add('post', id, { by, kind: 'idee', mur: false, at: ilya(100 + i * 60), title, body, st, likers, rep })
     );
 
+    /* commentaires : un échange avec deux réponses, un cœur */
+    [
+      ['k1', 'p:p-stage', 'emma', 6, 'On peut venir seulement deux jours ?'],
+      ['k2', 'p:p-stage', 'sarah', 5, 'Oui, préviens-moi avant la veille.', 'k1', { emma: '❤️', ines: '❤️' }],
+      ['k3', 'p:p-stage', 'emma', 4, 'Super, merci !', 'k2'],
+      ['k4', 'p:p-message', 'karim', 7, 'Je l’ai posé au bar.']
+    ].forEach(([id, ref, by, h, x, rep, reBy]) =>
+      add('msg', id, { ref, by, at: ilya(h), x, ...(rep ? { rep } : {}), ...(reBy ? { reBy } : {}) })
+    );
+
     /* discussions */
     add('chan', 'club', { g: 'club', name: 'Le club', desc: 'Les nouvelles pour tout le monde', at: ilya(900) });
     add('chan', 'competition', { g: 'train', name: 'Adultes compétition', desc: 'Le groupe du soir', at: ilya(900) });
@@ -341,6 +383,16 @@
       ['p:p-galette', 'hugo', 'J’apporte le cidre !', 2],
       ['p:p-galette', 'lea', 'Et moi une galette maison.', 1]
     ].forEach(([ref, by, x, h], i) => add('msg', 'm' + i, { ref, by, x, at: ilya(h) }));
+    add('msg', 'm20', {
+      ref: 'c:competition',
+      by: 'camille',
+      x: 'Oui, j’en prends deux.',
+      rep: 'm2',
+      at: ilya(1.8),
+      reBy: { ines: '👍', hugo: '👍' }
+    });
+    add('msg', 'm21', { ref: 'c:competition', by: 'hugo', x: '#/post/p-partie', at: ilya(1.5) });
+    add('msg', 'm22', { ref: 'c:competition', by: 'hugo', x: 'Il nous manque deux joueurs dimanche.', at: ilya(1.49) });
     [
       ['msg', 'sarah', 'Bravo pour ta séance, la volée est bien plus calme.', 44],
       ['bilan', 'sarah', 'Bonne régularité en fond de piste. À travailler : le placement après le lob.', 43],
