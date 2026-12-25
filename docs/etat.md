@@ -2,7 +2,7 @@
 
 À lire au début de chaque session (Claude ou Codex), puis à tenir à jour à la fin : ce qui est fait, ce qui reste,
 les décisions prises. Court et factuel ; le détail est dans le code et l'historique git.
-Dernière mise à jour : 24/12/2026.
+Dernière mise à jour : 25/12/2026.
 
 ## Où on en est (19/12) — à lire en premier
 
@@ -17,6 +17,7 @@ Dernière mise à jour : 24/12/2026.
   plus un parcours à deux comptes. Reste à vérifier : vraies données, vraie notification. Retrait de l'ancienne vers le 08/01/2027, avec son accord.
 - **Accent orange de /Buvette (24/12)** : `--c-primary` et `--c-structure-accent` = orange (#ff8c1a, nuit #ff9b33), texte foncé dessus. Le bleu reste l’appli :
   liens et textes de couleur en `--c-info` (l’orange est illisible en texte sur fond clair), logo en `--c-logo`, Kō et motif bleus, grandes dates en blanc.
+- **Mur du club, commentaires, discussions, fiche enseignant (25/12)** : maquettes dans Figma, page 154:2, jour et nuit ; retour de Baptiste attendu, rien de codé.
 - **Éditeur de couleurs, commun aux trois applis (24/12)** : Réglages, Apparence. Sept harmonies ou trois couleurs à soi (boutons, menu, fonds), jour et nuit ; « D’origine » remet tout. Choix gardé sur l’appareil (`<appli>-couleurs`).
   `socle/teintes.js` = calcul pur (texte à 4,5 de contraste au moins, vérifié par `test/couleurs.test.js`) ; `socle/couleurs.js` = l’écran. Sans choix, rien n’est ajouté : `jetons.css` reste seul maître. Version `2026-12-26-couleurs-etiquettes`.
 - **Étiquettes des adhérents, /Buvette (24/12)** : Gérer le club, Étiquettes (nom, huit couleurs, dix pictos). Liste dans `conf.main.tags`, attribution dans `member.tags` ; le serveur ne l’accepte que du bureau (`lib/ramclub.js`, `test/etiquettes.test.js`), huit par adhérent. Visibles de tout le club : répertoire, profil, filtre, recherche, export.
