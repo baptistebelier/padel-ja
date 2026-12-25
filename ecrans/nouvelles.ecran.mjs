@@ -2722,6 +2722,12 @@ test('nouvelle /Buvette : le carnet de parties', async () => {
   await page.goto(B + '/club/buvette.html');
   await page.waitForSelector('.bv-apres');
   await large();
+  // la notification d'après partie ouvre les questions, encore sans réponse
+  await page.evaluate(() => BV.ouvrirLien('#/noter/phier?club=x'));
+  await page.waitForSelector('[data-noter] [data-a="ressenti"]');
+  assert.equal(await page.locator('[data-noter] [data-a="ressenti"][aria-pressed="true"]').count(), 0);
+  await page.evaluate(() => { location.hash = '#/accueil'; });
+  await page.waitForSelector('.bv-apres');
   await page.click('.bv-apres [data-a="ressentiVite"][data-v="3"]');
   await page.waitForSelector('[data-noter]');
   await large();
@@ -2755,6 +2761,12 @@ test('nouvelle /Buvette : le carnet de parties', async () => {
   await page.waitForFunction(() => !BV.enFete());
   await large();
   assert.equal(await page.locator('.bv-carnet__tete .bv-solde__n').innerText(), await page.evaluate(() => String(BV.M.carnet().filter(x => x.d >= (+BV.auj().slice(0, 4) - (BV.auj().slice(5, 7) < '09' ? 1 : 0)) + '-09-01').length)));
+  // la même notification touchée après coup : sa note s'ouvre, jamais une deuxième
+  await page.evaluate(() => BV.ouvrirLien('#/noter/phier?club=x'));
+  await page.waitForSelector('[data-noter] [data-a="ressenti"][data-v="3"][aria-pressed="true"]');
+  await page.click('[data-a="garderPartie"]');
+  await page.waitForSelector('.bv-carnet__tete');
+  assert.equal(await page.evaluate(() => BV.M.carnet().filter(x => x.p === 'phier').length), 1);
   // déjà notée : la carte disparaît de l'accueil
   await page.evaluate(() => { location.hash = '#/accueil'; });
   await page.waitForFunction(() => BV.S.vue === 'accueil');

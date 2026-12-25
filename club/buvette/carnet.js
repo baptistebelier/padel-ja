@@ -257,7 +257,8 @@
     pleinePage: true,
     titre: () => ['Ta partie', M.nomClub()],
     corps: id => {
-      ouvrir(id || 'neuve');
+      // la notification donne la partie de l'appli : déjà notée, c'est sa note qui s'ouvre
+      ouvrir((M.carnet().find(x => x.p === id) || {}).id || id || 'neuve');
       return page();
     }
   };

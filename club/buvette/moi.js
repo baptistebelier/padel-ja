@@ -202,6 +202,7 @@
     team: ['Mon équipe', 'Convocations et scores'],
     live: ['Rencontres en direct', ''],
     play: ['Parties', 'Une partie de mon niveau'],
+    carnet: ['Carnet de parties', 'Après une partie, pour la noter'],
     follow: ['Adhérents suivis', 'Leurs résultats'],
     mine: ['Mes publications', 'Réactions et commentaires']
   };

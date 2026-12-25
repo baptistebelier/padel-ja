@@ -585,3 +585,41 @@ test('rattachement d’une séance faite à un autre achat : c’est lui qui peu
   l = await ops(coach, club, [{ coll: 'cours', id: 'c2', op: 'patch', patch: [{ p: ['couvert'], t: 'set', v: 'pack' }, { p: ['theme'], t: 'set', v: 'Volée' }] }]);
   assert.equal(l.length, 0);
 });
+
+test('après une partie : chaque joueur est invité à la noter une fois finie ; rien si elle a changé ou est déjà notée', async () => {
+  const { club, coach, key, el, p, ek, pk } = await clubDeux(35), prevues = [];
+  const n = createNotifier({ ram, planifier: (t, at) => prevues.push([t, at]), push: { sendMany: async (uids, msg) => { uids.forEach(u => sent.push([u, msg])); } } });
+  const partie = plus => Object.assign({ sport: 'Padel', d: '2031-07-10', date: 'jeudi 10 juillet', time: '18 h 30', dur: '1 h 30', places: 3, in: [], wait: [] }, plus);
+  const mettre = async play => { await ops(coach, club, [{ coll: 'post', id: 'pa', op: 'put', data: { by: key, kind: 'play', play } }]); await n.calme(); };
+  const finir = async t => { sent.length = 0; await n.apresPartie(t); const l = sent.slice(); sent.length = 0; return l; };
+  const derniere = () => prevues[prevues.length - 1][0];
+
+  await mettre(partie());
+  assert.equal(prevues.length, 0, 'personne n’a encore rejoint');
+  await mettre(partie({ in: [ek, pk] }));
+  const [t, at] = prevues[0];
+  // 18 h 30 à Paris en été, 1 h 30 de jeu, un quart d'heure de marge
+  assert.equal(new Date(at).toISOString(), '2031-07-10T18:15:00.000Z');
+  const l = await finir(t);
+  assert.deepEqual(l.map(m => m[0]).sort(), [coach, el, p].sort());
+  const m = l.find(y => y[0] === el)[1];
+  assert.equal(m.body, "Alors, cette partie avec Sarah et Paul ? Note comment tu t'es senti.");
+  assert.equal(m.url, '#/noter/pa?club=' + club.id);
+
+  // Nina l'a déjà notée, Paul a coupé ce réglage : il ne reste que l'auteur de la partie
+  await ops(el, club, [{ coll: 'carnet', id: 'k1', op: 'put', data: { by: ek, d: '2026-01-05', sport: 'Padel', p: 'pa', re: 3 } }]);
+  await ops(p, club, [{ coll: 'prefs', id: pk, op: 'put', data: { nset: { carnet: false } } }]);
+  await n.calme();
+  assert.deepEqual((await finir(t)).map(y => y[0]), [coach]);
+
+  // déplacée : l'ancien rendez-vous ne dit plus rien, le nouveau si
+  await mettre(partie({ in: [ek], time: '20 h' }));
+  assert.equal((await finir(t)).length, 0);
+  assert.equal((await finir(derniere())).length, 1);
+  // une partie déjà passée n'est jamais annoncée ; une partie supprimée non plus
+  const avant = prevues.length;
+  await mettre(partie({ in: [ek], d: '2020-01-01' }));
+  assert.equal(prevues.length, avant);
+  await ops(coach, club, [{ coll: 'post', id: 'pa', op: 'del' }]);
+  assert.equal((await finir(derniere())).length, 0);
+});

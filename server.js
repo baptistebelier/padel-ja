@@ -57,6 +57,7 @@ const taches = require('./lib/taches.js').createTaches({ store, log: m => consol
 // une notification passe par la file : un redémarrage du serveur ne la perd pas
 const mesAchats = require('./lib/mes-achats.js').createMesAchats({ ram, formules: u => Formules.get(store, u) });   // /Buvette : un élève voit ses propres achats
 const notifier = require('./lib/pushnotif.js').createNotifier({ ram, formules: u => require('./lib/formules.js').get(store, u), push: { sendMany: (uids, msg) => taches.enqueue('push', { uids, msg }) },
+  planifier: (p, at) => taches.enqueue('apres-partie', p, { at, key: `apres-partie:${p.c}:${p.id}:${p.fin}` }),   // carnet de parties : l'invitation à noter attend la fin de la partie
   mail: m => ResaMails.seanceChange(Object.assign({ lien: ONLINE ? Noms.urlApp('club', nomsOfficiels()) + '/' : '' }, m)),   // cours annulé, déplacé : aussi par e-mail aux élèves
   log: m => console.warn('/Buvette : ' + m) });
 taches.on('push', p => (p.uids ? push.sendMany(p.uids, p.msg) : push.send(p.uid, p.msg)));   // (uid : tâches d'avant le regroupement)
@@ -70,6 +71,7 @@ ram.onOps((clubId, actor, changes) => {
 });
 /* chaque soir à 18 h (heure de Paris) : rappels des cours de groupe et résumé des enseignants, une seule fois par jour */
 taches.on('veille', p => notifier.veille(p.d));
+taches.on('apres-partie', p => notifier.apresPartie(p));
 setInterval(() => {
   const [d, h] = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).format(new Date()).split(' ');
   if (+h === 18) taches.enqueue('veille', { d }, { key: 'veille:' + d });
