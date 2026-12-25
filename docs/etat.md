@@ -9,7 +9,7 @@ Dernière mise à jour : 25/12/2026.
 - **La nouvelle /Buvette remplace l’ancienne (accord du 24/12)** : buvette.riseandmove.fr ouvre `club/buvette.html` (`/demo` : club fictif), en local `/club/` et `/club/demo`. Version `2026-12-25-affichages-buvette`.
   Retour : un appareil, buvette.riseandmove.fr/ancienne (24 h) puis /nouvelle ; tout le monde, ANCIENNES_APPLIS=1 (ramène aussi /Dojo et /Pista). L'ancienne est `club/index.html` ;
   ses tests d'écran ouvrent `/club/index.html`. Hors connexion : `sw.js` garde la page neuve dès l'installation. Anciennes notifications (`/index.html#/post/…`) traduites par `BV.lienDe`.
-  La présentation publique est neuve (`accueil-buvette.html`, `accueil/buvette.css`, version A de Figma) ; `presentation.html` ne sert plus qu’au retour.
+  La présentation publique est neuve (`accueil-buvette.html`, `accueil/accueil.css`, refaite le 25/12) ; `presentation.html` ne sert plus qu’au retour.
   Code neuf dans `club/buvette/` (aucun ancien fichier chargé), mêmes données et mêmes routes que l'ancienne.
   Données : `donnees.js` (`BV.D`) ; calculs : `metier.js` (`BV.M`) ; coque : `coque.js` (écrans `BV.ECRANS`, gestes `BV.A`, formulaires `BV.envoi`) ;
   un fichier par sujet ensuite (fil, publier, agenda, cours, reserver, messages, club, jouer, tournois, bar, vie, adherents, moi, gerer, liens, avis).
@@ -126,7 +126,8 @@ Dernière mise à jour : 25/12/2026.
   liste `.liste > .ligne` avec `data-id` ou lien suffit). Ouverture instantanée : `rouvrir` (dojo/donnees.js) et `D.demarrer`
   (pista/donnees.js) montrent la mémoire de l'appareil, puis le serveur confirme le compte et n'envoie que les changements ; autre
   compte ou déconnexion : tout est effacé. À reprendre dans la nouvelle /Buvette, prochaine étape.
-- **À trancher par Baptiste** : prix de /Pista différents entre l'appli (15 €/mois, 150 €/an, Pass 15 €) et le site (19 €, 190 €, 25 €).
+- **Présentation publique de /Buvette refaite le 25/12/2026** : même direction artistique que /Dojo et /Pista (`accueil/accueil.css` commune, couleurs orange et bleu de `data-app='buvette'`) ; l'ancienne feuille `accueil/buvette.css` est supprimée.
+- **Prix de /Pista tranché le 25/12/2026** : 15 €/mois (appli déjà juste ; boutique Shopify encore à 19 € ce jour-là). Annuel et Pass à confirmer. Accord donné pour retirer les anciennes /Dojo et /Pista vers le 05/01/2027, l'ancienne /Buvette vers le 08/01/2027.
 - **Bascule du 22/12 : les adresses habituelles ouvrent les nouvelles /Dojo et /Pista** (« Tu bascule tout dès que c'est possible »).
   Serveur : `lib/bascule.js` (/, /demo et /coach/ → dojo.html ; /dashboard, /app, /calendrier, /joueurs, /championnats,
   /statistiques, /profil et /t/<id> → club/pista.html). Écrans TV, pages publiques, connexion, /admin et /Buvette inchangés.

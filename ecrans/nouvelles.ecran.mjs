@@ -767,8 +767,8 @@ const publique = async (chemin, width = 360, prepare) => {
 };
 const jourDans = n => { const d = new Date(Date.now() + n * 864e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
-test('présentations de /Dojo et /Pista : tout s’affiche, sans déborder, du téléphone à l’ordinateur', async () => {
-  await Promise.all(['/', '/club/accueil-dojo.html'].flatMap(c => [320, 360, 768, 1440].map(async w => {
+test('présentations de /Dojo, /Pista et /Buvette : tout s’affiche, sans déborder, du téléphone à l’ordinateur', async () => {
+  await Promise.all(['/', '/club/accueil-dojo.html', '/club/accueil-buvette.html'].flatMap(c => [320, 360, 768, 1440].map(async w => {
     const { page, errs, deborde } = await publique(c, w);
     assert.equal(await deborde(), 0, `${c} à ${w} px`);
     // chaque bloc finit par apparaître au défilement, chaque image se charge

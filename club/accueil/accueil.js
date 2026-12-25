@@ -1,4 +1,4 @@
-/* Présentations de /Dojo et /Pista : pictos, bandeau défilant sans coupure, apparition au défilement.
+/* Présentations de /Dojo, /Pista et /Buvette : pictos, bandeau défilant sans coupure, apparition au défilement.
    Sans ce script, toute la page reste lisible. */
 (function () {
   const P = window.SoclePictos || {};

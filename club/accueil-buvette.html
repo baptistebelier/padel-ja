@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#edf2fa" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1622" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0B0B0B">
 <title>/Buvette — l'appli de ton club de tennis et de padel</title>
 <meta name="description" content="Le mur, les cours, les parties, les équipes et le bar : toute la vie de ton club de tennis et de padel au même endroit, sur téléphone et ordinateur.">
 <link rel="canonical" href="https://club.riseandmove.fr/presentation">
@@ -18,55 +17,70 @@
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"/Buvette","applicationCategory":"SocialNetworkingApplication","operatingSystem":"Web, iOS, Android, Windows, macOS","description":"Le mur, les cours, les parties, les équipes et le bar : toute la vie d'un club de tennis et de padel au même endroit.","url":"https://club.riseandmove.fr/presentation","inLanguage":"fr","publisher":{"@type":"Organization","name":"/RiseAndMove","url":"https://riseandmove.fr"}}</script>
 <link rel="icon" type="image/png" href="img/favicon.png">
-<!-- Présentation publique de /Buvette (24/12/2026), écrite de zéro (Figma 133:2, version A) : les couleurs de l'appli
-     (socle/jetons.css) et sa propre feuille. Les images sont de vrais écrans de la démonstration. -->
+<!-- Présentation publique de /Buvette (25/12/2026), dans la même direction artistique que /Dojo et /Pista : accueil/accueil.css
+     et accueil/accueil.js seulement. Les images sont de vrais écrans de la démonstration. -->
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="socle/jetons.css">
-<link rel="stylesheet" href="accueil/buvette.css">
+<link rel="stylesheet" href="accueil/accueil.css">
 </head>
 <body>
 <a class="passer" href="#contenu">Aller au contenu</a>
-<header class="haut"><div class="large">
-  <a class="haut__logo" href="/presentation" aria-label="/Buvette, accueil"><picture><source srcset="img/buvette-detoure-blanc.png" media="(prefers-color-scheme: dark)"><img src="img/buvette-detoure-noir.png" alt="/Buvette"></picture></a>
-  <a class="btn" href="/connexion">Se connecter</a>
+<div class="defile"><div class="defile__ruban"><ul class="defile__suite"><li>Tennis et padel</li><li>Le mur du club</li><li>Cours</li><li>Parties</li><li>Équipes</li><li>Messages</li><li>Bar et repas</li></ul></div></div>
+<header class="barre"><div class="large">
+  <a class="barre__logo" href="/presentation" aria-label="/Buvette, accueil"><img src="img/buvette-detoure-blanc.png" alt="/Buvette" width="489" height="150"></a>
+  <nav class="barre__liens" aria-label="Sur cette page"><a href="#fonctions">Fonctions</a><a href="#journee">Ta journée</a><a href="#club">Pour le club</a><a href="#tarifs">Tarifs</a></nav>
+  <div class="barre__actions"><a class="btn btn--ligne btn--petit" href="/connexion">Se connecter</a></div>
 </div></header>
 <main id="contenu">
-<section class="large ouvre">
-  <div class="ouvre__textes">
-    <h1>Ton club, dans ta poche.</h1>
-    <p class="chapo">Le mur, les cours, les parties, les équipes et le bar : toute la vie du club au même endroit.</p>
-    <div class="ouvre__actions"><a class="btn btn--principal" href="/inscription">Créer un compte</a><a class="btn" href="/demo">Voir la démo, sans inscription</a></div>
-    <p class="note">Gratuit pour les adhérents. Sur téléphone, iPad et ordinateur.</p>
+<section class="ouvre">
+  <span class="ouvre__trait" aria-hidden="true"></span>
+  <div class="large">
+    <div class="ouvre__textes">
+      <h1>Ton club, <mark>dans ta poche.</mark></h1>
+      <p class="chapo">Le mur, les cours, les parties, les équipes et le bar : /Buvette réunit toute la vie de ton club de tennis et de padel au même endroit.</p>
+      <div class="boutons"><a class="btn" href="/inscription">Créer un compte</a><a class="btn btn--ligne" href="/demo">Voir la démo</a></div>
+      <p class="petit">Démo immédiate, sans inscription. Gratuit pour les adhérents, sur téléphone, iPad et ordinateur.</p>
+    </div>
+    <div class="ouvre__image"><div class="penche"><div class="tel"><img src="accueil/buvette-accueil.jpg" width="702" height="1440" alt="/Buvette sur téléphone : le prochain cours avec deux boutons, Je viens et Absent, puis ce qui attend une réponse" fetchpriority="high" decoding="async"></div></div><span class="colle" style="right:-1.1rem;top:2.5%">Je viens !</span><span class="colle colle--rond" style="right:-1rem;bottom:12%"><span><b>0 €</b>pour les adhérents</span></span></div>
   </div>
-  <div class="cadre"><img src="accueil/buvette-accueil.jpg" width="780" height="1180" alt="L’accueil de /Buvette : le prochain cours avec deux boutons, Je viens et Absent, puis ce qui attend une réponse" fetchpriority="high" decoding="async"></div>
 </section>
-<section class="large bloc" aria-labelledby="change">
-  <h2 id="change">Ce que ça change</h2>
-  <ul class="cartes">
-    <li class="carte"><svg class="pic" data-picto="cours" aria-hidden="true"></svg><h3>Tu préviens d’un geste</h3><p>Présent ou absent : l’enseignant le voit tout de suite. Le suivi et les bilans sont au même endroit.</p></li>
-    <li class="carte"><svg class="pic" data-picto="jouer" aria-hidden="true"></svg><h3>Tu trouves une partie</h3><p>À ton niveau, avec les places qui restent. Il manque quelqu’un ? Un lien suffit pour l’inviter.</p></li>
-    <li class="carte"><svg class="pic" data-picto="groupe" aria-hidden="true"></svg><h3>Ton équipe est au complet</h3><p>Chacun dit s’il est dispo, le capitaine compose, et tout le club suit le score en direct.</p></li>
-  </ul>
-</section>
-<section class="large bloc" aria-labelledby="club">
-  <h2 id="club">Pour le club</h2>
-  <ul class="cartes">
-    <li class="carte offre"><h3>Découverte</h3><p class="prix">0 €</p><p>Toutes les fonctions, jusqu’à 50 adhérents.</p></li>
-    <li class="carte offre offre--forte"><h3>Club</h3><p class="prix">19 €<small> par mois</small></p><p>Adhérents illimités, aux couleurs du club. Ou 190 € par an. Sans engagement.</p></li>
-    <li class="carte offre"><h3>Club +</h3><p class="prix">29 €<small> par mois</small></p><p>Tout Club, et /Dojo Pro offert à tous les enseignants du club. Ou 290 € par an.</p></li>
-  </ul>
-  <ol class="carte pas">
-    <li>Le bureau crée le club.</li>
-    <li>Les adhérents rejoignent avec le code.</li>
-    <li>Les groupes de cours et d’équipe s’ouvrent tout seuls.</li>
+<div class="defile defile--grand"><div class="defile__ruban"><ul class="defile__suite"><li>On joue ?</li><li>Je viens</li><li>Il en manque un</li><li>On a gagné</li><li>Tournée générale</li></ul></div></div>
+<section class="bloc" id="fonctions"><div class="large">
+  <div class="bloc__tete" data-vient><span class="etiq">Fonctions</span><h2>Toute la vie du club. <mark>Une seule appli.</mark></h2></div>
+  <ol class="cartes">
+    <li class="carte" data-vient style="--i:0"><div class="carte__tete"><span class="carte__num">01</span><svg class="pic" data-picto="document" aria-hidden="true"></svg></div><h3>Le mur du club</h3><p>Annonces, événements, photos et résultats. Tu réponds, tu t’inscris et tu commentes sans changer de page.</p></li>
+    <li class="carte" data-vient style="--i:1"><div class="carte__tete"><span class="carte__num">02</span><svg class="pic" data-picto="cours" aria-hidden="true"></svg></div><h3>Tes cours</h3><p>Présent ou absent, d’un geste : l’enseignant le voit tout de suite. Ton suivi et tes bilans sont au même endroit.</p></li>
+    <li class="carte" data-vient style="--i:2"><div class="carte__tete"><span class="carte__num">03</span><svg class="pic" data-picto="jouer" aria-hidden="true"></svg></div><h3>Des parties à ton niveau</h3><p>Tu vois les places qui restent. Il manque quelqu’un ? Un lien suffit pour l’inviter.</p></li>
+    <li class="carte" data-vient style="--i:0"><div class="carte__tete"><span class="carte__num">04</span><svg class="pic" data-picto="groupe" aria-hidden="true"></svg></div><h3>Les équipes</h3><p>Chacun dit s’il est dispo, le capitaine compose, et tout le club suit le score en direct.</p></li>
+    <li class="carte" data-vient style="--i:1"><div class="carte__tete"><span class="carte__num">05</span><svg class="pic" data-picto="message" aria-hidden="true"></svg></div><h3>Les messages</h3><p>Une discussion pour chaque cours, chaque équipe et chaque ami. Fini les dix groupes à retrouver.</p></li>
+    <li class="carte" data-vient style="--i:2"><div class="carte__tete"><span class="carte__num">06</span><svg class="pic" data-picto="bar" aria-hidden="true"></svg></div><h3>Le bar et les trophées</h3><p>Tu réserves ton repas la veille. Ta participation te rapporte des points et des trophées.</p></li>
   </ol>
-  <a class="btn btn--principal btn--fin" href="/inscription">Créer mon club</a>
-</section>
+</div></section>
+<section class="bloc papier" id="journee"><div class="large">
+  <div class="bloc__tete" data-vient><span class="etiq">Ta journée</span><h2>Du café du matin <mark class="autre">à la troisième mi-temps.</mark></h2><p class="chapo">Trois moments où /Buvette fait vivre le club. Ce sont les vrais écrans de l’appli.</p></div>
+  <article class="temps" data-vient><div><span class="temps__heure">9 h</span><h3>Tu sais ce qui se passe au club</h3><p>La piste 3 rouvre, la galette arrive, un match t’attend mardi. Tout est sur l’accueil, avec les réponses qu’on attend de toi.</p></div><div class="temps__image"><div class="penche-2"><div class="ecran"><img src="accueil/buvette-mur.jpg" width="1600" height="1000" alt="L’accueil sur ordinateur : le mur du club, le prochain cours et ce qui attend une réponse" loading="lazy" decoding="async"></div></div></div></article>
+  <article class="temps" data-vient><div><span class="temps__heure">12 h</span><h3>Ton équipe se compose</h3><p>Qui est dispo mardi ? Chacun répond en un geste, et le capitaine n’a plus à relancer tout le monde.</p></div><div class="temps__image"><div class="penche"><div class="tel"><img src="accueil/buvette-equipe.jpg" width="702" height="1440" alt="L’équipe sur téléphone : le prochain match, les joueuses disponibles et la saison" loading="lazy" decoding="async"></div></div></div></article>
+  <article class="temps" data-vient><div><span class="temps__heure">21 h</span><h3>La discussion continue</h3><p>Une balle oubliée, un covoiturage, un cours à préparer : chaque groupe a sa conversation, à côté de ses rendez-vous.</p></div><div class="temps__image"><div class="penche-2"><div class="ecran"><img src="accueil/buvette-messages.jpg" width="1600" height="1000" alt="Les messages sur ordinateur : la liste des discussions et celle du groupe Adultes compétition" loading="lazy" decoding="async"></div></div></div></article>
+</div></section>
+<section class="bloc plein" id="club"><div class="large deux">
+  <div data-vient><span class="etiq">Pour le club</span><h2>Le bureau souffle, <mark class="noir">le club vit.</mark></h2><p class="chapo">Adhésions, cotisations, commissions, sondages et bar : le bureau gère tout depuis la même appli que les adhérents.</p><p class="chapo">Les enseignants retrouvent leurs groupes dans /Dojo. Tout le monde garde le même compte.</p></div>
+  <ol class="pas" data-vient style="--i:1"><li><b>Le bureau crée le club</b><span>Son nom, ses terrains, ses couleurs.</span></li><li><b>Les adhérents rejoignent avec le code</b><span>Une affiche au club-house suffit.</span></li><li><b>Les groupes s’ouvrent tout seuls</b><span>Un par cours, un par équipe.</span></li><li><b>Le mur se remplit</b><span>Annonces, parties, résultats et photos.</span></li></ol>
+</div></section>
+<section class="bloc papier" id="tarifs"><div class="large">
+  <div class="bloc__tete" data-vient><span class="etiq">Tarifs</span><h2>La première tournée <mark class="autre">est pour nous.</mark></h2></div>
+  <div class="offres">
+    <article class="offre" data-vient style="--i:0"><h3 class="offre__nom">Découverte</h3><p class="offre__prix">0 €</p><p>Toutes les fonctions, jusqu’à 50 adhérents.</p><a class="btn btn--ligne" href="/inscription">Créer mon club</a></article>
+    <article class="offre offre--forte" data-vient style="--i:1"><h3 class="offre__nom">Club</h3><p class="offre__prix">19 €<small>/mois</small></p><p>Adhérents illimités, aux couleurs du club. Ou 190 € par an. Sans engagement.</p><a class="btn" href="https://riseandmove.fr">Choisir Club</a></article>
+    <article class="offre" data-vient style="--i:2"><h3 class="offre__nom">Club +</h3><p class="offre__prix">29 €<small>/mois</small></p><p>Tout Club, et /Dojo Pro offert à tous les enseignants du club. Ou 290 € par an.</p><a class="btn btn--ligne" href="https://riseandmove.fr">Choisir Club +</a></article>
+  </div>
+  <p class="note">Ton club organise aussi des tournois ? <a href="https://ja.riseandmove.fr">Découvre /Pista</a>, avec le même compte.</p>
+</div></section>
+<section class="fin"><div class="large" data-vient><h2>Il ne manque <mark>que ton club.</mark></h2><div class="boutons"><a class="btn" href="/inscription">Créer un compte</a><a class="btn btn--ligne" href="/demo">Voir la démo</a></div></div></section>
 </main>
-<footer class="large pied">
-  <p>Un outil <a href="https://riseandmove.fr">/RiseAndMove</a>, dessiné en Corrèze.</p>
-  <nav aria-label="Liens"><a href="https://ja.riseandmove.fr">/Pista, pour les tournois</a><a href="https://coach.riseandmove.fr">/Dojo, pour les enseignants</a><a href="https://riseandmove.fr">Contact</a></nav>
-</footer>
+<footer class="pied"><div class="large">
+  <a class="barre__logo" href="/presentation" aria-label="/Buvette, accueil"><img src="img/buvette-detoure-blanc.png" alt="/Buvette" width="489" height="150" loading="lazy"></a>
+  <p class="petit">Un outil <a href="https://riseandmove.fr">/RiseAndMove</a>, dessiné en Corrèze.</p>
+  <nav aria-label="Liens"><a href="https://ja.riseandmove.fr">/Pista</a><a href="https://coach.riseandmove.fr">/Dojo</a><a href="https://riseandmove.fr">Contact</a></nav>
+</div></footer>
 <script src="socle/pictos.js"></script>
 <script src="accueil/accueil.js"></script>
 </body>
