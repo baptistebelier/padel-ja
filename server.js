@@ -610,6 +610,8 @@ const joueurs = require('./lib/joueurs.js').createJoueurs({
     return change;
   }
 });
+// « Est-ce toi ? » : téléphone et e-mail masqués d'une fiche sans compte
+const coordonnees = require('./lib/coordonnees.js').createCoordonnees({ ram, joueurs });
 taches.on('classements', async p => { const l = await joueurs.aPrevenir(); if (l.length) await push.sendMany(l, { title: '/Pista', body: 'Nouveau mois : les classements padel et tennis de tes joueurs sont à mettre à jour.', url: '/club/pista.html#/classements', tag: 'classements-' + p.m, app: 'ja' }); });
 
 /* ---------- fiche joueur de chaque compte /RAM ----------
@@ -618,19 +620,12 @@ taches.on('classements', async p => { const l = await joueurs.aPrevenir(); if (l
    Seule exception : une fiche saisie par un juge-arbitre qui porte la même licence est la même personne :
    le compte la reprend, avec son historique. Une fiche n'appartient qu'à un seul compte. */
 const playerKeys = pl => pl;   // clé du nom et recherche : recalculées par store.savePlayer (lib/store.js)
-// fiche créée pour le compte et jamais jouée : on peut la supprimer quand le compte en reprend une autre
-async function emptyAccountPlayer(pl) {
-  if (!pl || pl.created_by !== 'compte') return false;
-  return !(await store.participationsOf('player_id', pl.id).catch(() => [1])).length;
-}
 // le compte passe sur une autre fiche (choisie par « Est-ce toi ? » ou trouvée par sa licence)
 async function moveAccountPlayer(u, id, pl) {
   const old = id.player && id.player !== pl.id ? await store.getPlayer(id.player).catch(() => null) : null;
-  if (old && old.user_id === u.id) {
-    if (old.rank && !pl.rank) pl.rank = old.rank;   // le classement padel déjà saisi suit le compte
-    if (await emptyAccountPlayer(old)) await store.deletePlayer(old.id);
-    else { old.user_id = null; await store.savePlayer(old); }
-  }
+  // l'ancienne est la même personne : réunie à la nouvelle avec ses résultats. Laissée sans compte, elle serait
+  // aussitôt proposée à nouveau par « Est-ce toi ? », sans fin
+  if (old && old.user_id === u.id) await reconciliation.reunir(pl, old.id);
   pl.user_id = u.id; id.player = pl.id;
 }
 /* crée ou met à jour la fiche du compte ; extra : { rank } (classement padel venu de /Buvette) */
@@ -1757,10 +1752,11 @@ const server = http.createServer(async (req, res) => {
         const found = new Map();
         if (id.licence) { const pl = await store.findPlayer(id.licence, '\u0000').catch(() => null); if (pl && pl.licence === id.licence) found.set(pl.id, pl); }
         if (nm.last && nm.first) (await store.searchPlayers(`${nm.last} ${nm.first}`, 10).catch(() => [])).filter(pl => pl.name_key === key).forEach(pl => found.set(pl.id, pl));
-        const cands = [...found.values()].filter(pl => pl.id !== (mine && mine.id) && !pl.user_id && !(id.dismissed || []).includes(pl.id)).slice(0, 4);
+        const cands = [...found.values()].filter(pl => pl.id !== (mine && mine.id) && !pl.user_id && !(id.dismissed || []).includes(pl.id)
+          && !(id.licence && pl.licence && pl.licence !== id.licence)).slice(0, 4);   // une autre licence : quelqu'un d'autre
         return json(res, 200, { linked: mine ? (await histOf([mine]))[0] : null, licence: id.licence || '',
           // peut-être un homonyme : de quoi reconnaître la fiche, jamais la licence entière ni l'année de naissance
-          candidates: (await histOf(cands)).map((c, i) => Object.assign(c, { licence: c.licence ? '… ' + String(c.licence).slice(-3) : '', birthYear: undefined, since: cands[i].created_at || undefined })) });
+          candidates: (await Promise.all((await histOf(cands)).map(async (c, i) => Object.assign(c, await coordonnees(cands[i], u))))).map((c, i) => Object.assign(c, { licence: c.licence ? '… ' + String(c.licence).slice(-3) : '', birthYear: undefined, since: cands[i].created_at || undefined })) });
       } catch (e) { return json(res, 200, { linked: null, licence: id.licence || '', candidates: [] }); }
     }
     /* annuaire des clubs commun aux deux applis : le référentiel des clubs, avec pour chacun

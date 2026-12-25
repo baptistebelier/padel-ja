@@ -1060,6 +1060,8 @@ button.avis__ligne:active { background: var(--c-sunken); }
 .etiquette--neutre .picto { color: var(--c-text-secondary); }
 .avatar {
   display: inline-grid;
+  /* la photo garde la taille du rond : sans rangée fixée, une image en hauteur débordait */
+  grid-template: 100% / 100%;
   place-items: center;
   width: var(--taille, 2.75rem);
   height: var(--taille, 2.75rem);
@@ -1627,7 +1629,10 @@ dialog[data-sortie]::backdrop { animation: socle-fondu 200ms var(--ease-sortie) 
   .cadre--fil :is(.dj-zone, .pi-zone, .bv-zone) { display: flex; flex-direction: column; height: var(--ecran, 100dvh); min-height: 0; padding-bottom: 0; }
   .cadre--fil :is(.dj-page, .pi-page, .bv-page) { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 0; }
   .cadre--fil :is(.dj-page, .pi-page, .bv-page) > .discussion { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .cadre--fil .discussion__fil { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  /* les messages vont un peu plus loin que la page sur les côtés : ni cadre de photo ni ombre de bulle coupés */
+  .cadre--fil .discussion__fil { flex: 1; min-height: 0; margin-inline: calc(-1 * var(--space-2)); padding-inline: var(--space-2); overflow-y: auto; overscroll-behavior: contain; }
+  /* rien ne passe sous la zone d'écriture : pas de fond, le motif de la page continue */
+  .cadre--fil .discussion > form { background: none; }
 }
 @media (min-height: 320px) and (min-width: 768px) { .cadre--fil :is(.dj-zone, .pi-zone, .bv-zone) { height: calc(var(--ecran, 100dvh) - 2 * var(--space-4)); } }
 /* peu de messages : ils se posent en bas, contre la zone d'écriture */

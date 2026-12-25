@@ -43,5 +43,23 @@ test('compte /RAM : une fiche joueur par compte, qui suit le profil', async () =
     assert.equal(players().find(p => p.id === fb.id), undefined);
     // une fiche n'appartient qu'à un compte
     assert.equal((await a('/api/me/player', { player: 'jref' })).status, 409);
+    // « Est-ce toi ? » se termine : après « oui », mon ancienne fiche est réunie à la nouvelle, jamais proposée à son tour
+    const ligne = (id, licence = '') => ({ id, licence, created_at: 1764590400000, last: 'MARTINI', first: 'Paulo', rank: '', name_key: 'martini|paulo', search: 'martini paulo ' + licence.toLowerCase(), created_by: 'ramclub', user_id: null });
+    fs.writeFileSync(path.join(DATA, 'joueurs.json'), JSON.stringify(players().map(p => (p.id === fa.id ? { ...p, created_by: 'ja' } : p)).concat(ligne('jx'), ligne('jy'), ligne('jz'))));
+    fs.writeFileSync(path.join(DATA, 'participations.json'), JSON.stringify([{ id: 'r1', player_id: fa.id, tournament_id: 't1', t_name: 'P100', place: 2 }]));
+    const oui = await a('/api/me/player', { player: 'jx' });
+    assert.equal(oui.linked.id, 'jx');
+    assert.deepEqual(oui.linked.history.map(x => x.tournament), ['P100'], 'mes résultats suivent');
+    assert.equal(oui.linked.rank, '152', 'mon classement aussi');
+    assert.deepEqual(oui.candidates.map(p => p.id).sort(), ['jy', 'jz']);
+    assert.equal(players().find(p => p.id === fa.id), undefined);
+    // « ce n'est pas moi » est retenu, même après un autre réglage du profil
+    await a('/api/me/player', { dismiss: 'jy' });
+    await a('/api/me/player', { rank: '140' });
+    assert.deepEqual((await a('/api/me/player')).candidates.map(p => p.id), ['jz']);
+    // une fiche d'une autre licence que la mienne : un homonyme, elle n'est pas proposée
+    fs.writeFileSync(path.join(DATA, 'joueurs.json'), JSON.stringify(players().map(p => (p.id === 'jz' ? ligne('jz', 'Z999999') : p))));
+    await a('/api/me/player', { licence: 'B777777' });
+    assert.deepEqual((await a('/api/me/player')).candidates, []);
   } finally { srv.kill(); }
 });

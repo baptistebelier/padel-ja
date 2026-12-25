@@ -2565,17 +2565,20 @@ test('/Buvette : « Est-ce toi ? » montre de quelle fiche il s’agit', async (
   await remplirBV(page, 'creerClub', { name: 'Club des Pins', short: 'CP' });
   await ouiBV(page);
   await page.waitForFunction(() => BV.D.mode === 'live' && BV.D.code);
-  const f = { id: 'j1', first: 'Hugo', last: 'BLANC', club: 'Tennis Club des Pins', licence: '… 45K', rank: '1250', since: 1764590400000, history: [1, 2, 3, 4].map(i => ({ tournament: 'P' + i + '00 des Pins', club: 'Tennis Club des Pins', date: '2026-0' + i + '-14', place: i, partner: 'Léa Martin' })) };
+  const f = { id: 'j1', first: 'Hugo', last: 'BLANC', club: 'Tennis Club des Pins', licence: '… 45K', rank: '1250', tel: '•• •• •• 56 78', mail: 'hu•••@exemple.invalid', ou: 'Adhérent de Club des Pins', since: 1764590400000, history: [1, 2, 3, 4].map(i => ({ tournament: 'P' + i + '00 des Pins', club: 'Tennis Club des Pins', date: '2026-0' + i + '-14', place: i, partner: 'Léa Martin' })) };
   await page.route('**/api/me/player', r => r.fulfill({ json: r.request().method() === 'POST' ? { linked: null, candidates: [{ id: 'j2', first: 'Hugo', last: 'BLANC', licence: '', rank: '', history: [] }] } : { linked: null, candidates: [f, { id: 'j2' }] } }));
   await page.setViewportSize({ width: 360, height: 740 });
   await page.evaluate(() => { BV.aller('accueil', ''); BV.lireLiens(); });
   await page.waitForSelector('.bv-toi');
   const t = await page.evaluate(() => document.querySelector('.bv-toi').innerText);
-  for (const x of ['1 sur 2', 'Hugo BLANC', 'Tennis Club des Pins', 'Se termine par 45K', 'Classement 1250', '1 déc. 2025', '4 tournois terminés, les 3 derniers', '14 janv. 2026', 'avec Léa Martin', 'Oui, c’est moi']) assert.ok(t.includes(x), `${x} : absent de ${t}`);
+  for (const x of ['1 sur 2', 'Hugo BLANC', 'Tennis Club des Pins', 'Se termine par 45K', '56 78', 'hu•••@exemple.invalid', 'Adhérent de Club des Pins', 'Classement 1250', '1 déc. 2025', '4 tournois terminés, les 3 derniers', '14 janv. 2026', 'avec Léa Martin', 'Oui, c’est moi']) assert.ok(t.includes(x), `${x} : absent de ${t}`);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   if (process.env.CAPTURE) await page.locator('.bv-toi').screenshot({ path: process.env.CAPTURE });
-  await gesteBV(page, 'pasMaFiche', { id: 'j1' });
-  await page.waitForFunction(() => /Aucun tournoi terminé/.test(document.querySelector('.bv-toi')?.innerText) && !/1 sur/.test(document.querySelector('.bv-toi').innerText));
+  // répondre fait partir la carte ; l'autre fiche attend la prochaine ouverture
+  await page.locator('.bv-toi [data-a="pasMaFiche"]').evaluate(b => b.click());
+  await page.waitForFunction(() => !document.querySelector('.bv-toi'));
+  await page.waitForFunction(() => /ne te sera plus proposée/.test(document.body.innerText));
+  assert.equal(await page.locator('.bv-toi').count(), 0);
 });
 
 test('nouvelle /Buvette : glisser, appuyer longtemps, envoyer un autocollant, agenda et mur', async () => {
@@ -2584,10 +2587,36 @@ test('nouvelle /Buvette : glisser, appuyer longtemps, envoyer un autocollant, ag
   page.on('pageerror', e => errs.push(e.message));
   await page.goto(B + '/club/buvette.html#/conversation/c%3Acompetition');
   await page.waitForFunction(() => window.BV && BV.D.mode === 'demo' && document.querySelector('.bv-composer'));
+  // une photo en hauteur remplit le rond, sans déborder ; son cadre n'est pas coupé par le bord de la discussion
+  const photos = await page.evaluate(async () => {
+    const c = Object.assign(document.createElement('canvas'), { width: 30, height: 90 }), v = BV.M.photo;
+    BV.M.photo = k => (k === BV.D.moi ? v(k) : c.toDataURL());
+    BV.redessiner();
+    await new Promise(ok => setTimeout(ok, 300));
+    const l = [...document.querySelectorAll('.bv-message__qui .avatar')].map(a => { const r = a.getBoundingClientRect(), i = a.querySelector('img').getBoundingClientRect(); return [r.width === i.width && Math.abs(r.height - i.height) < 0.5 && Math.abs(r.y - i.y) < 0.5, r.x - r.width / 6 >= a.closest('.discussion__fil').getBoundingClientRect().x]; });
+    BV.M.photo = v;
+    BV.redessiner();
+    return l;
+  });
+  assert.ok(photos.length && photos.flat().every(Boolean), JSON.stringify(photos));
   // le panneau : choisir une famille, envoyer ; l'autocollant arrive sans bulle, avec ses deux coches
   await page.click('.bv-composer [data-a="autocollants"]');
   await page.waitForSelector('#bv-panneau .ko-grille button');
   await page.waitForTimeout(400);
+  // chercher par le texte, puis ranger dans ma propre catégorie
+  await page.fill('[data-ko-cherche]', 'fatigue');
+  await page.waitForFunction(() => /trouvé/.test(document.querySelector('.ko-titre').textContent));
+  await page.fill('[data-ko-cherche]', '');
+  await page.click('[data-a="trierKo"]');
+  await page.locator('[data-a="cocherKo"]').nth(1).click();
+  await page.click('[data-a="nomKo"][data-v="nouvelle"]');
+  await page.fill('[data-ko-nom]', 'Mes tops');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => (BV.D.prefs().koCats || []).some(c => c.n === 'Mes tops' && c.l.length === 1));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.click('[data-a="trierKo"]');
+  await page.click('[data-a="familleKo"][data-v="m:Mes tops"]');
+  assert.equal(await page.locator('.ko-grille button').count(), 1);
   await page.locator('#bv-panneau [data-a="envoyerKo"]').first().click();
   await page.waitForFunction(() => BV.D.liste('msg').some(m => m.ko && m.by === BV.D.moi) && !document.getElementById('bv-panneau').open);
   const id = await page.evaluate(() => BV.D.liste('msg').find(m => m.ko && m.by === BV.D.moi).id);
@@ -2698,17 +2727,29 @@ test('nouvelle /Buvette : le carnet de parties', async () => {
   await large();
   assert.equal(await page.locator('[data-noter] [data-a="ressenti"][data-v="3"]').getAttribute('aria-pressed'), 'true');
   // le score dit qui gagne ; un joueur hors du club se note par son prénom
+  assert.equal(await page.locator('[data-set]').count(), 0, 'le résultat est facultatif');
+  await page.click('[data-a="echelle"][data-v="dif|3"]');
+  await page.click('[data-a="echelle"][data-v="int|4"]');
+  assert.deepEqual(await page.locator('.bv-echelle__dit').allInnerTexts(), ['Dure', 'À fond']);
+  await page.click('[data-a="jeuPartie"][data-v="2"]');
+  await page.click('[data-a="compter"][data-v="1"]');
   for (const [i, v] of ['6', '3', '6', '4'].entries()) await page.locator('[data-set]').nth(i).fill(v);
   assert.equal(await page.locator('[data-a="issue"][data-v="1"]').getAttribute('aria-pressed'), 'true');
   await page.click('[data-a="placer"][data-v="contre|1"]');
   await page.fill('[data-joueur-cherche]', 'Paul');
   await page.click('[data-hors]');
   await page.waitForFunction(() => /Paul/.test(document.querySelector('.bv-equipes').textContent));
+  // les équipes ont tourné : un autre partenaire au deuxième set
+  const autre = await page.evaluate(() => document.querySelectorAll('.bv-manche__avec')[1].querySelector('[aria-pressed="false"]').dataset.v);
+  await page.click(`[data-a="setAvec"][data-v="${autre}"]`);
+  await large();
+  await page.click('[data-coups] > summary');
   await page.click('[data-a="coup"][data-v="plus|Lob"]');
+  await large();
   await page.click('[data-a="garderPartie"]');
   await page.waitForSelector('.bv-carnet__tete');
   const x = await page.evaluate(() => BV.M.carnet()[0]);
-  assert.deepEqual([x.g, x.sc, x.p, x.plus, x.contre[1]], [1, '6-3 6-4', 'phier', ['Lob'], '~Paul']);
+  assert.deepEqual([x.g, x.sc, x.p, x.plus, x.contre[1], x.dif, x.int, x.jeu, x.sa], [1, '6-3 6-4', 'phier', ['Lob'], '~Paul', 3, 4, 2, [x.avec[0], autre.slice(2)]]);
   await page.waitForSelector('.fete[data-fete="match"]');
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !BV.enFete());

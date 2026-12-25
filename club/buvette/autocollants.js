@@ -6,62 +6,141 @@
   const BV = window.BV,
     D = BV.D,
     esc = BV.esc;
-  /* famille : { nom du fichier : ce qu'il dit } */
+  /* catégorie : { nom du fichier : ce qu'il dit } ; chaque autocollant n'est que dans une. Chacun peut en plus faire les siennes (prefs.koCats). */
   const FAMILLES = [
     [
-      'Réactions',
+      'Bonjour, merci',
+      {
+        'emoji-salut': 'Salut',
+        'merci': 'Merci',
+        'sil-te-plait': 'S’il te plaît',
+        'high-five': 'High five',
+        'a-plus': 'À plus',
+        'a-la-prochaine': 'À la prochaine !'
+      }
+    ],
+    [
+      'Bravo',
       {
         'top': 'Top !',
-        'mort-de-rire': 'Mort de rire',
-        'surpris': 'Surpris',
-        'clin-doeil': 'Clin d’œil',
-        'gros-coeur': 'Gros cœur',
-        'mouais': 'Mouais…',
-        'en-larmes': 'En larmes',
-        'trop-content': 'Trop content',
-        'merci': 'Merci',
-        'a-plus': 'À plus'
-      }
-    ],
-    [
-      'Émojis',
-      {
+        'bien-joue': 'Bien joué !',
+        'champion': 'Champion',
+        'victoire': 'Victoire',
+        'incroyable': 'Incroyable !',
+        'waaah': 'Waaah !',
         'emoji-en-feu': 'En feu',
-        'emoji-champagne': 'Champagne !',
-        'emoji-confettis': 'Confettis',
         'emoji-cool': 'Cool',
-        'emoji-clin-doeil': 'Petit clin d’œil',
-        'emoji-je-croise-les-doigts': 'Je croise les doigts',
-        'emoji-amoureux': 'Amoureux',
-        'emoji-innocent': 'Innocent',
-        'emoji-mort-de-rire': 'Plié de rire',
-        'emoji-larmes-de-joie': 'Larmes de joie',
-        'emoji-epoustoufle': 'Époustouflé',
-        'emoji-rage': 'Fou de rage',
-        'emoji-effraye': 'Effrayé',
-        'emoji-salut': 'Salut',
-        'emoji-ko': 'KO',
-        'emoji-malade': 'Malade',
-        'emoji-bobo': 'Bobo',
-        'emoji-petit-diable': 'Petit diable',
-        'emoji-clown': 'Clown',
-        'emoji-tete-qui-tourne': 'Tête qui tourne',
-        'emoji-bouche-cousue': 'Bouche cousue'
+        'emoji-champagne': 'Champagne !',
+        'emoji-confettis': 'Confettis'
       }
     ],
     [
-      'Match et chambrage',
+      'Encourager',
+      {
+        'allez': 'Allez !',
+        'vamos': 'Vamos !',
+        'lets-go': 'Let’s go !',
+        'allez-le-club': 'Allez le club !',
+        'bon-match': 'Bon match !',
+        'emoji-je-croise-les-doigts': 'Je croise les doigts'
+      }
+    ],
+    [
+      'On joue ?',
+      {
+        'on-joue': 'On joue ?',
+        'qui-joue': 'Qui joue ?',
+        'il-manque-1': 'Il manque 1',
+        'dispo': 'Dispo !',
+        'pret-a-jouer': 'Prêt à jouer',
+        'jarrive': 'J’arrive',
+        'je-reserve': 'Je réserve',
+        'quel-niveau': 'Quel niveau ?',
+        'quelle-heure': 'Quelle heure ?',
+        'terrain-2': 'Terrain 2',
+        'je-me-prepare': 'Je me prépare',
+        'covoit': 'Covoit ?',
+        'je-te-prete': 'Je te prête',
+        'complet': 'Complet !',
+        'annule': 'Annulé ?',
+        'desole-forfait': 'Désolé forfait',
+        'jai-oublie': 'J’ai oublié !'
+      }
+    ],
+    [
+      'Chambrer',
       {
         'tes-pret': 'T’es prêt ?',
-        'victoire': 'Victoire',
-        'aie': 'Aïe !',
         're-match': 'Re-match ?',
-        'incroyable': 'Incroyable !',
-        'champion': 'Champion',
-        'high-five': 'High five',
-        'rate': 'Raté',
+        'la-belle': 'La belle ?',
+        'clin-doeil': 'Clin d’œil',
+        'emoji-clin-doeil': 'Petit clin d’œil',
+        'petit-sourire-malin': 'Petit sourire malin',
+        'emoji-petit-diable': 'Petit diable',
+        'emoji-innocent': 'Innocent',
+        'emoji-clown': 'Clown',
+        'et-alors': 'Et alors ?',
+        'mouais': 'Mouais…',
+        'sans-commentaire': 'Sans commentaire',
+        'emoji-bouche-cousue': 'Bouche cousue',
+        'je-regarde': 'Je regarde',
+        'je-meclipse': 'Je m’éclipse'
+      }
+    ],
+    [
+      'Rires',
+      {
+        'mort-de-rire': 'Mort de rire',
+        'emoji-mort-de-rire': 'Plié de rire',
+        'emoji-larmes-de-joie': 'Larmes de joie',
+        'fou-rire': 'Fou rire'
+      }
+    ],
+    [
+      'Cœurs et joie',
+      {
+        'gros-coeur': 'Gros cœur',
+        'calin-coeur': 'Câlin cœur',
+        'emoji-amoureux': 'Amoureux',
+        'trop-content': 'Trop content'
+      }
+    ],
+    [
+      'Surprise et peur',
+      {
+        'surpris': 'Surpris',
+        'choc': 'Choc',
+        'emoji-epoustoufle': 'Époustouflé',
+        'petrifie': 'Pétrifié',
+        'panique': 'Panique',
+        'emoji-effraye': 'Effrayé',
+        'rouge-de-honte': 'Rouge de honte'
+      }
+    ],
+    [
+      'Triste, fâché',
+      {
+        'tristesse': 'Tristesse',
+        'trop-triste': 'Trop triste',
+        'en-larmes': 'En larmes',
+        'bougon': 'Bougon',
+        'rage': 'Rage',
+        'emoji-rage': 'Fou de rage'
+      }
+    ],
+    [
+      'Aïe, fatigué',
+      {
+        'aie': 'Aïe !',
+        'crampe': 'Crampe !',
         'hs': 'HS',
-        'bien-joue': 'Bien joué !'
+        'a-bout': 'À bout',
+        'recup': 'Récup',
+        'dodo': 'Dodo',
+        'emoji-bobo': 'Bobo',
+        'emoji-ko': 'KO',
+        'emoji-malade': 'Malade',
+        'emoji-tete-qui-tourne': 'Tête qui tourne'
       }
     ],
     [
@@ -69,14 +148,13 @@
       {
         'pret-en-defense': 'Prêt en défense',
         'smash': 'Smash',
-        'apres-la-vitre': 'Après la vitre',
-        'je-cours': 'Je cours',
-        'au-filet': 'Au filet',
-        'on-joue': 'On joue ?',
-        'vitre': 'Vitre',
         'bandeja-ratee': 'Bandeja ratée',
+        'apres-la-vitre': 'Après la vitre',
+        'vitre': 'Vitre',
+        'au-filet': 'Au filet',
+        'je-cours': 'Je cours',
         'ma-raquette': 'Ma raquette',
-        'vamos': 'Vamos !'
+        'rate': 'Raté'
       }
     ],
     [
@@ -86,87 +164,24 @@
         'coup-droit': 'Coup droit',
         'revers': 'Revers',
         'volee': 'Volée',
-        'balles-partout': 'Balles partout',
-        'new-balls': 'New balls',
-        'terre-battue': 'Terre battue',
         'dehors': 'Dehors !',
         'la-ligne': 'La ligne ?',
-        'a-la-prochaine': 'À la prochaine !'
+        'terre-battue': 'Terre battue',
+        'new-balls': 'New balls',
+        'balles-partout': 'Balles partout',
+        'balle-souvenir': 'Balle souvenir'
       }
     ],
     [
-      'Vie du club',
+      'Au club',
       {
-        'dispo': 'Dispo !',
-        'jarrive': 'J’arrive',
-        'il-manque-1': 'Il manque 1',
-        'allez': 'Allez !',
-        'pret-a-jouer': 'Prêt à jouer',
-        'je-me-prepare': 'Je me prépare',
         'pause-cafe': 'Pause café',
         'on-mange': 'On mange ?',
-        'annule': 'Annulé ?',
-        'sante': 'Santé !'
-      }
-    ],
-    [
-      'Émotions',
-      {
-        'waaah': 'Waaah !',
-        'rage': 'Rage',
-        'tristesse': 'Tristesse',
-        'fou-rire': 'Fou rire',
-        'sil-te-plait': 'S’il te plaît',
-        'petrifie': 'Pétrifié',
-        'panique': 'Panique',
-        'petit-sourire-malin': 'Petit sourire malin',
-        'a-bout': 'À bout',
-        'lets-go': 'Let’s go !'
-      }
-    ],
-    [
-      'Humeurs',
-      {
-        'rouge-de-honte': 'Rouge de honte',
-        'sans-commentaire': 'Sans commentaire',
-        'bougon': 'Bougon',
-        'je-regarde': 'Je regarde',
-        'je-meclipse': 'Je m’éclipse',
-        'trop-triste': 'Trop triste',
-        'choc': 'Choc',
-        'dodo': 'Dodo',
-        'et-alors': 'Et alors ?',
-        'calin-coeur': 'Câlin cœur'
-      }
-    ],
-    [
-      'Organiser',
-      {
-        'qui-joue': 'Qui joue ?',
-        'je-reserve': 'Je réserve',
-        'quel-niveau': 'Quel niveau ?',
-        'quelle-heure': 'Quelle heure ?',
-        'jai-oublie': 'J’ai oublié !',
-        'terrain-2': 'Terrain 2',
-        'je-te-prete': 'Je te prête',
-        'covoit': 'Covoit ?',
-        'complet': 'Complet !',
-        'desole-forfait': 'Désolé forfait'
-      }
-    ],
-    [
-      'Avant, après',
-      {
-        'bon-match': 'Bon match !',
-        'la-belle': 'La belle ?',
-        'crampe': 'Crampe !',
-        'on-range': 'On range',
-        'recup': 'Récup',
         'on-partage': 'On partage ?',
-        'balle-souvenir': 'Balle souvenir',
-        'allez-le-club': 'Allez le club !',
+        'sante': 'Santé !',
+        '3e-mi-temps': '3e mi-temps !',
         'trop-tot': 'Trop tôt…',
-        '3e-mi-temps': '3e mi-temps !'
+        'on-range': 'On range'
       }
     ]
   ];
@@ -178,33 +193,177 @@
       ? `<img class="ko-auto" src="buvette/ko/${nom}.webp" width="256" height="256" alt="Autocollant : ${esc(KO.get(nom))}" loading="lazy" decoding="async" draggable="false">`
       : '';
 
-  /* ---------- choisir ---------- */
-  let famille = 0,
-    pour = '';
+  /* ---------- mes catégories : prefs.koCats = [{ n: son nom, l: [autocollants] }] ---------- */
+  const FAVORIS = 'Favoris',
+    MAX = 12;
+  const miennes = () =>
+    (D.prefs().koCats || [])
+      .filter(c => c && c.n)
+      .map(c => ({ n: BV.net(c.n), l: (c.l || []).filter(k => KO.has(k)) }));
+  /* change mes catégories : on part toujours de ce qui est gardé */
+  const garderCats = change =>
+    D.garderPref(p => {
+      const l = (p.koCats || []).map(c => ({ n: BV.net(c.n), l: (c.l || []).slice() }));
+      change(l);
+      p.koCats = l.map(c => ({ n: BV.sur(c.n), l: [...new Set(c.l)].slice(0, 200) }));
+    });
   const recents = () => (D.prefs().kos || []).filter(k => KO.has(k));
-  const planche = () => {
-    const r = recents(),
-      noms = (r.length ? [['Récents', r]] : []).concat(FAMILLES.map(([n, l]) => [n, Object.keys(l)])),
-      i = Math.min(famille, noms.length - 1);
-    return `<div class="ko-planche"><div class="filtres" role="group" aria-label="Familles d’autocollants">${noms
+
+  /* ---------- choisir ---------- */
+  let pour = '',
+    // cat : catégorie ouverte ; q : recherche ; tri : ceux que je range (null : j'en envoie un) ; saisie : nom en cours
+    E = {};
+  const categories = () => {
+    const r = recents();
+    return [
+      ...(r.length ? [{ id: 'recents', n: 'Récents', l: r }] : []),
+      ...miennes().map(c => ({ id: 'm:' + c.n, n: c.n, l: c.l, mienne: true })),
+      ...FAMILLES.map(([n, l]) => ({ id: 'f:' + n, n, l: Object.keys(l) }))
+    ];
+  };
+  const ouverte = () => {
+    const l = categories();
+    return l.find(c => c.id === E.cat) || l[0];
+  };
+  const bouton = k =>
+    E.tri
+      ? `<button type="button" data-a="cocherKo" data-v="${k}" aria-pressed="${E.tri.has(k)}">${BV.dessinKo(k)}</button>`
+      : `<button type="button" data-a="envoyerKo" data-v="${k}" data-fermer>${BV.dessinKo(k)}</button>`;
+  /* la grille : la catégorie ouverte, ou ce que trouve la recherche (le texte de l'autocollant ou sa catégorie) */
+  const grille = () => {
+    const q = BV.plat(E.q.trim()),
+      c = ouverte(),
+      l = q
+        ? [
+            ...new Set(
+              categories()
+                .filter(x => x.id !== 'recents')
+                .flatMap(x => x.l.filter(k => BV.plat(KO.get(k) + ' ' + x.n).includes(q)))
+            )
+          ]
+        : c.l;
+    return `<div class="ko-resultat"><div class="ko-titre"><h3>${q ? BV.pluriel(l.length, 'trouvé', 'trouvés') : esc(c.n)}</h3>${
+      !q && c.mienne && E.tri
+        ? `<span class="ko-actions"><button class="filtre" type="button" data-a="nomKo" data-v="renommer">Renommer</button><button class="filtre" type="button" data-a="oterCatKo">Supprimer</button></span>`
+        : ''
+    }</div>${
+      l.length
+        ? `<div class="ko-grille">${l.map(bouton).join('')}</div>`
+        : `<p class="t-corps t-second">${q ? 'Aucun autocollant. Essaie « bravo » ou « fatigué ».' : 'Rien ici pour l’instant. Touche des autocollants, puis choisis cette catégorie.'}</p>`
+    }</div>`;
+  };
+  /* ranger : je touche les autocollants, puis la catégorie où les mettre */
+  const rangement = () => {
+    if (!E.tri) return '';
+    const c = ouverte(),
+      n = E.tri.size,
+      noms = [...new Set([FAVORIS, ...miennes().map(x => x.n)])];
+    if (E.saisie)
+      return `<form class="ko-ranger" data-nom-ko><label class="ko-champ"><span class="t-petit-fort">${E.saisie === 'renommer' ? 'Nouveau nom' : 'Nom de la catégorie'}</span><input type="text" maxlength="24" value="${E.saisie === 'renommer' ? esc(c.n) : ''}" data-ko-nom required></label><button class="bouton bouton--principal" type="submit"><span class="bouton__nom">Valider</span></button></form>`;
+    return `<div class="ko-ranger"><p class="t-petit-fort" aria-live="polite">${E.dit ? esc(E.dit) : n ? `${BV.pluriel(n, 'choisi', 'choisis')}. Où ${n > 1 ? 'les' : 'le'} mettre ?` : 'Touche les autocollants à ranger.'}</p><div class="ko-ranger__cats">${noms
       .map(
-        ([n], j) =>
-          `<button class="filtre" type="button" aria-pressed="${j === i}" data-a="familleKo" data-v="${j}">${esc(n)}</button>`
+        x =>
+          `<button class="filtre" type="button" data-a="rangerKo" data-v="${esc(x)}"${n ? '' : ' disabled'}>${esc(x)}</button>`
       )
-      .join('')}</div><div class="ko-grille">${noms[i][1]
-      .map(k => `<button type="button" data-a="envoyerKo" data-v="${k}" data-fermer>${BV.dessinKo(k)}</button>`)
-      .join('')}</div></div>`;
+      .join(
+        ''
+      )}${noms.length < MAX ? '<button class="filtre" type="button" data-a="nomKo" data-v="nouvelle">Nouvelle catégorie</button>' : ''}${c.mienne && n && !E.q ? `<button class="filtre" type="button" data-a="retirerKo">Retirer d’ici</button>` : ''}</div></div>`;
+  };
+  const planche = () =>
+    `<div class="ko-planche"><div class="ko-haut"><label class="recherche">${BV.P('recherche')}<input type="search" placeholder="Chercher : bravo, fatigué…" aria-label="Chercher un autocollant" maxlength="30" value="${esc(E.q)}" data-ko-cherche></label><button class="bouton bouton--surface" type="button" data-a="trierKo" aria-pressed="${!!E.tri}"><span class="bouton__nom">${E.tri ? 'Terminé' : 'Ranger'}</span></button></div><div class="ko-cats" role="group" aria-label="Catégories">${categories()
+      .map(
+        c =>
+          `<button class="ko-cat" type="button" data-a="familleKo" data-v="${esc(c.id)}" aria-pressed="${c === ouverte() || c.id === ouverte().id}">${c.l.length ? `<img src="buvette/ko/${c.l[0]}.webp" alt="" width="48" height="48" loading="lazy" decoding="async" draggable="false">` : `<span class="ko-cat__vide">${BV.P('plus')}</span>`}<span>${esc(c.n)}</span></button>`
+      )
+      .join('')}</div>${grille()}${rangement()}</div>`;
+  const redire = () => {
+    const z = document.querySelector('#bv-panneau[open] .ko-planche');
+    if (!z) return;
+    const x = z.querySelector('.ko-cats').scrollLeft;
+    z.outerHTML = planche();
+    const n = document.querySelector('#bv-panneau .ko-planche');
+    n.querySelector('.ko-cats').scrollLeft = x;
+    const nom = n.querySelector('[data-ko-nom]');
+    if (nom) nom.focus();
   };
   BV.A.autocollants = d => {
     pour = d.id;
-    famille = 0;
+    E = { cat: '', q: '', tri: null, saisie: '', dit: '' };
     BV.panneau('Autocollants', planche());
   };
   BV.A.familleKo = d => {
-    famille = +d.v;
-    const z = document.querySelector('#bv-panneau[open] .ko-planche');
-    if (z) z.outerHTML = planche();
+    Object.assign(E, { cat: d.v, q: '', saisie: '', dit: '' });
+    redire();
   };
+  BV.A.trierKo = () => {
+    Object.assign(E, { cat: ouverte().id, tri: E.tri ? null : new Set(), saisie: '', dit: '' });
+    redire();
+  };
+  BV.A.cocherKo = d => {
+    if (!E.tri.delete(d.v)) E.tri.add(d.v);
+    E.dit = '';
+    redire();
+  };
+  const ranger = nom => {
+    const l = [...E.tri];
+    garderCats(cats => {
+      const c = cats.find(x => x.n === nom);
+      if (c) c.l.push(...l);
+      else cats.push({ n: nom, l });
+    });
+    E.dit = l.length ? `${BV.pluriel(l.length, 'autocollant')} dans ${nom}` : `${nom} est créée`;
+    E.tri.clear();
+  };
+  BV.A.rangerKo = d => {
+    ranger(d.v);
+    redire();
+  };
+  BV.A.retirerKo = () => {
+    const nom = ouverte().n,
+      n = E.tri.size;
+    garderCats(cats => cats.forEach(c => c.n === nom && (c.l = c.l.filter(k => !E.tri.has(k)))));
+    E.dit = `${BV.pluriel(n, 'autocollant retiré', 'autocollants retirés')} de ${nom}`;
+    E.tri.clear();
+    redire();
+  };
+  BV.A.nomKo = d => {
+    E.saisie = d.v;
+    redire();
+  };
+  /* la catégorie s'en va, les autocollants restent dans leur catégorie d'origine */
+  BV.A.oterCatKo = () => {
+    const nom = ouverte().n;
+    garderCats(cats => {
+      const i = cats.findIndex(c => c.n === nom);
+      if (i >= 0) cats.splice(i, 1);
+    });
+    Object.assign(E, { cat: '', dit: `${nom} est supprimée` });
+    redire();
+  };
+  document.addEventListener('submit', ev => {
+    if (!ev.target.matches('[data-nom-ko]')) return;
+    ev.preventDefault();
+    const nom = ev.target.querySelector('[data-ko-nom]').value.trim().replace(/\s+/g, ' '),
+      avant = ouverte().n;
+    if (!nom) return;
+    if (E.saisie === 'renommer') {
+      const pris = nom !== avant && miennes().some(c => c.n === nom);
+      if (!pris) garderCats(cats => cats.forEach(c => c.n === avant && (c.n = nom)));
+      E.dit = pris ? 'Ce nom existe déjà.' : '';
+      if (!pris) E.cat = 'm:' + nom;
+    } else {
+      ranger(nom);
+      E.cat = 'm:' + nom;
+    }
+    E.saisie = '';
+    redire();
+  });
+  document.addEventListener('input', ev => {
+    if (!ev.target.matches('[data-ko-cherche]')) return;
+    E.q = ev.target.value;
+    const z = document.querySelector('#bv-panneau .ko-resultat');
+    if (z) z.outerHTML = grille();
+  });
   BV.A.envoyerKo = d => {
     const x = KO.get(d.v);
     if (!x || !pour) return;

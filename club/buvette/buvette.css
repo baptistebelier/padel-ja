@@ -228,3 +228,4 @@ button.ligne { width: 100%; text-align: left; }
 
 /* ---------- le bleu reste la couleur de l’appli : la mascotte ne prend pas l’accent ---------- */
 .ko::before { background: var(--c-info); }
+.bv-toi__mail { overflow-wrap: anywhere; }

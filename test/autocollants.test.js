@@ -6,9 +6,11 @@ const path = require('node:path');
 
 test('autocollants Kō : cent onze noms, autant d’images WebP légères', () => {
   global.window = { BV: { esc: s => String(s), A: {}, D: { prefs: () => ({}) }, M: {}, P: () => '' } };
+  global.document = { addEventListener() {} };
   require('../club/buvette/autocollants.js');
   const { AUTOCOLLANTS: l, dessinKo } = global.window.BV, dir = path.join(__dirname, '../club/buvette/ko');
   delete global.window;
+  delete global.document;
   assert.equal(l.length, 111);
   assert.deepEqual(fs.readdirSync(dir).sort(), l.map(k => k + '.webp').sort());
   for (const k of l) {

@@ -517,6 +517,10 @@
         ...(g === undefined ? {} : { g }),
         sc,
         re,
+        dif: [3, 4, 2, 1, 3, 2, 2][i],
+        int: [4, 3, 3, 2, 3, 1, 3][i],
+        jeu: [2, 0, 2, 2, 1, 1, 2][i],
+        ...(i ? {} : { sa: ['hugo', 'sarah', 'hugo'] }),
         plus: plus ? [plus] : [],
         moins: moins ? [moins] : [],
         x: ''
