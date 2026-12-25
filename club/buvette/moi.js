@@ -326,6 +326,7 @@
     M.active('bar')
       ? BV.ligne({ href: '#/points', picto: 'bar', titre: 'Mes points du bar', detail: BV.pluriel(M.solde(), 'point') })
       : '',
+    BV.ligne({ href: '#/carnet', picto: 'statistiques', titre: 'Mon carnet de parties' }),
     BV.ligne({
       href: '#/adherent/' + D.moi,
       picto: 'joueur',

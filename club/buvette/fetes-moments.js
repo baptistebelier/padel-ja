@@ -173,12 +173,9 @@
     };
     setTimeout(essai, 250);
   };
-  /* mes victoires d'affilée, la plus récente d'abord */
-  M.suiteVictoires = () => {
-    const l = M.carnet
-      ? M.carnet().filter(x => x.g !== undefined)
-      : (M.fiche(D.moi).res || []).map(r => ({ g: r.w ? 1 : 0 }));
-    const i = l.findIndex(x => !x.g);
+  /* victoires d'affilée : la liste des résultats, le plus récent d'abord */
+  M.suiteVictoires = l => {
+    const i = l.findIndex(x => !x);
     return i < 0 ? l.length : i;
   };
 

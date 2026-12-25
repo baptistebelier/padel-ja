@@ -773,7 +773,7 @@ test('présentations de /Dojo, /Pista et /Buvette : tout s’affiche, sans débo
     assert.equal(await deborde(), 0, `${c} à ${w} px`);
     // chaque bloc finit par apparaître au défilement, chaque image se charge
     const r = await page.evaluate(async () => {
-      for (let y = 0; y < document.body.scrollHeight; y += 400) { scrollTo({ top: y, behavior: 'instant' }); await new Promise(ok => setTimeout(ok, 40)); }
+      for (let y = 0; y < document.body.scrollHeight; y += 400) { scrollTo({ top: y, behavior: 'instant' }); await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 40)))); }   // deux images dessinées : l’observateur a vu chaque bloc
       await new Promise(ok => setTimeout(ok, 900));
       return { caches: [...document.querySelectorAll('[data-vient]')].filter(e => getComputedStyle(e).opacity !== '1').length, images: [...document.images].filter(i => !i.naturalWidth).map(i => i.src), pictos: [...document.querySelectorAll('svg[data-picto]')].filter(s => !s.childElementCount).length };
     });
@@ -2681,6 +2681,47 @@ test('nouvelle /Buvette : les écrans de récompense', async () => {
   await page.evaluate(() => document.querySelector('[data-fetes]').click());
   assert.equal(await page.evaluate(() => BV.feter('serie', { n: 5 })), false);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.deepEqual(errs, []);
+  await ctx.close();
+});
+
+/* le carnet de parties : la carte de l'accueil, la saisie, les statistiques */
+test('nouvelle /Buvette : le carnet de parties', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 780 }, reducedMotion: 'reduce' }), page = await ctx.newPage(), errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  const large = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'rien ne dépasse');
+  await page.goto(B + '/club/buvette.html');
+  await page.waitForSelector('.bv-apres');
+  await large();
+  await page.click('.bv-apres [data-a="ressentiVite"][data-v="3"]');
+  await page.waitForSelector('[data-noter]');
+  await large();
+  assert.equal(await page.locator('[data-noter] [data-a="ressenti"][data-v="3"]').getAttribute('aria-pressed'), 'true');
+  // le score dit qui gagne ; un joueur hors du club se note par son prénom
+  for (const [i, v] of ['6', '3', '6', '4'].entries()) await page.locator('[data-set]').nth(i).fill(v);
+  assert.equal(await page.locator('[data-a="issue"][data-v="1"]').getAttribute('aria-pressed'), 'true');
+  await page.click('[data-a="placer"][data-v="contre|1"]');
+  await page.fill('[data-joueur-cherche]', 'Paul');
+  await page.click('[data-hors]');
+  await page.waitForFunction(() => /Paul/.test(document.querySelector('.bv-equipes').textContent));
+  await page.click('[data-a="coup"][data-v="plus|Lob"]');
+  await page.click('[data-a="garderPartie"]');
+  await page.waitForSelector('.bv-carnet__tete');
+  const x = await page.evaluate(() => BV.M.carnet()[0]);
+  assert.deepEqual([x.g, x.sc, x.p, x.plus, x.contre[1]], [1, '6-3 6-4', 'phier', ['Lob'], '~Paul']);
+  await page.waitForSelector('.fete[data-fete="match"]');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !BV.enFete());
+  await large();
+  assert.equal(await page.locator('.bv-carnet__tete .bv-solde__n').innerText(), await page.evaluate(() => String(BV.M.carnet().filter(x => x.d >= (+BV.auj().slice(0, 4) - (BV.auj().slice(5, 7) < '09' ? 1 : 0)) + '-09-01').length)));
+  // déjà notée : la carte disparaît de l'accueil
+  await page.evaluate(() => { location.hash = '#/accueil'; });
+  await page.waitForFunction(() => BV.S.vue === 'accueil');
+  assert.equal(await page.locator('.bv-apres').count(), 0);
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.evaluate(() => { location.hash = '#/carnet'; });
+  await page.waitForSelector('.bv-carnet__tete');
+  await large();
   assert.deepEqual(errs, []);
   await ctx.close();
 });

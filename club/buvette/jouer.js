@@ -13,7 +13,17 @@
     titre: () => ['Parties', M.nomClub()],
     outilsTel: true,
     outils: () => BV.boutonAffichage('parties'),
-    corps: () => BV.vue('parties')
+    corps: () =>
+      BV.liste([
+        BV.ligne({
+          href: '#/carnet',
+          picto: 'statistiques',
+          titre: 'Mon carnet de parties',
+          detail: M.carnet().length
+            ? BV.pluriel(M.carnet().length, 'partie notée', 'parties notées')
+            : 'Note tes parties, suis tes progrès'
+        })
+      ]) + BV.vue('parties')
   };
 
   /* ---------- équipes ---------- */

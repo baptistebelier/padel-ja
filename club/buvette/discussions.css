@@ -104,7 +104,7 @@
 .bv-mot__texte > .ko-auto { width: 7rem; margin-top: var(--space-1); }
 .bv-ko { transition: opacity var(--duree-courte) var(--ease-vif); }
 .bv-saisie:not(:placeholder-shown) ~ .bv-ko { display: none; }
-.ko-planche { display: grid; gap: var(--space-3); }
+.ko-planche { display: grid; gap: 0.75rem; }
 .ko-planche .filtres { flex-wrap: nowrap; margin-bottom: var(--space-2); }
 .ko-planche .filtre { flex: none; }
 .ko-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: var(--space-2); }

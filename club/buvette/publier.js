@@ -272,7 +272,7 @@
       BV.feterVite(v.perf ? 'perf' : 'match', {
         score: res.sc,
         contre: v.opp,
-        suite: M.suiteVictoires(),
+        suite: M.suiteVictoires((M.fiche(D.moi).res || []).map(x => x.w)),
         lui: v.or.length < 6 ? v.or : '',
         moi: v.or && v.or.length < 6 ? BV.net(M.fiche(D.moi).r) : ''
       });

@@ -1,4 +1,4 @@
-/* Nouvelle /Buvette — buvette/autocollants.js : les quatre-vingt-dix autocollants Kō et le panneau pour en envoyer un.
+/* Nouvelle /Buvette — buvette/autocollants.js : les cent onze autocollants Kō et le panneau pour en envoyer un.
    Images : buvette/ko/<nom>.webp (256 px, fond transparent, contour déjà découpé). Pour en ajouter un : l'image et une ligne ici.
    Un autocollant est un message ordinaire : ko = son nom, x (ou txt) = son texte, lu par les notifications,
    la recherche et les autres applis. */
@@ -21,6 +21,32 @@
         'trop-content': 'Trop content',
         'merci': 'Merci',
         'a-plus': 'À plus'
+      }
+    ],
+    [
+      'Émojis',
+      {
+        'emoji-en-feu': 'En feu',
+        'emoji-champagne': 'Champagne !',
+        'emoji-confettis': 'Confettis',
+        'emoji-cool': 'Cool',
+        'emoji-clin-doeil': 'Petit clin d’œil',
+        'emoji-je-croise-les-doigts': 'Je croise les doigts',
+        'emoji-amoureux': 'Amoureux',
+        'emoji-innocent': 'Innocent',
+        'emoji-mort-de-rire': 'Plié de rire',
+        'emoji-larmes-de-joie': 'Larmes de joie',
+        'emoji-epoustoufle': 'Époustouflé',
+        'emoji-rage': 'Fou de rage',
+        'emoji-effraye': 'Effrayé',
+        'emoji-salut': 'Salut',
+        'emoji-ko': 'KO',
+        'emoji-malade': 'Malade',
+        'emoji-bobo': 'Bobo',
+        'emoji-petit-diable': 'Petit diable',
+        'emoji-clown': 'Clown',
+        'emoji-tete-qui-tourne': 'Tête qui tourne',
+        'emoji-bouche-cousue': 'Bouche cousue'
       }
     ],
     [

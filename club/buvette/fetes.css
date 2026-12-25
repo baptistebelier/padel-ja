@@ -54,5 +54,5 @@
 @media (max-height: 700px) { .fete__c { top: 26%; } .fete__ko { width: min(70%, 38vh); } .fete__textes { top: 49%; } .fete__joueurs { top: 47%; } .fete__joueurs span { width: 3rem; height: 3rem; } .fete__textes--bas { top: 57%; } .fete__petit-ko { top: 25%; } .fete__gros { font-size: 4rem; } .fete__titre { font-size: 1.75rem; } }
 
 /* ---------- ma série, dans Trophées ---------- */
-.bv-serie { display: flex; align-items: center; gap: var(--space-3); }
+.bv-serie { display: flex; align-items: center; gap: 0.75rem; }
 .bv-serie img { flex: none; }

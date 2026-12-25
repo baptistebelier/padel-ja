@@ -1,0 +1,56 @@
+/* Nouvelle /Buvette — buvette/carnet.css : mon carnet de parties (saisie et statistiques). */
+.bv-ressentis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-1); }
+.bv-ressentis button { display: grid; justify-items: center; gap: 0.25rem; min-width: 0; padding: var(--space-2) 0; border: 0; border-radius: var(--radius-inner); background: none; color: inherit; font: var(--t-petit); cursor: pointer; }
+.bv-ressentis img { width: min(100%, 3rem); height: auto; transition: transform var(--duree-courte) var(--ease-vif); }
+.bv-ressentis button:active img { transform: scale(0.9); }
+.bv-ressentis [aria-pressed="true"] { background: var(--c-primary); color: var(--c-on-primary); font: var(--t-petit-fort); }
+.bv-ressentis button:focus-visible, .bv-choix:focus-visible, .bv-joueur:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+
+/* sur l'accueil, après une partie */
+.bv-apres { gap: 0.75rem; }
+.bv-apres__tete { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 0.75rem; }
+.bv-apres__tete img { width: 4.5rem; height: auto; }
+.bv-apres__tete h2 { margin: 0; font: var(--t-affiche); font-size: clamp(1.375rem, 6vw, 1.75rem); line-height: 1.15; text-transform: uppercase; color: var(--c-on-structure); }
+.bv-apres__tete p { margin: 0.25rem 0 0; font: var(--t-petit); color: var(--c-on-structure-secondary); overflow-wrap: anywhere; }
+.bv-apres .bouton-picto { background: var(--c-structure-raised); color: var(--c-on-structure); }
+.bv-apres .bv-ressentis button { background: var(--c-structure-raised); }
+
+/* la page de saisie */
+.bv-equipes { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); }
+.bv-camp { display: flex; gap: var(--space-1); min-width: 0; }
+.bv-joueur { display: grid; justify-items: center; align-content: start; gap: 0.25rem; width: 4.25rem; padding: var(--space-1) 0; border: 0; border-radius: var(--radius-inner); background: none; color: var(--c-text); font: var(--t-petit); text-align: center; }
+.bv-joueur > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bv-joueur__vide { background: var(--c-sunken); color: var(--c-text-secondary); }
+.bv-rangee { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.bv-choix { min-height: var(--size-tap); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); corner-shape: round; background: var(--c-sunken); color: var(--c-text); font: var(--t-petit-fort); cursor: pointer; }
+.bv-choix[aria-pressed="true"] { background: var(--c-text); color: var(--c-surface); }
+.bv-sets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.bv-set { display: flex; align-items: center; justify-content: center; gap: 0.25rem; padding: var(--space-1); border-radius: var(--radius-inner); background: var(--c-sunken); }
+.bv-set input { width: 2.25rem; min-height: var(--size-tap); padding: 0; border: 0; border-radius: 0.5rem; background: none; color: var(--c-text); font: var(--t-affiche); font-size: 1.5rem; line-height: 1; text-align: center; }
+.bv-set input:focus { background: var(--c-surface); outline: 2px solid var(--c-text); }
+.bv-noter textarea { width: 100%; padding: 0.75rem; border-radius: var(--radius-inner); background: var(--c-sunken); color: var(--c-text); font: var(--t-corps); border: 0; }
+.bv-noter textarea::placeholder { color: var(--c-text-secondary); }
+.bv-noter input[type="date"], .bv-noter input[type="time"] { width: 100%; min-width: 0; min-height: var(--size-button); padding: 0 0.75rem; border: 0; border-radius: var(--radius-inner); background: var(--c-sunken); color: var(--c-text); font: var(--t-corps); }
+.bv-noter .champ { display: grid; gap: var(--space-2); min-width: 0; padding: 0; background: none; border: 0; }
+.bv-prive { display: flex; align-items: center; justify-content: center; gap: var(--space-2); margin: 0; text-align: center; }
+
+/* les statistiques */
+.bv-carnet__tete { grid-template-columns: minmax(0, 1fr) auto; align-items: center; overflow: hidden; }
+.bv-carnet__tete > div:first-child { display: grid; }
+.bv-carnet__tete .bv-solde__n { font-size: clamp(4rem, 22vw, 6rem); }
+.bv-carnet__tete img { width: clamp(6rem, 30vw, 8rem); height: auto; }
+.bv-carnet__chiffres { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.bv-carnet__chiffres span { display: grid; font: var(--t-petit); color: var(--c-on-structure-secondary); }
+.bv-carnet__chiffres b { font: var(--t-affiche); font-size: 1.375rem; line-height: 1.2; color: var(--c-structure-accent); }
+.bv-barres { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--space-2); }
+.bv-barres span { display: grid; grid-template-rows: 1.25rem 6rem auto; justify-items: center; font: var(--t-petit); color: var(--c-text-secondary); }
+.bv-barres b { color: var(--c-text); font: var(--t-petit-fort); }
+.bv-barres i { align-self: end; width: 100%; max-width: 2.25rem; height: max(0.25rem, var(--h)); border-radius: 0.5rem 0.5rem 0 0; background: var(--c-structure); }
+.bv-barres [data-ici] i { background: var(--c-primary); }
+.bv-duo { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.75rem; }
+.bv-duo > span:last-child { display: grid; gap: var(--space-2); font: var(--t-petit); }
+.bv-carnet__ressentis { display: flex; justify-content: space-between; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.bv-carnet__ressentis li { display: grid; justify-items: center; min-width: 0; font: var(--t-petit); }
+.bv-carnet__ressentis img { width: min(100%, 3rem); height: auto; }
+.bv-carnet__ko { flex: none; width: 2.75rem; }
+.bv-carnet__ko img { display: block; width: 100%; height: auto; }

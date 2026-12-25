@@ -479,6 +479,49 @@
       mem: ['mehdi', 'paul'],
       req: []
     });
+    /* une partie jouée hier, pas encore notée, et le carnet de Camille */
+    add('post', 'phier', {
+      by: 'lea',
+      kind: 'play',
+      mur: false,
+      at: ilya(70),
+      play: {
+        sport: 'Padel',
+        d: j(-1),
+        date: BV.jourLong(j(-1)),
+        time: '19 h',
+        dur: '1 h 30',
+        fmt: 'Double',
+        places: 4,
+        in: ['lea', 'camille', 'hugo', 'nathan']
+      }
+    });
+    [
+      [-4, 'hugo', 1, '6-3 4-6 7-5', 3, 'Volée', 'Lob'],
+      [-9, 'lea', 0, '4-6 3-6', 1, 'Service', 'Bandeja'],
+      [-12, 'hugo', 1, '6-4 6-4', 4, 'Volée', ''],
+      [-17, 'hugo', 1, '6-2 6-3', 3, 'Lob', 'Bandeja'],
+      [-24, 'nathan', 0, '5-7 4-6', 2, 'Volée', 'Bandeja'],
+      [-31, 'hugo', undefined, '', 3, '', ''],
+      [-40, 'lea', 1, '7-6 6-4', 4, 'Volée', 'Smash']
+    ].forEach(([n, avec, g, sc, re, plus, moins], i) =>
+      add('carnet', 'k' + i, {
+        by: 'camille',
+        at: ilya(-24 * n),
+        d: j(n),
+        h: '19 h',
+        sport: 'Padel',
+        dur: 90,
+        avec: [avec],
+        contre: ['sarah', '~Paul'],
+        ...(g === undefined ? {} : { g }),
+        sc,
+        re,
+        plus: plus ? [plus] : [],
+        moins: moins ? [moins] : [],
+        x: ''
+      })
+    );
     add('art', 'a1', {
       cat: 'Vie du club',
       title: 'Trois pistes, un nouvel éclairage',

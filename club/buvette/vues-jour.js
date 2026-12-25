@@ -29,7 +29,7 @@
       .filter(x => x.type !== 'cours' && !vus.has(x.href))
       .slice(0, max);
   };
-  const debut = () => BV.estCeToi() + BV.autresClubs();
+  const debut = () => BV.estCeToi() + BV.carteApresPartie() + BV.autresClubs();
   const rienDuTout = () =>
     `<div class="carte pile"><p class="t-corps">Rien ne t’attend pour l’instant.</p><a class="bouton bouton--surface" href="#/parties"><span class="bouton__nom">Trouver une partie</span></a></div>`;
 
