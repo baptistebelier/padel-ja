@@ -264,6 +264,14 @@
       dire('reussi', 'Club changé', `Les prochaines réservations vont dans ${c.name}.`);
   };
   document.addEventListener('change', ev => {
+    if (ev.target.name === 'membres') {
+      const { quoi } = ev.target.dataset,
+        oui = ev.target.checked;
+      return enregistrer(
+        o => (o.membres = Object.assign({}, o.membres, { [quoi]: oui })),
+        oui ? 'Visible dans /Buvette' : 'Caché dans /Buvette'
+      ).then(ok => ok || DJ.redessiner());
+    }
     if (ev.target.name !== 'pagePublique') return;
     const oui = ev.target.checked,
       club = DJ.clubResa().id;

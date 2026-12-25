@@ -2725,3 +2725,77 @@ test('nouvelle /Buvette : le carnet de parties', async () => {
   assert.deepEqual(errs, []);
   await ctx.close();
 });
+
+/* la réservation refaite (25/12/2026) : familles de formules, packs à plusieurs dates, membre reconnu, même choix dans /Buvette */
+test('réservation : un pack se pose chaque semaine, un membre reconnu continue dans /Buvette sans formulaire', async () => {
+  const envois = [];
+  const jours = Array.from({ length: 28 }, (_, i) => ({ d: jourDans(i + 1), libres: [{ du: 540, au: 720 }, { du: 1020, au: 1140 }] }));
+  const prepare = membre => async p => {
+    await p.route('**/api/public/resa/**', r => {
+      const quoi = new URL(r.request().url()).pathname.split('/').pop();
+      if (quoi === 'moi') return r.fulfill({ json: membre ? { connecte: true, verifie: true, membre: true, nom: 'Camille Roux', email: 'essai@exemple.invalid', fiches: [] } : { connecte: false } });
+      if (quoi === 'reserver-plusieurs') { envois.push(r.request().postDataJSON()); return r.fulfill({ json: { cours: envois.at(-1).creneaux.map((c, i) => ({ id: 'r' + i, d: c.d, t: c.t, h: '9 h', annuler: '/r/annuler' })), nom: 'Pack 5', dur: '1 h', mail: 'essai@exemple.invalid', coach: 'Marc Lemoine' } }); }
+      if (quoi === 'creneaux') return r.fulfill({ json: { coach: 'Marc Lemoine', club: 'Club essai', buvette: '/club/buvette.html', formules: [{ id: 'f1', nom: 'Individuel', joueurs: 1, duree: 60, prix: 35, par: 'seance' }, { id: 'f2', nom: 'Individuel long', joueurs: 1, duree: 90, prix: 50, par: 'seance' }, { id: 'f3', nom: 'À deux', joueurs: 2, duree: 60, prix: 25, par: 'personne' }], packs: [{ id: 'p5', nom: 'Pack 5', formule: 'f1', seances: 5, prix: 160, duree: 60 }], abos: [], jours } });
+      return r.fulfill({ status: 404, json: { error: 'inconnu' } });
+    });
+  };
+  const a = await publique('/r/c1/k1', 360, prepare(false));
+  assert.equal(await a.page.locator('.co-carte').count(), 2);   // une carte par famille, les durées dedans
+  await a.page.click('[data-formule="f:f2"]');
+  assert.match(await a.page.textContent('[data-a=versDates]'), /50/);
+  await a.page.locator('.co-onglet').nth(1).click();
+  await a.page.click('[data-a=versDates]');
+  await a.page.locator('.rs-heure').first().click();
+  await a.page.click('[data-a=repeter]');
+  assert.equal(await a.deborde(), 0);
+  await a.page.click('[data-a=versInfos]');
+  for (const [n, v] of [['prenom', 'Camille'], ['nom', 'Roux'], ['email', 'essai@exemple.invalid'], ['tel', '0600000000']]) await a.page.fill(`[name=${n}]`, v);
+  await a.page.click('[data-objectif="Volée"]');
+  await a.page.check('[name=accord]');
+  assert.equal(await a.deborde(), 0);
+  await a.page.click('[type=submit]');
+  await a.page.waitForFunction(() => /réservé/.test(document.querySelector('h1').textContent));
+  assert.deepEqual([envois[0].type, envois[0].formule, envois[0].objectif], ['p', 'p5', 'Volée']);
+  assert.deepEqual(envois[0].creneaux.map(c => [c.d, c.t]), [1, 8, 15, 22].map(n => [jourDans(n), 540]));
+  assert.equal(await a.deborde(), 0);
+  assert.deepEqual(a.errs, []);
+  const b = await publique('/r/c1/k1', 360, prepare(true));
+  await b.page.click('[data-a=versDates]');
+  await b.page.locator('.rs-heure').first().click();
+  await b.page.click('[data-a=versInfos]');
+  const lien = await b.page.getAttribute('.rs-membre a, a[href*="buvette.html#/reserver"]', 'href').catch(() => '') || await b.page.getAttribute('a[href*="#/reserver"]', 'href');
+  assert.equal(decodeURIComponent(lien), `/club/buvette.html#/reserver/k1~f:f1~${jourDans(1)}@540?club=c1`);
+  assert.equal(await b.page.locator('#f').count(), 0);
+  assert.deepEqual(b.errs, []);
+});
+
+test('nouvelle /Buvette : réserver avec son pack, choisir un pack venu de la page publique', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 780 }, reducedMotion: 'reduce' }), page = await ctx.newPage(), errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  const large = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'rien ne dépasse');
+  await page.goto(B + '/club/buvette.html#/reserver');
+  await page.waitForSelector('.co-pack[aria-pressed="true"]');
+  await page.locator('.creneau').first().click();
+  await page.click('[data-a="resaRepeter"]');
+  await page.waitForFunction(() => document.querySelectorAll('.co-pack[aria-pressed="true"] .co-rond').length === 10 || document.querySelectorAll('[data-a="resaCreneau"][data-t]').length > 3);
+  await large();
+  await page.click('[data-a="resaSuite"]');
+  await page.waitForSelector('#bv-panneau .bv-dates');
+  assert.match(await page.textContent('#bv-panneau'), /Payé avec ton pack, il restera 3 séances/);
+  await page.keyboard.press('Escape');
+  // les trois affichages acceptent les cartes, un pack et un abonnement
+  for (const v of ['b', 'c', 'a']) {
+    await page.evaluate(v => BV.A.choisirAffichage({ page: 'reserver', v }), v);
+    for (const y of ['p', 'a', 'f']) { await page.locator(`.co-onglet[data-y="${y}"]`).click(); await large(); }
+  }
+  // la page publique envoie enseignant, formule et dates : tout est déjà choisi
+  const j = await page.evaluate(() => BV.plus(BV.auj(), 1));
+  await page.goto('about:blank');
+  await page.goto(B + '/club/buvette.html#/reserver/' + encodeURIComponent(`sarah~p:p10~${j}@540`));
+  await page.waitForSelector('[data-a="resaSuite"]');
+  assert.match(await page.textContent('[data-a="resaSuite"]'), /1 date/);
+  await page.click('[data-a="resaSuite"]');
+  assert.match(await page.textContent('#bv-panneau'), /350/);
+  assert.deepEqual(errs, []);
+  await ctx.close();
+});

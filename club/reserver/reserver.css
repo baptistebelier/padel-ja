@@ -112,69 +112,6 @@ body {
   object-fit: cover;
 }
 
-/* formule choisie : coche au lieu du sigle */
-.ligne[aria-checked='true'] {
-  background: var(--c-sunken);
-}
-.ligne[aria-checked='true'] .rs-avatar {
-  font-size: 0;
-}
-.ligne[aria-checked='true'] .rs-avatar::after {
-  content: '✓';
-  font-size: 1.1rem;
-}
-
-/* bande des jours */
-.rs-jours {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(2.75rem, 1fr);
-  gap: var(--space-1);
-  overflow-x: auto;
-  padding-bottom: var(--space-1);
-  scrollbar-width: none;
-}
-.rs-jours::-webkit-scrollbar {
-  display: none;
-}
-.rs-jour {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  min-height: 4rem;
-  padding: var(--space-2) 0;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: none;
-  color: var(--c-text);
-  font: var(--t-petit);
-  cursor: pointer;
-}
-.rs-jour__num {
-  font: var(--t-corps-fort);
-}
-.rs-jour__point {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  corner-shape: round;
-  background: currentColor;
-}
-.rs-jour__point--pris {
-  width: 8px;
-  height: 8px;
-  background: var(--c-primary);
-}
-.rs-jour[aria-selected='true'] {
-  background: var(--c-structure);
-  color: var(--c-on-structure);
-}
-.rs-jour:disabled {
-  color: var(--c-text-secondary);
-  cursor: default;
-}
-
 /* heures */
 .rs-heures {
   display: grid;
@@ -300,5 +237,306 @@ body {
   .rs-page,
   .rs-champs {
     flex: none;
+  }
+}
+
+/* ---------- refonte du 25/12/2026 (Figma 190:147) ---------- */
+/* le cours choisi, rappelé en haut des étapes 2 et 3 */
+.rs-resume {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--c-structure);
+  color: var(--c-on-structure);
+}
+.rs-resume__titre {
+  font: var(--t-carte);
+  overflow-wrap: anywhere;
+}
+.rs-resume__detail {
+  color: var(--c-on-structure-secondary);
+  font: var(--t-petit);
+}
+.rs-resume__prix {
+  max-width: 9rem;
+  color: var(--c-structure-accent);
+  font: var(--t-section);
+  line-height: 1.2;
+  text-align: right;
+}
+.rs-resume__lien {
+  justify-self: start;
+  min-height: var(--size-tap);
+  margin: 0 0 calc(var(--space-2) * -1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: var(--t-petit-fort);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.rs-resume--pack .rs-resume__detail {
+  color: var(--c-structure-accent);
+  font: var(--t-section);
+}
+.rs-resume--pack .co-ronds,
+.rs-resume--pack .rs-resume__lien {
+  grid-column: 1 / -1;
+}
+.rs-resume--pack .co-ronds {
+  margin-top: var(--space-2);
+}
+
+/* la semaine */
+.rs-semaine__tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rs-semaine__titre {
+  margin: 0;
+  font: var(--t-corps-fort);
+}
+.rs-jours {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+.rs-jour {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-1) 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-inner);
+  background: none;
+  color: var(--c-text);
+  font: var(--t-petit);
+  cursor: pointer;
+}
+.rs-jour__jauge {
+  display: flex;
+  align-items: flex-end;
+  width: 60%;
+  height: 2.75rem;
+  margin-bottom: var(--space-1);
+}
+.rs-jour__jauge i {
+  width: 100%;
+  height: calc(var(--h) * 100%);
+  border-radius: var(--radius-small);
+  background: var(--c-structure);
+  transform-origin: bottom;
+}
+.rs-jour__num {
+  font: var(--t-corps-fort);
+}
+.rs-jour[aria-selected='true'] {
+  background: var(--c-structure);
+  color: var(--c-on-structure);
+}
+.rs-jour[aria-selected='true'] .rs-jour__jauge i {
+  background: var(--c-structure-accent);
+}
+.rs-jour:disabled {
+  color: var(--c-text-secondary);
+  cursor: default;
+}
+.rs-jour__pris {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--c-text);
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--c-primary);
+}
+.rs-moment {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.rs-moment__nom {
+  margin: 0;
+  color: var(--c-text-secondary);
+  font: var(--t-petit-fort);
+}
+.rs-repeter {
+  border-radius: var(--radius-card);
+  background: var(--c-surface);
+  box-shadow: var(--elevation-1);
+}
+
+/* coordonnées */
+.rs-deux {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.rs-objectif {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.rs-objectif legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+}
+.rs-puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.rs-puce {
+  min-height: var(--size-tap);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-pill);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font: var(--t-petit-fort);
+  cursor: pointer;
+}
+.rs-puce[aria-pressed='true'] {
+  border-color: var(--c-structure);
+  background: var(--c-structure);
+  color: var(--c-on-structure);
+}
+.rs-gauche {
+  text-align: left;
+}
+.rs-centre {
+  text-align: center;
+}
+
+/* le billet */
+.rs-billet {
+  border-radius: var(--radius-card);
+  background: var(--c-structure);
+  color: var(--c-on-structure);
+}
+.rs-billet__haut,
+.rs-billet__bas {
+  padding: var(--space-6) var(--space-4);
+}
+.rs-billet__bas {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-top: 2px dashed var(--c-on-structure-secondary);
+}
+.rs-billet__bas::before,
+.rs-billet__bas::after {
+  content: '';
+  position: absolute;
+  top: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--c-background);
+}
+.rs-billet__bas::before {
+  left: -10px;
+}
+.rs-billet__bas::after {
+  right: -10px;
+}
+.rs-billet__bas .rs-avatar {
+  background: var(--c-structure-raised);
+}
+.rs-billet__ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font: var(--t-petit-fort);
+}
+.rs-billet__tampon {
+  flex: none;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--c-structure-accent);
+  color: var(--c-on-primary);
+}
+.rs-billet__date {
+  margin: var(--space-4) 0 0;
+  font: var(--t-ecran);
+  text-transform: uppercase;
+}
+.rs-billet__heure {
+  margin: 0;
+  color: var(--c-structure-accent);
+  font: var(--t-affiche);
+  text-transform: uppercase;
+}
+.rs-billet__heure small {
+  color: var(--c-on-structure-secondary);
+  font: var(--t-corps-fort);
+  text-transform: none;
+}
+.rs-billet__dates {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rs-billet__dates li {
+  display: flex;
+  justify-content: space-between;
+}
+.rs-billet__detail {
+  color: var(--c-on-structure-secondary);
+  font: var(--t-petit);
+}
+.rs-billet__prix {
+  max-width: 8rem;
+  font: var(--t-corps-fort);
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rs-jours[data-neuve] .rs-jour__jauge i {
+    animation: rs-monte 280ms var(--ease-vif) calc(var(--i) * 30ms) both;
+  }
+  .rs-billet {
+    animation: rs-sort 480ms var(--ease-vif) both;
+  }
+  .rs-billet__tampon {
+    animation: rs-tampon 220ms var(--ease-vif) 480ms both;
+  }
+}
+@keyframes rs-monte {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes rs-sort {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-24px);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes rs-tampon {
+  from {
+    transform: scale(1.8) rotate(-8deg);
+    opacity: 0;
   }
 }

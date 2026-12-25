@@ -133,29 +133,45 @@
   const profs = o =>
     `<div class="bv-profs" role="group" aria-label="Enseignant">${o.profs.map(k => `<button class="bv-prof" type="button" data-a="resa" data-n="k" data-v="${esc(k)}" aria-pressed="${k === o.k}">${BV.visage(k)}<span>${esc(BV.prenom(M.nom(k)))}</span>${k === o.k ? P('cocher') : ''}</button>`).join('')}</div>`;
   V.reserver = { profs };
-  const formules = o =>
-    o.formules.length > 3
-      ? B.bloc(
-          'Quel cours',
-          o.formules.map(f => ligneFormule(f, o))
-        )
-      : `<div class="segments" role="radiogroup" aria-label="Formule" style="--n:${o.formules.length};--i:${o.formules.indexOf(o.f)}">${o.formules
-          .map(
-            f =>
-              `<button class="segment" type="button" role="radio" aria-checked="${f === o.f}" data-a="resa" data-n="f" data-v="${esc(f.id)}">${esc(f.joueurs > 1 ? `À ${f.joueurs}` : 'Individuel')}, ${esc(BV.duree(+f.duree))}</button>`
-          )
-          .join(
-            ''
-          )}</div><p class="t-petit t-second">${esc(`${BV.net(o.f.nom)}, ${o.prix}${o.f.joueurs > 1 ? '. Les joueurs de ton niveau sont prévenus.' : ''}`)}</p>`;
-  const ligneFormule = (f, o) =>
-    `<button class="ligne" type="button" data-a="resa" data-n="f" data-v="${esc(f.id)}"${f === o.f ? ' aria-selected="true"' : ''} aria-pressed="${f === o.f}"><span class="ligne__textes"><span class="ligne__titre">${BV.t(f.nom)}</span><span class="ligne__detail">${esc([BV.duree(+f.duree), f.joueurs > 1 ? `${f.joueurs} joueurs` : ''].filter(Boolean).join(', '))}</span></span><span class="tri-fin"><b>${esc(BV.euros(f.prix))}</b></span></button>`;
+  const formules = o => o.quoi;
   /* le créneau choisi, prêt à réserver */
+  const posees = o => {
+    const n = o.choisies.length,
+      reste = o.f.max - n;
+    return n
+      ? B.groupe(
+          'Tes dates',
+          `<div class="liste">${o.choisies
+            .map(p =>
+              BV.ligne({
+                a: 'resaCreneau',
+                avant: BV.pastilleJour(p.d),
+                titre: `${BV.quand(p.d)} à ${BV.heure(p.t)}`,
+                detail: 'Toucher pour retirer',
+                chevron: false,
+                attr: ` data-d="${p.d}" data-t="${p.t}"`
+              })
+            )
+            .join('')}</div>${
+            reste > 0 && o.f.t !== 'stage' && !o.f.stage
+              ? BV.bouton(`Répéter chaque ${BV.JOURS[BV.date(o.choisies[n - 1].d).getDay()]}`, 'resaRepeter', {
+                  picto: 'agenda',
+                  plein: true
+                })
+              : ''
+          }${BV.bouton(`Continuer avec ${BV.pluriel(n, 'date', 'dates')}`, 'resaSuite', { genre: 'principal', plein: true })}`,
+          `<span>${n} sur ${o.f.max}</span>`
+        )
+      : '<p class="bv-libre">Touche une heure pour poser ta première date.</p>';
+  };
   const recap = o =>
-    o.t == null
-      ? ''
-      : `<div class="carte pile"><p class="t-corps-fort">${esc(BV.quand(o.d))} à ${esc(BV.heure(o.t))} avec ${esc(M.nom(o.k))}</p><p class="t-petit t-second">${esc(BV.net(o.f.nom))}, ${esc(o.prix)}. Annulation gratuite jusqu’à 24 h avant.</p>${BV.bouton(o.f.joueurs > 1 ? 'Proposer ce cours' : 'Réserver ce cours', 'resaSuite', { genre: 'principal', plein: true })}</div>`;
+    o.multi
+      ? posees(o)
+      : o.t == null
+        ? ''
+        : `<div class="carte pile"><p class="t-corps-fort">${esc(BV.quand(o.d))} à ${esc(BV.heure(o.t))} avec ${esc(M.nom(o.k))}</p><p class="t-petit t-second">${esc(BV.net(o.f.nom))}, ${esc(o.prix)}. Annulation gratuite jusqu’à 24 h avant.</p>${BV.bouton(o.f.joueurs > 1 ? 'Proposer ce cours' : 'Réserver ce cours', 'resaSuite', { genre: 'principal', plein: true })}</div>`;
   const creneau = (d, m, o, libelle) =>
-    `<button class="creneau" type="button" data-a="resaCreneau" data-d="${d}" data-t="${m}" aria-pressed="${o.t === m && o.d === d}" aria-label="${esc(`${BV.jourLong(d)} à ${BV.heure(m)}`)}">${esc(libelle || BV.heure(m))}</button>`;
+    `<button class="creneau" type="button" data-a="resaCreneau" data-d="${d}" data-t="${m}" aria-pressed="${o.multi ? o.choisies.some(p => p.d === d && p.t === m) : o.t === m && o.d === d}" aria-label="${esc(`${BV.jourLong(d)} à ${BV.heure(m)}`)}">${esc(libelle || BV.heure(m))}</button>`;
   const pris = o =>
     o.pris
       .slice(0, 6)
@@ -184,7 +200,7 @@
       : '';
   };
   Object.assign(V.reserver, {
-    a: o => B.page(`${profs(o)}${formules(o)}${jours(o)}`, `${heures(o)}${recap(o)}${o.deja}`),
+    a: o => B.page(`${profs(o)}${formules(o)}`, `${jours(o)}${heures(o)}${recap(o)}${o.deja}`),
     b: o => {
       const l = o.jours.flatMap(x => x.l.map(m => ({ d: x.d, m }))),
         // un créneau par demi-journée : sinon la liste répète la même heure tous les quarts
@@ -199,7 +215,7 @@
                 quand: B.jourHeure(p.d, BV.heure(p.m)),
                 nom: 'Avec ' + M.nom(o.k),
                 detail: `${BV.duree(+o.f.duree)}, ${o.prix}`,
-                suite: `<div class="bv-fonce__actions"><button class="bv-sur-fonce bv-sur-fonce--oui" type="button" data-a="resaCreneau" data-suite="1" data-d="${p.d}" data-t="${p.m}">${o.f.joueurs > 1 ? 'Proposer' : 'Réserver'}</button></div>`
+                suite: `<div class="bv-fonce__actions"><button class="bv-sur-fonce bv-sur-fonce--oui" type="button" data-a="resaCreneau" data-suite="1" data-d="${p.d}" data-t="${p.m}">${o.multi ? 'Poser cette date' : o.f.joueurs > 1 ? 'Proposer' : 'Réserver'}</button></div>`
               })
             : BV.etat('agenda', 'Pas de place pour l’instant', 'Change de formule ou d’enseignant.')
         }`,
@@ -214,7 +230,7 @@
               attr: ` data-suite="1" data-d="${x.d}" data-t="${x.m}"`
             })
           )
-        )}${B.groupe('Choisir un autre jour', jours(o))}${o.choisi ? heures(o) + recap(o) : ''}${o.deja}`
+        )}${B.groupe('Choisir un autre jour', jours(o))}${o.choisi ? heures(o) : ''}${o.choisi || o.multi ? recap(o) : ''}${o.deja}`
       );
     },
     c: o => {
@@ -222,14 +238,7 @@
         i = Math.min(o.page * 3, Math.max(0, Math.ceil(avec.length / 3) - 1) * 3),
         trois = avec.slice(i, i + 3);
       return B.page(
-        `${profs(o)}${
-          o.formules.length > 1
-            ? B.bloc(
-                'Quel cours',
-                o.formules.map(f => ligneFormule(f, o))
-              )
-            : formules(o)
-        }`,
+        `${profs(o)}${formules(o)}`,
         `${
           trois.length
             ? B.groupe(

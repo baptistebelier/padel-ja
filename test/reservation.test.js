@@ -759,3 +759,41 @@ test('date passée : refusée à l’élève (réservation) et à la page publiq
   const c = await resa.pubCreneaux(club.id, key, passe);
   assert.deepEqual(c.jours[0].libres, [], 'aucun créneau offert dans le passé');
 });
+
+/* ---------- la même offre sur la page publique et dans /Buvette (25/12/2026) ---------- */
+test('un membre réserve avec son pack, prend un pack, et ne voit que ce que l’enseignant montre', async () => {
+  const { coach, club, key, d, a, b, ka } = await monte(61);
+  const o = await Formules.get(store, coach), d2 = REGLES.addDays(d, 7);
+  await Formules.save(store, coach, Object.assign({}, o, { packs: [{ id: 'p10', formule: 'f1', nom: 'Pack 10', seances: 10, prix: 300 }], abos: [{ id: 'a1', formule: 'f1', nom: 'Au mois', periode: 'mois', prix: 80, parMois: 4 }] }));
+  await ram.ops(coach, club.id, [{ coll: 'eleve', id: ka, op: 'put', data: { n: 'Élève', achats: [{ id: 'h1', t: 'pack', ref: 'p10', nom: 'Pack 10', n: 7, used: 0, d: REGLES.addDays(paris().d, -40), st: 'paye' }] } }]);
+  const r = await resa.creneaux(a, club.id, key, d);
+  assert.deepEqual([r.offres.formules.length, r.offres.packs[0].id, r.offres.abos[0].id], [2, 'p10', 'a1'], 'les mêmes offres que la page publique');
+  assert.deepEqual(r.droits.map(x => [x.k, x.reste, x.pour]), [['h:h1', 7, ka]]);
+  // avec son pack : deux dates d'un coup, comptées sur le pack, dans ses cours à lui
+  envois.length = 0;
+  const x = await resa.reserverPlusieurs(a, club.id, key, { droit: 'h:h1', creneaux: [{ d, t: 540 }, { d: d2, t: 540 }] });
+  assert.deepEqual(envois.map(e => [e.uids[0], e.msg.app]), [[coach, 'coach']], 'un seul avis, à l’enseignant');
+  assert.match(envois[0].msg.body, /a réservé 2 séances, dès le .* à 9 h · Pack 10/);
+  assert.equal(x.cours.length, 2);
+  assert.ok(!('annuler' in x.cours[0]), 'pas de lien public d’annulation');
+  const cours = (await ram.itemsOf(club.id, 'cours')).filter(c => x.cours.some(y => y.id === c.id));
+  assert.deepEqual(cours.map(c => [c.data.mem, c.data.ext, c.data.achat]), [[[ka], [], 'h1'], [[ka], [], 'h1']]);
+  assert.equal((await resa.creneaux(a, club.id, key, d)).droits[0].reste, 5);
+  assert.equal((await resa.mes(a, club.id)).length, 2);
+  // refus : heure prise, droit inconnu, adhésion pas validée, quelqu'un d'autre
+  await assert.rejects(resa.reserverPlusieurs(a, club.id, key, { droit: 'h:h1', creneaux: [{ d, t: 540 }] }), /pris/);
+  await assert.rejects(resa.reserverPlusieurs(a, club.id, key, { droit: 'h:autre', creneaux: [{ d, t: 600 }] }), /plus de séance/);
+  await assert.rejects(resa.reserverPlusieurs(b, club.id, key, { droit: 'h:h1', creneaux: [{ d, t: 600 }] }), /validée/);
+  await assert.rejects(resa.reserverPlusieurs(a, club.id, key, { droit: 'h:h1', pour: key, creneaux: [{ d, t: 600 }] }), /enfant/);
+  // un pack pris dans /Buvette : un lot à enregistrer par l'enseignant, sans nouvelle fiche
+  const avant = (await ram.itemsOf(club.id, 'eleve')).length;
+  await resa.reserverPlusieurs(a, club.id, key, { type: 'p', formule: 'p10', creneaux: [{ d, t: 600 }] });
+  assert.equal((await ram.itemsOf(club.id, 'eleve')).length, avant);
+  assert.ok((await resa.creneaux(a, club.id, key, d)).droits.some(y => y.src === 'lot' && y.reste === 9));
+  // l'enseignant cache les packs aux membres : plus montrés ni réservables, la page publique ne change pas
+  await Formules.save(store, coach, Object.assign(await Formules.get(store, coach), { page: club.id, membres: { packs: false, abos: true, autre: false } }));
+  assert.deepEqual((await Formules.get(store, coach)).membres, { packs: false });
+  assert.deepEqual((await resa.creneaux(a, club.id, key, d)).offres.packs, []);
+  await assert.rejects(resa.reserverPlusieurs(a, club.id, key, { type: 'p', formule: 'p10', creneaux: [{ d, t: 660 }] }), /pas réservable/);
+  assert.equal((await resa.pubCreneaux(club.id, key, d)).packs.length, 1);
+});

@@ -119,7 +119,9 @@
     jour: '',
     pris: [], // [{ d, t }]
     moi: null,
-    fait: null
+    fait: null,
+    sem: '', // le lundi de la semaine affichée
+    objectifs: new Set()
   };
   const mode = q.has('annuler') ? 'annuler' : q.has('desinscrire') ? 'desinscrire' : q.get('p') ? 'collectif' : 'resa';
 
@@ -164,17 +166,43 @@
   function demo() {
     const auj = iso(new Date());
     return {
-      coach: 'Baptiste Bélier',
-      club: 'Chiquita Padel',
+      coach: 'Marc Lemoine',
+      club: 'Tennis Club des Pins',
       photo: false,
       formules: [
-        { id: 'f1', nom: 'Séance individuelle', joueurs: 1, duree: 60, prix: 45, par: 'seance' },
-        { id: 'f2', nom: 'Séance à deux', joueurs: 2, duree: 60, prix: 30, par: 'personne' },
-        { id: 'f3', nom: 'Cours découverte', joueurs: 1, duree: 60, prix: 20, par: 'seance' }
+        { id: 'f1', nom: 'Cours individuel 1 h', joueurs: 1, duree: 60, prix: 35, par: 'seance' },
+        { id: 'f2', nom: 'Cours individuel 1 h 30', joueurs: 1, duree: 90, prix: 50, par: 'seance' },
+        { id: 'f3', nom: 'Cours à deux', joueurs: 2, duree: 60, prix: 25, par: 'personne' },
+        { id: 'f4', nom: 'Collectif à 3', joueurs: 3, duree: 60, prix: 20, par: 'personne' },
+        { id: 'f5', nom: 'Collectif à 4', joueurs: 4, duree: 60, prix: 16, par: 'personne' }
       ],
-      packs: [{ id: 'p1', nom: 'Pack 10 séances', formule: 'f1', seances: 10, prix: 240, duree: 60, validite: 6 }],
-      abos: [],
-      jours: Array.from({ length: 14 }, (_, i) => {
+      packs: [
+        { id: 'p1', nom: 'Pack 5 séances', formule: 'f1', seances: 5, prix: 160, duree: 60, validite: 3 },
+        { id: 'p2', nom: 'Pack 10 séances', formule: 'f1', seances: 10, prix: 300, duree: 60, validite: 6 }
+      ],
+      abos: [
+        {
+          id: 'a1',
+          nom: 'Saison · 6 mois',
+          formule: 'f3',
+          periode: 'mois',
+          engagement: 6,
+          prix: 90,
+          parMois: 4,
+          duree: 60
+        },
+        {
+          id: 'a2',
+          nom: 'Saison · 12 mois',
+          formule: 'f3',
+          periode: 'mois',
+          engagement: 12,
+          prix: 80,
+          parMois: 4,
+          duree: 60
+        }
+      ],
+      jours: Array.from({ length: 84 }, (_, i) => {
         const d = plus(auj, i),
           w = dt(d).getDay();
         return {
@@ -236,6 +264,7 @@
         );
         E.fin = plus(iso(new Date()), PAS);
         E.moi = await appel(`moi?c=${encodeURIComponent(E.c)}&k=${encodeURIComponent(E.k)}`).catch(() => null);
+        reprendreChoix();
       }
     } catch (e) {
       entete('Réserver un cours', '');
@@ -268,6 +297,7 @@
   };
 
   /* offres proposées : formules, packs, abonnements */
+  const C = window.Cours;
   const offres = () => {
     const o = E.o;
     return [
@@ -277,8 +307,8 @@
         nom: f.nom,
         duree: f.duree,
         max: 1,
-        sous: `${durTxt(f.duree)} · ${euros(f.prix)}${f.par === 'personne' && +f.joueurs > 1 ? ' par personne' : ''}`,
-        sigle: +f.joueurs > 1 ? String(f.joueurs) : initiales(f.nom).slice(0, 1)
+        joueurs: f.joueurs,
+        prix: C.prix(f)
       })),
       ...(o.packs || []).map(p => ({
         type: 'p',
@@ -286,8 +316,8 @@
         nom: p.nom,
         duree: p.duree,
         max: +p.seances || 1,
-        sous: `${euros(p.prix)} · ${p.seances} séances${p.validite ? ` · valable ${p.validite} mois` : ''}${p.stage ? ' · sur une semaine' : ''}`,
-        sigle: String(p.seances)
+        stage: !!p.stage,
+        prix: euros(p.prix)
       })),
       ...(o.abos || []).map(a => ({
         type: 'a',
@@ -295,119 +325,194 @@
         nom: a.nom,
         duree: a.duree,
         max: Math.max(1, +a.parMois || 4),
-        sous: `${euros(a.prix)} par ${a.periode || 'mois'}${a.engagement > 1 ? ` · engagement ${a.engagement} ${a.periode}` : ''}`,
-        sigle: 'A'
+        prix: `${euros(a.prix)} ${C.parPeriode(a)}`
       }))
     ];
   };
+  const photo = () =>
+    `<span class="avatar rs-avatar">${
+      E.o.photo
+        ? `<img src="/api/public/resa/photo?c=${encodeURIComponent(E.c)}&k=${encodeURIComponent(E.k)}" alt="">`
+        : esc(initiales(E.o.coach))
+    }</span>`;
+  const resume = (x, plus = '', lien = '') =>
+    `<div class="rs-resume"><span class="ligne__textes"><span class="rs-resume__titre">${esc(x.nom)}</span><span class="rs-resume__detail">${plus || `${esc(durTxt(x.duree || 60))} avec ${esc(prenomDe(E.o.coach))}`}</span></span>${x.prix ? `<span class="rs-resume__prix">${esc(x.prix)}</span>` : ''}${lien ? `<button class="rs-resume__lien" type="button" data-aller="${lien}">Changer</button>` : ''}</div>`;
+
+  /* ---------- semaines ---------- */
+  const lundi = d => plus(d, -((dt(d).getDay() + 6) % 7));
+  const duJour = d => E.o.jours.find(j => j.d === d);
+  const libresLe = (d, x) => {
+    const j = duJour(d);
+    return j && permis(d) ? creneaux(j, x.duree) : [];
+  };
+  const parSemaine = () => (E.droit ? E.droit.t === 'abo' : E.choix.type === 'a');
+  /* ce que le droit de l'élève autorise déjà : sa date de fin, une séance par semaine */
+  const permis = d =>
+    !E.droit ||
+    ((!E.droit.fin || d <= E.droit.fin) &&
+      (E.droit.t !== 'abo' ||
+        (d >= E.droit.semaines.du && d <= E.droit.semaines.au && !(E.droit.semaines.prises || []).includes(lundi(d)))));
+  const intervalle = a => {
+    const b = plus(a, 6),
+      m = d => MOIS[dt(d).getMonth()];
+    return `${dt(a).getDate()}${m(a) === m(b) ? '' : ' ' + m(a)} au ${dt(b).getDate()} ${m(b)}`;
+  };
+  const dernier = () => (E.o.jours.length ? E.o.jours[E.o.jours.length - 1].d : iso(new Date()));
+  const maxDates = () => (E.droit ? E.droit.reste : E.choix.max || 1);
+  const triees = () => E.pris.slice().sort((a, b) => a.d.localeCompare(b.d) || a.t - b.t);
 
   /* ---------- étapes ---------- */
+  let ouverte = ''; // la carte déjà ouverte : son terrain ne se rejoue pas à chaque toucher
   const ETAPES = {
     formule() {
       const o = E.o,
         l = offres();
-      entete('Réserver un cours', `Avec ${prenomDe(o.coach)} · étape 1 sur 3`);
+      entete('Réserver un cours', 'Étape 1 sur 3 · ta formule');
       if (!l.length)
         return page(
           vide('cours', 'Aucune formule en ligne', `${prenomDe(o.coach)} n’a pas encore mis de formule en ligne.`)
         );
       if (!E.choix) E.choix = l[0];
+      const x = E.choix,
+        attr = (type, id) => `data-formule="${type}:${esc(id)}"`,
+        fam = x.type + (x.type === 'f' ? Math.min(3, +x.joueurs || 1) : ''),
+        neuve = fam !== ouverte;
+      ouverte = fam;
       page(
-        `${E.demo ? bandeauDemo() : ''}<div class="rs-carte rs-coach"><span class="avatar rs-avatar">${
-          o.photo
-            ? `<img src="/api/public/resa/photo?c=${encodeURIComponent(E.c)}&k=${encodeURIComponent(E.k)}" alt="">`
-            : esc(initiales(o.coach))
-        }</span><span class="ligne__textes"><span class="ligne__titre">${esc(o.coach)}</span><span class="ligne__detail">Enseignant · ${esc(o.club)}</span></span></div>
-        <h2 class="rs-section">Choisis ta formule</h2><div class="liste" role="radiogroup" aria-label="Formule">${l
-          .map(
-            x =>
-              `<button class="ligne" type="button" role="radio" data-formule="${x.type}:${esc(x.id)}" aria-selected="${E.choix.type === x.type && E.choix.id === x.id}" aria-checked="${
-                E.choix.type === x.type && E.choix.id === x.id
-              }"><span class="avatar rs-avatar">${esc(x.sigle)}</span><span class="ligne__textes"><span class="ligne__titre">${esc(x.nom)}</span><span class="ligne__detail">${esc(x.sous)}</span></span></button>`
+        `${E.demo ? bandeauDemo() : ''}<div class="rs-carte rs-coach">${photo()}<span class="ligne__textes"><span class="ligne__titre">${esc(o.coach)}</span><span class="ligne__detail">${esc(o.club)}</span></span></div>
+        ${C.onglets(
+          ['f', 'p', 'a'].filter(t => l.some(y => y.type === t)),
+          x.type,
+          t => `data-formule="${t}:${esc(l.find(y => y.type === t).id)}"`
+        )}${
+          x.type === 'f'
+            ? C.formules(o.formules, x.id, attr, neuve)
+            : x.type === 'p'
+              ? C.packs(o.packs, o.formules, x.id, attr)
+              : C.abos(o.abos, x.id, attr)
+        }${bouton('J’ai déjà une formule', 'cadenas', { classe: 'bouton--discret rs-large', a: 'mesFormules' })}${action(
+          bouton(
+            `${x.type === 'f' ? 'Choisir ma date' : x.type === 'p' ? 'Poser mes dates' : 'Choisir mon jour'}, ${x.prix}`,
+            '',
+            { classe: 'bouton--principal', a: 'versDates' }
           )
-          .join(
-            ''
-          )}</div>${bouton('J’ai déjà une formule', 'cadenas', { classe: 'bouton--discret rs-large', a: 'mesFormules' })}${action(
-          bouton('Continuer', 'droite', { classe: 'bouton--principal', a: 'versDates' })
         )}`
       );
     },
     dates() {
       const o = E.o,
-        x = E.droit || E.choix;
-      const multi = (x.max || 1) > 1;
-      const jours = o.jours.filter(j => creneaux(j, x.duree).length);
-      if (!E.jour || !jours.some(j => j.d === E.jour)) E.jour = (jours[0] || {}).d || '';
+        x = E.droit || E.choix,
+        max = maxDates(),
+        multi = !!E.droit || max > 1,
+        n = E.pris.length;
+      const ouverts = o.jours.filter(j => libresLe(j.d, x).length);
+      if (!E.jour || !libresLe(E.jour, x).length)
+        E.jour = (ouverts.find(j => lundi(j.d) === E.sem) || (E.sem ? null : ouverts[0]) || {}).d || '';
+      if (!E.sem) E.sem = lundi(E.jour || iso(new Date()));
       entete(
-        E.droit ? 'Poser mes dates' : 'Réserver un cours',
-        E.droit
-          ? `${reste()} ${reste() > 1 ? 'séances' : 'séance'} à placer`
-          : `Avec ${prenomDe(o.coach)} · étape 2 sur 3`,
+        multi ? 'Mes dates' : 'Ma date',
+        E.droit ? E.droit.nom : 'Étape 2 sur 3',
         E.droit ? 'mesFormules' : 'formule'
       );
-      if (!jours.length)
+      if (!ouverts.length)
         return page(
-          vide(
+          `${E.droit ? '' : resume(x, '', 'formule')}${vide(
             'agenda',
             'Aucun créneau libre',
             'Reviens dans quelques jours : de nouveaux créneaux s’ouvrent chaque semaine.',
             boutonSuite()
-          )
+          )}`
         );
-      const j = o.jours.find(y => y.d === E.jour);
-      const hs = creneaux(j, x.duree);
-      const choisi = t => E.pris.some(p => p.d === E.jour && p.t === t);
-      const bandeTxt = E.droit
-        ? ''
-        : `<div class="rs-carte"><p class="rs-carte__titre">${esc(x.nom)}</p><p class="rs-carte__sous">${esc(x.sous)}</p></div>`;
-      const n = E.pris.length;
-      const libelleAction = !n
-        ? multi
-          ? 'Choisis tes dates'
-          : 'Choisis un créneau'
-        : multi
-          ? E.droit
-            ? `Réserver ${n} ${n > 1 ? 'séances' : 'séance'}`
-            : `Continuer avec ${n} ${n > 1 ? 'dates' : 'date'}`
-          : `Choisir ${jourLong(E.pris[0].d).split(' ')[0].toLowerCase()} ${hTxt(E.pris[0].t)}`;
+      const sept = Array.from({ length: 7 }, (_, i) => {
+          const d = plus(E.sem, i);
+          return { d, n: libresLe(d, x).length };
+        }),
+        haut = Math.max(1, ...sept.map(s => s.n)),
+        hs = E.jour ? libresLe(E.jour, x) : [],
+        choisi = t => E.pris.some(p => p.d === E.jour && p.t === t),
+        glisse = E.semaineDessinee !== E.sem;
+      E.semaineDessinee = E.sem;
+      const moments = [
+        ['Matin', t => t < 720],
+        ['Après-midi', t => t >= 720 && t < 1080],
+        ['Soir', t => t >= 1080]
+      ];
+      const premier = E.pris[0],
+        total = E.droit ? E.droit.total || 0 : max,
+        faits = E.droit ? Math.max(0, total - E.droit.reste) : 0,
+        dernierPris = triees()[n - 1];
+      const frappes = n > (E.frappes || 0);
+      E.frappes = n;
       page(
-        `${bandeTxt}<div class="rs-jours" role="tablist" aria-label="Jour">${o.jours
-          .map(y => {
-            const libre = creneaux(y, x.duree).length > 0,
-              d = dt(y.d);
-            return `<button class="rs-jour" type="button" role="tab" data-jour="${y.d}" aria-selected="${y.d === E.jour}"${libre ? '' : ' disabled'} aria-label="${esc(jourLong(y.d))}${
-              libre ? '' : ', complet'
-            }"><span class="rs-jour__nom">${JOURS[d.getDay()].slice(0, 3)}</span><span class="rs-jour__num">${d.getDate()}</span><span class="rs-jour__point${
-              E.pris.some(p => p.d === y.d) ? ' rs-jour__point--pris' : ''
-            }"${libre ? '' : ' hidden'}></span></button>`;
-          })
-          .join('')}</div>${boutonSuite()}
-        <h2 class="rs-section">${esc(jourLong(E.jour))}</h2><div class="rs-heures">${hs
+        `${
+          multi
+            ? `<div class="rs-resume rs-resume--pack"><span class="rs-resume__titre">${esc(x.nom)}</span><span class="rs-resume__detail" aria-live="polite">${total ? `${faits + n} sur ${total}` : `${n} ${n > 1 ? 'dates choisies' : 'date choisie'}`}</span>${total ? C.ronds(total, faits, n) : ''}${E.droit ? '' : '<button class="rs-resume__lien" type="button" data-aller="formule">Changer de formule</button>'}</div>`
+            : resume(x, '', 'formule')
+        }
+        <div class="rs-carte rs-semaine"><div class="rs-semaine__tete"><button class="bouton-picto bouton-picto--plat" type="button" data-a="semaine" data-v="-7" aria-label="Semaine d’avant"${E.sem <= lundi(iso(new Date())) ? ' disabled' : ''}>${P('gauche')}</button><h2 class="rs-semaine__titre" aria-live="polite">${esc(intervalle(E.sem))}</h2><button class="bouton-picto bouton-picto--plat" type="button" data-a="semaine" data-v="7" aria-label="Semaine d’après"${plus(E.sem, 7) <= dernier() || encore() ? '' : ' disabled'}>${P('droite')}</button></div>
+        <div class="rs-jours" role="tablist" aria-label="Jour"${glisse ? ' data-neuve' : ''}>${sept
           .map(
-            t =>
-              `<button class="rs-heure" type="button" data-heure="${t}" aria-pressed="${choisi(t)}">${hTxt(t)}</button>`
+            ({ d, n: k }, i) =>
+              `<button class="rs-jour" type="button" role="tab" data-jour="${d}" aria-selected="${d === E.jour}"${k ? '' : ' disabled'} aria-label="${esc(jourLong(d))}, ${
+                k ? `${k} ${k > 1 ? 'horaires libres' : 'horaire libre'}` : 'complet'
+              }"><span class="rs-jour__jauge"><i style="--h:${k ? Math.max(0.18, k / haut).toFixed(2) : 0};--i:${i}"></i></span><span class="rs-jour__nom">${JOURS[dt(d).getDay()].slice(0, 3)}</span><span class="rs-jour__num">${dt(d).getDate()}</span>${E.pris.some(p => p.d === d) ? '<span class="rs-jour__pris"></span>' : ''}</button>`
           )
-          .join('')}</div>${
+          .join('')}</div><p class="rs-texte rs-petit">Plus la barre est haute, plus il reste d’horaires.</p></div>
+        ${
+          E.jour
+            ? `<h2 class="rs-section">${esc(jourLong(E.jour))}</h2>${moments
+                .map(([nom, ok]) => {
+                  const l = hs.filter(ok);
+                  return l.length
+                    ? `<div class="rs-moment"><h3 class="rs-moment__nom">${nom}</h3><div class="rs-heures">${l
+                        .map(
+                          t =>
+                            `<button class="rs-heure" type="button" data-heure="${t}" aria-pressed="${choisi(t)}">${hTxt(t)}</button>`
+                        )
+                        .join('')}</div></div>`
+                    : '';
+                })
+                .join('')}`
+            : `<p class="rs-texte">Rien de libre cette semaine. Regarde la suivante.</p>`
+        }${
+          multi && n && n < max && !(E.droit ? E.droit.t === 'stage' : x.stage)
+            ? `<button class="ligne rs-repeter" type="button" data-a="repeter">${P('agenda')}<span class="ligne__textes"><span class="ligne__titre">Répéter chaque ${JOURS[dt(dernierPris.d).getDay()]}</span><span class="ligne__detail">${max - n > 1 ? `Pose les ${max - n} dates restantes d’un coup, à ${hTxt(dernierPris.t)}` : `Pose la dernière date, à ${hTxt(dernierPris.t)}`}</span></span></button>`
+            : ''
+        }${
           multi && n
-            ? `<h2 class="rs-section">Déjà choisies</h2><div class="liste">${E.pris
-                .slice()
-                .sort((a, b) => a.d.localeCompare(b.d) || a.t - b.t)
+            ? `<h2 class="rs-section">Tes dates</h2><div class="liste">${triees()
                 .map(
                   p =>
                     `<button class="ligne" type="button" data-retirer="${p.d}|${p.t}" aria-label="Retirer ${esc(jourLong(p.d))} à ${hTxt(p.t)}"><span class="avatar rs-avatar">${dt(p.d).getDate()}</span><span class="ligne__textes"><span class="ligne__titre">${esc(
                       jourLong(p.d)
                     )}</span><span class="ligne__detail">${hTxt(p.t)}</span></span>${P('fermer', 'ligne__chevron')}</button>`
                 )
-                .join('')}</div><p class="rs-texte rs-petit">${
-                x.max - n > 0
-                  ? `Encore ${x.max - n} ${x.max - n > 1 ? 'dates' : 'date'} à choisir, ou plus tard.`
-                  : 'Toutes les dates sont choisies.'
-              }</p>`
+                .join(
+                  ''
+                )}</div>${max > n ? '<p class="rs-texte rs-petit">Tu poseras les autres plus tard si tu préfères.</p>' : ''}`
             : `<p class="rs-texte rs-petit">Annulation gratuite jusqu’à 24 h avant le cours.</p>`
-        }${action(bouton(libelleAction, n ? (E.droit ? 'cocher' : 'droite') : '', { classe: 'bouton--principal', a: n ? (E.droit ? 'poser' : 'versInfos') : '' }))}`
+        }${action(
+          bouton(
+            !n
+              ? multi
+                ? 'Choisis tes dates'
+                : 'Choisis un horaire'
+              : multi
+                ? E.droit
+                  ? `Réserver ${n} ${n > 1 ? 'séances' : 'séance'}`
+                  : `Continuer avec ${n} ${n > 1 ? 'dates' : 'date'}`
+                : `Choisir ${JOURS[dt(premier.d).getDay()]} à ${hTxt(premier.t)}`,
+            '',
+            { classe: 'bouton--principal', a: n ? (E.droit ? 'poser' : 'versInfos') : '' }
+          )
+        )}`
       );
       const b = $('.rs-action .bouton');
       if (b && !n) b.disabled = true;
+      if (frappes)
+        $('#rs-page')
+          .querySelectorAll('.co-rond[data-neuf]')
+          .forEach((r, i, l) => i === l.length - 1 && r.setAttribute('data-frappe', ''));
     },
     infos() {
       const x = E.choix,
@@ -415,21 +520,31 @@
         f = (E.moi && E.moi.fiches) || [],
         f0 = f[0] || {};
       const [pre, ...reste] = String(f0.nom || (E.moi && E.moi.nom) || '').split(' ');
-      const resume =
-        E.pris.length === 1
-          ? `${jourLong(E.pris[0].d)}, ${hTxt(E.pris[0].t)}`
-          : `${E.pris.length} séances, dès le ${jourLong(E.pris.slice().sort((a, b) => a.d.localeCompare(b.d))[0].d).toLowerCase()}`;
-      entete('Réserver un cours', `Avec ${prenomDe(o.coach)} · étape 3 sur 3`, 'dates');
+      const t = triees(),
+        quand =
+          t.length === 1
+            ? `${jourLong(t[0].d)} à ${hTxt(t[0].t)}`
+            : `${t.length} séances, dès le ${jourLong(t[0].d).toLowerCase()}`;
+      entete('Mes coordonnées', 'Étape 3 sur 3', 'dates');
+      const tete = resume(x, esc(quand), 'dates');
+      if (E.moi && E.moi.membre && o.buvette && !E.formulaire)
+        return page(
+          `${tete}<div class="rs-carte rs-membre"><p class="rs-titre rs-gauche">Salut ${esc(prenomDe(E.moi.nom) || 'toi')}</p><p class="rs-texte">Tu es membre de ${esc(o.club)} : pas de formulaire à remplir. Ton choix te suit dans /Buvette, il reste à confirmer.</p></div>${bouton('Réserver ici sans /Buvette', '', { classe: 'bouton--discret rs-large', a: 'formulaire' })}${action(
+            `<a class="bouton bouton--principal" href="${esc(versBuvette())}"><span class="bouton__nom">Continuer dans /Buvette</span></a>`
+          )}`
+        );
       page(
-        `<form class="rs-champs" id="f" novalidate><div class="rs-carte"><p class="rs-carte__titre">${esc(resume)}</p><p class="rs-carte__sous">${esc(x.nom)} · ${esc(
-          x.sous.split(' · ').slice(1).join(' · ') || x.sous
-        )}, à régler avec ${esc(prenomDe(o.coach))}</p></div>${
+        `<form class="rs-champs" id="f" novalidate>${tete}${
+          !E.demo && !(E.moi && E.moi.connecte)
+            ? `<a class="ligne rs-repeter" href="/acces.html?app=buvette&retour=${encodeURIComponent(location.pathname + location.search)}" data-garder>${P('joueur')}<span class="ligne__textes"><span class="ligne__titre">Membre du club ?</span><span class="ligne__detail">Connecte-toi, tout se remplit seul.</span></span>${P('droite', 'ligne__chevron')}</a>`
+            : ''
+        }${
           f.length > 1
             ? `<label class="champ"><span class="champ__boite"><span class="champ__contenu"><select class="champ__saisie" name="fiche">${f
                 .map(y => `<option value="${esc(y.id)}">${esc(y.nom)}</option>`)
                 .join('')}</select><span class="champ__nom">Pour qui</span></span></span></label>`
             : ''
-        }${champ('prenom', 'Prénom', { auto: 'given-name', valeur: pre })}${champ('nom', 'Nom', { auto: 'family-name', valeur: reste.join(' ') })}${champ(
+        }<div class="rs-deux">${champ('prenom', 'Prénom', { auto: 'given-name', valeur: pre })}${champ('nom', 'Nom', { auto: 'family-name', valeur: reste.join(' ') })}</div>${champ(
           'email',
           'E-mail',
           {
@@ -439,50 +554,120 @@
             valeur: (E.moi && E.moi.verifie && E.moi.email) || '',
             aide: 'Le lien pour annuler arrive à cette adresse.'
           }
-        )}${champ('tel', 'Téléphone', { type: 'tel', auto: 'tel', mode: 'tel', valeur: f0.tel || '' })}${champ(
-          'objectif',
-          `Un mot pour ${prenomDe(o.coach)}`,
-          {
-            long: true,
-            aide: 'Ton objectif, ton niveau, une blessure à signaler…'
-          }
-        )}<input type="text" name="site" tabindex="-1" autocomplete="off" class="rs-cache" aria-hidden="true"><label class="case"><input type="checkbox" name="accord">J’accepte que ${esc(
+        )}${champ('tel', 'Téléphone', { type: 'tel', auto: 'tel', mode: 'tel', valeur: f0.tel || '' })}<fieldset class="rs-objectif"><legend class="rs-section">Ton objectif</legend><div class="rs-puces">${[
+          'Débuter',
+          'Volée',
+          'Service',
+          'Tactique',
+          'Préparer un tournoi',
+          'Reprendre'
+        ]
+          .map(
+            b =>
+              `<button class="rs-puce" type="button" data-objectif="${b}" aria-pressed="${E.objectifs.has(b)}">${b}</button>`
+          )
+          .join('')}</div></fieldset>${champ('objectif', `Un mot pour ${prenomDe(o.coach)} (facultatif)`, {
+          long: true,
+          aide: 'Ton niveau, une blessure à signaler…'
+        })}<input type="text" name="site" tabindex="-1" autocomplete="off" class="rs-cache" aria-hidden="true"><label class="case"><input type="checkbox" name="accord">J’accepte que ${esc(
           prenomDe(o.coach)
-        )} garde ces informations pour mes cours, et l’annulation jusqu’à 24 h avant.</label>${action(bouton('Réserver', 'cocher', { classe: 'bouton--principal', type: 'submit' }))}</form>`
+        )} garde ces informations pour mes cours, et l’annulation jusqu’à 24 h avant.</label>${action(bouton('Réserver', '', { classe: 'bouton--principal', type: 'submit' }))}<p class="rs-texte rs-petit rs-centre">Tu règles avec ${esc(prenomDe(o.coach))}, rien n’est débité ici.</p></form>`
       );
       $('#f').addEventListener('submit', reserver);
     },
     reserve() {
       const r = E.fait,
         o = E.o,
-        x = E.choix;
-      const premier = r.cours[0];
-      entete('C’est réservé', `Avec ${prenomDe(o.coach)}`);
+        x = E.choix,
+        plusieurs = r.cours.length > 1,
+        premier = r.cours[0],
+        court = d =>
+          `${JOURS[dt(d).getDay()]} ${dt(d).getDate()} ${['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][dt(d).getMonth()]}`;
+      entete('C’est réservé', 'À bientôt sur le terrain');
       page(
-        `${fait(
-          r.cours.length > 1
-            ? `${r.cours.length} séances réservées`
-            : `${jourLong(premier.d).split(' ')[0]}, ${hTxt(premier.t)}`,
+        `<article class="rs-billet"><div class="rs-billet__haut"><div class="rs-billet__ligne"><span>${esc(x.nom)}</span><span class="rs-billet__tampon">Réservé</span></div><p class="rs-billet__date">${esc(plusieurs ? `${r.cours.length} séances` : court(premier.d))}</p>${
+          plusieurs
+            ? `<ul class="rs-billet__dates">${r.cours.map(c => `<li><span>${esc(maj(court(c.d)))}</span><span>${hTxt(c.t)}</span></li>`).join('')}</ul>`
+            : `<p class="rs-billet__heure">${hTxt(premier.t)} <small>${esc(durTxt(x.duree || 60))}</small></p>`
+        }</div><div class="rs-billet__bas">${photo()}<span class="ligne__textes"><span class="ligne__titre">${esc(o.coach)}</span><span class="rs-billet__detail">${esc(o.club)}</span></span><span class="rs-billet__prix">${esc(x.prix || '')}</span></div></article>
+        <p class="rs-texte rs-petit rs-centre">${
           E.demo
             ? 'Démonstration : rien n’a été envoyé.'
-            : `Un e-mail de confirmation part à ${r.mail}. Il contient le lien pour annuler${r.cours.length > 1 ? ' chaque séance' : ''}.`
-        )}<div class="rs-carte"><p class="rs-carte__titre">${esc(x.nom)}</p><p class="rs-carte__sous">${esc(o.club)}${
-          r.cours.length > 1
-            ? ' · ' + r.cours.map(c => `${dt(c.d).getDate()}/${dt(c.d).getMonth() + 1} ${hTxt(c.t)}`).join(', ')
+            : `Confirmation envoyée à ${esc(r.mail)}, avec le lien pour annuler${plusieurs ? ' chaque séance' : ''}.`
+        }</p>
+        <div class="rs-deux">${bouton('Agenda', 'agenda', { classe: 'bouton--surface', a: 'agenda' })}${bouton('Partager', 'partager', { classe: 'bouton--surface', a: 'partager' })}</div>${
+          o.buvette && !(E.moi && E.moi.membre)
+            ? `<div class="rs-carte"><p class="rs-carte__titre">Ton club est dans /Buvette</p><p class="rs-carte__sous">Tes cours, l’agenda et les joueurs du club au même endroit.</p><a class="bouton bouton--surface" href="${esc(o.buvette)}#/rejoindre"><span class="bouton__nom">Rejoindre ${esc(o.club)}</span></a></div>`
             : ''
-        }</p></div>${bouton('Ajouter à mon agenda', 'agenda', { classe: 'bouton--discret rs-large', a: 'agenda' })}${bouton(
-          'Réserver une autre date',
-          'plus',
-          {
-            classe: 'bouton--discret rs-large',
-            a: 'autre'
-          }
-        )}`
+        }${bouton('Réserver une autre date', 'plus', { classe: 'bouton--discret rs-large', a: 'autre' })}`
       );
     }
   };
   const bandeauDemo = () =>
     `<div class="bandeau">${P('info')}<span class="bandeau__textes"><span class="bandeau__titre">Démonstration</span><span class="bandeau__detail">La vraie page s’ouvre avec le lien de l’enseignant. Rien n’est envoyé.</span></span></div>`;
+
+  /* ---------- /Buvette : le choix y continue, sans formulaire ---------- */
+  const versBuvette = () =>
+    `${E.o.buvette}#/reserver/${encodeURIComponent([E.k, E.choix.type + ':' + E.choix.id, ...triees().map(p => p.d + '@' + p.t)].join('~'))}?club=${encodeURIComponent(E.c)}`;
+  /* parti se connecter : le choix attend sur l'appareil, le temps de revenir */
+  const cleChoix = () => 'resa-choix|' + E.c + '|' + E.k;
+  function garderChoix() {
+    try {
+      sessionStorage.setItem(cleChoix(), JSON.stringify({ x: E.choix.type + ':' + E.choix.id, pris: E.pris }));
+    } catch (e) {
+      /* stockage interdit : il choisira de nouveau */
+    }
+  }
+  function reprendreChoix() {
+    try {
+      const s = JSON.parse(sessionStorage.getItem(cleChoix()) || 'null');
+      sessionStorage.removeItem(cleChoix());
+      const x = s && offres().find(y => y.type + ':' + y.id === s.x),
+        pris = x ? (s.pris || []).filter(p => duJour(p.d) && creneaux(duJour(p.d), x.duree).includes(p.t)) : [];
+      if (!pris.length) return;
+      Object.assign(E, { choix: x, pris });
+      etape = 'infos';
+    } catch (e) {
+      /* rien à reprendre */
+    }
+  }
+  /* la même heure, semaine après semaine, tant que c'est libre */
+  async function repeter() {
+    const x = E.droit || E.choix,
+      p = triees().pop(),
+      max = maxDates();
+    let d = p.d,
+      passees = 0;
+    while (E.pris.length < max) {
+      d = plus(d, 7);
+      if (E.droit && E.droit.fin && d > E.droit.fin) break;
+      if (d > dernier()) {
+        if (!encore()) break;
+        await suite();
+      }
+      if (libresLe(d, x).includes(p.t)) E.pris.push({ d, t: p.t });
+      else passees++;
+    }
+    if (passees || E.pris.length < max)
+      S.message({
+        etat: 'info',
+        titre: `${E.pris.length} ${E.pris.length > 1 ? 'dates posées' : 'date posée'}`,
+        detail: passees
+          ? `${passees} ${passees > 1 ? 'semaines étaient prises' : 'semaine était prise'} à cette heure.`
+          : 'Les suivantes ne sont pas encore ouvertes.'
+      });
+  }
+  async function partager() {
+    const c = E.fait.cours[0],
+      texte = `${E.choix.nom} avec ${prenomDe(E.o.coach)}, ${jourLong(c.d).toLowerCase()} à ${hTxt(c.t)}, ${E.o.club}`;
+    try {
+      if (navigator.share) return await navigator.share({ text: texte });
+      await navigator.clipboard.writeText(texte);
+      S.message({ etat: 'reussi', titre: 'Copié' });
+    } catch (e) {
+      if (e.name !== 'AbortError') S.message({ etat: 'erreur', titre: 'Le partage ne marche pas ici' });
+    }
+  }
 
   /* les heures de début possibles d'un jour, toutes les 30 min, pour une séance de cette durée */
   function creneaux(j, duree) {
@@ -495,7 +680,6 @@
     });
     return l;
   }
-  const reste = () => Math.max(0, (E.droit ? E.droit.reste : E.choix.max) - E.pris.length);
 
   let etape = 'formule';
   function aller(e) {
@@ -518,8 +702,8 @@
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email')))
       return erreurChamp(f, 'email', 'Cette adresse ne semble pas complète.');
     if (v('tel').replace(/\D/g, '').length < 6) return erreurChamp(f, 'tel', 'Écris ton numéro de téléphone.');
-    if (v('objectif').length < 3)
-      return erreurChamp(f, 'objectif', 'Quelques mots suffisent : ton objectif pour la séance.');
+    const objectif = [[...E.objectifs].join(', '), v('objectif')].filter(Boolean).join('. ');
+    if (objectif.length < 3) return erreurChamp(f, 'objectif', 'Choisis un objectif ou écris quelques mots.');
     if (!f.accord.checked) return S.message({ etat: 'erreur', titre: 'Coche la case pour accepter les conditions.' });
     const corps = {
       c: E.c,
@@ -528,7 +712,7 @@
       nom: v('nom'),
       email: v('email'),
       tel: v('tel'),
-      objectif: v('objectif'),
+      objectif,
       accord: true,
       site: v('site'),
       ...(f.fiche ? { fiche: f.fiche.value } : {})
@@ -948,6 +1132,7 @@
       const [ty, id] = fo.dataset.formule.split(':');
       E.choix = offres().find(x => x.type === ty && x.id === id);
       E.pris = [];
+      E.jour = E.sem = '';
       return dessiner();
     }
     const j = t.closest('[data-jour]');
@@ -961,6 +1146,8 @@
         tm = +h.dataset.heure,
         i = E.pris.findIndex(p => p.d === E.jour && p.t === tm);
       if (i >= 0) E.pris.splice(i, 1);
+      else if (parSemaine() && E.pris.some(p => lundi(p.d) === lundi(E.jour)))
+        E.pris = E.pris.filter(p => lundi(p.d) !== lundi(E.jour)).concat({ d: E.jour, t: tm }); // une séance par semaine
       else if ((x.max || 1) === 1 && !E.droit) E.pris = [{ d: E.jour, t: tm }];
       else if (E.pris.length < (E.droit ? E.droit.reste : x.max)) E.pris.push({ d: E.jour, t: tm });
       else
@@ -987,6 +1174,13 @@
       E.nvTier = nt.dataset.nvtier;
       return dessinerCollectif();
     }
+    const ob = t.closest('[data-objectif]');
+    if (ob) {
+      const v = ob.dataset.objectif;
+      if (!E.objectifs.delete(v)) E.objectifs.add(v);
+      return ob.setAttribute('aria-pressed', E.objectifs.has(v));
+    }
+    if (t.closest('[data-garder]')) return garderChoix();
     const al = t.closest('[data-aller]');
     if (al) {
       if (al.dataset.aller === 'formule') E.droit = null;
@@ -1000,17 +1194,32 @@
     if (quoi === 'mesFormules') return mesFormules();
     if (quoi === 'formule') return ((E.droit = null), aller('formule'));
     if (quoi === 'agenda') return agenda();
+    if (quoi === 'partager') return partager();
+    if (quoi === 'formulaire') return ((E.formulaire = true), dessiner());
+    if (quoi === 'semaine' || quoi === 'repeter')
+      try {
+        if (quoi === 'repeter') await S.occupe(a, repeter);
+        else {
+          const vers = plus(E.sem, +a.dataset.v);
+          if (plus(vers, 6) > dernier() && encore()) await S.occupe(a, suite);
+          E.sem = vers;
+          E.jour = '';
+        }
+        return dessiner();
+      } catch (e) {
+        return S.message({ etat: 'erreur', titre: e.message });
+      }
     if (quoi === 'agendaNv') return agendaNv();
     if (quoi === 'autre') return aller('dates');
     if (quoi === 'suite')
       try {
         const x = E.droit || E.choix;
         const libre = (await S.occupe(a, suite)).find(y => creneaux(y, x.duree).length);
-        if (libre) E.jour = libre.d;
-        else S.message({ etat: 'info', titre: 'Aucun créneau libre sur ces quatre semaines' });
+        if (libre) {
+          E.jour = libre.d;
+          E.sem = lundi(libre.d);
+        } else S.message({ etat: 'info', titre: 'Aucun créneau libre sur ces quatre semaines' });
         dessiner();
-        const el = $(`[data-jour="${E.jour}"]`);
-        if (el) el.scrollIntoView({ block: 'nearest', inline: 'center' });
         return;
       } catch (e) {
         return S.message({ etat: 'erreur', titre: e.message });
@@ -1023,6 +1232,7 @@
       const fo = (E.o.formules || []).find(x => x.id === E.droit.formule);
       E.droit = { ...E.droit, duree: (fo && fo.duree) || 60, max: E.droit.reste };
       E.pris = [];
+      E.jour = E.sem = '';
       return aller('dates');
     }
     if (quoi === 'confirmation')

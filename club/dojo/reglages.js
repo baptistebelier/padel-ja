@@ -82,6 +82,19 @@
       </div>
       ${choixClubResa()}
       ${R.bloc(
+        'Où l’on réserve',
+        `<div class="carte pile"><p class="t-petit t-second">Les mêmes formules et les mêmes horaires aux deux endroits : sur ta page, sans compte, et dans /Buvette pour les membres. Choisis ce que les membres voient dans /Buvette.</p>${[
+          ['seances', 'Cours à la séance', (o.formules || []).filter(x => !x.masque).length],
+          ['packs', 'Packs', (o.packs || []).filter(x => !x.masque).length],
+          ['abos', 'Abonnements', (o.abos || []).filter(x => !x.masque).length]
+        ]
+          .map(
+            ([k, titre, n]) =>
+              `<label class="dj-page-resa"><span class="ligne__textes"><span class="t-corps-fort">${titre}</span><span class="t-petit t-second">${n ? DJ.pluriel(n, 'offre', 'offres') : 'Aucune pour l’instant'}</span></span><span class="interrupteur"><input type="checkbox" role="switch" name="membres" data-quoi="${k}" aria-label="${titre} dans /Buvette"${(o.membres || {})[k] === false ? '' : ' checked'}><span class="interrupteur__piste"><span class="interrupteur__bouton"></span></span></span></label>`
+          )
+          .join('')}</div>`
+      )}
+      ${R.bloc(
         'Adresse personnalisée',
         `<form class="dj-feuille carte" data-form="nomResa" autocomplete="off">
           ${DJ.champ('nom', 'Après « /reservation/ »', nom, { requis: true, max: 60 })}

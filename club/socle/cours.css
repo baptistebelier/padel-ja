@@ -1,0 +1,78 @@
+/* Choisir un cours : page publique de /Dojo et /Buvette. Les couleurs sont celles de l'appli qui l'affiche. */
+.co-cartes { display: flex; flex-direction: column; gap: var(--space-4); }
+.co-carte { display: flex; flex-direction: column; gap: var(--space-4); box-sizing: border-box; width: 100%; padding: var(--space-4); border: 0; border-radius: var(--radius-card); background: var(--c-surface); box-shadow: var(--elevation-1); color: var(--c-text); font: var(--t-corps); text-align: left; }
+button.co-carte, .co-abo__haut, .co-variante, .co-onglet { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.co-carte--pliee { flex-direction: row; align-items: center; }
+.co-textes { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.co-nom { font: var(--t-carte); overflow-wrap: anywhere; }
+.co-detail { margin: 0; color: var(--c-text-secondary); font: var(--t-petit); }
+.co-tete { display: flex; align-items: flex-start; gap: var(--space-4); }
+.co-prix { flex: none; font: var(--t-ecran); line-height: 1.1; text-align: right; overflow: hidden; }
+.co-prix small { display: block; margin-top: var(--space-1); color: var(--c-text-secondary); font: var(--t-petit); }
+.co-prix--petit { font: var(--t-petit-fort); }
+.co-question { margin: 0; font: var(--t-petit-fort); }
+
+/* le terrain */
+.co-scene { display: grid; place-items: center; padding: var(--space-4); border-radius: calc(var(--radius-card) - var(--space-2)); background: var(--c-structure); margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0; }
+.co-scene .co-terrain { width: 100%; max-width: 17rem; }
+.co-vignette { flex: none; display: grid; place-items: center; width: 4.5rem; padding: var(--space-2); box-sizing: border-box; border-radius: var(--radius-inner); background: var(--c-structure); }
+.co-terrain { display: block; width: 100%; height: auto; overflow: visible; }
+.co-lignes { fill: none; stroke: var(--c-on-structure); stroke-width: 2; opacity: 0.55; }
+.co-vignette .co-lignes, .co-vignette .co-filet { stroke-width: 5; }
+.co-filet { fill: none; stroke: var(--c-on-structure); stroke-width: 3; stroke-dasharray: 5 4; }
+.co-joueur { fill: var(--c-structure-accent); }
+.co-vignette .co-joueur { r: 14px; }
+.co-prof { fill: none; stroke: var(--c-on-structure); stroke-width: 3; }
+.co-vignette .co-prof { display: none; }
+
+/* les variantes */
+.co-variantes { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: var(--space-2); }
+.co-variante { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 3.25rem; padding: var(--space-2) var(--space-4); border: 0; border-radius: var(--radius-inner); background: var(--c-sunken); color: var(--c-text); font: var(--t-corps-fort); text-align: left; }
+.co-variante small { color: var(--c-text-secondary); font: var(--t-petit); }
+.co-variante[aria-checked='true'] { background: var(--c-structure); color: var(--c-on-structure); }
+.co-variante[aria-checked='true'] small { color: var(--c-on-structure-secondary); }
+
+/* pack : une carte foncée à poinçonner */
+.co-pack { background: var(--c-structure); color: var(--c-on-structure); outline: 3px solid transparent; outline-offset: 3px; }
+.co-pack .co-detail, .co-pack .co-prix small { color: var(--c-on-structure-secondary); }
+.co-pack[aria-checked='true'] { outline-color: var(--c-primary); }
+.co-ronds { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.co-rond { display: grid; place-items: center; box-sizing: border-box; width: 2rem; height: 2rem; border: 2px dashed var(--c-on-structure-secondary); border-radius: 50%; corner-shape: round; color: var(--c-on-structure-secondary); font: var(--t-petit-fort); }
+.co-rond .picto { width: 16px; height: 16px; }
+.co-rond[data-fait] { border: 0; background: var(--c-structure-raised); color: var(--c-on-structure); }
+.co-rond[data-neuf] { border: 0; background: var(--c-structure-accent); color: var(--c-on-primary); }
+.co-rond--plus { border: 0; }
+.co-pied { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); font: var(--t-petit-fort); }
+.co-gain { padding: var(--space-1) var(--space-2); border-radius: var(--radius-pill); background: var(--c-structure-accent); color: var(--c-on-primary); }
+
+/* abonnement : un mois type */
+.co-abo { outline: 3px solid transparent; outline-offset: -3px; }
+.co-abo[data-choisi='true'] { outline-color: var(--c-structure); }
+:root[data-mode='nuit'] .co-abo[data-choisi='true'] { outline-color: var(--c-structure-accent); }
+.co-abo__haut { display: flex; flex-direction: column; gap: var(--space-4); padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.co-mois { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }
+.co-semaine { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-2) 0; border-radius: var(--radius-inner); background: var(--c-sunken); color: var(--c-text-secondary); }
+.co-semaine small { font: var(--t-petit); }
+.co-balles { display: flex; gap: 3px; min-height: 1.25rem; align-items: center; }
+.co-balles i { width: 1.25rem; height: 1.25rem; border-radius: 50%; corner-shape: round; background: radial-gradient(circle at -25% 50%, transparent 54%, var(--c-structure) 55% 62%, transparent 63%), radial-gradient(circle at 125% 50%, transparent 54%, var(--c-structure) 55% 62%, transparent 63%), var(--c-structure-accent); box-shadow: 0 0 0 1.5px var(--c-structure); }
+.co-balles i:nth-child(n + 2) { width: 0.9rem; height: 0.9rem; }
+
+/* les trois sortes */
+.co-onglets { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-control); background: var(--c-sunken); }
+.co-onglet { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 3.5rem; min-width: 0; padding: var(--space-1); border: 0; border-radius: var(--radius-inner); background: none; color: var(--c-text); font: var(--t-petit-fort); }
+.co-onglet .picto { width: 20px; height: 20px; }
+.co-onglet[aria-selected='true'] { background: var(--c-structure); color: var(--c-on-structure); }
+.co-carte:focus-visible, .co-variante:focus-visible, .co-onglet:focus-visible, .co-abo__haut:focus-visible { outline: 3px solid var(--c-text); outline-offset: 2px; }
+@media (hover: hover) { .co-carte--pliee:hover, .co-variante:not([aria-checked='true']):hover { background: var(--c-surface-elevated); box-shadow: var(--elevation-2); } }
+
+/* mouvements : rien ne retarde un toucher ; tout s'affiche d'un coup si le téléphone demande moins d'animations */
+@media (prefers-reduced-motion: no-preference) {
+  .co-carte--ouverte[data-neuve] .co-scene { animation: co-ouvre 320ms var(--ease-vif) both; }
+  .co-carte--ouverte[data-neuve] .co-joueur { animation: co-tombe 320ms var(--ease-doux) calc(80ms + var(--i) * 60ms) both; }
+  .co-carte--ouverte[data-neuve] .co-roule { display: inline-block; animation: co-roule 200ms var(--ease-vif) both; }
+  .co-rond[data-frappe] { animation: co-frappe 260ms var(--ease-vif) calc(var(--i) * 40ms) both; }
+}
+@keyframes co-ouvre { from { transform: scaleY(0.4); opacity: 0.4; } }
+@keyframes co-tombe { from { transform: translateY(-40px); opacity: 0; } }
+@keyframes co-roule { from { transform: translateY(100%); opacity: 0; } }
+@keyframes co-frappe { from { transform: scale(1.8) rotate(-12deg); opacity: 0; } }

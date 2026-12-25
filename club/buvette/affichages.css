@@ -200,3 +200,8 @@ button.bv-tuile { cursor: pointer; }
 .bv-tuiles--trois > .bv-tuile { padding: 0.75rem 0.625rem; }
 :is(.bv-tuiles--trois .bv-tuile__nom, .bv-vitrine span:nth-child(2)) { font-size: 0.8125rem; hyphens: auto; }
 .bv-aff__col:first-child > .bv-groupe:first-child, .bv-aff > .bv-groupe:first-child { padding-top: var(--space-2); }
+
+/* réserver : mes formules en cours, puis les offres */
+.bv-ou { margin: var(--space-2) 0 0; font: var(--t-section); text-transform: uppercase; }
+.bv-dates { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: var(--space-4); border-radius: var(--radius-control); background: var(--c-sunken); list-style: none; }
+.bv-dates li { display: flex; justify-content: space-between; gap: var(--space-4); }

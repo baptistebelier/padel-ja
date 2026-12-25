@@ -2031,7 +2031,7 @@ const server = http.createServer(async (req, res) => {
     if (p.startsWith('/api/public/resa/')) {
       const q = k => url.searchParams.get(k) || '', refus = e => { if (e instanceof reservation.Refus) return json(res, 400, { error: e.message }); throw e; };
       try {
-        if (p === '/api/public/resa/creneaux' && req.method === 'GET') return json(res, 200, await reservation.pubCreneaux(q('c'), q('k'), q('de'), q('n')));
+        if (p === '/api/public/resa/creneaux' && req.method === 'GET') return json(res, 200, Object.assign(await reservation.pubCreneaux(q('c'), q('k'), q('de'), q('n')), { buvette: ONLINE ? Noms.urlApp('club', nomsOfficiels()) + '/' : origin(req) + '/club/buvette.html' }));
         /* « Déjà élève ? Se connecter » : e-mail → lien à usage unique (1 h) qui ouvre la création du mot de passe, puis ramène sur la page.
            Réponse toujours la même, adresse connue ou non ; aucun mot de passe ne se crée sur la seule saisie d'une adresse. */
         if (p === '/api/public/resa/acces' && req.method === 'POST') {
@@ -2047,7 +2047,8 @@ const server = http.createServer(async (req, res) => {
         if (p === '/api/public/resa/moi' && req.method === 'GET') {
           const cu = await currentUser(req);
           if (!cu || cu.guest || !cu.email) return json(res, 200, { connecte: false });
-          const ident = await compteAffiche(cu);
+          const ident = await compteAffiche(cu), mb = q('c') ? await ram.memberCtx(cu.id, q('c')).catch(() => null) : null;
+          if (mb && mb.valid) ident.membre = true;   // membre du club : la page lui propose de finir dans /Buvette, sans formulaire
           if (!(await AccesResa.adresseVerifiee(store, cu))) return json(res, 200, Object.assign({ connecte: true, verifie: false, email: cu.email }, ident));
           const moi = await reservation.pubMoi(q('c'), q('k'), cu.email);
           return json(res, 200, Object.assign({ connecte: true, verifie: true, email: cu.email }, ident, moi));
@@ -2242,6 +2243,12 @@ const server = http.createServer(async (req, res) => {
         if (p === '/api/reservation/enseignants' && req.method === 'GET') return json(res, 200, { enseignants: await reservation.enseignants(u.id, q('c')) });
         if (p === '/api/reservation/mes' && req.method === 'GET') return json(res, 200, { cours: await reservation.mes(u.id, q('c')) });
         if (p === '/api/reservation/reserver' && req.method === 'POST') { const b = await readBody(req); return json(res, 200, await reservation.reserver(u.id, String(b.c || ''), String(b.k || ''), b)); }
+        /* un pack, un abonnement ou les séances d'une formule en cours : plusieurs dates d'un coup */
+        if (p === '/api/reservation/reserver-plusieurs' && req.method === 'POST') {
+          const b = await readBody(req);
+          try { return json(res, 200, await reservation.reserverPlusieurs(u.id, String(b.c || ''), String(b.k || ''), b)); }
+          catch (e) { if (e instanceof reservation.Refus) return json(res, 400, Object.assign({ error: e.message }, e.pris ? { pris: e.pris } : {})); throw e; }
+        }
         if (p === '/api/reservation/demander' && req.method === 'POST') { const b = await readBody(req); return json(res, 200, await reservation.demander(u.id, String(b.c || ''), String(b.k || ''), b)); }
         if (p === '/api/reservation/annuler' && req.method === 'POST') { const b = await readBody(req); return json(res, 200, await reservation.annuler(u.id, String(b.c || ''), String(b.id || ''))); }
         if (p === '/api/reservation/attendre' && req.method === 'POST') { const b = await readBody(req); return json(res, 200, await reservation.attendre(u.id, String(b.c || ''), String(b.k || ''), b)); }
