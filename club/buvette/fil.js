@@ -228,8 +228,26 @@
     BV.dire('Publication masquée', 'Toi seul ne la vois plus.');
     if (BV.S.vue !== 'accueil') BV.aller('accueil');
   };
-  BV.A.epingler = d => D.modifier('post', d.id, p => (p.pin ? delete p.pin : (p.pin = true)));
-  BV.A.promouvoir = d => D.modifier('post', d.id, p => (p.promo ? delete p.promo : (p.promo = true)));
+  /* mettre sur le mur, c'est publier maintenant : l'heure du partage compte, pas celle de la création */
+  BV.A.epingler = d => {
+    const dejaLa = M.mur().some(p => p.id === d.id);
+    D.modifier('post', d.id, p => {
+      if (p.pin) return void delete p.pin;
+      p.pin = true;
+      if (!dejaLa) p.murAt = Date.now();
+    });
+  };
+  BV.A.promouvoir = d => {
+    const p = D.get('post', d.id);
+    if (!p) return;
+    const retire = !!p.promo;
+    D.modifier('post', d.id, x => {
+      delete x.promo;
+      delete x.murAt;
+      if (!retire) Object.assign(x, { promo: true, murAt: Date.now() });
+    });
+    BV.dire(retire ? 'Retiré du mur' : 'Partagé sur le mur', retire ? '' : 'Tout en haut, à l’instant.');
+  };
   BV.A.supprimerPub = async d => {
     if (
       !(await BV.confirmer({

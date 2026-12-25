@@ -9,11 +9,12 @@
     V = BV.VUES,
     esc = BV.esc;
 
-  /* où en est mon message : une coche partie, deux coches lues ; le mot reste pour les lecteurs d'écran */
+  /* où en est mon message : une coche envoyé, deux coches reçu par tous, deux coches en couleur lu par tous ;
+     le mot reste pour les lecteurs d'écran */
   const coches = (BV.coches = statut =>
     !statut
       ? ''
-      : `<span class="bv-coches"${statut === 'Lu' ? ' data-lu' : ''}>${P(/^(Envoi|Partira)/.test(statut) ? 'horloge' : 'cocher')}${statut === 'Lu' ? P('cocher') : ''}<span class="lecteur">${esc(statut)}</span></span>`);
+      : `<span class="bv-coches"${/^Lu/.test(statut) ? ' data-lu' : ''}>${P(/^(Envoi|Partira)/.test(statut) ? 'horloge' : 'cocher')}${/^(Lu|Reçu)/.test(statut) ? P('cocher') : ''}<span class="lecteur">${esc(statut)}</span></span>`);
 
   /* ================= La liste ================= */
   const lien = c => '#/conversation/' + encodeURIComponent(c.cid);
@@ -95,13 +96,13 @@
           ? `<a class="bv-message__qui" href="#/adherent/${esc(m.by)}" aria-label="${esc(M.nom(m.by))}">${BV.visage(m.by, 32)}</a>`
           : '<span class="bv-message__qui"></span>'
         : ''
-    }<div class="bv-message__corps"><div class="bv-bulle${x.mien ? ' bv-bulle--moi' : ''}${fin ? ' bv-bulle--fin' : ''}">${o.groupe && !x.mien && !x.suite ? `<b class="bv-bulle__nom">${esc(M.nom(m.by))}</b>` : ''}${x.corps}<span class="bv-bulle__heure">${m.mod ? 'modifié, ' : ''}${esc(x.heure)}${BV.coches(x.statut)}</span></div>${x.reactions}${x.options ? `<button class="bouton-picto bv-message__plus" type="button" data-a="optionsMsg" data-id="${esc(m.id)}" aria-label="Options du message">${P('plusdoptions')}</button>` : ''}</div></div>`;
+    }<div class="bv-message__corps"><div class="bv-bulle${x.mien ? ' bv-bulle--moi' : ''}${fin ? ' bv-bulle--fin' : ''}${x.ko ? ' bv-bulle--ko' : ''}">${o.groupe && !x.mien && !x.suite ? `<b class="bv-bulle__nom">${esc(M.nom(m.by))}</b>` : ''}${x.corps}<span class="bv-bulle__heure">${m.mod ? 'modifié, ' : ''}${esc(x.heure)}${BV.coches(x.statut)}</span></div>${x.reactions}${x.options ? `<button class="bouton-picto bv-message__plus" type="button" data-a="optionsMsg" data-id="${esc(m.id)}" aria-label="Options du message">${P('plusdoptions')}</button>` : ''}</div></div>`;
   };
   /* les messages rangés par jour */
   const fil = o => {
     const jour = m => BV.iso(new Date(m.at || 0)),
       meme = (a, b) => a && b && jour(a) === jour(b);
-    return `<div class="discussion__fil bv-court"><div class="bv-echanges">${o.anciens}${
+    return `<div class="discussion__fil"><div class="bv-echanges">${o.anciens}${
       o.l
         .map((m, i) => {
           const avant = meme(o.l[i - 1], m) ? o.l[i - 1] : null,
@@ -142,13 +143,6 @@
     b: o => cadre(o, rendezVous(o)),
     c: o => cadre(o, '', 'accent')
   };
-  /* toucher un message ouvre ses options ; un lien, une photo ou un bouton gardent leur geste */
-  document.addEventListener('click', ev => {
-    const z = ev.target.closest('[data-options] .bv-bulle');
-    if (!z || ev.target.closest('a, button, video, audio') || String(getSelection())) return;
-    BV.A.optionsMsg({ id: z.closest('[data-m]').dataset.m });
-  });
-
   /* ---------- le bouton « + » : partager une partie, un événement ---------- */
   BV.A.partagerDans = d => {
     const cid = d.id,

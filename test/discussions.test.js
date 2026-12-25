@@ -45,6 +45,7 @@ test('discussions : en train d’écrire, lu par tous', async () => {
   await ram.ops('C', club.id, [{ coll: 'prefs', id: keys.C, op: 'put', data: { read: { general: 1500 } } }]);
   const r = (await ram.sync('B', club.id, 0)).reads;
   assert.equal(r.general, 1500, 'le plus en retard des autres');
+  assert.equal((await ram.sync('B', club.id, 0)).recv.general, 1500, 'lu vaut reçu');
   assert.equal((await ram.sync('A', club.id, 0)).reads.g1, undefined, 'seul membre du groupe : personne d’autre à attendre');
 
   // infos d'un message : lu par qui et quand, distribué à qui et quand (seulement pour son auteur)
@@ -54,7 +55,11 @@ test('discussions : en train d’écrire, lu par tous', async () => {
   const info = await ram.msgInfo('A', club.id, 'mA');
   assert.deepEqual(info.read, [{ key: keys.C, at: 6000 }], 'lu par Paul à 6000');
   assert.deepEqual(info.delivered, [{ key: keys.B, at: 4500 }], 'distribué à Hugo, pas encore lu');
+  assert.equal((await ram.sync('A', club.id, 0)).recv.general, 3000, 'reçu par tous');
   await assert.rejects(ram.msgInfo('C', club.id, 'mA'), /auteur/);
+  // lu sans que l'heure ait été notée : jamais « pas encore reçu »
+  await ram.ops('B', club.id, [{ coll: 'prefs', id: keys.B, op: 'put', data: { read: { general: 3000 } } }]);
+  assert.deepEqual((await ram.msgInfo('A', club.id, 'mA')).read.find(x => x.key === keys.B), { key: keys.B, at: null });
 });
 
 test('réglages d’une discussion : la règle et le choix à la main sont respectés par le serveur', async () => {

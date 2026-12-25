@@ -530,6 +530,8 @@
           camille: { like: 34, com: 8, evt: 3, train: 27, team: 2, pres: 21, poll: 4 }
         },
         solde: { earned: 48, rules: { rate: 1 } },
+        lus: { competition: ilya(1.7), dames: ilya(39) },
+        recus: { competition: ilya(0), dames: ilya(0) },
         achats: {
           eleves: [
             {

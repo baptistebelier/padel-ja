@@ -19,6 +19,7 @@
     comptes: {},
     solde: { earned: 0, rules: {} },
     lus: {}, // par discussion : jusqu'où tous les autres ont lu
+    recus: {}, // et jusqu'où leurs appareils ont reçu
     code: '',
     abonnes: {},
     plusAnciens: {}, // discussions qui ont des messages plus anciens sur le serveur
@@ -246,6 +247,7 @@
     counts: 'comptes',
     wallet: 'solde',
     reads: 'lus',
+    recv: 'recus',
     fol: 'abonnes'
   };
   async function synchroniser(forcer) {
@@ -332,6 +334,7 @@
     'comptes',
     'solde',
     'lus',
+    'recus',
     'code',
     'abonnes',
     'plusAnciens',

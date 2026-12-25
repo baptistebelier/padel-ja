@@ -2574,3 +2574,70 @@ test('/Buvette : « Est-ce toi ? » montre de quelle fiche il s’agit', async (
   await gesteBV(page, 'pasMaFiche', { id: 'j1' });
   await page.waitForFunction(() => /Aucun tournoi terminé/.test(document.querySelector('.bv-toi')?.innerText) && !/1 sur/.test(document.querySelector('.bv-toi').innerText));
 });
+
+test('nouvelle /Buvette : glisser, appuyer longtemps, envoyer un autocollant, agenda et mur', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage(), errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  await page.goto(B + '/club/buvette.html#/conversation/c%3Acompetition');
+  await page.waitForFunction(() => window.BV && BV.D.mode === 'demo' && document.querySelector('.bv-composer'));
+  // le panneau : choisir une famille, envoyer ; l'autocollant arrive sans bulle, avec ses deux coches
+  await page.click('.bv-composer [data-a="autocollants"]');
+  await page.waitForSelector('#bv-panneau .ko-grille button');
+  await page.waitForTimeout(400);
+  await page.locator('#bv-panneau [data-a="envoyerKo"]').first().click();
+  await page.waitForFunction(() => BV.D.liste('msg').some(m => m.ko && m.by === BV.D.moi) && !document.getElementById('bv-panneau').open);
+  const id = await page.evaluate(() => BV.D.liste('msg').find(m => m.ko && m.by === BV.D.moi).id);
+  await page.waitForFunction(id => { const i = document.querySelector(`[data-m="${id}"] .bv-bulle--ko img.ko-auto`); return i && i.naturalWidth === 256; }, id);
+  await page.evaluate(() => {
+    BV.D.modifier('msg', 'essai-doigt', o => Object.assign(o, { ref: 'c:competition', by: 'ines', at: Date.now(), x: 'Un message à glisser' }));
+    BV.redessiner();
+  });
+  await page.waitForSelector('[data-m="essai-doigt"]');
+  const cdp = await ctx.newCDPSession(page);
+  const doigt = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  const geste = async (m, dx, tenir = 0) => {
+    await page.evaluate(m => document.querySelector(`[data-m="${m}"]`).scrollIntoView({ block: 'center' }), m);
+    await page.waitForTimeout(500);
+    const b = await page.locator(`[data-m="${m}"] .bv-bulle`).boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+    await doigt('touchStart', x, y);
+    for (let i = 1; dx && i <= 8; i++) await doigt('touchMove', x + (dx * i) / 8, y);
+    if (tenir) await page.waitForTimeout(tenir);
+    await doigt('touchEnd');
+    await page.waitForTimeout(400);
+  };
+  // le sien vers la gauche : qui l'a lu
+  await geste(id, -90);
+  await page.waitForFunction(() => document.getElementById('bv-panneau').open && /Qui l’a lu/.test(document.getElementById('bv-panneau').textContent));
+  await page.evaluate(() => BV.fermerPanneau());
+  await page.waitForFunction(() => !document.getElementById('bv-panneau').open);
+  // celui d'une autre vers la gauche : rien ; vers la droite : répondre
+  await geste('essai-doigt', -90);
+  assert.equal(await page.evaluate(() => document.getElementById('bv-panneau').open), false);
+  await geste('essai-doigt', 90);
+  await page.waitForFunction(() => BV.repondA && BV.repondA.id === 'essai-doigt');
+  // appui long : une réaction, choisie parmi toutes
+  await geste('essai-doigt', 0, 600);
+  await page.waitForSelector('#bv-panneau [data-a="autresReactions"]');
+  await page.click('#bv-panneau [data-a="autresReactions"]');
+  await page.waitForSelector('#bv-panneau .bv-emojis--tous');
+  await page.locator('#bv-panneau [data-v="🎾"]').click();
+  await page.waitForFunction(() => BV.D.get('msg', 'essai-doigt').reBy[BV.D.moi] === '🎾');
+  // plus de lignes de terrain derrière la discussion
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.discussion__fil')).backgroundImage), 'none');
+  // l'agenda : trois boutons, un seul toucher
+  await page.evaluate(() => { BV.fermerPanneau(); location.hash = '#/agenda'; });
+  await page.waitForSelector('.bv-portee');
+  assert.deepEqual(await page.locator('.bv-portee button').allTextContents(), ['Pour moi', 'Le club', 'Tout']);
+  await page.locator('.bv-portee button', { hasText: 'Le club' }).click();
+  await page.waitForFunction(() => BV.F.portee === 'club');
+  // partager sur le mur : la date du partage, tout en haut du flux
+  const mur = await page.evaluate(() => {
+    const p = BV.D.liste('post').filter(x => !x.promo && x.kind !== 'msg' && !x.pin && x.id !== 'essai').sort((a, b) => a.at - b.at)[0];
+    BV.A.promouvoir({ id: p.id });
+    const q = BV.D.get('post', p.id);
+    return { at: q.at === p.at, recent: Date.now() - BV.M.surMurLe(q) < 5000, rang: BV.M.mur().filter(x => !x.pin)[0].id === p.id };
+  });
+  assert.deepEqual(mur, { at: true, recent: true, rang: true });
+  assert.deepEqual(errs, []);
+});

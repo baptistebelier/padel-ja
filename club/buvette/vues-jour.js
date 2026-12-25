@@ -38,7 +38,7 @@
       href: BV.lienPub(p),
       avant: BV.visage(M.auteur(p)),
       titre: M.titre(p) || BV.net(p.body).slice(0, 80) || M.sorte(p)[1],
-      detail: `${M.sorte(p)[1]} · ${BV.depuis(p.at).toLowerCase()}`,
+      detail: `${M.sorte(p)[1]} · ${BV.depuis(M.surMurLe(p)).toLowerCase()}`,
       chevron: false,
       fin: (p.likers || []).length
         ? `<span class="tri-fin tri-fin--texte">${P('coeur', 'picto--petit')} ${p.likers.length}</span>`
@@ -65,7 +65,7 @@
         ouvertes = M.parties().filter(p => M.reste(p)).length,
         v = eq && (eq.r.conv || {})[eq.k],
         // la semaine passée sur le mur
-        neuves = M.mur().filter(p => Date.now() - (p.at || 0) < 7 * 864e5).length,
+        neuves = M.mur().filter(p => Date.now() - M.surMurLe(p) < 7 * 864e5).length,
         t = [
           x
             ? B.tuile({
@@ -140,9 +140,11 @@
   /* ================= Agenda ================= */
   const PORTEES = [
       ['', 'Pour moi'],
-      ['moi', 'Mes rendez-vous'],
-      ['club', 'Tout le club']
+      ['club', 'Le club'],
+      ['tout', 'Tout']
     ],
+    // au plus court : seulement ce où je suis attendu (dans le panneau « Affichage »)
+    STRICT = ['moi', 'Mes rendez-vous'],
     SORTES = [
       ['tout', 'Tout'],
       ['cours', 'Cours'],
@@ -201,15 +203,18 @@
     return M.agenda(du, au, po !== 'moi').filter(
       x =>
         (f === 'tout' || x.type === f) &&
-        // « Pour moi » : ce qui me concerne, et ce qui est encore ouvert
-        (po !== '' || x.seance || x.moi || convoque(x) || monEquipe(x) || ouvert(x))
+        // « Le club » : la vie du club, sans les cours ; « Pour moi » : ce qui me concerne, et ce qui est encore ouvert
+        (po === 'club' ? x.type !== 'cours' : po || x.seance || x.moi || convoque(x) || monEquipe(x) || ouvert(x))
     );
   };
   const monEquipe = x => {
     const r = /^#\/rencontre\//.test(x.href || '') && D.get('rec', x.href.split('/')[2]);
     return !!r && M.dansEquipe(D.get('group', r.tid) || {});
   };
-  const filtres = () => BV.filtreActif('portee', PORTEES) + BV.filtreActif('agenda', SORTES);
+  const filtres = () =>
+    `<div class="bv-portee">${BV.onglets('portee', PORTEES, BV.F.portee || '')}</div>` +
+    BV.filtreActif('portee', BV.F.portee === 'moi' ? [PORTEES[0], STRICT] : []) +
+    BV.filtreActif('agenda', SORTES);
   const vide = () =>
     BV.etat(
       'agenda',
@@ -218,7 +223,7 @@
       `<a class="bouton bouton--surface" href="#/parties">Voir les parties</a>`
     );
   BV.affichagePlus.agenda = () =>
-    BV.filtreVolet('portee', 'Quels rendez-vous', PORTEES) +
+    BV.filtreVolet('portee', 'Quels rendez-vous', PORTEES.concat([STRICT])) +
     BV.filtreVolet('agenda', 'Quelle sorte', SORTES) +
     `<div class="bv-volet">${BV.bouton('Ajouter à mon agenda', 'icsTout', { picto: 'agenda', plein: true })}${M.equipe() ? BV.bouton('Mettre en avant', 'mettreEnAvant', { picto: 'haut', plein: true }) : ''}</div>`;
   /* un tournoi de deux jours ne prend qu'une ligne */

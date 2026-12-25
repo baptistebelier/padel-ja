@@ -31,9 +31,7 @@
 .bv-tuile--conv[aria-current] { outline: 2px solid var(--c-text); outline-offset: 2px; }
 
 /* ---------- les messages ---------- */
-/* le fond : les lignes d'un court, à peine visibles */
-.bv-court { background: linear-gradient(var(--ligne), var(--ligne)) 50% 0 / 2px 100% no-repeat, linear-gradient(var(--ligne), var(--ligne)) 0 28% / 100% 2px no-repeat, linear-gradient(var(--ligne), var(--ligne)) 0 72% / 100% 2px no-repeat; --ligne: color-mix(in srgb, var(--c-text) 6%, transparent); }
-.bv-conversation .bv-court { background-color: var(--c-background); border-radius: max(var(--radius-card) - var(--space-4), var(--radius-card) / 2); padding-inline: var(--space-2); }
+.bv-conversation .discussion__fil { background: var(--c-background); border-radius: max(var(--radius-card) - var(--space-4), var(--radius-card) / 2); padding-inline: var(--space-2); }
 .bv-disc { display: flex; flex-direction: column; }
 .bv-echanges { display: flex; flex-direction: column; gap: 0.625rem; }
 .bv-message { display: flex; align-items: flex-end; gap: var(--space-2); }
@@ -96,3 +94,40 @@
 .bv-joindre:focus-within { color: var(--c-text); }
 .bv-composer > .bv-envoyer { border-radius: 50%; corner-shape: round; background: var(--c-primary); color: var(--c-on-primary); box-shadow: none; }
 :is(.bv-conv__bas, .bv-tuile__haut) > .nombre { position: static; flex: none; }
+
+/* ---------- autocollants Kō : une image découpée, sans bulle ---------- */
+.ko-auto { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; -webkit-user-drag: none; }
+.bv-bulle--ko, .bv-bulle--moi.bv-bulle--ko, .bv-disc[data-style="accent"] .bv-bulle--moi.bv-bulle--ko { padding: 0.25rem; background: none; box-shadow: none; color: var(--c-text); }
+.bv-bulle--ko > .ko-auto { width: min(9.5rem, 46vw); }
+.bv-bulle--ko .bv-bulle__heure, .bv-disc[data-style="accent"] .bv-bulle--ko .bv-bulle__heure { width: fit-content; margin: 0.25rem 0 0 auto; padding: 0.125rem 0.5rem; border-radius: var(--radius-pill); corner-shape: round; background: var(--c-surface); color: var(--c-text-secondary); }
+.bv-bulle--moi.bv-bulle--ko .bv-coches[data-lu] { color: var(--c-success); }
+.bv-mot__texte > .ko-auto { width: 7rem; margin-top: var(--space-1); }
+.bv-ko { transition: opacity var(--duree-courte) var(--ease-vif); }
+.bv-saisie:not(:placeholder-shown) ~ .bv-ko { display: none; }
+.ko-planche { display: grid; gap: var(--space-3); }
+.ko-planche .filtres { flex-wrap: nowrap; margin-bottom: var(--space-2); }
+.ko-planche .filtre { flex: none; }
+.ko-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: var(--space-2); }
+.ko-grille button { min-width: 0; padding: 0.375rem; border: 0; border-radius: var(--radius-inner); background: none; cursor: pointer; transition: transform var(--duree-courte) var(--ease-vif); }
+.ko-grille button:active { transform: scale(.92); }
+
+/* ---------- les gestes : vers la droite répondre, son message vers la gauche savoir qui l'a lu ---------- */
+[data-m][data-options] { position: relative; touch-action: pan-y; }
+.bv-geste { position: absolute; z-index: 1; top: 50%; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-top: -1.125rem; border-radius: 50%; background: var(--c-surface); color: var(--c-text); box-shadow: var(--elevation-1); opacity: var(--tire, 0); transform: scale(calc(.6 + .4 * var(--tire, 0))); pointer-events: none; }
+.bv-geste[data-vers="droite"] { left: 0.25rem; }
+.bv-geste[data-vers="gauche"] { right: 0.25rem; }
+.bv-geste[data-pret] { background: var(--c-primary); color: var(--c-on-primary); }
+.bv-geste .picto { width: 1.25rem; height: 1.25rem; }
+@media (pointer: coarse) { [data-m][data-options] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } }
+[data-m][data-tenu] :is(.bv-bulle, .bv-mot__texte) { transform: scale(.97); transition: transform .2s var(--ease-vif); }
+.bv-emojis--tous { display: grid; grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr)); }
+.bv-emojis .bv-emojis__plus { display: grid; place-items: center; color: var(--c-text); }
+.bv-qui-reagit { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
+.bv-qui-reagit > span { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.25rem 0.75rem; border-radius: var(--radius-pill); corner-shape: round; background: var(--c-sunken); font: var(--t-petit); }
+.bv-etat-msg { display: flex; align-items: center; gap: var(--space-2); margin: 0; font: var(--t-corps-fort); }
+.bv-etat-msg .bv-coches .picto { width: 1.375rem; height: 1.375rem; }
+.bv-etat-msg .bv-coches[data-lu] { color: var(--c-success); }
+
+/* l'agenda : pour moi, le club, tout */
+.bv-portee { max-width: 30rem; width: 100%; }
+.bv-portee .segment { font: var(--t-petit-fort); }

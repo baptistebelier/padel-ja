@@ -14,6 +14,7 @@
   const jaime = m => (m.reBy || {})[D.moi];
   const nReactions = m => Object.values(m.reBy || {}).filter(Boolean).length;
   const contenu = m =>
+    (m.ko && BV.dessinKo(m.ko)) ||
     `${m.x ? `<p>${BV.texte(m.x)}</p>` : ''}${m.img ? `<button class="bv-photo" type="button" data-a="voirPhoto" data-src="${esc(BV.image(m.img))}" aria-label="Agrandir la photo"><img src="${esc(BV.image(m.img))}" alt="" loading="lazy"></button>` : ''}`;
   const coeur = m => {
     const n = nReactions(m),
@@ -106,7 +107,7 @@
     });
   BV.A.motRapide = d =>
     D.modifier('msg', BV.nouvelId('m'), o => Object.assign(o, { ref: d.ref, by: D.moi, at: Date.now(), x: d.v }));
-  BV.peutModifier = m => m.by === D.moi && !!m.x && Date.now() - (m.at || 0) < MODIFIABLE;
+  BV.peutModifier = m => m.by === D.moi && !!m.x && !m.ko && Date.now() - (m.at || 0) < MODIFIABLE;
   BV.A.modifierMsg = d => {
     const m = D.get('msg', d.id);
     if (!m) return;

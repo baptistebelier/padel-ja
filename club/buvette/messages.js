@@ -5,9 +5,7 @@
     D = BV.D,
     M = BV.M,
     P = BV.P,
-    esc = BV.esc,
-    // les mêmes réactions que dans l'appli actuelle : la seule place où des emojis sont permis
-    REACTIONS = ['👍', '❤️', '😂', '🔥', '👏', '😮'];
+    esc = BV.esc;
   let choisi = '',
     ecrivent = {};
   BV.nonLus = () =>
@@ -54,7 +52,7 @@
   };
 
   /* ---------- le fil ---------- */
-  const luParTous = m => D.mode === 'live' && m.ref && (D.lus || {})[m.ref.slice(2)] >= m.at;
+  const jusque = (repere, m) => !!m.ref && (repere || {})[m.ref.slice(2)] >= m.at;
   const statut = (coll, m, mien) =>
     !mien
       ? ''
@@ -62,11 +60,13 @@
         ? D.horsLigne
           ? 'Partira au retour du réseau'
           : 'Envoi…'
-        : coll === 'msg'
-          ? luParTous(m)
-            ? 'Lu'
-            : 'Envoyé'
-          : 'Envoyé';
+        : coll !== 'msg'
+          ? 'Envoyé'
+          : jusque(D.lus, m)
+            ? 'Lu par tous'
+            : jusque(D.recus, m)
+              ? 'Reçu par tous'
+              : 'Envoyé';
   BV.statutDe = (cid, m) => statut(cid[0] === 's' ? 'suivi' : 'msg', m, true);
   const reactions = m => {
     const l = Object.values(m.reBy || {}).filter(Boolean),
@@ -85,7 +85,8 @@
       sorte = suivi && m.k === 'video' ? (m.re ? 'Analyse vidéo' : 'Vidéo') : suivi ? TITRES[m.k] : '',
       img = photoDe(cid, m),
       carte = BV.cartePartagee(txt),
-      dit = carte ? carte.reste : txt,
+      ko = m.ko && BV.dessinKo(m.ko),
+      dit = ko ? '' : carte ? carte.reste : txt,
       d = new Date(m.at || 0);
     return {
       mien,
@@ -93,8 +94,9 @@
       heure: BV.B.heure(BV.heure(d.getHours() * 60 + d.getMinutes())),
       statut: statut(suivi ? 'suivi' : 'msg', m, mien),
       options: !suivi,
+      ko: !!ko,
       reactions: suivi ? '' : reactions(m),
-      corps: `${rep ? `<span class="bv-citation"><b>${esc(rep.by === D.moi ? 'Toi' : BV.prenom(M.nom(rep.by)))}</b><span>${esc(BV.net(rep.x).slice(0, 80) || 'Photo')}</span></span>` : ''}${sorte ? `<span class="t-petit-fort">${sorte}</span>` : ''}${img ? `<button class="bv-photo" type="button" data-a="voirPhoto" data-src="${esc(img)}" aria-label="Agrandir la photo"><img src="${esc(img)}" alt="" loading="lazy"></button>` : ''}${carte ? carte.html : ''}${dit ? `<p>${BV.texte(dit)}</p>` : ''}${suivi && m.url && !img ? BV.video(m.url) : ''}`
+      corps: `${rep ? `<span class="bv-citation"><b>${esc(rep.by === D.moi ? 'Toi' : BV.prenom(M.nom(rep.by)))}</b><span>${esc(BV.net(rep.x).slice(0, 80) || 'Photo')}</span></span>` : ''}${sorte ? `<span class="t-petit-fort">${sorte}</span>` : ''}${img ? `<button class="bv-photo" type="button" data-a="voirPhoto" data-src="${esc(img)}" aria-label="Agrandir la photo"><img src="${esc(img)}" alt="" loading="lazy"></button>` : ''}${ko || ''}${carte ? carte.html : ''}${dit ? `<p>${BV.texte(dit)}</p>` : ''}${suivi && m.url && !img ? BV.video(m.url) : ''}`
     };
   };
   const photoDe = (cid, m) =>
@@ -200,18 +202,6 @@
       setTimeout(BV.redessiner, 5200);
     }
   };
-  BV.A.optionsMsg = d => {
-    const m = D.get('msg', d.id);
-    if (!m) return;
-    const moi = m.by === D.moi,
-      l = (a, picto, titre, attr = '') =>
-        BV.ligne({ a, id: m.id, picto, titre, chevron: false, attr: ' data-fermer' + attr });
-    BV.panneau(
-      'Message',
-      `<div class="bv-emojis" role="group" aria-label="Réagir">${REACTIONS.map(x => `<button type="button" data-a="reaction" data-fermer data-id="${esc(m.id)}" data-v="${x}" aria-pressed="${(m.reBy || {})[D.moi] === x}">${x}</button>`).join('')}</div>${BV.liste([l('repondre', 'gauche', 'Répondre'), BV.peutModifier(m) ? l('modifierMsg', 'crayon', 'Modifier') : '', m.x ? l('copierMsg', 'document', 'Copier le texte') : '', moi && D.mode === 'live' ? BV.ligne({ a: 'luPar', id: m.id, picto: 'oeil', titre: 'Qui l’a lu' }) : '', moi || M.equipe() ? l('oterMessage', 'corbeille', 'Supprimer', ' data-danger') : l('signalerMsg', 'attention', 'Signaler au bureau', ' data-danger')])}`
-    );
-  };
-  BV.A.reagir = d => BV.A.optionsMsg(d);
   BV.A.reaction = d =>
     D.modifier('msg', d.id, m => {
       m.reBy = m.reBy || {};
@@ -247,22 +237,6 @@
         }),
       250
     );
-  BV.A.luPar = async d => {
-    BV.panneau('Qui l’a lu', window.Socle.roue('Chargement'));
-    try {
-      const r = await D.duClub('msginfo?id=' + encodeURIComponent(d.id)),
-        l = (n, x) =>
-          BV.section(n, BV.liste((x || []).map(k => BV.ligne({ avant: BV.visage(k, 32), titre: M.nom(k) }))));
-      BV.panneau(
-        'Qui l’a lu',
-        l('Lu', r.read) + l('Reçu', r.delivered) + l('Pas encore reçu', r.waiting) ||
-          '<p class="t-petit">Personne d’autre dans cette discussion.</p>'
-      );
-    } catch (e) {
-      BV.panneau('Qui l’a lu', BV.etat('horsligne', 'Pas de réponse', e.message, '', 'erreur'));
-    }
-  };
-
   /* ---------- infos d'une discussion ---------- */
   BV.A.infosConv = d => {
     const cid = d.id,
