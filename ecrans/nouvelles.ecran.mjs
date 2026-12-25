@@ -2538,7 +2538,10 @@ test('nouvelle /buvette : barre du bas à pictos, curseur glissé au doigt', asy
     let v = await etat();
     assert.ok(Math.abs(v.curseur - d.x[3] - 9) < 3, `le curseur est sous le doigt : ${v.curseur} pour ${d.x[3] + 9}`);
     assert.deepEqual([v.vue, v.vise, v.glisse], ['accueil', '#/messages', true]);
-    await page.evaluate(() => window.BV.dessiner()); // un message arrive pendant le geste
+    await page.evaluate(() => window.BV.dessiner()); // un message arrive pendant le geste, doigt immobile
+    await page.waitForTimeout(120);
+    v = await etat();
+    assert.ok(Math.abs(v.curseur - d.x[3] - 9) < 3, 'le curseur reste sous le doigt');
     await touche('touchMove', d.x[3] + 4, d.y - 90); // le doigt sort de la barre
     await touche('touchEnd');
     await page.waitForFunction(() => window.BV.S.vue === 'messages');
@@ -2640,4 +2643,44 @@ test('nouvelle /Buvette : glisser, appuyer longtemps, envoyer un autocollant, ag
   });
   assert.deepEqual(mur, { at: true, recent: true, rang: true });
   assert.deepEqual(errs, []);
+});
+
+/* les écrans de récompense : douze scènes, une fête à la fois, jamais deux fois la même, coupées par un réglage */
+test('nouvelle /Buvette : les écrans de récompense', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 640 }, reducedMotion: 'reduce' }), page = await ctx.newPage(), errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  await page.goto(B + '/club/buvette.html');
+  // première ouverture : ce qui est déjà acquis est noté, rien ne se joue
+  await page.waitForFunction(() => window.BV && BV.D.mode === 'demo' && (BV.D.prefs().fetes || {}).vu);
+  assert.equal(await page.evaluate(() => BV.enFete()), false);
+  // un nouveau palier : sa fête, une fois
+  await page.evaluate(() => { const c = BV.D.comptes[BV.D.moi] || (BV.D.comptes[BV.D.moi] = {}); c.volu = 40; BV.dessiner(); });
+  await page.waitForSelector('.fete[data-fete="trophee"] .fete__bas');
+  assert.match(await page.locator('.fete').innerText(), /coup de main/i);
+  await page.click('.fete [data-suite]');
+  await page.waitForFunction(() => !BV.enFete());
+  await page.evaluate(() => BV.dessiner());
+  await page.waitForTimeout(1200);
+  assert.equal(await page.evaluate(() => BV.enFete()), false, 'pas deux fois');
+  assert.equal(await page.evaluate(() => BV.D.prefs().fetes.h.length), 1);
+  // les douze tiennent sur un petit téléphone : rien sous les boutons
+  const D = { serie: { n: 6 }, trophee: { id: 'match', n: 3 }, tournoi: { nom: 'P100 mixte', avec: 'Hugo' }, perf: { contre: 'Un joueur du TC du Lac', score: '6-4 7-5', moi: '30/1', lui: '30' }, match: { score: '6-3 4-6 7-5', suite: 3 }, cinq: { n: 10 }, aide: { nom: 'Galette du club' }, points: { n: 812, reste: 388, cadre: 'Or' }, an: { n: 3 }, equipe: { nom: 'Dames 1', score: '3 à 1', contre: 'Padel de l’Ouest', qui: ['camille', 'lea'] }, retour: { txt: 'Jeudi à 19 h, il manque 1 joueur pour une partie.' }, cadre: { n: 6 } };
+  assert.deepEqual((await page.evaluate(() => BV.FETES)).sort(), Object.keys(D).sort());
+  for (const [n, d] of Object.entries(D)) {
+    await page.evaluate(([n, d]) => { BV.feter(n, d); }, [n, d]);
+    await page.waitForSelector(`.fete[data-fete="${n}"] .fete__bas`);
+    const place = await page.evaluate(() => { const b = s => document.querySelector(s).getBoundingClientRect(); return b('.fete__bas').top - b('.fete__textes').bottom; });
+    assert.ok(place >= 0, `${n} : ${place}`);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !BV.enFete());
+  }
+  // le réglage les coupe
+  await page.evaluate(() => { location.hash = '#/reglage/trophees'; });
+  await page.waitForSelector('[data-fetes]');
+  assert.ok(await page.locator('[data-a="revoirFete"]').count());
+  await page.evaluate(() => document.querySelector('[data-fetes]').click());
+  assert.equal(await page.evaluate(() => BV.feter('serie', { n: 5 })), false);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.deepEqual(errs, []);
+  await ctx.close();
 });

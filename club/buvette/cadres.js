@@ -29,15 +29,17 @@
     const milieu = 44.6 + TRAIT + large / 2;
     return `${rond(milieu, bord, large + 2 * TRAIT)}${rond(milieu, c, large)}${signe ? `<path d="${signe}" fill="${c}" stroke="${bord}" stroke-width="2.6" stroke-linejoin="round"/>` : ''}`;
   };
-  const DESSINS = [
-    '',
-    cadre('#cf7d45', '#47220f', 4),
-    cadre('#c3cedb', '#333f50', 5.5),
-    cadre('#ffc22f', '#553800', 7),
-    cadre('#92dbe9', '#0e3b4a', 8.5),
-    cadre('#5fc0ff', '#0a2c62', 10),
-    cadre('#ff6b2c', '#2b0a12', 11.8, COURONNE)
-  ];
+  /* [couleur, liseré, épaisseur] de chaque rang */
+  const TEINTES = (BV.TEINTES_CADRES = [
+    null,
+    ['#cf7d45', '#47220f', 4],
+    ['#c3cedb', '#333f50', 5.5],
+    ['#ffc22f', '#553800', 7],
+    ['#92dbe9', '#0e3b4a', 8.5],
+    ['#5fc0ff', '#0a2c62', 10],
+    ['#ff6b2c', '#2b0a12', 11.8]
+  ]);
+  const DESSINS = TEINTES.map((t, i) => (t ? cadre(...t, i === TEINTES.length - 1 ? COURONNE : '') : ''));
   const style = document.createElement('style');
   style.textContent = DESSINS.map((d, i) =>
     d

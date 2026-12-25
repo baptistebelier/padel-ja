@@ -9,9 +9,12 @@
     navigator.vibrate && !matchMedia('(prefers-reduced-motion: reduce)').matches && navigator.vibrate(6);
   let g = null, // { barre, id, x, glisse, vise }
     avale = 0; // le clic que le navigateur envoie après un glissé ne compte pas
+  // redessinée sous un doigt immobile : le curseur revient sous lui
+  const veille = new MutationObserver(() => g && g.glisse && suivre(g.ici));
   const onglets = b => [...b.querySelectorAll('.onglet-bas')];
 
   function suivre(x) {
+    g.ici = x;
     const b = g.barre,
       l = onglets(b),
       c = b.querySelector('.barre-bas__curseur');
@@ -33,6 +36,7 @@
   function finir(ouvrir) {
     const { barre, vise, glisse } = g;
     g = null;
+    veille.disconnect();
     if (!glisse) return;
     avale = performance.now();
     delete barre.dataset.glisse;
@@ -53,6 +57,7 @@
     if (!g.glisse) {
       if (Math.abs(e.clientX - g.x) < SEUIL) return;
       g.glisse = true;
+      veille.observe(g.barre, { childList: true });
       g.barre.setPointerCapture(e.pointerId); // le doigt peut sortir de la barre sans perdre le geste
     }
     suivre(e.clientX);

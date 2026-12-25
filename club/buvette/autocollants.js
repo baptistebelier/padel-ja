@@ -1,4 +1,4 @@
-/* Nouvelle /Buvette — buvette/autocollants.js : les cinquante autocollants Kō et le panneau pour en envoyer un.
+/* Nouvelle /Buvette — buvette/autocollants.js : les quatre-vingt-dix autocollants Kō et le panneau pour en envoyer un.
    Images : buvette/ko/<nom>.webp (256 px, fond transparent, contour déjà découpé). Pour en ajouter un : l'image et une ligne ici.
    Un autocollant est un message ordinaire : ko = son nom, x (ou txt) = son texte, lu par les notifications,
    la recherche et les autres applis. */
@@ -81,6 +81,66 @@
         'on-mange': 'On mange ?',
         'annule': 'Annulé ?',
         'sante': 'Santé !'
+      }
+    ],
+    [
+      'Émotions',
+      {
+        'waaah': 'Waaah !',
+        'rage': 'Rage',
+        'tristesse': 'Tristesse',
+        'fou-rire': 'Fou rire',
+        'sil-te-plait': 'S’il te plaît',
+        'petrifie': 'Pétrifié',
+        'panique': 'Panique',
+        'petit-sourire-malin': 'Petit sourire malin',
+        'a-bout': 'À bout',
+        'lets-go': 'Let’s go !'
+      }
+    ],
+    [
+      'Humeurs',
+      {
+        'rouge-de-honte': 'Rouge de honte',
+        'sans-commentaire': 'Sans commentaire',
+        'bougon': 'Bougon',
+        'je-regarde': 'Je regarde',
+        'je-meclipse': 'Je m’éclipse',
+        'trop-triste': 'Trop triste',
+        'choc': 'Choc',
+        'dodo': 'Dodo',
+        'et-alors': 'Et alors ?',
+        'calin-coeur': 'Câlin cœur'
+      }
+    ],
+    [
+      'Organiser',
+      {
+        'qui-joue': 'Qui joue ?',
+        'je-reserve': 'Je réserve',
+        'quel-niveau': 'Quel niveau ?',
+        'quelle-heure': 'Quelle heure ?',
+        'jai-oublie': 'J’ai oublié !',
+        'terrain-2': 'Terrain 2',
+        'je-te-prete': 'Je te prête',
+        'covoit': 'Covoit ?',
+        'complet': 'Complet !',
+        'desole-forfait': 'Désolé forfait'
+      }
+    ],
+    [
+      'Avant, après',
+      {
+        'bon-match': 'Bon match !',
+        'la-belle': 'La belle ?',
+        'crampe': 'Crampe !',
+        'on-range': 'On range',
+        'recup': 'Récup',
+        'on-partage': 'On partage ?',
+        'balle-souvenir': 'Balle souvenir',
+        'allez-le-club': 'Allez le club !',
+        'trop-tot': 'Trop tôt…',
+        '3e-mi-temps': '3e mi-temps !'
       }
     ]
   ];

@@ -268,7 +268,15 @@
     };
     publier({ kind: 'perf', res });
     D.modifier('member', D.moi, m => (m.res = [res].concat(m.res || [])));
-    BV.dire(gagne ? 'Bravo !' : 'C’est noté', 'Ton match est dans ton palmarès.');
+    if (gagne && !D.prefs().fetesNon)
+      BV.feterVite(v.perf ? 'perf' : 'match', {
+        score: res.sc,
+        contre: v.opp,
+        suite: M.suiteVictoires(),
+        lui: v.or.length < 6 ? v.or : '',
+        moi: v.or && v.or.length < 6 ? BV.net(M.fiche(D.moi).r) : ''
+      });
+    else BV.dire(gagne ? 'Bravo !' : 'C’est noté', 'Ton match est dans ton palmarès.');
   });
   BV.envoi('sondage', v => {
     const o = [1, 2, 3, 4, 5, 6].map(n => v['o' + n]).filter(Boolean);

@@ -325,8 +325,9 @@
   /* mes clubs tels que je les vois, gardés sur l'appareil : le planning s'ouvre même sans réseau */
   let attendu = 0;
   function retenir() {
-    clearTimeout(attendu);
+    if (attendu) return; // des synchros qui se suivent ne repoussent pas la copie
     attendu = setTimeout(() => {
+      attendu = 0;
       if (D.mode !== 'live' || !D.rev) return;
       const { clubs, club, moi, role, roles, rev, histo, offres, autres } = D;
       window.Appareil.memoire.ecrire('dojo', {
@@ -361,6 +362,7 @@
   function oublier() {
     window.Appareil.memoire.vider();
     clearTimeout(attendu);
+    attendu = 0;
     numero++;
     envoi = null;
     encore = false;
